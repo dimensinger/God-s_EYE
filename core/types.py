@@ -1,0 +1,49 @@
+import numpy as np
+from dataclasses import dataclass
+from typing import List, Dict, Optional, Tuple
+
+
+@dataclass
+class FrameObservation:
+    """单帧魔方观测数据总线 (Data Bus)
+
+    该类作为整个感知管线中所有模块共享的统一数据结构。
+    各处理模块通过读取和填充本对象的字段实现数据流转，
+    避免了复杂的参数传递与返回值拆解。
+
+    Attributes:
+        frame_id: 帧序号，用于日志追踪与性能分析。
+        image_bgr: 原始 BGR 图像, shape (H, W, 3), dtype uint8。
+        image_gray: 灰度图像, shape (H, W), dtype uint8。
+        cube_bbox: YOLO 检测输出的魔方边界框 (x_min, y_min, w, h)。
+        centers_2d: 检测到的面中心点像素坐标, shape (N, 2), N <= 6。
+        corners_2d: 检测到的外角点像素坐标, shape (M, 2), M <= 8。
+        hand_mask: 手部二值掩码, shape (H, W), dtype uint8, 255 代表手部区域。
+        refined_corners: 经亚像素吸附与遮挡剔除后的精修角点, shape (K, 2)。
+        rvec: PnP 解算得到的旋转向量, shape (3, 1)。
+        tvec: PnP 解算得到的平移向量, shape (3, 1)。
+        colors_array: 54 个贴纸的颜色 ID 数组 (0-5 对应六色, 7 为 UNKNOWN)。
+        cube_state: 包含 state_1, state_2, state_3 (uint64 位板) 与 thetas 的字典。
+    """
+
+    # --- 基础信息 ---
+    frame_id: int
+    image_bgr: np.ndarray      # 原始 BGR 图像, shape (H, W, 3)
+    image_gray: np.ndarray     # 灰度图像, shape (H, W)
+
+    # --- Module A: YOLO 几何感知输出 ---
+    cube_bbox: Optional[Tuple[int, int, int, int]] = None  # (x_min, y_min, w, h)
+    centers_2d: Optional[np.ndarray] = None                # 面中心点, shape (N, 2), N<=6
+    corners_2d: Optional[np.ndarray] = None                # 外角点, shape (M, 2), M<=8
+
+    # --- Module B: 遮挡物分割输出 ---
+    hand_mask: Optional[np.ndarray] = None                 # 二值掩码, shape (H, W), uint8, 255为手部
+
+    # --- Module C: 姿态解算输出 ---
+    refined_corners: Optional[np.ndarray] = None           # 剔除遮挡并做亚像素吸附后的角点
+    rvec: Optional[np.ndarray] = None                      # 旋转向量, shape (3, 1)
+    tvec: Optional[np.ndarray] = None                      # 平移向量, shape (3, 1)
+
+    # --- Module D: 颜色提取与位板合成输出 ---
+    colors_array: Optional[List[int]] = None               # length 54 的颜色ID数组 (7为UNKNOWN)
+    cube_state: Optional[Dict] = None                      # 包含 state_1, state_2, state_3 与 thetas 的位板字典
