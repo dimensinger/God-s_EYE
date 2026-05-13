@@ -193,3 +193,11 @@ models/
 *.pt
 *.onnx
 *.engine
+
+# Claude agent workspace
+.claude/
+
+# Test artifacts (videos, images, output dirs)
+test/**/*.jpg
+test/**/*.MOV
+test/**/output/

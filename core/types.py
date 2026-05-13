@@ -19,6 +19,8 @@ class FrameObservation:
         centers_2d: 检测到的面中心点像素坐标, shape (N, 2), N <= 6。
         corners_2d: 检测到的外角点像素坐标, shape (M, 2), M <= 8。
         hand_mask: 手部二值掩码, shape (H, W), dtype uint8, 255 代表手部区域。
+        cube_mask: 魔方实例二值掩码, shape (H, W), dtype uint8, 255 代表魔方可见表面区域。
+            由 YOLO-seg 直接产出, 已剔除手部和背景。
         refined_corners: 经亚像素吸附与遮挡剔除后的精修角点, shape (K, 2)。
         rvec: PnP 解算得到的旋转向量, shape (3, 1)。
         tvec: PnP 解算得到的平移向量, shape (3, 1)。
@@ -38,6 +40,7 @@ class FrameObservation:
 
     # --- Module B: 遮挡物分割输出 ---
     hand_mask: Optional[np.ndarray] = None                 # 二值掩码, shape (H, W), uint8, 255为手部
+    cube_mask: Optional[np.ndarray] = None                 # 二值掩码, shape (H, W), uint8, 255为魔方可见表面
 
     # --- Module C: 姿态解算输出 ---
     refined_corners: Optional[np.ndarray] = None           # 剔除遮挡并做亚像素吸附后的角点
