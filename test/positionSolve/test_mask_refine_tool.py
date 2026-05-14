@@ -105,14 +105,27 @@ def panel_var_heat(img_bgr, var_map, ring, var_thresh=200.0):
     return vis
 
 
-def panel_filtered(filtered_img, cube_bbox):
-    vis = filtered_img.copy()
-    if cube_bbox is not None:
-        x, y, w, h = cube_bbox
-        cv2.rectangle(vis, (x, y), (x + w, y + h), (0, 255, 255), 2)
+def panel_score_heat(img_bgr, score_map_u8, ring, adaptive_thresh, score_range):
+    """v3b 新增: 综合评分热图 (panel D)。"""
+    heat = cv2.applyColorMap(score_map_u8, cv2.COLORMAP_VIRIDIS)
+    gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+    base = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+    base = (base * 0.3).astype(np.uint8)
+    vis = cv2.addWeighted(base, 0.3, heat, 0.7, 0)
+    contours, _ = cv2.findContours(ring, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(vis, contours, -1, (0, 255, 255), 1)
+    s_min, s_max = score_range
+    # 阈值在 u8 中的位置
+    if s_max > s_min:
+        thresh_u8 = int(np.clip((adaptive_thresh - s_min) / (s_max - s_min) * 255, 0, 255))
+    else:
+        thresh_u8 = 128
     _hud(vis, [
-        "panel D / Wiener filtered (bbox only)",
-        "yellow box = filter region",
+        "panel D / v3b weighted score heatmap",
+        f"adaptive_thresh = {adaptive_thresh:.2f}",
+        f"score_range = [{s_min:.2f}, {s_max:.2f}]",
+        f"u8 thresh ≈ {thresh_u8}",
+        "yellow contour = grow ring",
     ])
     return vis
 
@@ -179,7 +192,10 @@ def main():
         p1 = panel_input(img_bgr, obs.cube_mask, obs.cube_bbox, in_orig, n_corners)
         p2 = panel_refined(img_bgr, obs.cube_mask, refined, in_refined, n_corners, obs.corners_2d)
         p3 = panel_var_heat(dbg["filtered_bgr"], dbg["var_map"], dbg["ring"])
-        p4 = panel_filtered(dbg["filtered_bgr"], obs.cube_bbox)
+        p4 = panel_score_heat(
+            dbg["filtered_bgr"], dbg["score_map"], dbg["ring"],
+            dbg.get("adaptive_thresh", 0.0), dbg.get("score_range", (-1.0, 1.0))
+        )
 
         scale = 0.5
         panels = [cv2.resize(p, None, fx=scale, fy=scale) for p in (p1, p2, p3, p4)]

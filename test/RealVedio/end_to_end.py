@@ -76,7 +76,7 @@ def hough_segments(edges: np.ndarray, min_line_length: int) -> np.ndarray:
 
 def extract_edges(obs: FrameObservation) -> tuple:
     """从精修 mask 提取 Hough 线段和方向桶."""
-    refined = refine_cube_mask(obs.image_bgr, obs.cube_mask, obs.cube_bbox)
+    refined = refine_cube_mask(obs.image_bgr, obs.cube_mask, obs.cube_bbox, corners_2d=obs.corners_2d)
     x, y, w, h = obs.cube_bbox
     bbox_short = min(w, h)
     min_line_len = max(20, int(bbox_short * MIN_LINE_FRAC))

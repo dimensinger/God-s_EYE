@@ -27,7 +27,7 @@ from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, linear_sum_assignment
 
 from core.utils import (
     CENTERS_3D,
@@ -486,6 +486,118 @@ def joint_residual(
     return np.concatenate([rc, rv, re, rb])
 
 
+# ---------------------------------------------------------------------------
+# 硬对应 (Hungarian) + 基于对应的残差
+# ---------------------------------------------------------------------------
+
+def establish_correspondences(
+    rvec: np.ndarray,
+    tvec: np.ndarray,
+    theta1_deg: float,
+    theta2_deg: float,
+    yolo_centers_2d: Optional[np.ndarray],
+    yolo_corners_2d: Optional[np.ndarray],
+    K: np.ndarray,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """基于当前 (rvec,tvec,theta) 投影建立 yolo→model 的硬 1-to-1 对应 (匈牙利算法).
+
+    center_map[i] = yolo center i 匹配的 model center 全局索引, -1=未匹配.
+    corner_map[i] = yolo corner i 匹配的 model corner 全局索引, -1=未匹配.
+    """
+    n_c = len(yolo_centers_2d) if yolo_centers_2d is not None else 0
+    n_v = len(yolo_corners_2d) if yolo_corners_2d is not None else 0
+    center_map = np.full(n_c, -1, dtype=int)
+    corner_map = np.full(n_v, -1, dtype=int)
+
+    # Centers: 6 个静态点
+    if n_c > 0 and yolo_centers_2d is not None:
+        vis_c = _visible_center_indices(rvec)
+        if vis_c.size > 0:
+            proj_c, _ = cv2.projectPoints(CENTERS_3D[vis_c], rvec, tvec, K, None)
+            proj_c = proj_c.reshape(-1, 2)
+            yolo_c = np.asarray(yolo_centers_2d, dtype=np.float64)
+            cost = np.linalg.norm(yolo_c[:, None, :] - proj_c[None, :, :], axis=2)
+            y_idx, m_local_idx = linear_sum_assignment(cost)
+            for yi, mi in zip(y_idx, m_local_idx):
+                center_map[yi] = int(vis_c[mi])
+
+    # Corners: 8 个动态点 (受 theta 影响)
+    if n_v > 0 and yolo_corners_2d is not None:
+        vis_v = _visible_corner_indices(rvec)
+        if vis_v.size > 0:
+            corners_3d = get_dynamic_corners('z', theta1_deg, theta2_deg)
+            proj_v, _ = cv2.projectPoints(corners_3d[vis_v], rvec, tvec, K, None)
+            proj_v = proj_v.reshape(-1, 2)
+            yolo_v = np.asarray(yolo_corners_2d, dtype=np.float64)
+            cost = np.linalg.norm(yolo_v[:, None, :] - proj_v[None, :, :], axis=2)
+            y_idx, m_local_idx = linear_sum_assignment(cost)
+            for yi, mi in zip(y_idx, m_local_idx):
+                corner_map[yi] = int(vis_v[mi])
+
+    return center_map, corner_map
+
+
+def joint_residual_hard(
+    params: np.ndarray,
+    center_map: np.ndarray,
+    corner_map: np.ndarray,
+    yolo_centers_2d: Optional[np.ndarray],
+    yolo_corners_2d: Optional[np.ndarray],
+    hough_segs: Optional[np.ndarray],
+    hough_buckets: Optional[np.ndarray],
+    K: np.ndarray,
+    cube_bbox: Optional[Tuple[int, int, int, int]] = None,
+    w_center: float = 2.0,
+    w_corner: float = 1.0,
+    w_edge: float = 1.0,
+    w_bbox: float = 0.5,
+    fallback_penalty_px: float = 100.0,
+) -> np.ndarray:
+    """使用硬对应的 joint residual. center/corner 不再用 NN, 而用预计算 1-to-1 对应.
+
+    params = [rvec₃, tvec₃, θ₁_rad, θ₂_rad].
+    """
+    rvec = params[0:3].reshape(3, 1)
+    tvec = params[3:6].reshape(3, 1)
+    theta1_deg = math.degrees(params[6])
+    theta2_deg = math.degrees(params[7])
+
+    n_c = len(yolo_centers_2d) if yolo_centers_2d is not None else 0
+    n_v = len(yolo_corners_2d) if yolo_corners_2d is not None else 0
+
+    # Center residual: 每个 yolo center 只对已匹配的 model center 计算距离
+    rc = np.zeros(2 * n_c, dtype=np.float64)
+    if n_c > 0 and yolo_centers_2d is not None:
+        proj_all_c, _ = cv2.projectPoints(CENTERS_3D, rvec, tvec, K, None)
+        proj_all_c = proj_all_c.reshape(-1, 2)
+        yolo_c = np.asarray(yolo_centers_2d, dtype=np.float64)
+        for i in range(n_c):
+            m_idx = int(center_map[i])
+            if m_idx >= 0:
+                rc[2 * i:2 * i + 2] = (yolo_c[i] - proj_all_c[m_idx]) * w_center
+            else:
+                rc[2 * i:2 * i + 2] = fallback_penalty_px * w_center
+
+    # Corner residual
+    rv = np.zeros(2 * n_v, dtype=np.float64)
+    if n_v > 0 and yolo_corners_2d is not None:
+        corners_3d = get_dynamic_corners('z', theta1_deg, theta2_deg)
+        proj_all_v, _ = cv2.projectPoints(corners_3d, rvec, tvec, K, None)
+        proj_all_v = proj_all_v.reshape(-1, 2)
+        yolo_v = np.asarray(yolo_corners_2d, dtype=np.float64)
+        for i in range(n_v):
+            m_idx = int(corner_map[i])
+            if m_idx >= 0:
+                rv[2 * i:2 * i + 2] = (yolo_v[i] - proj_all_v[m_idx]) * w_corner
+            else:
+                rv[2 * i:2 * i + 2] = fallback_penalty_px * w_corner
+
+    re = r_edge_residual(rvec, tvec, theta1_deg, theta2_deg,
+                         hough_segs, hough_buckets, K, weight=w_edge)
+    rb = r_bbox_residual(rvec, tvec, theta1_deg, theta2_deg, cube_bbox, K, weight=w_bbox)
+    return np.concatenate([rc, rv, re, rb])
+
+
 def refine_tvec_for_rvec(
     rvec: np.ndarray,
     tvec0: np.ndarray,
@@ -695,6 +807,13 @@ def solve_pose_v1(
     for idx in coarse['top_k_idx']:
         rvec0 = coarse['rvec_candidates'][int(idx)]
         tvec0_i = coarse['tvec_refined'][int(idx)]
+
+        # ★ 基于粗扫投影建立硬 1-to-1 对应 (theta=0, 粗扫时的假设) ★
+        center_map, corner_map = establish_correspondences(
+            rvec0, tvec0_i, 0.0, 0.0,
+            yolo_centers_2d, yolo_corners_2d, K,
+        )
+
         for theta0_deg in theta_warm_starts_deg:
             params0 = np.concatenate([
                 rvec0.flatten(), tvec0_i.flatten(),
@@ -702,9 +821,10 @@ def solve_pose_v1(
             ])
             try:
                 res = least_squares(
-                    joint_residual,
+                    joint_residual_hard,
                     params0,
-                    args=(yolo_centers_2d, yolo_corners_2d, hough_segs, hough_buckets, K,
+                    args=(center_map, corner_map,
+                          yolo_centers_2d, yolo_corners_2d, hough_segs, hough_buckets, K,
                           cube_bbox, w_center, w_corner, w_edge, w_bbox),
                     method='trf',
                     bounds=(lower, upper),
@@ -721,10 +841,24 @@ def solve_pose_v1(
             tvec_e = x[3:6].reshape(3, 1)
             t1 = math.degrees(x[6])
             t2 = math.degrees(x[7])
-            rc = r_center_residual(rvec_e, tvec_e, yolo_centers_2d, K, weight=w_center)
-            rv = r_corner_residual(rvec_e, tvec_e, t1, t2, yolo_corners_2d, K, weight=w_corner)
-            re = r_edge_residual(rvec_e, tvec_e, t1, t2, hough_segs, hough_buckets, K, weight=w_edge)
-            rb = r_bbox_residual(rvec_e, tvec_e, t1, t2, cube_bbox, K, weight=w_bbox)
+            # cost 用硬对应重新计算，保证与 residual 一致
+            rc_arr = joint_residual_hard(
+                x, center_map, corner_map,
+                yolo_centers_2d, yolo_corners_2d, hough_segs, hough_buckets, K,
+                cube_bbox, w_center, w_corner, w_edge, w_bbox,
+            )
+            # 拆分各项 cost (按残差长度)
+            n_c = len(yolo_centers_2d) if yolo_centers_2d is not None else 0
+            n_v = len(yolo_corners_2d) if yolo_corners_2d is not None else 0
+            n_e = N_HOUGH_MAX * len(EDGE_SAMPLE_TS)
+            rc = rc_arr[0:2 * n_c]
+            rv = rc_arr[2 * n_c:2 * n_c + 2 * n_v]
+            re = rc_arr[2 * n_c + 2 * n_v:2 * n_c + 2 * n_v + n_e]
+            rb = rc_arr[2 * n_c + 2 * n_v + n_e:]
+            cost_c = 0.5 * float(np.sum(rc * rc))
+            cost_v = 0.5 * float(np.sum(rv * rv))
+            cost_e = 0.5 * float(np.sum(re * re))
+            cost_b = 0.5 * float(np.sum(rb * rb))
             cost_c = 0.5 * float(np.sum(rc * rc))
             cost_v = 0.5 * float(np.sum(rv * rv))
             cost_e = 0.5 * float(np.sum(re * re))

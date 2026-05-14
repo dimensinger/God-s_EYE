@@ -46,8 +46,8 @@ def extract_frames(video_path: Path, n_frames: int = 5):
     return frames
 
 
-def extract_hough(img_bgr, cube_mask, cube_bbox):
-    refined = refine_cube_mask(img_bgr, cube_mask, cube_bbox)
+def extract_hough(img_bgr, cube_mask, cube_bbox, corners_2d=None):
+    refined = refine_cube_mask(img_bgr, cube_mask, cube_bbox, corners_2d=corners_2d)
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
     masked_gray = np.where(refined > 0, gray, 0).astype(np.uint8)
     edges = cv2.Canny(masked_gray, CANNY_LOW, CANNY_HIGH)
@@ -70,7 +70,7 @@ def evaluate_focal(frames_data, focal_mm, sensor_h_mm=24.0):
     for fd in frames_data:
         H, W = fd['img'].shape[:2]
         K = camera_matrix(W, H, focal_mm=focal_mm, sensor_h_mm=sensor_h_mm)
-        segs, buckets = extract_hough(fd['img'], fd['cube_mask'], fd['bbox'])
+        segs, buckets = extract_hough(fd['img'], fd['cube_mask'], fd['bbox'], corners_2d=fd['corners'])
         sol = solve_pose_v1(
             fd['centers'], fd['corners'],
             segs.astype(np.float64) if len(segs) > 0 else None,
@@ -91,7 +91,7 @@ def visualize_best(frames_data, focal_mm, sensor_h_mm=24.0):
     for fd in frames_data:
         H, W = fd['img'].shape[:2]
         K = camera_matrix(W, H, focal_mm=focal_mm, sensor_h_mm=sensor_h_mm)
-        segs, buckets = extract_hough(fd['img'], fd['cube_mask'], fd['bbox'])
+        segs, buckets = extract_hough(fd['img'], fd['cube_mask'], fd['bbox'], corners_2d=fd['corners'])
         sol = solve_pose_v1(
             fd['centers'], fd['corners'],
             segs.astype(np.float64) if len(segs) > 0 else None,

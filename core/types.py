@@ -46,7 +46,13 @@ class FrameObservation:
     refined_corners: Optional[np.ndarray] = None           # 剔除遮挡并做亚像素吸附后的角点
     rvec: Optional[np.ndarray] = None                      # 旋转向量, shape (3, 1)
     tvec: Optional[np.ndarray] = None                      # 平移向量, shape (3, 1)
+    axis: Optional[str] = None                             # 旋转轴假设 'x'|'y'|'z'
+    theta1_deg: Optional[float] = None                     # 正方向面层旋转角 (度)
+    theta2_deg: Optional[float] = None                     # 反方向面层旋转角 (度)
 
     # --- Module D: 颜色提取与位板合成输出 ---
     colors_array: Optional[List[int]] = None               # length 54 的颜色ID数组 (7为UNKNOWN)
     cube_state: Optional[Dict] = None                      # 包含 state_1, state_2, state_3 与 thetas 的位板字典
+    facelet_sample_pixels: Optional[List[Optional[np.ndarray]]] = None
+    # ↑ length 54, 每个元素是 (n, 2) int32 数组 (row, col), 记录该 facelet
+    #   主色估计实际所用的像素位置, 供可视化调试用. None 表示未采样.

@@ -1,0 +1,637 @@
+"""Module D: 颜色提取与位板合成.
+
+两阶段自适应采色策略 (model→picture):
+    Stage 1  per-facelet 主色:
+        1. backface culling (~27/54)
+        2. 投影 facelet 四边形, 与 cube_mask 取交集, 内缩 1px 避网格线
+        3. 在交集像素内做 k-means k=2, 直接取面积最大的一簇 (无 palette 预过滤)
+        4. 主色 = 最大簇 Lab 中位数; 同时记录参与估计的像素索引 (供可视化)
+
+    Stage 2  跨 facelet 自适应聚类:
+        5. 对所有可见 facelet 主色做 k=6 聚类 (WCA 标准 Lab 作初始中心),
+           中位数更新 → 学到当前光照下的 6 个颜色中心
+        6. 6×6 Hungarian 把学到的中心一一映射到 WCA 颜色 ID
+        7. 用学到的中心做 6×9 Hungarian 给每 facelet 分配最终颜色
+           (每色固定 9 个槽位约束)
+        8. 合成 uint64 位板
+
+设计取舍:
+    Stage 1 不再对像素做 "距 WCA 标准色板 ≤ τ" 预过滤; 这一约束让阶段 1 在
+    色温偏移强的视频里反而把整个 facelet 都丢光. 改为先无约束地采集每 facelet
+    主色 (即使某些 facelet 主色离 WCA 标准色都很远, 比如夕阳下偏红的白色),
+    再让 Stage 2 通过聚类自适应当前帧的色温/曝光偏移. 这样:
+        - "实际白" 与 WCA 标准白偏离时, 聚类中心会跟过去, 仍能把它判为 W;
+        - 9 个一色的强约束仍由 6×9 Hungarian 保证.
+
+    Module D 不假设 face → 颜色 的固有映射. pose 给出的 face 标签 (U/R/F/D/
+    L/B) 仅是 model 坐标的 ±Z/±Y/±X 几何方向, 物理 identity (白色中心所在
+    面 = U …) 由调用方在拿到 colors 之后 post-hoc 推断.
+
+颜色 ID 约定 (与 CubeStateEngine 一致):
+    0=White 1=Yellow 2=Green 3=Blue 4=Red 5=Orange 7=UNKNOWN
+"""
+
+from __future__ import annotations
+
+from typing import Dict, List, Optional, Tuple
+
+import cv2
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+
+from core.interfaces import BaseBitboardSynthesizer
+from core.types import FrameObservation
+from core.utils import (
+    FACE_NORMALS,
+    FACELET_TO_FACE,
+    facelet_positions_with_morphology,
+    facelet_uv_axes_with_morphology,
+    project_facelet_polygon,
+)
+
+# ---------------------------------------------------------------------------
+# 颜色常量
+# ---------------------------------------------------------------------------
+W, Y, G, B, R, O = 0, 1, 2, 3, 4, 5
+UNKNOWN = 7
+
+COLOR_NAMES = {
+    W: 'White', Y: 'Yellow', G: 'Green',
+    B: 'Blue',  R: 'Red',   O: 'Orange',
+}
+
+# 6 面中心 facelet 索引 → 该面在 model 坐标下的颜色 ID. 本模块内部不使用,
+# 仅供调用方做 post-hoc face-identity 推断时参考.
+CENTER_IDX_TO_COLOR: Dict[int, int] = {
+    4:  W,   # +Z center
+    13: R,   # +Y center
+    22: G,   # +X center
+    31: Y,   # -Z center
+    40: O,   # -Y center
+    49: B,   # -X center
+}
+
+COLOR_TO_CENTER_IDX: Dict[int, int] = {
+    W: 4,  Y: 31, G: 22, B: 49, R: 13, O: 40,
+}
+
+# 聚类 / Hungarian 用的颜色顺序
+COLOR_ORDER = [W, Y, G, B, R, O]
+
+
+# ---------------------------------------------------------------------------
+# WCA 标准 Lab 调色板
+# ---------------------------------------------------------------------------
+
+def _build_std_lab_palette() -> Dict[int, np.ndarray]:
+    """从实测 BGR 生成 CIELAB 调色板.
+
+    实测 RGB (转 BGR):
+        白 223,223,232 -> 232,223,223
+        黄 233,227,9   -> 9,227,233
+        绿 72,165,27   -> 27,165,72
+        蓝 44,90,167   -> 167,90,44
+        红 207,45,42   -> 42,45,207
+        橙 255,84,33   -> 33,84,255
+    """
+    wca_bgr = {
+        W: np.array([232.0, 223.0, 223.0], dtype=np.float32),
+        Y: np.array([  9.0, 227.0, 233.0], dtype=np.float32),
+        G: np.array([ 27.0, 165.0,  72.0], dtype=np.float32),
+        B: np.array([167.0,  90.0,  44.0], dtype=np.float32),
+        R: np.array([ 42.0,  45.0, 207.0], dtype=np.float32),
+        O: np.array([ 33.0,  84.0, 255.0], dtype=np.float32),
+    }
+    palette: Dict[int, np.ndarray] = {}
+    for cid, bgr in wca_bgr.items():
+        img = bgr.reshape(1, 1, 3) / 255.0
+        lab = cv2.cvtColor(img, cv2.COLOR_BGR2Lab).reshape(3)
+        palette[cid] = lab
+    return palette
+
+
+STD_LAB_PALETTE = _build_std_lab_palette()
+
+# 加权 Lab 距离 — Step 1: L* 权重提升到 0.5 以增强红橙亮度区分
+LAB_WEIGHTS = np.array([0.5, 1.0, 1.0], dtype=np.float32)
+MIN_POLYGON_PIXELS = 5
+
+# Step 2: WCA 正则化强度 (0=纯 median, 1=纯 WCA 标准)
+WCA_REGULARIZATION = 0.75
+
+# Step 4: Face-specific 先验折扣 (同面 facelet 倾向中心颜色)
+FACE_BIAS = 0.85
+
+
+def get_lab_image(image_bgr: np.ndarray) -> np.ndarray:
+    """BGR uint8 → 标准 CIELAB float32 (L* 0-100, a*/b* -127~127)."""
+    img_float = image_bgr.astype(np.float32) / 255.0
+    return cv2.cvtColor(img_float, cv2.COLOR_BGR2Lab)
+
+
+# ---------------------------------------------------------------------------
+# K-means k=2 (单 facelet 内的二色分离)
+# ---------------------------------------------------------------------------
+
+def _kmeans2(data: np.ndarray, max_iter: int = 10) -> np.ndarray:
+    """对 (N, D) 数据做 k-means k=2, 返回 labels (0/1).
+
+    初始化: 均值 ± 0.5 标准差.
+    """
+    if len(data) < 2:
+        return np.zeros(len(data), dtype=int)
+    mean = np.mean(data, axis=0)
+    std = np.std(data, axis=0) + 1e-6
+    c1, c2 = mean - 0.5 * std, mean + 0.5 * std
+
+    for _ in range(max_iter):
+        d1 = np.linalg.norm(data - c1, axis=1)
+        d2 = np.linalg.norm(data - c2, axis=1)
+        labels = (d1 > d2).astype(int)
+        mask0 = labels == 0
+        mask1 = labels == 1
+        if mask0.sum() == 0 or mask1.sum() == 0:
+            break
+        c1 = np.mean(data[mask0], axis=0)
+        c2 = np.mean(data[mask1], axis=0)
+    return labels
+
+
+# ---------------------------------------------------------------------------
+# Stage 1: 单 facelet 主色采样
+# ---------------------------------------------------------------------------
+
+def sample_facelet_masked(
+    image_bgr: np.ndarray,
+    image_lab: np.ndarray,
+    poly_pts_2d: np.ndarray,
+    cube_mask: Optional[np.ndarray],
+) -> Tuple[np.ndarray, float, np.ndarray]:
+    """Stage 1: 在 polygon ∩ cube_mask 内 k-means k=2 取最大簇主色 (无 palette 预过滤).
+
+    Returns:
+        color_lab: (3,) float32 主色 Lab 中位数
+        confidence: float, 主色簇像素占内缩后总像素的比例 [0, 1]
+        sample_pixels: (n, 2) int32 (row, col) — 参与主色估计的像素位置
+                        (Stage 2 可视化用; 不影响后续聚类)
+    """
+    h, w = image_bgr.shape[:2]
+    empty_px = np.zeros((0, 2), dtype=np.int32)
+
+    # 1. polygon → 二值 mask
+    mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.fillPoly(mask, [np.int32(poly_pts_2d)], 255)
+
+    # 2. ∩ cube_mask (剔除手指/背景)
+    if cube_mask is not None:
+        mask = cv2.bitwise_and(mask, cube_mask)
+
+    # 3. 内缩 1px 避开贴片间的黑塑料网格线
+    kernel = np.ones((3, 3), np.uint8)
+    eroded = cv2.erode(mask, kernel, iterations=1)
+
+    rows, cols = np.where(eroded == 255)
+    n_total = len(rows)
+    if n_total < MIN_POLYGON_PIXELS:
+        return np.array([50.0, 0.0, 0.0], dtype=np.float32), 0.01, empty_px
+
+    pixels_lab = image_lab[rows, cols]  # (N, 3)
+
+    # 4. k-means k=2, 取面积最大簇 (无 palette 预过滤)
+    labels = _kmeans2(pixels_lab)
+    count0 = int((labels == 0).sum())
+    count1 = int((labels == 1).sum())
+    dom_label = 0 if count0 >= count1 else 1
+    dom_idx = np.where(labels == dom_label)[0]
+    dom_pixels = pixels_lab[dom_idx]
+
+    median_color = np.median(dom_pixels, axis=0).astype(np.float32)
+    confidence = float(len(dom_pixels)) / float(n_total)
+    sample_pixels = np.stack([rows[dom_idx], cols[dom_idx]], axis=1).astype(np.int32)
+    return median_color, confidence, sample_pixels
+
+
+# ---------------------------------------------------------------------------
+# Stage 2a: 跨 facelet 6-类自适应聚类 + WCA 标签化
+# ---------------------------------------------------------------------------
+
+def cluster_facelet_colors(
+    facelets_lab: np.ndarray,
+    vis_mask: np.ndarray,
+    max_iter: int = 30,
+    tol: float = 0.5,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """对所有可见 facelet 主色做 k=6 聚类 (WCA 初始中心) + 6×6 Hungarian 标签化.
+
+    迭代规则: 加权 Lab 最近邻分配 + 簇内中位数更新. 空簇保留 WCA 初始 Lab.
+
+    Returns:
+        learned_centers: (6, 3) float32 — 每个簇学到的 Lab 中心 (空簇 = WCA 初始)
+        cluster_to_color_id: (6,) int — 簇 idx → WCA 颜色 ID (W/Y/G/B/R/O)
+    """
+    palette_arr = np.array(
+        [STD_LAB_PALETTE[cid] for cid in COLOR_ORDER], dtype=np.float32
+    )
+    visible_indices = np.where(vis_mask)[0]
+
+    if len(visible_indices) == 0:
+        return palette_arr.copy(), np.array(COLOR_ORDER, dtype=int)
+
+    data = facelets_lab[visible_indices].astype(np.float32)  # (n_vis, 3)
+    centers = palette_arr.copy()
+
+    for _ in range(max_iter):
+        diffs = data[:, None, :] - centers[None, :, :]            # (n_vis, 6, 3)
+        dists_sq = np.sum((diffs * LAB_WEIGHTS) ** 2, axis=2)     # (n_vis, 6)
+        labels = np.argmin(dists_sq, axis=1)
+
+        new_centers = centers.copy()
+        for c in range(6):
+            sel = labels == c
+            if sel.sum() > 0:
+                median_color = np.median(data[sel], axis=0)
+                # Step 2: WCA 正则 — 中心向标准色板回归, 防小样本跑飞
+                new_centers[c] = (
+                    WCA_REGULARIZATION * median_color
+                    + (1.0 - WCA_REGULARIZATION) * palette_arr[c]
+                )
+
+        if np.max(np.abs(new_centers - centers)) < tol:
+            centers = new_centers
+            break
+        centers = new_centers
+
+    # 6×6 Hungarian: 学到的中心 → WCA 颜色 ID (加权 Lab 距离²)
+    diff = (centers[:, None, :] - palette_arr[None, :, :]) * LAB_WEIGHTS
+    cost_6x6 = np.sum(diff ** 2, axis=2)                          # (6, 6)
+    row_ind, col_ind = linear_sum_assignment(cost_6x6)
+    cluster_to_color_id = np.empty(6, dtype=int)
+    for r, c in zip(row_ind, col_ind):
+        cluster_to_color_id[r] = COLOR_ORDER[c]
+
+    return centers, cluster_to_color_id
+
+
+# ---------------------------------------------------------------------------
+# Step 3: 完整中心布局推断 (24 种标准旋转枚举)
+# ---------------------------------------------------------------------------
+
+# 中心 facelet 索引 → 几何面 ID (U=0, R=1, F=2, D=3, L=4, B=5)
+_CENTER_IDX_TO_FACE = {4: 0, 13: 1, 22: 2, 31: 3, 40: 4, 49: 5}
+
+
+def _generate_cube_rotations() -> List[Tuple[Dict[int, int], np.ndarray]]:
+    """生成正六面体 24 个旋转下的 face→color 映射 及对应的 3×3 旋转矩阵 σ.
+
+    标准布局: U=W, R=R, F=G, D=Y, L=O, B=B.
+    返回 List[(rotation_dict, sigma_matrix)], sigma 为 body-frame 内部旋转.
+    """
+    # face 法向量 (U/R/F/D/L/B)
+    fn = np.array([
+        [0, 0, 1], [0, 1, 0], [1, 0, 0],
+        [0, 0, -1], [0, -1, 0], [-1, 0, 0],
+    ], dtype=np.float32)
+    # 颜色法向量 (与标准布局一一对应 W/R/G/Y/O/B)
+    cn = np.array([
+        [0, 0, 1], [0, 1, 0], [1, 0, 0],
+        [0, 0, -1], [0, -1, 0], [-1, 0, 0],
+    ], dtype=np.float32)
+    colors = np.array([W, R, G, Y, O, B], dtype=int)
+
+    rotations: List[Tuple[Dict[int, int], np.ndarray]] = []
+    seen: set = set()
+    for p0 in range(3):
+        for p1 in range(3):
+            if p1 == p0:
+                continue
+            p2 = 3 - p0 - p1
+            for s0 in (-1, 1):
+                for s1 in (-1, 1):
+                    for s2 in (-1, 1):
+                        M = np.zeros((3, 3), dtype=np.float32)
+                        M[0, p0] = s0
+                        M[1, p1] = s1
+                        M[2, p2] = s2
+                        if not np.isclose(np.linalg.det(M), 1.0):
+                            continue
+                        valid = True
+                        for j in range(3):
+                            if not np.isclose(np.sum(np.abs(M[:, j])), 1.0):
+                                valid = False
+                                break
+                        if not valid:
+                            continue
+                        key = tuple(M.flatten().round().astype(int).tolist())
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        layout: Dict[int, int] = {}
+                        for fi in range(6):
+                            rv = M @ fn[fi]
+                            for ci in range(6):
+                                if np.allclose(rv, cn[ci]):
+                                    layout[fi] = int(colors[ci])
+                                    break
+                        rotations.append((layout, M.copy()))
+    return rotations
+
+
+ALL_ROTATIONS = _generate_cube_rotations()
+
+
+def infer_layout_from_centers(
+    facelets_lab: np.ndarray,
+    vis_mask: np.ndarray,
+    learned_centers: np.ndarray,
+    cluster_to_color_id: np.ndarray,
+) -> Tuple[Optional[Dict[int, int]], Optional[np.ndarray]]:
+    """基于可见中心 facelet 颜色枚举 24 种标准旋转, 返回最佳 face→color 映射及对应 σ 矩阵.
+
+    流程:
+        1. 用 learned_centers 最近邻 + cluster_to_color_id 得到每个可见中心的颜色
+        2. 对 24 种标准旋转, 计算 visible center 与旋转期望颜色的匹配 cost
+        3. 返回 cost 最低的 (rotation_dict, sigma_matrix); 若可见中心 <2 则返回 (None, None).
+    """
+    center_observed: Dict[int, int] = {}
+    for idx, face in _CENTER_IDX_TO_FACE.items():
+        if not vis_mask[idx]:
+            continue
+        diff = (facelets_lab[idx] - learned_centers) * LAB_WEIGHTS
+        cluster = int(np.argmin(np.sum(diff ** 2, axis=1)))
+        center_observed[face] = int(cluster_to_color_id[cluster])
+
+    if len(center_observed) < 2:
+        return None, None
+
+    best_rotation: Optional[Dict[int, int]] = None
+    best_sigma: Optional[np.ndarray] = None
+    best_score = float('inf')
+
+    for rotation, sigma in ALL_ROTATIONS:
+        score = 0.0
+        for face, observed_color in center_observed.items():
+            expected_color = rotation[face]
+            if observed_color != expected_color:
+                diff = (STD_LAB_PALETTE[observed_color] - STD_LAB_PALETTE[expected_color]) * LAB_WEIGHTS
+                score += float(np.sum(diff ** 2))
+        if score < best_score:
+            best_score = score
+            best_rotation = rotation
+            best_sigma = sigma
+
+    return best_rotation, best_sigma
+
+
+# ---------------------------------------------------------------------------
+# Stage 2b: 6×9 Hungarian 全局分配 (用学到的中心作 cost 基准)
+# ---------------------------------------------------------------------------
+
+def global_color_assignment(
+    facelets_lab: np.ndarray,
+    vis_mask: np.ndarray,
+    confidences: Optional[np.ndarray] = None,
+) -> Tuple[List[int], np.ndarray, np.ndarray, Optional[np.ndarray]]:
+    """Stage 2: 先聚类适应光照, 再中心块约束修正 + face-bias + 6×9 Hungarian.
+
+    Returns:
+        assigned: list[54] — UNKNOWN=7 表示该 facelet 不可见/未采样
+        learned_centers: (6, 3) — 学到的中心 (供可视化/调试)
+        cluster_to_color_id: (6,) — 簇 → WCA 颜色 ID (可能经中心约束修正)
+        sigma: (3,3) or None — 最佳对称旋转矩阵 (body-frame 校正)
+    """
+    n_per_color = 9
+    assigned = [UNKNOWN] * 54
+    learned_centers, cluster_to_color_id = cluster_facelet_colors(facelets_lab, vis_mask)
+
+    visible_indices = np.where(vis_mask)[0]
+    n_vis = len(visible_indices)
+    if n_vis == 0:
+        return assigned, learned_centers, cluster_to_color_id, None
+
+    # Step 3: 完整中心布局推断 — 枚举 24 种标准旋转, 匹配可见中心颜色
+    inferred_layout, sigma = infer_layout_from_centers(
+        facelets_lab, vis_mask, learned_centers, cluster_to_color_id
+    )
+
+    # Step 4: 构建 face-specific 先验
+    face_expected_color: Dict[int, int] = {}
+    if inferred_layout is not None:
+        face_expected_color = inferred_layout.copy()
+    else:
+        # 回退: 用 Hungarian 映射后的中心 facelet 颜色作为弱先验
+        for idx, face in _CENTER_IDX_TO_FACE.items():
+            if not vis_mask[idx]:
+                continue
+            diff = (facelets_lab[idx] - learned_centers) * LAB_WEIGHTS
+            cluster = int(np.argmin(np.sum(diff ** 2, axis=1)))
+            face_expected_color[face] = int(cluster_to_color_id[cluster])
+
+    cost_matrix = np.zeros((n_vis, 6), dtype=np.float64)
+    for i, fidx in enumerate(visible_indices):
+        conf = 1.0
+        if confidences is not None and len(confidences) > fidx:
+            conf = max(float(confidences[fidx]), 0.0)
+        penalty = 1.0 / (conf + 1e-5)
+        diff = (facelets_lab[fidx] - learned_centers) * LAB_WEIGHTS
+        costs = np.sum(diff ** 2, axis=1) * penalty
+
+        # Face bias: 同面 facelet 轻微倾向该面中心的颜色
+        face = FACELET_TO_FACE[fidx]
+        if face in face_expected_color:
+            expected_cid = face_expected_color[face]
+            for ci, cid in enumerate(cluster_to_color_id):
+                if cid == expected_cid:
+                    costs[ci] *= FACE_BIAS
+                    break
+
+        cost_matrix[i] = costs
+
+    expanded = np.repeat(cost_matrix, n_per_color, axis=1)
+    row_ind, col_ind = linear_sum_assignment(expanded)
+
+    for r, c in zip(row_ind, col_ind):
+        fidx = visible_indices[r]
+        cluster_id = c // n_per_color
+        assigned[fidx] = int(cluster_to_color_id[cluster_id])
+
+    return assigned, learned_centers, cluster_to_color_id, sigma
+
+
+# ---------------------------------------------------------------------------
+# 位板构建
+# ---------------------------------------------------------------------------
+
+def build_bitboard(colors: List[int], theta1_deg: float, theta2_deg: float) -> Dict:
+    """将 54 色数组编码为 3×uint64 位板 + thetas.
+
+    state_1: facelets 0-20  (63 bit = 21×3)
+    state_2: facelets 21-41 (63 bit)
+    state_3: facelets 42-53 (36 bit)
+    thetas:  [θ₁, θ₂, 0, 0, 0, 0] (度)
+    """
+    state_1 = state_2 = state_3 = 0
+
+    def _set(reg: int, index: int, color: int) -> int:
+        shift = index * 3
+        bits = (color & 0b111) << shift
+        mask = ~(0b111 << shift)
+        return (reg & mask) | bits
+
+    for i, c in enumerate(colors):
+        if i <= 20:
+            state_1 = _set(state_1, i, c)
+        elif i <= 41:
+            state_2 = _set(state_2, i - 21, c)
+        else:
+            state_3 = _set(state_3, i - 42, c)
+
+    thetas = [0.0] * 6
+    thetas[0] = float(theta1_deg)
+    thetas[1] = float(theta2_deg)
+    return {
+        'state_1': state_1, 'state_2': state_2, 'state_3': state_3,
+        'thetas': thetas,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Module D 实现
+# ---------------------------------------------------------------------------
+
+class BitboardSynthesizer(BaseBitboardSynthesizer):
+    """两阶段自适应采色 + 位板合成."""
+
+    def __init__(self, K: np.ndarray, axis: str = 'z') -> None:
+        self.K = K.astype(np.float64)
+        self.axis = axis
+
+    def process(self, obs: FrameObservation) -> None:
+        if obs.rvec is None or obs.tvec is None:
+            return
+        if obs.theta1_deg is None or obs.theta2_deg is None:
+            return
+
+        rvec, tvec = obs.rvec, obs.tvec
+        theta1, theta2 = obs.theta1_deg, obs.theta2_deg
+        image_bgr = obs.image_bgr
+        cube_mask = obs.cube_mask
+
+        # 1. 54 facelet 3D 位置与局部轴 (含 morphology)
+        positions = facelet_positions_with_morphology(self.axis, theta1, theta2)
+        uv_axes = facelet_uv_axes_with_morphology(self.axis, theta1, theta2)
+
+        def _run_sampling(rvec_in: np.ndarray, tvec_in: np.ndarray):
+            """返回 (colors, facelets_lab, final_vis_mask, confidences, facelet_sample_pixels,
+                       learned_centers, cluster_to_color_id, sigma)."""
+            R_in, _ = cv2.Rodrigues(rvec_in)
+            vis_mask = np.zeros(54, dtype=bool)
+            for i in range(54):
+                face = FACELET_TO_FACE[i]
+                n_cam = R_in @ FACE_NORMALS[face]
+                if n_cam[2] < 0:
+                    vis_mask[i] = True
+
+            polys: List[Optional[np.ndarray]] = [None] * 54
+            for i in range(54):
+                if not vis_mask[i]:
+                    continue
+                polys[i] = project_facelet_polygon(
+                    positions[i], uv_axes[i, 0], uv_axes[i, 1],
+                    rvec_in, tvec_in, self.K,
+                )
+
+            h, w = image_bgr.shape[:2]
+            img_lab = get_lab_image(image_bgr)
+            flab = np.zeros((54, 3), dtype=np.float32)
+            confs = np.zeros(54, dtype=np.float32)
+            vmask = np.zeros(54, dtype=bool)
+            sample_px: List[Optional[np.ndarray]] = [None] * 54
+
+            for i in range(54):
+                if not vis_mask[i] or polys[i] is None:
+                    continue
+                poly = polys[i]
+                if cube_mask is not None:
+                    poly_mask = np.zeros((h, w), dtype=np.uint8)
+                    cv2.fillPoly(poly_mask, [np.int32(poly)], 255)
+                    poly_area = cv2.countNonZero(poly_mask)
+                    if poly_area == 0:
+                        continue
+                    inter = cv2.bitwise_and(poly_mask, cube_mask)
+                    inter_area = cv2.countNonZero(inter)
+                    if inter_area < 0.15 * poly_area:
+                        continue
+                    cx = int(np.mean(poly[:, 0]))
+                    cy = int(np.mean(poly[:, 1]))
+                    if not (0 <= cx < w and 0 <= cy < h and cube_mask[cy, cx] > 0):
+                        continue
+
+                color, conf, spx = sample_facelet_masked(
+                    image_bgr, img_lab, poly, cube_mask,
+                )
+                flab[i] = color
+                confs[i] = conf
+                vmask[i] = True
+                sample_px[i] = spx
+
+            final_vis = vis_mask & vmask
+            colors_out, learned, c2id, sigma_out = global_color_assignment(
+                flab, final_vis, confs,
+            )
+            return colors_out, flab, final_vis, confs, sample_px, learned, c2id, sigma_out
+
+        # ---- 只做一次采样: 原始 rvec 投影到图像，采样颜色 ----
+        (colors, facelets_lab, final_vis_mask, confidences,
+         facelet_sample_pixels, learned_centers, cluster_to_color_id, sigma) = _run_sampling(
+            rvec, tvec
+        )
+
+        # ---- 根据 sigma 把 body-frame 颜色映射到 physical-face 顺序 ----
+        if sigma is not None:
+            print(f"  [Sigma] Using body-frame mapping sigma=\n{sigma.round(2)}")
+            fn = np.array([
+                [0, 0, 1], [0, 1, 0], [1, 0, 0],
+                [0, 0, -1], [0, -1, 0], [-1, 0, 0],
+            ], dtype=np.float32)
+            body_to_phys = {}
+            for phys_fi in range(6):
+                rv = sigma @ fn[phys_fi]
+                for body_fi in range(6):
+                    if np.allclose(rv, fn[body_fi]):
+                        body_to_phys[body_fi] = phys_fi
+                        break
+            colors_physical = [UNKNOWN] * 54
+            for body_fi in range(6):
+                phys_fi = body_to_phys.get(body_fi, body_fi)
+                for j in range(9):
+                    colors_physical[phys_fi * 9 + j] = colors[body_fi * 9 + j]
+        else:
+            colors_physical = colors.copy()
+
+        # ---- 调试输出 ----
+        print(f"  [Stage2] Learned centers (Lab):")
+        for ci in range(6):
+            cid = cluster_to_color_id[ci]
+            print(f"    Cluster {ci} -> {COLOR_NAMES[cid]}({cid}): "
+                  f"L={learned_centers[ci][0]:.1f} a={learned_centers[ci][1]:.1f} b={learned_centers[ci][2]:.1f}")
+        center_colors = {}
+        for idx, face in _CENTER_IDX_TO_FACE.items():
+            if not final_vis_mask[idx]:
+                continue
+            diff = (facelets_lab[idx] - learned_centers) * LAB_WEIGHTS
+            cluster = int(np.argmin(np.sum(diff ** 2, axis=1)))
+            center_colors[idx] = int(cluster_to_color_id[cluster])
+        print(f"  [Stage2] Visible center colors: {center_colors}")
+        color_counts = {cid: 0 for cid in COLOR_ORDER}
+        for c in colors:
+            if c in color_counts:
+                color_counts[c] += 1
+        print(f"  [Stage2] Color counts: {color_counts}")
+        print(f"  [Stage2] Cluster->Color: {cluster_to_color_id.tolist()}")
+
+        # 6. 输出
+        # colors_array 保持 body-frame 顺序 (供可视化投影使用),
+        # cube_state 使用映射后的 physical-face 顺序.
+        obs.colors_array = colors
+        obs.cube_state = build_bitboard(colors_physical, theta1, theta2)
+        obs.facelet_sample_pixels = facelet_sample_pixels
