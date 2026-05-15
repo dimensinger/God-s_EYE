@@ -14,6 +14,7 @@ from ..interfaces import BaseGeometrySolver
 from ..types import FrameObservation
 from ..utils import refine_cube_mask
 from .geometry_pnp import solve_pose_v1
+from .geometry_pnp_color import solve_pose_color_aware
 
 
 class PnPGeometrySolver(BaseGeometrySolver):
@@ -145,24 +146,26 @@ class PnPGeometrySolver(BaseGeometrySolver):
             corners_2d=obs.corners_2d,
         )
 
-        sol = solve_pose_v1(
-            obs.centers_2d,
-            obs.corners_2d,
-            hough_segs.astype(np.float64) if len(hough_segs) > 0 else None,
-            hough_buckets if len(hough_buckets) > 0 else None,
-            obs.cube_bbox,
-            self.K,
-            n_candidates=self.n_candidates,
-            top_k=self.top_k,
-            max_nfev=self.max_nfev,
-            w_center=self.w_center,
-            w_corner=self.w_corner,
-            w_bbox=self.w_bbox,
-        )
+        # 选择求解器: >=2 中心点 → 有色方案, 否则失败
+        if obs.centers_2d is not None and len(obs.centers_2d) >= 2:
+            sol = solve_pose_color_aware(
+                obs.centers_2d,
+                obs.corners_2d,
+                hough_segs.astype(np.float64) if len(hough_segs) > 0 else None,
+                hough_buckets if len(hough_buckets) > 0 else None,
+                obs.cube_bbox,
+                obs.image_bgr,
+                self.K,
+                w_center=self.w_center,
+                w_corner=self.w_corner,
+                w_bbox=self.w_bbox,
+            )
+        else:
+            sol = {"rvec": None, "tvec": None, "theta1_deg": None, "theta2_deg": None}
 
         if sol["rvec"] is not None:
             obs.rvec = sol["rvec"]
             obs.tvec = sol["tvec"]
-            obs.axis = "z"
+            obs.axis = sol.get("axis", "z")
             obs.theta1_deg = sol["theta1_deg"]
             obs.theta2_deg = sol["theta2_deg"]
