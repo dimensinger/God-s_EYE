@@ -86,7 +86,8 @@ class YOLODetector(BaseDetector):
         if cube_idx.size > 0:
             best = cube_idx[np.argmax(conf[cube_idx])]
             x1, y1, x2, y2 = xyxy[best]
-            obs.cube_bbox = (int(x1), int(y1), int(x2 - x1), int(y2 - y1))
+        else:
+            return
 
         # --- center 关键点: 取 bbox 中心 ---
         center_idx = np.where(cls == self.CLASS_CENTER)[0]
@@ -97,3 +98,20 @@ class YOLODetector(BaseDetector):
         vertex_idx = np.where(cls == self.CLASS_VERTEX)[0]
         if vertex_idx.size > 0:
             obs.corners_2d = xywh[vertex_idx, :2].astype(np.float32)
+
+        # --- 用关键点扩展 bbox (YOLO cube bbox 可能偏小, 关键点更可靠) ---
+        all_kps = []
+        if obs.centers_2d is not None:
+            all_kps.append(obs.centers_2d)
+        if obs.corners_2d is not None:
+            all_kps.append(obs.corners_2d)
+        if all_kps:
+            kps = np.vstack(all_kps)
+            margin = 20  # 关键点外围留白
+            x1_exp = max(0, min(x1, np.min(kps[:, 0]) - margin))
+            y1_exp = max(0, min(y1, np.min(kps[:, 1]) - margin))
+            x2_exp = min(obs.image_bgr.shape[1], max(x2, np.max(kps[:, 0]) + margin))
+            y2_exp = min(obs.image_bgr.shape[0], max(y2, np.max(kps[:, 1]) + margin))
+            x1, y1, x2, y2 = x1_exp, y1_exp, x2_exp, y2_exp
+
+        obs.cube_bbox = (int(x1), int(y1), int(x2 - x1), int(y2 - y1))
