@@ -26,6 +26,7 @@ import math
 from typing import Dict, List, Optional, Tuple
 
 import cv2
+import numba
 import numpy as np
 from scipy.optimize import least_squares, linear_sum_assignment
 
@@ -283,11 +284,12 @@ def r_corner_residual(
     return out
 
 
+@numba.jit(nopython=True, cache=True)
 def line_angle_bucket(seg_or_pts: np.ndarray, n_bins: int = N_DIR_BINS) -> int:
     """seg = (x1,y1,x2,y2) 或 ((x1,y1),(x2,y2)). 返回 [0, n_bins) 的方向桶."""
     arr = np.asarray(seg_or_pts).flatten()
-    dx = float(arr[2] - arr[0])
-    dy = float(arr[3] - arr[1])
+    dx = arr[2] - arr[0]
+    dy = arr[3] - arr[1]
     a = math.atan2(dy, dx)
     if a < 0:
         a += math.pi
@@ -297,15 +299,97 @@ def line_angle_bucket(seg_or_pts: np.ndarray, n_bins: int = N_DIR_BINS) -> int:
     return min(idx, n_bins - 1)
 
 
-def _point_to_segment_dist(P: np.ndarray, A: np.ndarray, B: np.ndarray) -> float:
-    AB = B - A
-    L2 = float(np.dot(AB, AB))
-    if L2 < 1e-9:
-        return float(np.linalg.norm(P - A))
-    s = float(np.dot(P - A, AB)) / L2
-    s = max(0.0, min(1.0, s))
-    closest = A + s * AB
-    return float(np.linalg.norm(P - closest))
+@numba.jit(nopython=True, cache=True)
+def _point_to_segment_dist(
+    px: float, py: float,
+    ax: float, ay: float,
+    bx: float, by: float,
+) -> float:
+    """Numba 加速: point (px,py) → segment A→B 的垂线距离 (标量参数)."""
+    abx = bx - ax
+    aby = by - ay
+    l2 = abx * abx + aby * aby
+    if l2 < 1e-9:
+        dx = px - ax
+        dy = py - ay
+        return math.sqrt(dx * dx + dy * dy)
+    t = ((px - ax) * abx + (py - ay) * aby) / l2
+    if t < 0.0:
+        t = 0.0
+    elif t > 1.0:
+        t = 1.0
+    cx = ax + t * abx
+    cy = ay + t * aby
+    dx = px - cx
+    dy = py - cy
+    return math.sqrt(dx * dx + dy * dy)
+
+
+@numba.jit(nopython=True, cache=True)
+def _batched_point_to_segment_dists(
+    hough_segs: np.ndarray,      # (n_hough, 4) [x1,y1,x2,y2]
+    hough_buckets: np.ndarray,   # (n_hough,) int32 方向桶
+    model_P1: np.ndarray,        # (M, 2) 每条 visible model edge 的 P1
+    model_P2: np.ndarray,        # (M, 2) 每条 visible model edge 的 P2
+    model_buckets: np.ndarray,   # (M,) int32 方向桶
+    sample_ts: np.ndarray,       # (n_samples,) 边上采样比例 [0.2, 0.5, 0.8]
+    unmatched_penalty: float,
+) -> np.ndarray:
+    """Numba 批量: 所有 hough seg → 同桶最近 model edge 的采样点到线段距离.
+
+    Returns: (n_hough * n_samples,) 展平的原始距离 (未乘 weight/eff_w).
+    """
+    n_hough = hough_segs.shape[0]
+    n_samples = sample_ts.shape[0]
+    n_edges = model_P1.shape[0]
+    out = np.empty(n_hough * n_samples, dtype=np.float64)
+    tmp_dists = np.empty(n_samples, dtype=np.float64)
+
+    for i in range(n_hough):
+        base = i * n_samples
+        ax = hough_segs[i, 0]
+        ay = hough_segs[i, 1]
+        bx = hough_segs[i, 2]
+        by = hough_segs[i, 3]
+        bucket = hough_buckets[i]
+
+        best_mean = unmatched_penalty
+        best_dists = np.empty(n_samples, dtype=np.float64)
+        found = False
+
+        for j in range(n_edges):
+            if model_buckets[j] != bucket:
+                continue
+
+            p1x = model_P1[j, 0]
+            p1y = model_P1[j, 1]
+            p2x = model_P2[j, 0]
+            p2y = model_P2[j, 1]
+
+            mean_d = 0.0
+            for k in range(n_samples):
+                t = sample_ts[k]
+                px = ax + t * (bx - ax)
+                py = ay + t * (by - ay)
+                d = _point_to_segment_dist(px, py, p1x, p1y, p2x, p2y)
+                tmp_dists[k] = d
+                mean_d += d
+            mean_d /= n_samples
+
+            if mean_d < best_mean:
+                best_mean = mean_d
+                for k in range(n_samples):
+                    best_dists[k] = tmp_dists[k]
+                found = True
+
+        if found and best_mean < unmatched_penalty:
+            for k in range(n_samples):
+                out[base + k] = best_dists[k]
+        else:
+            for k in range(n_samples):
+                out[base + k] = unmatched_penalty
+
+    return out
 
 
 def r_edge_residual(
@@ -376,34 +460,15 @@ def r_edge_residual(
         P1, P2 = pts_2d[j, 0], pts_2d[j, 1]
         model_buckets[j] = line_angle_bucket(np.array([P1[0], P1[1], P2[0], P2[1]]))
 
-    # 逐 hough seg 找同桶最近 visible model edge
-    for i in range(n_hough):
-        b = int(hough_buckets[i])
-        cand_mask = (model_buckets == b)
-        seg = hough_segs[i]
-        A = seg[0:2]
-        B = seg[2:4]
-        sample_pts = np.array([A + t * (B - A) for t in EDGE_SAMPLE_TS])  # (n_samples, 2)
-        base = i * n_samples
-
-        if not cand_mask.any():
-            out[base:base + n_samples] = unmatched_penalty * eff_w
-            continue
-
-        best_mean = float('inf')
-        best_per_sample = None
-        for j in np.where(cand_mask)[0]:
-            P1, P2 = pts_2d[j, 0], pts_2d[j, 1]
-            per = [_point_to_segment_dist(p, P1, P2) for p in sample_pts]
-            mean_d = float(np.mean(per))
-            if mean_d < best_mean:
-                best_mean = mean_d
-                best_per_sample = per
-        if best_per_sample is not None and best_mean < unmatched_penalty:
-            for k in range(n_samples):
-                out[base + k] = best_per_sample[k] * eff_w
-        else:
-            out[base:base + n_samples] = unmatched_penalty * eff_w
+    # Numba 批量: 所有 hough seg → 同桶最近 model edge 的距离
+    raw_dist = _batched_point_to_segment_dists(
+        hough_segs, hough_buckets,
+        pts_2d[:, 0, :], pts_2d[:, 1, :],
+        model_buckets,
+        EDGE_SAMPLE_TS,
+        unmatched_penalty,
+    )
+    out[:len(raw_dist)] = raw_dist * eff_w
     return out
 
 
