@@ -171,7 +171,14 @@ class StateSyncAgent:
         # Module B: Segmenter
         self.segmenter.process(obs)
         if obs.cube_mask is None:
-            return obs
+            if obs.cube_bbox is not None:
+                # Fallback: seg 模型未检测到魔方, 用 bbox 生成粗掩码
+                xb, yb, wb, hb = obs.cube_bbox
+                mask = np.zeros((H, W), dtype=np.uint8)
+                mask[yb:yb + hb, xb:xb + wb] = 255
+                obs.cube_mask = mask
+            else:
+                return obs
 
         # Refine mask
         obs.cube_mask = refine_cube_mask(
