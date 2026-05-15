@@ -33,6 +33,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import cv2
@@ -122,11 +124,62 @@ WCA_REGULARIZATION = 0.75
 # Step 4: Face-specific 先验折扣 (同面 facelet 倾向中心颜色)
 FACE_BIAS = 0.85
 
+# 面法线相机空间 Z 分量阈值: |n_cam_z| < 此值 → 视为掠射, 不采样
+AREA_FRAC_OF_BBOX = 0.01   # mask∩ > frac × bbox_area 才认为面元可见
+
 
 def get_lab_image(image_bgr: np.ndarray) -> np.ndarray:
     """BGR uint8 → 标准 CIELAB float32 (L* 0-100, a*/b* -127~127)."""
     img_float = image_bgr.astype(np.float32) / 255.0
     return cv2.cvtColor(img_float, cv2.COLOR_BGR2Lab)
+
+
+# ---------------------------------------------------------------------------
+# Mahalanobis 颜色置信度 (基于标注统计)
+# ---------------------------------------------------------------------------
+
+def _load_mahal_params(path: str) -> Optional[Dict[int, dict]]:
+    """加载标注生成的 Mahalanobis 参数, 转换到标准 CIELAB.
+
+    color_annotator.py 输出 OpenCV uint8 LAB (L∈[0,255], a/b∈[0,255] 偏移 128).
+    本模块使用标准 CIELAB (L∈[0,100], a/b∈[-128,127]).
+    转换: L' = L·100/255, a' = a-128, b' = b-128;
+    inv_cov' = D⁻¹ · inv_cov · D⁻¹, D = diag(100/255, 1, 1).
+    """
+    if not Path(path).exists():
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    stats: Dict[int, dict] = {}
+    scale = 255.0 / 100.0  # D⁻¹[0,0]
+    for cid_str, st in data.items():
+        cid = int(cid_str)
+        L, a, b = st["center_lab"]
+        center = np.array([L * 100.0 / 255.0, a - 128.0, b - 128.0], dtype=np.float32)
+        inv_cov = np.array(st["inv_cov"], dtype=np.float64)
+        inv_cov[0, :] *= scale
+        inv_cov[:, 0] *= scale
+        stats[cid] = {
+            "center": center,
+            "inv_cov": inv_cov.astype(np.float32),
+            "radius_90": float(st["radius_90"]),
+            "radius_95": float(st["radius_95"]),
+        }
+    return stats
+
+
+def _mahal_distance(x: np.ndarray, center: np.ndarray, inv_cov: np.ndarray) -> float:
+    diff = x.astype(np.float64) - center.astype(np.float64)
+    return float(np.sqrt(diff @ inv_cov @ diff))
+
+
+def _mahal_reliability(dist: float, r90: float, r95: float) -> float:
+    """Mahalanobis 距离 → [0,1] 可靠度."""
+    if dist <= r90:
+        return 1.0
+    if dist <= r95:
+        return 0.5
+    return 0.1
 
 
 # ---------------------------------------------------------------------------
@@ -166,14 +219,17 @@ def sample_facelet_masked(
     image_lab: np.ndarray,
     poly_pts_2d: np.ndarray,
     cube_mask: Optional[np.ndarray],
+    mahal_stats: Optional[Dict[int, dict]] = None,
 ) -> Tuple[np.ndarray, float, np.ndarray]:
-    """Stage 1: 在 polygon ∩ cube_mask 内 k-means k=2 取最大簇主色 (无 palette 预过滤).
+    """Stage 1: 在 polygon ∩ cube_mask 内 k-means k=2 取最大簇主色.
+
+    若提供 mahal_stats, 则对主色中位数计算 Mahalanobis 距离,
+    confidence = 几何占比 × Mahalanobis 可靠度.
 
     Returns:
         color_lab: (3,) float32 主色 Lab 中位数
-        confidence: float, 主色簇像素占内缩后总像素的比例 [0, 1]
+        confidence: float [0, 1], 综合几何占比与颜色可靠度
         sample_pixels: (n, 2) int32 (row, col) — 参与主色估计的像素位置
-                        (Stage 2 可视化用; 不影响后续聚类)
     """
     h, w = image_bgr.shape[:2]
     empty_px = np.zeros((0, 2), dtype=np.int32)
@@ -206,7 +262,23 @@ def sample_facelet_masked(
     dom_pixels = pixels_lab[dom_idx]
 
     median_color = np.median(dom_pixels, axis=0).astype(np.float32)
-    confidence = float(len(dom_pixels)) / float(n_total)
+    geom_conf = float(len(dom_pixels)) / float(n_total)
+
+    # 5. Mahalanobis 颜色可靠度
+    mahal_conf = 1.0
+    if mahal_stats is not None:
+        min_dist = float("inf")
+        best_r90 = best_r95 = None
+        for cid, st in mahal_stats.items():
+            dist = _mahal_distance(median_color, st["center"], st["inv_cov"])
+            if dist < min_dist:
+                min_dist = dist
+                best_r90 = st["radius_90"]
+                best_r95 = st["radius_95"]
+        if best_r90 is not None:
+            mahal_conf = _mahal_reliability(min_dist, best_r90, best_r95)
+
+    confidence = geom_conf * mahal_conf
     sample_pixels = np.stack([rows[dom_idx], cols[dom_idx]], axis=1).astype(np.int32)
     return median_color, confidence, sample_pixels
 
@@ -390,8 +462,12 @@ def global_color_assignment(
     facelets_lab: np.ndarray,
     vis_mask: np.ndarray,
     confidences: Optional[np.ndarray] = None,
+    mahal_stats: Optional[Dict[int, dict]] = None,
 ) -> Tuple[List[int], np.ndarray, np.ndarray, Optional[np.ndarray]]:
     """Stage 2: 先聚类适应光照, 再中心块约束修正 + face-bias + 6×9 Hungarian.
+
+    mahal_stats 非空时, 对 Mahalanobis 距离唯一落在某色 r90 内的 facelet
+    直接锁色, 不再参与 Hungarian 竞争. 锁色数超过 n_per_color 时保留距离最近的.
 
     Returns:
         assigned: list[54] — UNKNOWN=7 表示该 facelet 不可见/未采样
@@ -426,33 +502,93 @@ def global_color_assignment(
             cluster = int(np.argmin(np.sum(diff ** 2, axis=1)))
             face_expected_color[face] = int(cluster_to_color_id[cluster])
 
-    cost_matrix = np.zeros((n_vis, 6), dtype=np.float64)
-    for i, fidx in enumerate(visible_indices):
-        conf = 1.0
-        if confidences is not None and len(confidences) > fidx:
-            conf = max(float(confidences[fidx]), 0.0)
-        penalty = 1.0 / (conf + 1e-5)
-        diff = (facelets_lab[fidx] - learned_centers) * LAB_WEIGHTS
-        costs = np.sum(diff ** 2, axis=1) * penalty
+    # Step 4.5: Mahalanobis 硬约束 — 唯一命中 r90 的 facelet 直接锁色
+    locked: Dict[int, int] = {}  # facelet_idx → WCA color_id
+    lock_dists: Dict[int, float] = {}  # facelet_idx → 到锁色的 Mahal 距离 (溢出时排序用)
+    overflow_facelets: List[int] = []  # 被溢出挤出后直接标记 UNKNOWN
 
-        # Face bias: 同面 facelet 轻微倾向该面中心的颜色
-        face = FACELET_TO_FACE[fidx]
-        if face in face_expected_color:
-            expected_cid = face_expected_color[face]
-            for ci, cid in enumerate(cluster_to_color_id):
-                if cid == expected_cid:
-                    costs[ci] *= FACE_BIAS
-                    break
+    if mahal_stats is not None:
+        for fidx in visible_indices:
+            lab = facelets_lab[fidx]
+            in_r90: List[Tuple[int, float]] = []
+            for cid, st in mahal_stats.items():
+                d = _mahal_distance(lab, st["center"], st["inv_cov"])
+                if d <= st["radius_90"]:
+                    in_r90.append((cid, d))
+            if len(in_r90) == 1:
+                cid, dist = in_r90[0]
+                locked[fidx] = cid
+                lock_dists[fidx] = dist
 
-        cost_matrix[i] = costs
+        # 溢出处理: 同色被锁 facelet 超过 n_per_color 时, 保留距离最近的,
+        # 被挤出的直接标记为 UNKNOWN (不再送回 Hungarian 错分到其他色)
+        locked_by_color: Dict[int, List[Tuple[int, float]]] = {c: [] for c in range(6)}
+        for fidx, cid in locked.items():
+            locked_by_color[cid].append((fidx, lock_dists[fidx]))
+        for cid in range(6):
+            if len(locked_by_color[cid]) > n_per_color:
+                locked_by_color[cid].sort(key=lambda x: x[1])
+                for fidx, _ in locked_by_color[cid][n_per_color:]:
+                    del locked[fidx]
+                    del lock_dists[fidx]
+                    overflow_facelets.append(fidx)
 
-    expanded = np.repeat(cost_matrix, n_per_color, axis=1)
-    row_ind, col_ind = linear_sum_assignment(expanded)
+    # 分离锁定 / 未锁定 / 溢出 facelet
+    unlocked_indices = [int(i) for i in visible_indices
+                        if i not in locked and i not in overflow_facelets]
+    n_unlocked = len(unlocked_indices)
 
-    for r, c in zip(row_ind, col_ind):
-        fidx = visible_indices[r]
-        cluster_id = c // n_per_color
-        assigned[fidx] = int(cluster_to_color_id[cluster_id])
+    # 每色已被锁定的槽位数
+    locked_slot_count = np.zeros(6, dtype=int)
+    for cid in locked.values():
+        locked_slot_count[cid] += 1
+
+    # 对未锁定 facelet 构建匈牙利代价矩阵
+    if n_unlocked > 0:
+        cost_matrix = np.zeros((n_unlocked, 6), dtype=np.float64)
+        for i, fidx in enumerate(unlocked_indices):
+            conf = 1.0
+            if confidences is not None and len(confidences) > fidx:
+                conf = max(float(confidences[fidx]), 0.0)
+            penalty = 1.0 / (conf + 1e-5)
+            diff = (facelets_lab[fidx] - learned_centers) * LAB_WEIGHTS
+            costs = np.sum(diff ** 2, axis=1) * penalty
+
+            # Face bias: 同面 facelet 轻微倾向该面中心的颜色
+            face = FACELET_TO_FACE[fidx]
+            if face in face_expected_color:
+                expected_cid = face_expected_color[face]
+                for ci, cid in enumerate(cluster_to_color_id):
+                    if cid == expected_cid:
+                        costs[ci] *= FACE_BIAS
+                        break
+
+            cost_matrix[i] = costs
+
+        # 扩展: 每色剩余槽位 = n_per_color - locked_slot_count[cid]
+        col_segments = []
+        col_color_map: List[int] = []
+        for ci in range(6):
+            cid = int(cluster_to_color_id[ci])
+            remaining = int(n_per_color - locked_slot_count[cid])
+            if remaining > 0:
+                col_segments.append(np.tile(cost_matrix[:, ci:ci + 1], (1, remaining)))
+                col_color_map.extend([cid] * remaining)
+
+        if col_segments:
+            expanded = np.concatenate(col_segments, axis=1)
+            row_ind, col_ind = linear_sum_assignment(expanded)
+            for r, c in zip(row_ind, col_ind):
+                fidx = unlocked_indices[r]
+                assigned[fidx] = col_color_map[c]
+
+    # 锁定的 facelet 直接赋值
+    for fidx, cid in locked.items():
+        assigned[fidx] = cid
+
+    # 溢出 facelet → UNKNOWN
+    for fidx in overflow_facelets:
+        assigned[fidx] = UNKNOWN
 
     return assigned, learned_centers, cluster_to_color_id, sigma
 
@@ -501,9 +637,17 @@ def build_bitboard(colors: List[int], theta1_deg: float, theta2_deg: float) -> D
 class BitboardSynthesizer(BaseBitboardSynthesizer):
     """两阶段自适应采色 + 位板合成."""
 
-    def __init__(self, K: np.ndarray, axis: str = 'z') -> None:
+    def __init__(
+        self,
+        K: np.ndarray,
+        axis: str = 'z',
+        color_stats_path: Optional[str] = None,
+    ) -> None:
         self.K = K.astype(np.float64)
         self.axis = axis
+        self.mahal_stats = _load_mahal_params(color_stats_path) if color_stats_path else None
+        if self.mahal_stats is not None:
+            print(f"[BitboardSynthesizer] Loaded Mahalanobis stats for {len(self.mahal_stats)} colors.")
 
     def process(self, obs: FrameObservation) -> None:
         if obs.rvec is None or obs.tvec is None:
@@ -515,6 +659,7 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         theta1, theta2 = obs.theta1_deg, obs.theta2_deg
         image_bgr = obs.image_bgr
         cube_mask = obs.cube_mask
+        cube_bbox = obs.cube_bbox
 
         # 1. 54 facelet 3D 位置与局部轴 (含 morphology)
         positions = facelet_positions_with_morphology(self.axis, theta1, theta2)
@@ -524,11 +669,15 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             """返回 (colors, facelets_lab, final_vis_mask, confidences, facelet_sample_pixels,
                        learned_centers, cluster_to_color_id, sigma)."""
             R_in, _ = cv2.Rodrigues(rvec_in)
+            bbox_area = float(cube_bbox[2] * cube_bbox[3]) if cube_bbox is not None else 1.0
             vis_mask = np.zeros(54, dtype=bool)
             for i in range(54):
                 face = FACELET_TO_FACE[i]
                 n_cam = R_in @ FACE_NORMALS[face]
-                if n_cam[2] < 0:
+                p_cam = R_in @ positions[i] + tvec_in.reshape(3)
+                v_dir = -p_cam / np.linalg.norm(p_cam)
+                eff_nz = float(np.dot(n_cam, v_dir))
+                if eff_nz > 0:
                     vis_mask[i] = True
 
             polys: List[Optional[np.ndarray]] = [None] * 54
@@ -561,6 +710,8 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                     inter_area = cv2.countNonZero(inter)
                     if inter_area < 0.15 * poly_area:
                         continue
+                    if inter_area < AREA_FRAC_OF_BBOX * bbox_area:
+                        continue
                     cx = int(np.mean(poly[:, 0]))
                     cy = int(np.mean(poly[:, 1]))
                     if not (0 <= cx < w and 0 <= cy < h and cube_mask[cy, cx] > 0):
@@ -568,6 +719,7 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
 
                 color, conf, spx = sample_facelet_masked(
                     image_bgr, img_lab, poly, cube_mask,
+                    mahal_stats=self.mahal_stats,
                 )
                 flab[i] = color
                 confs[i] = conf
@@ -576,7 +728,7 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
 
             final_vis = vis_mask & vmask
             colors_out, learned, c2id, sigma_out = global_color_assignment(
-                flab, final_vis, confs,
+                flab, final_vis, confs, mahal_stats=self.mahal_stats,
             )
             return colors_out, flab, final_vis, confs, sample_px, learned, c2id, sigma_out
 
@@ -585,6 +737,31 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
          facelet_sample_pixels, learned_centers, cluster_to_color_id, sigma) = _run_sampling(
             rvec, tvec
         )
+
+        # ---- 计算每面元可靠性指标 ----
+        facelet_mahal_dist = np.full(54, np.inf, dtype=np.float32)
+        facelet_locked = np.zeros(54, dtype=bool)
+        facelet_r90_mask = np.zeros(54, dtype=np.uint8)  # bitmask: bit cid = 落在颜色cid的r90内
+
+        if self.mahal_stats is not None:
+            for i in range(54):
+                cid = colors[i]
+                if cid == UNKNOWN or not final_vis_mask[i]:
+                    continue
+                lab = facelets_lab[i]
+                # 到分配颜色的马氏距离
+                st = self.mahal_stats.get(cid)
+                if st is not None:
+                    d = float(np.sqrt(max(0, (lab - st["center"]).T @ st["inv_cov"] @ (lab - st["center"]))))
+                    facelet_mahal_dist[i] = d
+                # r90 位图 + 锁定判定
+                hits = 0
+                for c, s in self.mahal_stats.items():
+                    dd = float(np.sqrt(max(0, (lab - s["center"]).T @ s["inv_cov"] @ (lab - s["center"]))))
+                    if dd <= s["radius_90"]:
+                        hits += 1
+                        facelet_r90_mask[i] |= (1 << c)
+                facelet_locked[i] = (hits == 1 and facelet_mahal_dist[i] < np.inf)
 
         # ---- 根据 sigma 把 body-frame 颜色映射到 physical-face 顺序 ----
         if sigma is not None:
@@ -635,3 +812,9 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         obs.colors_array = colors
         obs.cube_state = build_bitboard(colors_physical, theta1, theta2)
         obs.facelet_sample_pixels = facelet_sample_pixels
+        obs.facelet_lab = facelets_lab
+        obs.facelet_confidences = confidences
+        obs.facelet_vis_mask = final_vis_mask
+        obs.facelet_mahal_dist = facelet_mahal_dist
+        obs.facelet_locked = facelet_locked
+        obs.facelet_r90_mask = facelet_r90_mask

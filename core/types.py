@@ -56,3 +56,9 @@ class FrameObservation:
     facelet_sample_pixels: Optional[List[Optional[np.ndarray]]] = None
     # ↑ length 54, 每个元素是 (n, 2) int32 数组 (row, col), 记录该 facelet
     #   主色估计实际所用的像素位置, 供可视化调试用. None 表示未采样.
+    facelet_lab: Optional[np.ndarray] = None       # shape (54, 3), per-facelet Lab 值 (Stage1 输出)
+    facelet_confidences: Optional[np.ndarray] = None  # shape (54,), per-facelet 置信度
+    facelet_vis_mask: Optional[np.ndarray] = None  # shape (54,), bool, 最终参与 Stage2 的可见面元
+    facelet_mahal_dist: Optional[np.ndarray] = None  # shape (54,), 到分配颜色的马氏距离, inf=UNKNOWN
+    facelet_locked: Optional[np.ndarray] = None    # shape (54,), bool, 是否被 Mahalanobis r90 锁定
+    facelet_r90_mask: Optional[np.ndarray] = None  # shape (54,), uint8 bitmask, bit cid=落在颜色cid的r90内

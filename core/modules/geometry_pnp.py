@@ -738,19 +738,42 @@ def coarse_search(
     scores = np.full(n_candidates, np.inf, dtype=np.float64)
     tvec_refined: List[np.ndarray] = [tvec0.copy() for _ in range(n_candidates)]
 
-    for i, rvec0 in enumerate(candidates):
-        if refine_tvec:
-            tv = refine_tvec_for_rvec(rvec0, tvec0, yolo_centers_2d, yolo_corners_2d, K)
-        else:
+    if refine_tvec:
+        # Stage 1: 快速预筛 — 所有候选只用 tvec0 (不 refine), 快速评分
+        fast_scores = np.full(n_candidates, np.inf, dtype=np.float64)
+        for i, rvec0 in enumerate(candidates):
             tv = tvec0
-        tvec_refined[i] = tv
-        # 跳过相机后方的姿态
-        if tv[2, 0] <= 0.5:
-            continue
-        rc = r_center_residual(rvec0, tv, yolo_centers_2d, K, weight=w_center)
-        rv = r_corner_residual(rvec0, tv, 0.0, 0.0, yolo_corners_2d, K, weight=w_corner)
-        pen = _visible_count_mismatch_penalty(rvec0, yolo_centers_2d, yolo_corners_2d)
-        scores[i] = 0.5 * float(np.sum(rc * rc) + np.sum(rv * rv)) + pen
+            if tv[2, 0] <= 0.5:
+                continue
+            rc = r_center_residual(rvec0, tv, yolo_centers_2d, K, weight=w_center)
+            rv = r_corner_residual(rvec0, tv, 0.0, 0.0, yolo_corners_2d, K, weight=w_corner)
+            pen = _visible_count_mismatch_penalty(rvec0, yolo_centers_2d, yolo_corners_2d)
+            fast_scores[i] = 0.5 * float(np.sum(rc * rc) + np.sum(rv * rv)) + pen
+
+        # Stage 2: 仅对 top (top_k * 3) 候选做 tvec refinement + 精确评分
+        n_refine = min(max(top_k * 3, 1), n_candidates)
+        refine_idx = np.argsort(fast_scores)[:n_refine]
+        for idx in refine_idx:
+            rvec0 = candidates[idx]
+            tv = refine_tvec_for_rvec(rvec0, tvec0, yolo_centers_2d, yolo_corners_2d, K, n_iter=1)
+            tvec_refined[idx] = tv
+            if tv[2, 0] <= 0.5:
+                continue
+            rc = r_center_residual(rvec0, tv, yolo_centers_2d, K, weight=w_center)
+            rv = r_corner_residual(rvec0, tv, 0.0, 0.0, yolo_corners_2d, K, weight=w_corner)
+            pen = _visible_count_mismatch_penalty(rvec0, yolo_centers_2d, yolo_corners_2d)
+            scores[idx] = 0.5 * float(np.sum(rc * rc) + np.sum(rv * rv)) + pen
+    else:
+        # 单阶段: 全部用 tvec0, 不做 refine
+        for i, rvec0 in enumerate(candidates):
+            tv = tvec0
+            tvec_refined[i] = tv
+            if tv[2, 0] <= 0.5:
+                continue
+            rc = r_center_residual(rvec0, tv, yolo_centers_2d, K, weight=w_center)
+            rv = r_corner_residual(rvec0, tv, 0.0, 0.0, yolo_corners_2d, K, weight=w_corner)
+            pen = _visible_count_mismatch_penalty(rvec0, yolo_centers_2d, yolo_corners_2d)
+            scores[i] = 0.5 * float(np.sum(rc * rc) + np.sum(rv * rv)) + pen
 
     top_k_idx = np.argsort(scores)[:top_k]
     return {

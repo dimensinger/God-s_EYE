@@ -143,7 +143,11 @@ def draw_mask_overlay(img, cube_mask):
 def run_pipeline():
     detector = YOLODetector(str(KP_MODEL), conf_threshold=0.25, device="mps")
     segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.25, device="mps")
-    synthesizer = BitboardSynthesizer(K, axis='z')
+    COLOR_STATS = Path(__file__).resolve().parents[1] / "color_analysis/mahal_params.json"
+    synthesizer = BitboardSynthesizer(
+        K, axis='z',
+        color_stats_path=str(COLOR_STATS) if COLOR_STATS.exists() else None,
+    )
 
     VIDEO = Path(__file__).parent / "IMG_1085.MOV"
     frames = extract_frames(VIDEO, n_frames=3)

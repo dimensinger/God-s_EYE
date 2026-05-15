@@ -88,6 +88,13 @@ def draw_facelet_colors(img, rvec, tvec, theta1_deg, theta2_deg, colors, K,
             vis[rows[valid], cols[valid]] = bgr
         cv2.circle(vis, (cx, cy), 10, bgr, -1)
         cv2.circle(vis, (cx, cy), 12, (0, 0, 0), 2)
+        # facelet ID 标注
+        label = str(i)
+        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.4, 1)
+        cv2.putText(vis, label, (cx - tw // 2, cy - 14), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.4, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(vis, label, (cx - tw // 2, cy - 14), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.4, (255, 255, 255), 1, cv2.LINE_AA)
     return vis
 
 
@@ -203,7 +210,11 @@ def main():
         w_corner=1.0,
         w_bbox=0.5,
     )
-    synthesizer = BitboardSynthesizer(K, axis="z")
+    COLOR_STATS = PROJECT_ROOT / "test/color_analysis/mahal_params.json"
+    synthesizer = BitboardSynthesizer(
+        K, axis="z",
+        color_stats_path=str(COLOR_STATS) if COLOR_STATS.exists() else None,
+    )
 
     pipeline = PerceptionPipeline(
         detector=detector,
