@@ -45,8 +45,6 @@ class YOLOCubeSegmenter(BaseHandSegmenter):
         """
         self.model_path = model_path
         self.conf_threshold = conf_threshold
-        self.imgsz = imgsz
-        self.device = device
         self._model = YOLO(model_path)
 
     def process(self, obs: FrameObservation) -> None:
@@ -58,11 +56,9 @@ class YOLOCubeSegmenter(BaseHandSegmenter):
         Returns:
             None: 通过副作用写入 obs.cube_mask。多实例时取置信度最高者。
         """
-        result = self._model.predict(
+        result = self._model(
             obs.image_bgr,
             conf=self.conf_threshold,
-            imgsz=self.imgsz,
-            device=self.device,
             verbose=False,
         )[0]
 
