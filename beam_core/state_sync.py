@@ -202,7 +202,7 @@ class StateSyncAgent:
             hsegs.astype(np.float64) if len(hsegs) > 0 else None,
             hbuck if len(hbuck) > 0 else None,
             obs.cube_bbox, self.K,
-            n_candidates=200, top_k=12, max_nfev=100,
+            n_candidates=80, top_k=8, max_nfev=40,
             w_center=0.5, w_corner=1.0, w_bbox=0.5,
         )
         if sol['rvec'] is None:

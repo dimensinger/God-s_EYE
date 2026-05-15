@@ -96,7 +96,7 @@ sol = solve_pose_v1(
     hsegs.astype(np.float64) if len(hsegs) > 0 else None,
     hbuck if len(hbuck) > 0 else None,
     obs.cube_bbox, K,
-    n_candidates=200, top_k=12, max_nfev=100,
+    n_candidates=80, top_k=8, max_nfev=40,
     w_center=0.5, w_corner=1.0, w_bbox=0.5,
 )
 t_C = time.perf_counter() - tc
@@ -139,5 +139,5 @@ print(f"{'='*50}")
 print(f"总耗时:                 {(t_load + t_sample_total + t_compare)*1000:.0f} ms  ({t_load + t_sample_total + t_compare:.1f}s)")
 print(f"")
 print(f"C 模块细分:")
-print(f"  n_candidates=200, top_k=12, max_nfev=100")
-print(f"  -> {t_C*1000:.0f} ms, 即每个候选 ~{t_C*1000/200:.1f} ms (含 coarse scoring + LM)")
+print(f"  n_candidates=80, top_k=8, max_nfev=40")
+print(f"  -> {t_C*1000:.0f} ms, 即每个候选 ~{t_C*1000/80:.1f} ms (含 coarse scoring + LM)")
