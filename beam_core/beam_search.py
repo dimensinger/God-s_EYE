@@ -212,6 +212,11 @@ def score_state(logical_state: CubeStateEngine,
     # Kabsch 对齐: body-frame (PnP几何系) → WCA 标准布局
     aligned_obs = align_observed_to_standard(observed_colors)
 
+    # D face convention fix: 3D model (BASE_POSITIONS) has row0=B-adjacent,
+    # engine/move_tables has row0=F-adjacent. Swap rows 0↔2 for D face.
+    aligned_obs = list(aligned_obs)
+    aligned_obs[27:30], aligned_obs[33:36] = aligned_obs[33:36], aligned_obs[27:30]
+
     # 比较所有 54 个面元 (aligned_obs 中不可见的面元已标记为 UNKNOWN)
     matches = 0
     total_vis = 0

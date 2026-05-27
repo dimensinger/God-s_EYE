@@ -156,7 +156,9 @@ def main():
 
     # 4d. 如果观测成功, 单独保存观测展开图 (使用感知颜色)
     if result.observed_colors and any(c != 7 for c in result.observed_colors):
-        obs_net = draw_unfolded_net(result.observed_colors,
+        obs_colors = list(result.observed_colors)
+        obs_colors[27:30], obs_colors[33:36] = obs_colors[33:36], obs_colors[27:30]
+        obs_net = draw_unfolded_net(obs_colors,
                                     title="Observed State (Perception)")
         save_img(obs_net, "04_observed_net.jpg")
 

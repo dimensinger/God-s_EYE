@@ -206,6 +206,9 @@ def draw_panel_unfolded(obs):
     """面板3: 观测颜色展开图 (WCA 标准布局: 中心颜色定面)."""
     colors = obs.colors_array if obs.colors_array is not None else [7] * 54
     colors = align_observed_to_standard(colors)
+    # D face convention fix: 3D model row0=B-adjacent, engine row0=F-adjacent
+    colors = list(colors)
+    colors[27:30], colors[33:36] = colors[33:36], colors[27:30]
     title = f"Observed Colors (frame {obs.frame_id})"
     return draw_unfolded_net(colors, title=title)
 

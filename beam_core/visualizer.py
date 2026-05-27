@@ -53,7 +53,8 @@ def _draw_face(img, colors, face_name, top_left_x, top_left_y):
 
     frange = FACE_RANGES[FACE_NAMES.index(face_name)]
     for local_i, global_i in enumerate(frange):
-        r, c = local_i // 3, local_i % 3
+        r0, c = local_i // 3, local_i % 3
+        r = r0
         x = top_left_x + c * CELL
         y = top_left_y + LABEL_H + r * CELL
         color_id = colors[global_i]
@@ -202,6 +203,10 @@ def draw_comparison_grid(result, K) -> np.ndarray:
 
     # 用对齐后的观测来画展开图和高亮差异
     display_obs = aligned_obs if aligned_obs is not None else observed_colors
+    # D face convention fix: 3D model row0=B-adjacent, engine row0=F-adjacent
+    if display_obs:
+        display_obs = list(display_obs)
+        display_obs[27:30], display_obs[33:36] = display_obs[33:36], display_obs[27:30]
 
     # 差异高亮: 对齐后 virtual vs aligned_obs
     diff_indices = []
