@@ -19,8 +19,8 @@ from typing import List, Optional, Tuple
 import cv2
 import numpy as np
 
-# 感知管线路径 (rubiks-cube-perception 是独立的兄弟项目)
-_PERCEPTION_ROOT = Path(__file__).resolve().parents[2] / "rubiks-cube-perception"
+# 感知管线路径 (Vedio_beam_search 嵌入在 rubiks-cube-perception 仓库下)
+_PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PERCEPTION_ROOT))
 
 from engine.cube_state import CubeStateEngine
