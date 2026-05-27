@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import cv2
 import numpy as np
 
-_PERCEPTION_ROOT = Path(__file__).resolve().parents[2] / "rubiks-cube-perception"
+_PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PERCEPTION_ROOT))
 
 from engine.cube_state import CubeStateEngine
@@ -140,7 +140,7 @@ def align_observed_to_standard(observed_colors: List[int]) -> List[int]:
 
     标准布局: U(白)上, L(橙)/F(绿)/R(红)/B(蓝)中行, D(黄)下.
     """
-    _PERCEPTION_ROOT = Path(__file__).resolve().parents[2] / "rubiks-cube-perception"
+    _PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(_PERCEPTION_ROOT))
     from core.utils.cube_model import BASE_POSITIONS, FACE_NORMALS
 

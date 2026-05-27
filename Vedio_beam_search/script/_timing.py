@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PERCEPTION_ROOT = Path(__file__).resolve().parents[2] / "rubiks-cube-perception"
+PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PERCEPTION_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT))
 

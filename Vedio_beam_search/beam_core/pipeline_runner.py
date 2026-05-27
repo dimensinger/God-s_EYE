@@ -9,7 +9,7 @@ from typing import Dict, List, Optional
 import cv2
 import numpy as np
 
-_PERCEPTION_ROOT = Path(__file__).resolve().parents[2] / "rubiks-cube-perception"
+_PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_PERCEPTION_ROOT))
 
 from core.types import FrameObservation
