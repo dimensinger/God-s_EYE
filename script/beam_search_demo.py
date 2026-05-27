@@ -48,7 +48,7 @@ from core.utils import camera_matrix
 SCRAMBLE = "L D L' D' L' F L2 D' L' D' L D L' F'"
 VIDEO_PATH = str(PROJECT_ROOT / "Vedio_visualization" / "IMG_1106.MOV")
 FRAME_INTERVAL = 3
-MAX_SAMPLED_FRAMES = 22   # 约 1.1 秒 (60fps / 3 * 22 ≈ 66 raw frames)
+MAX_SAMPLED_FRAMES = 200   # 覆盖全部 332 帧 (332/3 ≈ 111)
 
 KP_MODEL = PERCEPTION_ROOT / "models" / "keypoint_detection" / "keydetection.pt"
 SEG_MODEL = PERCEPTION_ROOT / "models" / "segmentation" / "seg_best.pt"
@@ -82,7 +82,7 @@ def main():
     detector = YOLODetector(str(KP_MODEL), conf_threshold=0.25, device="mps")
     segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.1, device="mps")
     synthesizer = BitboardSynthesizer(
-        K=K, axis='z',
+        K=K,
         color_stats_path=str(COLOR_STATS) if COLOR_STATS.exists() else None,
     )
     print("  模型加载完成")
@@ -91,7 +91,8 @@ def main():
     # 2. 初始状态校验
     # ----------------------------------------------------------------
     print("\n[2] 初始状态校验...")
-    agent = StateSyncAgent(detector, segmenter, synthesizer, K)
+    agent = StateSyncAgent(detector, segmenter, synthesizer, K,
+                           mahal_params_path=str(COLOR_STATS))
     result = agent.verify(SCRAMBLE, VIDEO_PATH)
 
     if result.cube_engine is None:
@@ -111,7 +112,8 @@ def main():
     # 3. 采样视频帧
     # ----------------------------------------------------------------
     print(f"\n[3] 采样视频帧 (间隔={FRAME_INTERVAL}, 最多 {MAX_SAMPLED_FRAMES} 帧)...")
-    runner = PipelineRunner(detector, segmenter, synthesizer, K)
+    runner = PipelineRunner(detector, segmenter, synthesizer, K,
+                            mahal_params_path=str(COLOR_STATS))
     observations = runner.process_frames_at_interval(
         VIDEO_PATH,
         frame_interval=FRAME_INTERVAL,

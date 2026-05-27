@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import cv2
 import numpy as np
@@ -14,7 +14,8 @@ sys.path.insert(0, str(_PERCEPTION_ROOT))
 
 from core.types import FrameObservation
 from core.utils import refine_cube_mask
-from core.modules.geometry_pnp import solve_pose_v1, line_angle_bucket
+from core.modules.geometry_pnp import line_angle_bucket
+from core.modules.geometry_pnp_color import solve_pose_color_aware
 
 
 class PipelineRunner:
@@ -23,11 +24,15 @@ class PipelineRunner:
     复用与 StateSyncAgent 相同的 detector / segmenter / synthesizer 实例.
     """
 
-    def __init__(self, detector, segmenter, synthesizer, K: np.ndarray):
+    def __init__(self, detector, segmenter, synthesizer, K: np.ndarray,
+                 mahal_params_path: str = ""):
         self.detector = detector
         self.segmenter = segmenter
         self.synthesizer = synthesizer
         self.K = K
+        self.mahal_params_path = mahal_params_path
+        self._prev_rvec: Optional[np.ndarray] = None
+        self._prev_tvec: Optional[np.ndarray] = None
 
     def process_frames_at_interval(self, video_path: str,
                                    frame_interval: int = 3,
@@ -48,6 +53,9 @@ class PipelineRunner:
         if not cap.isOpened():
             cap.release()
             return []
+
+        self._prev_rvec = None
+        self._prev_tvec = None
 
         observations: List[FrameObservation] = []
         raw_frame_id = 0
@@ -126,23 +134,31 @@ class PipelineRunner:
             hbuck = np.array([line_angle_bucket(s.astype(np.float64)) for s in hsegs],
                              dtype=np.int32)
 
-        # Module C: Pose
-        sol = solve_pose_v1(
+        # Module C: Pose (颜色感知 + 帧间位姿传递)
+        sol = solve_pose_color_aware(
             obs.centers_2d, obs.corners_2d,
             hsegs.astype(np.float64) if len(hsegs) > 0 else None,
             hbuck if len(hbuck) > 0 else None,
-            obs.cube_bbox, self.K,
-            n_candidates=80, top_k=8, max_nfev=40,
-            w_center=0.5, w_corner=1.0, w_bbox=0.5,
+            obs.cube_bbox,
+            obs.image_bgr, self.K,
+            mahal_params_path=self.mahal_params_path,
+            max_nfev=80,
+            rvec0=self._prev_rvec,
+            tvec0=self._prev_tvec,
         )
         if sol['rvec'] is None:
+            self._prev_rvec = None
+            self._prev_tvec = None
             return None
 
         obs.rvec = sol['rvec']
         obs.tvec = sol['tvec']
-        obs.axis = 'z'
+        obs.axis = sol.get('axis', 'z')
         obs.theta1_deg = sol['theta1_deg']
         obs.theta2_deg = sol['theta2_deg']
+
+        self._prev_rvec = sol['rvec'].copy()
+        self._prev_tvec = sol['tvec'].copy()
 
         # Module D: Color extraction
         self.synthesizer.process(obs)

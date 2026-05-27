@@ -27,7 +27,8 @@ from engine.cube_state import CubeStateEngine
 from core.types import FrameObservation
 from core.modules.bitboard_synthesizer import COLOR_NAMES, UNKNOWN
 from core.utils import refine_cube_mask
-from core.modules.geometry_pnp import solve_pose_v1, line_angle_bucket
+from core.modules.geometry_pnp import line_angle_bucket
+from core.modules.geometry_pnp_color import solve_pose_color_aware
 from core.utils.cube_model import BASE_POSITIONS, FACE_NORMALS
 
 # ---------------------------------------------------------------------------
@@ -123,11 +124,12 @@ class StateSyncAgent:
         4. 若匹配率 > 95% 则通过, 否则生成 Diff_Report
     """
 
-    def __init__(self, detector, segmenter, synthesizer, K):
+    def __init__(self, detector, segmenter, synthesizer, K, mahal_params_path: str = ""):
         self.detector = detector
         self.segmenter = segmenter
         self.synthesizer = synthesizer
         self.K = K
+        self.mahal_params_path = mahal_params_path
 
     # ------------------------------------------------------------------
     # Step 1: Virtual scramble
@@ -203,21 +205,22 @@ class StateSyncAgent:
             hbuck = np.array([line_angle_bucket(s.astype(np.float64)) for s in hsegs],
                              dtype=np.int32)
 
-        # Module C: Pose
-        sol = solve_pose_v1(
+        # Module C: Pose (颜色感知 solver)
+        sol = solve_pose_color_aware(
             obs.centers_2d, obs.corners_2d,
             hsegs.astype(np.float64) if len(hsegs) > 0 else None,
             hbuck if len(hbuck) > 0 else None,
-            obs.cube_bbox, self.K,
-            n_candidates=80, top_k=8, max_nfev=40,
-            w_center=0.5, w_corner=1.0, w_bbox=0.5,
+            obs.cube_bbox,
+            obs.image_bgr, self.K,
+            mahal_params_path=self.mahal_params_path,
+            max_nfev=80,
         )
         if sol['rvec'] is None:
             return obs
 
         obs.rvec = sol['rvec']
         obs.tvec = sol['tvec']
-        obs.axis = 'z'
+        obs.axis = sol.get('axis', 'z')
         obs.theta1_deg = sol['theta1_deg']
         obs.theta2_deg = sol['theta2_deg']
 

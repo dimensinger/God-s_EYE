@@ -43,14 +43,15 @@ from core.utils.cube_model import (
 from core.modules.detector_yolo import YOLODetector
 from core.modules.segmenter_hand import YOLOCubeSegmenter
 from core.modules.bitboard_synthesizer import BitboardSynthesizer
-from core.modules.geometry_pnp import solve_pose_v1, line_angle_bucket
+from core.modules.geometry_pnp import line_angle_bucket
+from core.modules.geometry_pnp_color import solve_pose_color_aware
 
 # ---------------------------------------------------------------------------
 # 配置
 # ---------------------------------------------------------------------------
 VIDEO_PATH = str(PROJECT_ROOT / "Vedio_visualization" / "IMG_1106.MOV")
 OUT_DIR = PROJECT_ROOT / "output" / "diag_frames"
-NUM_FRAMES = 60   # 第一秒 (60fps)
+NUM_FRAMES = 332  # 全部帧
 SCRAMBLE = "L D L' D' L' F L2 D' L' D' L D L' F'"
 
 KP_MODEL = PERCEPTION_ROOT / "models" / "keypoint_detection" / "keydetection.pt"
@@ -58,8 +59,9 @@ SEG_MODEL = PERCEPTION_ROOT / "models" / "segmentation" / "seg_best.pt"
 COLOR_STATS = PERCEPTION_ROOT / "test" / "color_analysis" / "mahal_params.json"
 
 
-def process_frame(frame_id, img_bgr, detector, segmenter, synthesizer, K):
-    """对单帧运行 A→B→C→D, 返回 obs 以及中间调试数据."""
+def process_frame(frame_id, img_bgr, detector, segmenter, synthesizer, K,
+                   mahal_params_path="", rvec0=None, tvec0=None):
+    """对单帧运行 A→B→C→D, 返回 (obs, rvec, tvec)."""
     H, W = img_bgr.shape[:2]
     img_gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
     obs = FrameObservation(frame_id=frame_id, image_bgr=img_bgr, image_gray=img_gray)
@@ -67,22 +69,21 @@ def process_frame(frame_id, img_bgr, detector, segmenter, synthesizer, K):
     # Module A
     detector.process(obs)
     if obs.cube_bbox is None:
-        return obs
+        return obs, None, None
     xb, yb, wb, hb = obs.cube_bbox
     if wb <= 0 or hb <= 0 or min(wb, hb) < 10:
-        return obs
+        return obs, None, None
 
     # Module B
     segmenter.process(obs)
     if obs.cube_mask is None:
         if obs.cube_bbox is not None:
-            # Fallback: seg 模型未检测到魔方, 用 bbox 生成粗掩码
             xb, yb, wb, hb = obs.cube_bbox
             mask = np.zeros((H, W), dtype=np.uint8)
             mask[yb:yb + hb, xb:xb + wb] = 255
             obs.cube_mask = mask
         else:
-            return obs
+            return obs, None, None
 
     # Mask refine
     obs.cube_mask = refine_cube_mask(
@@ -107,28 +108,31 @@ def process_frame(frame_id, img_bgr, detector, segmenter, synthesizer, K):
         hbuck = np.array([line_angle_bucket(s.astype(np.float64)) for s in hsegs],
                          dtype=np.int32)
 
-    # Module C: Pose
-    sol = solve_pose_v1(
+    # Module C: Pose (颜色感知 solver + 帧间位姿传递)
+    sol = solve_pose_color_aware(
         obs.centers_2d, obs.corners_2d,
         hsegs.astype(np.float64) if len(hsegs) > 0 else None,
         hbuck if len(hbuck) > 0 else None,
-        obs.cube_bbox, K,
-        n_candidates=80, top_k=8, max_nfev=40,
-        w_center=0.5, w_corner=1.0, w_bbox=0.5,
+        obs.cube_bbox,
+        obs.image_bgr, K,
+        mahal_params_path=mahal_params_path,
+        max_nfev=80,
+        rvec0=rvec0,
+        tvec0=tvec0,
     )
     if sol['rvec'] is None:
-        return obs
+        return obs, None, None
 
     obs.rvec = sol['rvec']
     obs.tvec = sol['tvec']
-    obs.axis = 'z'
+    obs.axis = sol.get('axis', 'z')
     obs.theta1_deg = sol['theta1_deg']
     obs.theta2_deg = sol['theta2_deg']
 
     # Module D: Color extraction
     synthesizer.process(obs)
 
-    return obs
+    return obs, sol['rvec'].copy(), sol['tvec'].copy()
 
 
 def draw_panel_orig(obs):
@@ -283,7 +287,7 @@ def main():
     detector = YOLODetector(str(KP_MODEL), conf_threshold=0.25, device="mps")
     segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.1, device="mps")
     synthesizer = BitboardSynthesizer(
-        K=K, axis='z',
+        K=K,
         color_stats_path=str(COLOR_STATS) if COLOR_STATS.exists() else None,
     )
     print("模型加载完成")
@@ -298,6 +302,8 @@ def main():
     # 处理前 N 帧
     success_count = 0
     fail_count = 0
+    _prev_rvec = None
+    _prev_tvec = None
 
     for frame_id in range(NUM_FRAMES):
         ret, img_bgr = cap.read()
@@ -306,7 +312,16 @@ def main():
 
         print(f"Frame {frame_id}...", end=" ", flush=True)
 
-        obs = process_frame(frame_id, img_bgr, detector, segmenter, synthesizer, K)
+        obs, cur_rvec, cur_tvec = process_frame(
+            frame_id, img_bgr, detector, segmenter, synthesizer, K,
+            mahal_params_path=str(COLOR_STATS),
+            rvec0=_prev_rvec, tvec0=_prev_tvec)
+        if cur_rvec is not None:
+            _prev_rvec = cur_rvec
+            _prev_tvec = cur_tvec
+        else:
+            _prev_rvec = None
+            _prev_tvec = None
 
         if obs.rvec is None or obs.colors_array is None:
             fail_count += 1

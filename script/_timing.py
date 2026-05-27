@@ -17,7 +17,8 @@ from core.modules.detector_yolo import YOLODetector
 from core.modules.segmenter_hand import YOLOCubeSegmenter
 from core.modules.bitboard_synthesizer import BitboardSynthesizer
 from core.utils import refine_cube_mask, camera_matrix
-from core.modules.geometry_pnp import solve_pose_v1, line_angle_bucket
+from core.modules.geometry_pnp import line_angle_bucket
+from core.modules.geometry_pnp_color import solve_pose_color_aware
 
 SCRAMBLE = "L D L' D' L' F L2 D' L' D' L D L' F'"
 VIDEO_PATH = str(PROJECT_ROOT / "Vedio_visualization" / "IMG_1106.MOV")
@@ -35,7 +36,7 @@ K = camera_matrix(W, H, focal_mm=13.0, sensor_h_mm=24.0)
 t0 = time.perf_counter()
 detector = YOLODetector(str(KP_MODEL), conf_threshold=0.25, device="mps")
 segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.1, device="mps")
-synthesizer = BitboardSynthesizer(K=K, axis="z",
+synthesizer = BitboardSynthesizer(K=K,
     color_stats_path=str(COLOR_STATS) if COLOR_STATS.exists() else None)
 t_load = time.perf_counter() - t0
 
@@ -89,20 +90,21 @@ else:
     hbuck = np.array([line_angle_bucket(s.astype(np.float64)) for s in hsegs], dtype=np.int32)
 t_mask_hough = time.perf_counter() - tm
 
-# C: PnP
+# C: PnP (颜色感知 solver)
 tc = time.perf_counter()
-sol = solve_pose_v1(
+sol = solve_pose_color_aware(
     obs.centers_2d, obs.corners_2d,
     hsegs.astype(np.float64) if len(hsegs) > 0 else None,
     hbuck if len(hbuck) > 0 else None,
-    obs.cube_bbox, K,
-    n_candidates=80, top_k=8, max_nfev=40,
-    w_center=0.5, w_corner=1.0, w_bbox=0.5,
+    obs.cube_bbox,
+    obs.image_bgr, K,
+    mahal_params_path=str(COLOR_STATS),
+    max_nfev=80,
 )
 t_C = time.perf_counter() - tc
 obs.rvec = sol['rvec']
 obs.tvec = sol['tvec']
-obs.axis = 'z'
+obs.axis = sol.get('axis', 'z')
 obs.theta1_deg = sol['theta1_deg']
 obs.theta2_deg = sol['theta2_deg']
 
@@ -131,7 +133,7 @@ print(f"首帧采样 (A→D):         {t_sample_total*1000:.0f} ms")
 print(f"  A: YOLO detect:       {t_A*1000:.0f} ms")
 print(f"  B: YOLO seg:          {t_B*1000:.0f} ms")
 print(f"  mask_refine + Hough:  {t_mask_hough*1000:.0f} ms")
-print(f"  C: PnP solve_pose_v1: {t_C*1000:.0f} ms  <-- 瓶颈")
+print(f"  C: PnP solve_pose_color_aware: {t_C*1000:.0f} ms  <-- 瓶颈")
 print(f"  D: BitboardSynthesizer: {t_D*1000:.0f} ms")
 print(f"")
 print(f"对齐 + 比对:            {t_compare*1000:.0f} ms")

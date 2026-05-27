@@ -101,7 +101,6 @@ def main():
     segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.1, device="mps")
     synthesizer = BitboardSynthesizer(
         K=K,
-        axis='z',
         color_stats_path=str(COLOR_STATS) if COLOR_STATS.exists() else None,
     )
 
@@ -112,7 +111,8 @@ def main():
     # 2. 执行校验
     # ----------------------------------------------------------------
     print("\n[2] 执行校验...")
-    agent = StateSyncAgent(detector, segmenter, synthesizer, K)
+    agent = StateSyncAgent(detector, segmenter, synthesizer, K,
+                           mahal_params_path=str(COLOR_STATS))
     result = agent.verify(SCRAMBLE, VIDEO_PATH)
 
     # ----------------------------------------------------------------
