@@ -582,6 +582,8 @@ def solve_pose_color_aware(
     w_edge: float = 1.0,
     w_bbox: float = 0.5,
     max_nfev: int = 80,
+    rvec0: Optional[np.ndarray] = None,
+    tvec0: Optional[np.ndarray] = None,
 ) -> Dict:
     """先采色破对称性, 再有色中心 PnP + 三轴轮询 LM.
 
@@ -615,18 +617,22 @@ def solve_pose_color_aware(
     if len(centers_dict) < 2:
         return fail
 
-    # ② 有色中心 PnP
-    pnp_result = coarse_pose_from_colored_centers(centers_dict, K, cube_bbox)
-    if pnp_result is None:
-        return fail
-    rvec0, tvec0 = pnp_result
+    # ② 有色中心 PnP (有外部 prior 则跳过)
+    if rvec0 is not None and tvec0 is not None:
+        rvec_init = rvec0.reshape(3, 1).astype(np.float64).copy()
+        tvec_init = tvec0.reshape(3, 1).astype(np.float64).copy()
+    else:
+        pnp_result = coarse_pose_from_colored_centers(centers_dict, K, cube_bbox)
+        if pnp_result is None:
+            return fail
+        rvec_init, tvec_init = pnp_result
 
     # ③ 三轴轮询
     axis_results: Dict[str, Dict] = {}
     best = None
     for axis in ('x', 'y', 'z'):
         result = refine_pose_per_axis(
-            axis, rvec0, tvec0, centers_dict,
+            axis, rvec_init, tvec_init, centers_dict,
             yolo_corners_2d, hough_segs, hough_buckets,
             cube_bbox, K,
             w_center=w_center, w_corner=w_corner,

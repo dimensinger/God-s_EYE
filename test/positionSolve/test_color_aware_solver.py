@@ -25,9 +25,10 @@ from core.types import FrameObservation
 from core.utils import refine_cube_mask, camera_matrix
 from core.utils.cube_model import (
     facelet_positions_with_morphology,
+    facelet_uv_axes_with_morphology,
+    project_facelet_polygon,
     FACELET_TO_FACE,
     FACE_NORMALS,
-    BASE_POSITIONS,
     model_edges_3d,
 )
 from core.modules.detector_yolo import YOLODetector
@@ -69,40 +70,116 @@ FACE_START = {'U': 0, 'R': 9, 'F': 18, 'D': 27, 'L': 36, 'B': 45}
 # 辅助函数
 # ---------------------------------------------------------------------------
 
-def sample_facelet_colors(image_bgr, rvec, tvec, axis, t1, t2, K, mahal_stats):
-    """投影 54 个 facelet 中心, 5×5 patch 采色, Mahalanobis 判定."""
+def _kmeans2_lab(data: np.ndarray, max_iter: int = 10) -> np.ndarray:
+    """对 (N, D) Lab 数据做 k-means k=2, 返回 labels (0/1)."""
+    if len(data) < 2:
+        return np.zeros(len(data), dtype=int)
+    mean = np.mean(data, axis=0)
+    std = np.std(data, axis=0) + 1e-6
+    c1, c2 = mean - 0.5 * std, mean + 0.5 * std
+    for _ in range(max_iter):
+        d1 = np.linalg.norm(data - c1, axis=1)
+        d2 = np.linalg.norm(data - c2, axis=1)
+        labels = (d1 > d2).astype(int)
+        mask0 = labels == 0
+        mask1 = labels == 1
+        if mask0.sum() == 0 or mask1.sum() == 0:
+            break
+        c1 = np.mean(data[mask0], axis=0)
+        c2 = np.mean(data[mask1], axis=0)
+    return labels
+
+
+def sample_facelet_colors(image_bgr, cube_mask, cube_bbox,
+                          rvec, tvec, axis, t1, t2, K, mahal_stats):
+    """多边形投影采色 (与 bitboard_synthesizer.sample_facelet_masked 逻辑一致).
+
+    流程:
+        1. 投影 facelet 多边形到 2D
+        2. 计算多边形面积 / bbox 面积比, 过滤过小面片
+        3. polygon ∩ cube_mask → 内缩 1px → k-means k=2 取主色
+        4. Mahalanobis 可靠度 → 双重置信度 = 几何占比 × 颜色可靠度
+        5. 面积不足/置信度过低 → UNKNOWN (7, 灰色)
+    """
     positions = facelet_positions_with_morphology(axis, t1, t2)
-    proj, _ = cv2.projectPoints(positions.reshape(-1, 1, 3), rvec, tvec, K, None)
-    proj = proj.reshape(-1, 2)
+    uv_axes = facelet_uv_axes_with_morphology(axis, t1, t2)
 
     R_mat, _ = cv2.Rodrigues(rvec)
     image_lab = _get_lab_image(image_bgr)
     H, W = image_bgr.shape[:2]
 
+    bx, by, bw, bh = cube_bbox
+    bbox_area = float(bw * bh)
+
+    MIN_POLYGON_PIXELS = 5
+    MIN_AREA_RATIO = 5e-5       # ~25 px² in 500k px² bbox
+    MIN_CONFIDENCE = 0.15
+
     colors = [7] * 54
+    confidences = [0.0] * 54
+
     for i in range(54):
-        # 可见性检查
         face = FACELET_TO_FACE[i]
         n_cam = R_mat @ FACE_NORMALS[face]
         if float(n_cam[2]) >= -1e-3:
             continue
 
-        u, v = int(round(proj[i, 0])), int(round(proj[i, 1]))
-        r0, r1 = max(0, v - 2), min(H, v + 3)
-        c0, c1 = max(0, u - 2), min(W, u + 3)
-        patch = image_lab[r0:r1, c0:c1]
-        if patch.size == 0:
-            continue
-        median_lab = np.median(patch.reshape(-1, 3), axis=0).astype(np.float32)
+        # 1. 投影
+        poly = project_facelet_polygon(
+            positions[i], uv_axes[i, 0], uv_axes[i, 1], rvec, tvec, K)
 
-        best_cid = 7
-        best_dist = float('inf')
+        # 2. 面积比
+        poly_area = float(cv2.contourArea(poly.astype(np.float32)))
+        if bbox_area > 0 and poly_area / bbox_area < MIN_AREA_RATIO:
+            continue
+
+        # 3. polygon mask ∩ cube_mask
+        mask = np.zeros((H, W), dtype=np.uint8)
+        cv2.fillPoly(mask, [np.int32(poly)], 255)
+        if cube_mask is not None:
+            mask = cv2.bitwise_and(mask, cube_mask)
+
+        kernel = np.ones((3, 3), np.uint8)
+        eroded = cv2.erode(mask, kernel, iterations=1)
+        rows, cols = np.where(eroded == 255)
+        n_total = len(rows)
+        if n_total < MIN_POLYGON_PIXELS:
+            continue
+
+        pixels_lab = image_lab[rows, cols]
+
+        # 4. k-means k=2 取主色
+        labels = _kmeans2_lab(pixels_lab)
+        dom_label = 0 if (labels == 0).sum() >= (labels == 1).sum() else 1
+        dom_idx = np.where(labels == dom_label)[0]
+        median_color = np.median(pixels_lab[dom_idx], axis=0).astype(np.float32)
+        geom_conf = float(len(dom_idx)) / float(n_total)
+
+        # 5. Mahalanobis 判定
+        best_cid, best_dist = 7, float('inf')
         for cid, st in mahal_stats.items():
-            d = _mahal_distance(median_lab, st["center"], st["inv_cov"])
+            d = _mahal_distance(median_color, st["center"], st["inv_cov"])
             if d < best_dist:
                 best_dist = d
-                best_cid = cid
-        colors[i] = int(best_cid)
+                best_cid = int(cid)
+
+        mahal_conf = 1.0
+        if best_cid != 7:
+            st_best = mahal_stats.get(best_cid)
+            if st_best:
+                if best_dist <= st_best["radius_90"]:
+                    mahal_conf = 1.0
+                elif best_dist <= st_best["radius_95"]:
+                    mahal_conf = 0.5
+                else:
+                    mahal_conf = 0.1
+
+        confidence = geom_conf * mahal_conf
+        if confidence < MIN_CONFIDENCE:
+            continue
+
+        colors[i] = best_cid
+        confidences[i] = confidence
 
     return colors
 
@@ -141,8 +218,9 @@ def draw_unfolded_net_with_ids(colors, title="", facelet_size=52, id_font_scale=
         start = FACE_START[face]
 
         for local_i in range(9):
-            row = local_i // 3
+            r0 = local_i // 3
             col = local_i % 3
+            row = r0
             idx = start + local_i
             cid = colors[idx] if idx < len(colors) else 7
             color = COLOR_BGR.get(cid, (128, 128, 128))
@@ -264,7 +342,8 @@ def build_diagnostic_image(obs, sol, mahal_stats, K, frame_id):
     # --- Panel 3: 采色展开图 (底部) ---
     if sol['rvec'] is not None:
         colors = sample_facelet_colors(
-            obs.image_bgr, sol['rvec'], sol['tvec'],
+            obs.image_bgr, obs.cube_mask, obs.cube_bbox,
+            sol['rvec'], sol['tvec'],
             sol['axis'] or 'z', sol['theta1_deg'] or 0.0, sol['theta2_deg'] or 0.0,
             K, mahal_stats,
         )

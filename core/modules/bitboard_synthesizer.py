@@ -662,8 +662,9 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         cube_bbox = obs.cube_bbox
 
         # 1. 54 facelet 3D 位置与局部轴 (含 morphology)
-        positions = facelet_positions_with_morphology(self.axis, theta1, theta2)
-        uv_axes = facelet_uv_axes_with_morphology(self.axis, theta1, theta2)
+        axis = obs.axis or self.axis
+        positions = facelet_positions_with_morphology(axis, theta1, theta2)
+        uv_axes = facelet_uv_axes_with_morphology(axis, theta1, theta2)
 
         def _run_sampling(rvec_in: np.ndarray, tvec_in: np.ndarray):
             """返回 (colors, facelets_lab, final_vis_mask, confidences, facelet_sample_pixels,
