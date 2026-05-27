@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+output/
+*.jpg
+*.jpeg
+*.png
+Vedio_visualization/
+engine/__pycache__/
+beam_core/__pycache__/
+script/__pycache__/
