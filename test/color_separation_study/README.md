@@ -1,39 +1,30 @@
 # Red vs Orange Color Separation
 
-**95.5% accuracy — Lab 空间线性分类天花板.**
+**96.63% accuracy — 178 samples, 9 video sources.**
 
-178 samples (83R + 95O), 9 video sources, LOOCV validated.
+## Method
 
-## Result
+**a*−b* 主判据 + L* 退化**
 
-| Metric | Value |
-|--------|-------|
-| Method | CIELAB a*−b* scalar threshold at 2.0 |
-| Overall | 95.5% (170/178) |
-| Red | 97.6% (81/83) |
-| Orange | 93.7% (89/95) |
-| Errors | 2 R→O, 6 O→R |
+| Zone | a*−b* range | Rule |
+|------|------------|------|
+| Red (confident) | > 4.5 | → Red |
+| Orange (confident) | < -3.5 | → Orange |
+| Ambiguous | [-3.5, 4.5] | L* < 39 → Red (深红), else → Orange |
 
-## Why 95.5% is the ceiling
+Normal Red has a*−b* ≈ +10~+15. Deep/dark red stickers lose saturation
+in Lab space, pushing a*−b* toward zero and into the ambiguous zone.
+L* disambiguates: deep reds are dark (L* < 39), oranges are bright.
 
-All 6 Orange→Red errors have **both** a*−b* > 2 AND LCh hue < 43° — they
-are genuinely red-appearing in every Lab-derived color space. Adding a second
-dimension (L*, C*, hue, a*/b*), 2D Mahalanobis, or Fisher LDA does not
-improve the result. These samples are physically ambiguous: orange stickers
-under certain lighting, or inherently reddish-orange pigment.
+## Results (fixed parameters, full dataset)
 
-## Multi-space comparison
+| Version | Accuracy | Red | Orange | R→O | O→R |
+|---------|----------|-----|--------|-----|-----|
+| v1 a*−b* only | 95.51% | 97.6% | 93.7% | 2 | 6 |
+| **v2 + L\* fallback** | **96.63%** | **98.8%** | **94.7%** | **1** | **5** |
 
-| Space | Best Feature | Accuracy |
-|-------|-------------|----------|
-| **a*−b*** | — | **95.5%** |
-| LCh hue | h° | 95.5% |
-| norm-rgb g | g | 93.8% |
-| LCh 3D | mahal | 93.8% |
-| Lab 3D | mahal | 92.7% |
-| HSV hue | H | 87.6% |
-
-a*−b* is recommended because it's simpler and more interpretable than hue.
+Remaining 6 errors are physically ambiguous in Lab space (across both
+a*−b* and hue), concentrated in 4 videos with unusual lighting/stickers.
 
 ## Usage
 
@@ -41,18 +32,8 @@ a*−b* is recommended because it's simpler and more interpretable than hue.
 from classifier import RedOrangeClassifier
 clf = RedOrangeClassifier()
 r = clf.classify([B, G, R])
-# {"label": "R"|"O", "confidence": 0.5~1.0, "ab_diff": float}
+# {"label": "R"|"O", "confidence": 0~1, "fallback": bool}
 ```
 
-`confidence < 0.6` means near the decision boundary — caller should use
-geometric constraints (e.g. which face the pixel belongs to) as fallback.
-
-## Files
-
-| File | Purpose |
-|------|---------|
-| `classifier.py` | Final classifier, import-ready |
-| `study_red_orange.py` | Round 1: exhaustive space search |
-| `study_round2.py` | Round 2: error analysis, LDA, ceiling test |
-| `outputs/report.json` | Quantitative metrics for all spaces |
-| `outputs/` | Scatter plots, histograms |
+`fallback=True` means the pixel was in the ambiguous zone — the caller
+may want to use geometric context for additional verification.
