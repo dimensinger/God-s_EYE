@@ -12,6 +12,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import time
 
 np.random.seed(42)
 try:
@@ -27,7 +28,8 @@ sys.path.insert(0, str(PERCEPTION_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from beam_core.beam_search import (expand_states, score_state,
-                                    compute_visible_facelets, align_observed_to_standard)
+                                    compute_visible_facelets, align_observed_to_standard,
+                                    compute_score_threshold)
 from beam_core.visualizer import draw_unfolded_net
 from beam_core.state_sync import parse_scramble
 from engine.cube_state import CubeStateEngine
@@ -45,7 +47,7 @@ from core.modules.geometry_pnp_color import solve_pose_color_aware
 # ---------------------------------------------------------------------------
 VIDEO_PATH = str(PROJECT_ROOT / "Vedio_visualization" / "IMG_1106.MOV")
 OUT_PATH = str(PROJECT_ROOT / "output" / "solution_video.mp4")
-NUM_FRAMES = 58
+NUM_FRAMES = 332
 SCRAMBLE = "L D L' D' L' F L2 D' L' D' L D L' F'"
 
 KP_MODEL = PERCEPTION_ROOT / "models" / "keypoint_detection" / "keydetection.pt"
@@ -289,6 +291,7 @@ def main():
     _prev_tvec = None
 
     print(f"\n处理帧 0-{NUM_FRAMES - 1}...")
+    t_start = time.time()
     for frame_id in range(NUM_FRAMES):
         ret, img_bgr = cap.read()
         if not ret:
@@ -308,20 +311,22 @@ def main():
         if success:
             success_count += 1
             visible = compute_visible_facelets(obs.rvec)
-            best_sc = -1
+            best_sc = -1.0
             best_act = None
             best_st = None
             for action, candidate_state in expand_states(current_state):
-                sc = score_state(candidate_state, obs, visible)
+                sc = score_state(candidate_state, obs, visible, red_orange_tolerance=True)
                 if sc > best_sc or (sc == best_sc and action is None):
                     best_sc = sc
                     best_st = candidate_state
                     best_act = action
-            if best_st is not None:
+            threshold = compute_score_threshold(
+                obs.colors_array if obs.colors_array is not None else [7] * 54)
+            if best_st is not None and best_sc >= threshold:
                 current_state = best_st
                 if best_act is not None and (not move_queue or best_act != move_queue[-1]):
                     move_queue.append(best_act)
-                    print(f"  Frame {frame_id}: + {best_act}  (score={best_sc:.0f})")
+                    print(f"  Frame {frame_id}: + {best_act}  (score={best_sc:.1f} th={threshold:.1f})")
         else:
             fail_count += 1
 
@@ -331,13 +336,18 @@ def main():
         frame_out = np.hstack([left, mid, right])
         writer.write(frame_out)
 
-        if frame_id % 20 == 0:
-            print(f"  ...frame {frame_id} (ok={success_count} fail={fail_count})")
+        if frame_id % 10 == 0 or frame_id == NUM_FRAMES - 1:
+            elapsed = time.time() - t_start
+            fps_avg = (frame_id + 1) / elapsed if elapsed > 0 else 0
+            eta = (NUM_FRAMES - frame_id - 1) / fps_avg if fps_avg > 0 else 0
+            print(f"  frame {frame_id}/{NUM_FRAMES} | ok={success_count} fail={fail_count} | {fps_avg:.2f} fps | ETA {eta:.0f}s")
 
     cap.release()
     writer.release()
 
     print(f"\n完成: {success_count} 帧成功, {fail_count} 帧失败")
+    elapsed_total = time.time() - t_start
+    print(f"总耗时: {elapsed_total:.1f}s (平均 {NUM_FRAMES/elapsed_total:.2f} fps)")
     print(f"操作队列: {' '.join(move_queue) if move_queue else '(空)'}")
     print(f"输出: {OUT_PATH_RESOLVED}")
 

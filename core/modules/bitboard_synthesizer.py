@@ -43,6 +43,7 @@ from scipy.optimize import linear_sum_assignment
 
 from core.interfaces import BaseBitboardSynthesizer
 from core.types import FrameObservation
+from core.modules.classifier_red_orange import RedOrangeClassifier
 from core.utils import (
     FACE_NORMALS,
     FACELET_TO_FACE,
@@ -410,6 +411,62 @@ def _generate_cube_rotations() -> List[Tuple[Dict[int, int], np.ndarray]]:
 
 ALL_ROTATIONS = _generate_cube_rotations()
 
+# 非锚点颜色: Red(4) / Orange(5) 在 Lab 空间接近, 6×6 Hungarian 容易互换,
+# 不能用作锚点; White/Yellow/Green/Blue 彼此分得开, 可作为可靠锚点.
+_NON_ANCHOR_COLORS = {R, O}
+
+
+def deduce_layout_from_anchors(
+    facelets_lab: np.ndarray,
+    vis_mask: np.ndarray,
+    learned_centers: np.ndarray,
+    cluster_to_color_id: np.ndarray,
+    mahal_stats: Optional[Dict[int, dict]] = None,
+) -> Tuple[Optional[Dict[int, int]], Optional[np.ndarray]]:
+    """基于非红/橙锚点中心直接推算完整 6 面布局.
+
+    2 个非对向面的法向量在正六面体群中唯一确定一个 SO(3) 旋转,
+    因此只要 >=2 个 White/Yellow/Green/Blue 中心被正确识别,
+    就能绕过 Lab 距离最小化直接确定 Red/Orange 的归属.
+
+    Returns:
+        (layout_dict, sigma_matrix) — 与 infer_layout_from_centers 同接口;
+        锚点不足/矛盾时返回 (None, None).
+    """
+    # Step 1: 收集锚点 {(face_index, color_id)}
+    anchors: Dict[int, int] = {}
+    for idx, face in _CENTER_IDX_TO_FACE.items():
+        if not vis_mask[idx]:
+            continue
+        diff = (facelets_lab[idx] - learned_centers) * LAB_WEIGHTS
+        cluster = int(np.argmin(np.sum(diff ** 2, axis=1)))
+        color_id = int(cluster_to_color_id[cluster])
+        if color_id in _NON_ANCHOR_COLORS:
+            continue   # Red/Orange 不信任
+
+        # 可选: Mahalanobis 过滤
+        if mahal_stats is not None and color_id in mahal_stats:
+            st = mahal_stats[color_id]
+            d = _mahal_distance(facelets_lab[idx], st["center"], st["inv_cov"])
+            if d > st["radius_90"]:
+                continue
+        anchors[face] = color_id
+
+    # Step 2: 至少需要 2 个锚点
+    if len(anchors) < 2:
+        return None, None
+
+    # Step 3: 在 24 种旋转中找出全部与锚点一致的
+    consistent: List[Tuple[Dict[int, int], np.ndarray]] = []
+    for layout, sigma in ALL_ROTATIONS:
+        if all(layout[fi] == cid for fi, cid in anchors.items()):
+            consistent.append((layout, sigma))
+
+    # Step 4: 恰好 1 个一致 → 唯一确定; 否则回退
+    if len(consistent) == 1:
+        return consistent[0]
+    return None, None
+
 
 def infer_layout_from_centers(
     facelets_lab: np.ndarray,
@@ -484,10 +541,15 @@ def global_color_assignment(
     if n_vis == 0:
         return assigned, learned_centers, cluster_to_color_id, None
 
-    # Step 3: 完整中心布局推断 — 枚举 24 种标准旋转, 匹配可见中心颜色
-    inferred_layout, sigma = infer_layout_from_centers(
-        facelets_lab, vis_mask, learned_centers, cluster_to_color_id
+    # Step 3: 布局推断 — 锚点推算优先, 失败则回退到 Lab 距离最小化
+    inferred_layout, sigma = deduce_layout_from_anchors(
+        facelets_lab, vis_mask, learned_centers, cluster_to_color_id,
+        mahal_stats=mahal_stats,
     )
+    if inferred_layout is None:
+        inferred_layout, sigma = infer_layout_from_centers(
+            facelets_lab, vis_mask, learned_centers, cluster_to_color_id
+        )
 
     # Step 4: 构建 face-specific 先验
     face_expected_color: Dict[int, int] = {}
@@ -532,6 +594,15 @@ def global_color_assignment(
                     del locked[fidx]
                     del lock_dists[fidx]
                     overflow_facelets.append(fidx)
+
+    # 布局确定后, 中心块直接写死 (几何先验优先级高于 per-facelet 颜色证据)
+    if inferred_layout is not None:
+        for idx, face in _CENTER_IDX_TO_FACE.items():
+            if vis_mask[idx] and face in face_expected_color:
+                cid = face_expected_color[face]
+                assigned[idx] = cid
+                locked[idx] = cid
+                lock_dists[idx] = 0.0
 
     # 分离锁定 / 未锁定 / 溢出 facelet
     unlocked_indices = [int(i) for i in visible_indices
@@ -649,6 +720,71 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         if self.mahal_stats is not None:
             print(f"[BitboardSynthesizer] Loaded Mahalanobis stats for {len(self.mahal_stats)} colors.")
 
+    def _refine_red_orange(self, colors, facelet_sample_pixels, image_bgr, final_vis_mask):
+        """对 Hungarian 分配的 R/O facelet 用 RedOrangeClassifier 逐像素复核.
+
+        对每个被分配为 R(4)/O(5) 的可见 facelet，取出其采样像素的 BGR 值，
+        逐像素分类后多数投票。若多数票与 Hungarian 分配不一致，翻转该 facelet。
+        """
+        if not hasattr(self, '_ro_clf'):
+            self._ro_clf = RedOrangeClassifier()
+
+        refined = list(colors)
+        checked = 0
+        flipped = 0
+
+        for i in range(54):
+            cid = refined[i]
+            if cid not in (R, O):
+                continue
+            if not final_vis_mask[i]:
+                continue
+
+            spx = facelet_sample_pixels[i]
+            if spx is None or len(spx) == 0:
+                continue
+
+            rows = spx[:, 0]
+            cols = spx[:, 1]
+            bgr_values = image_bgr[rows, cols]
+
+            r_votes = 0
+            o_votes = 0
+            fb_count = 0
+            for j in range(len(bgr_values)):
+                result = self._ro_clf.classify(bgr_values[j])
+                if result["label"] == "R":
+                    r_votes += 1
+                else:
+                    o_votes += 1
+                if result["fallback"]:
+                    fb_count += 1
+
+            total = r_votes + o_votes
+            fb_ratio = fb_count / total if total > 0 else 0
+            r_ratio = r_votes / total if total > 0 else 0
+
+            majority_r = r_ratio > 0.6
+            majority_o = (o_votes / total) > 0.6 if total > 0 else False
+            confident = fb_ratio <= 0.5
+
+            hungarian_label = "R" if cid == R else "O"
+            classifier_label = "R" if r_votes > o_votes else "O"
+
+            checked += 1
+            if confident and hungarian_label != classifier_label:
+                if classifier_label == "R" and majority_r:
+                    refined[i] = R
+                    flipped += 1
+                elif classifier_label == "O" and majority_o:
+                    refined[i] = O
+                    flipped += 1
+
+        if checked > 0:
+            print(f"  [R/O refine] {checked} facelets checked, {flipped} flipped")
+
+        return refined
+
     def process(self, obs: FrameObservation) -> None:
         if obs.rvec is None or obs.tvec is None:
             return
@@ -739,6 +875,11 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             rvec, tvec
         )
 
+        # ---- R/O 精修: 用 RedOrangeClassifier 逐像素复核 Hungarian 分配 ----
+        colors = self._refine_red_orange(
+            colors, facelet_sample_pixels, image_bgr, final_vis_mask
+        )
+
         # ---- 计算每面元可靠性指标 ----
         facelet_mahal_dist = np.full(54, np.inf, dtype=np.float32)
         facelet_locked = np.zeros(54, dtype=bool)
@@ -806,6 +947,12 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                 color_counts[c] += 1
         print(f"  [Stage2] Color counts: {color_counts}")
         print(f"  [Stage2] Cluster->Color: {cluster_to_color_id.tolist()}")
+
+        # 存储中间结果供诊断脚本使用
+        self.last_learned_centers = learned_centers
+        self.last_cluster_to_color = cluster_to_color_id
+        self.last_facelets_lab = facelets_lab
+        self.last_vis_mask = final_vis_mask
 
         # 6. 输出
         # colors_array 保持 body-frame 顺序 (供可视化投影使用),

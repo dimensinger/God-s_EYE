@@ -93,6 +93,34 @@ class YOLODetector(BaseDetector):
         # --- vertex 关键点: 取 bbox 中心 ---
         vertex_idx = np.where(cls == self.CLASS_VERTEX)[0]
         if vertex_idx.size > 0:
-            obs.corners_2d = xywh[vertex_idx, :2].astype(np.float32)
+            verts = xywh[vertex_idx, :2].astype(np.float32)
+            verts_conf = conf[vertex_idx]
+            obs.corners_2d = self._dedup_corners(verts, verts_conf)
 
         obs.cube_bbox = (int(x1), int(y1), int(x2 - x1), int(y2 - y1))
+
+    @staticmethod
+    def _dedup_corners(
+        corners: np.ndarray,
+        conf: np.ndarray,
+        dist_threshold: float = 5.0,
+    ) -> np.ndarray:
+        """合并距离 < dist_threshold px 的重复角点, 保留置信度高的."""
+        if len(corners) <= 1:
+            return corners
+        n = len(corners)
+        keep = np.ones(n, dtype=bool)
+        for i in range(n):
+            if not keep[i]:
+                continue
+            for j in range(i + 1, n):
+                if not keep[j]:
+                    continue
+                if np.linalg.norm(corners[i] - corners[j]) < dist_threshold:
+                    # 保留置信度更高的
+                    if conf[i] >= conf[j]:
+                        keep[j] = False
+                    else:
+                        keep[i] = False
+                        break  # i 被淘汰, 跳过后续 j
+        return corners[keep]

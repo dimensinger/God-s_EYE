@@ -94,15 +94,16 @@ FACE_NORMALS: Dict[str, np.ndarray] = {
     'L': np.array([0.0, -1.0,  0.0]),   # Orange -Y
 }
 
-# 每层包含的 54 facelet 索引 (含相邻侧面 row). 来自 renderer.js LAYER_INDICES.
-LAYER_FACELETS: Dict[str, List[int]] = {
-    'U': [0, 1, 2, 3, 4, 5, 6, 7, 8,  18, 19, 20,   9, 10, 11,  45, 46, 47,  36, 37, 38],
-    'D': [27, 28, 29, 30, 31, 32, 33, 34, 35,  24, 25, 26,  15, 16, 17,  51, 52, 53,  42, 43, 44],
-    'R': [9, 10, 11, 12, 13, 14, 15, 16, 17,   2, 5, 8,  20, 23, 26,  29, 32, 35,  45, 48, 51],
-    'L': [36, 37, 38, 39, 40, 41, 42, 43, 44,  0, 3, 6,  18, 21, 24,  27, 30, 33,  47, 50, 53],
-    'F': [18, 19, 20, 21, 22, 23, 24, 25, 26,  6, 7, 8,   9, 12, 15,  27, 28, 29,  38, 41, 44],
-    'B': [45, 46, 47, 48, 49, 50, 51, 52, 53,  0, 1, 2,  11, 14, 17,  33, 34, 35,  36, 39, 42],
-}
+# 每层包含的 54 facelet 索引 (含相邻侧面 row).
+# 由 BASE_POSITIONS 3D 坐标动态计算: 坐标轴正向 > 0.5 → layer1, 负向 < -0.5 → layer2.
+def _build_layer_facelets(axis: str) -> Tuple[List[int], List[int]]:
+    """返回 (layer1_facelets, layer2_facelets), 基于 3D 坐标动态判定层归属."""
+    layer1, layer2 = AXIS_MAP[axis]
+    axis_idx = {'x': 0, 'y': 1, 'z': 2}[axis]
+    coords = BASE_POSITIONS[:, axis_idx]
+    idx1 = [int(i) for i in np.where(coords > 0.5)[0]]
+    idx2 = [int(i) for i in np.where(coords < -0.5)[0]]
+    return idx1, idx2
 
 # 旋转轴假设 → (正向面 layer, 反向面 layer). 上游 _AXIS_MAP 的轴 ID 段被丢弃 (无引用).
 AXIS_MAP: Dict[str, Tuple[str, str]] = {
@@ -110,7 +111,6 @@ AXIS_MAP: Dict[str, Tuple[str, str]] = {
     'y': ('R', 'L'),   # 右 / 左层绕 Y 轴
     'x': ('F', 'B'),   # 前 / 后层绕 X 轴
 }
-
 
 # ---------------------------------------------------------------------------
 # 旋转工具 (3D 点云)
@@ -311,6 +311,16 @@ def _build_base_positions() -> np.ndarray:
 
 
 BASE_POSITIONS: np.ndarray = _build_base_positions()
+
+# 预计算 LAYER_FACELETS: 基于 BASE_POSITIONS 3D 坐标动态判定层归属,
+# 替代原 renderer.js 硬编码 (原 D 面 ring facelet 在 x 轴下 F/B 层分配有误).
+_LAYER_FACELETS_CACHE: Dict[str, List[int]] = {}
+for _ax in ('x', 'y', 'z'):
+    _l1_name, _l2_name = AXIS_MAP[_ax]
+    _l1, _l2 = _build_layer_facelets(_ax)
+    _LAYER_FACELETS_CACHE[_l1_name] = _l1
+    _LAYER_FACELETS_CACHE[_l2_name] = _l2
+LAYER_FACELETS: Dict[str, List[int]] = _LAYER_FACELETS_CACHE
 
 
 def _build_base_uv_axes() -> np.ndarray:

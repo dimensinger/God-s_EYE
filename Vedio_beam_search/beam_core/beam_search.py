@@ -200,11 +200,14 @@ def align_observed_to_standard(observed_colors: List[int]) -> List[int]:
 def score_state(logical_state: CubeStateEngine,
                 obs: Any,  # FrameObservation
                 visible_facelets: List[int],
-                debug: bool = False) -> float:
+                debug: bool = False,
+                red_orange_tolerance: bool = False) -> float:
     """对单个假设逻辑状态评分.
 
     先将观测色通过 Kabsch 对齐到 WCA 标准布局, 再与逻辑状态逐索引比较.
     逻辑状态 (CubeStateEngine) 本身使用 WCA 标准 body-frame 索引体系.
+
+    若 red_orange_tolerance=True, 红(4)/橙(5) 互换得 0.5 分 (而非 0).
     """
     logical_colors = logical_state.get_all_facelets()
     observed_colors = obs.colors_array if obs.colors_array is not None else [UNKNOWN] * 54
@@ -218,7 +221,7 @@ def score_state(logical_state: CubeStateEngine,
     aligned_obs[27:30], aligned_obs[33:36] = aligned_obs[33:36], aligned_obs[27:30]
 
     # 比较所有 54 个面元 (aligned_obs 中不可见的面元已标记为 UNKNOWN)
-    matches = 0
+    matches = 0.0
     total_vis = 0
     for idx in range(54):
         ao = aligned_obs[idx]
@@ -229,7 +232,9 @@ def score_state(logical_state: CubeStateEngine,
             continue
         total_vis += 1
         if ao == lc:
-            matches += 1
+            matches += 1.0
+        elif red_orange_tolerance and {ao, lc} == {4, 5}:
+            matches += 0.5
 
     if debug and total_vis > 0:
         for fname, frange in zip(FACE_NAMES, FACE_RANGES):
@@ -252,6 +257,26 @@ def score_state(logical_state: CubeStateEngine,
                 )
 
     return float(matches)
+
+
+def compute_score_threshold(observed_colors: List[int]) -> float:
+    """计算可靠得分阈值.
+
+    阈值 = 非红橙可见片数 + 0.5 * 红橙可见片数 - 2.
+    低于此阈值的 score_state 结果视为不可靠.
+    """
+    aligned = align_observed_to_standard(observed_colors)
+    aligned = list(aligned)
+    aligned[27:30], aligned[33:36] = aligned[33:36], aligned[27:30]
+    non_ro, ro = 0, 0
+    for ao in aligned:
+        if ao == UNKNOWN:
+            continue
+        if ao in (4, 5):
+            ro += 1
+        else:
+            non_ro += 1
+    return non_ro + 0.5 * ro - 2
 
 
 # ---------------------------------------------------------------------------

@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import json
 import math
+import multiprocessing as mp
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import cv2
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, linear_sum_assignment
 
 from core.utils.cube_model import (
     AXIS_MAP,
@@ -26,7 +28,6 @@ from core.utils.cube_model import (
     CORNER_NAMES,
     FACE_NORMALS,
     FACELET_TO_FACE,
-    LAYER_FACELETS,
     get_dynamic_corners,
     model_edges_3d,
     visible_faces,
@@ -54,6 +55,11 @@ _PHYS_ID_TO_FACE = {0: 'U', 1: 'D', 2: 'F', 3: 'B', 4: 'L', 5: 'R'}
 
 # face → CENTERS_3D 索引
 _FACE_TO_CENTER_IDX = {'U': 0, 'D': 1, 'F': 2, 'B': 3, 'L': 4, 'R': 5}
+
+# color_id → CENTERS_3D physical index
+# color: 0=W,1=Y,2=G,3=B,4=R,5=O
+# CENTERS_3D: 0=U(W),1=D(Y),2=F(G),3=B(B),4=L(O),5=R(R)
+_COLOR_ID_TO_PHYSICAL = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4}  # R→R(5), O→L(4)
 
 # 8 角邻接面, 用于 corner visibility
 _COLOR_TO_FACE = {'G': 'F', 'B': 'B', 'R': 'R', 'O': 'L', 'W': 'U', 'Y': 'D'}
@@ -117,6 +123,7 @@ def identify_centers_by_color(
     image_bgr: np.ndarray,
     centers_2d: np.ndarray,
     mahal_params_path: str,
+    verbose: bool = False,
 ) -> Dict[int, np.ndarray]:
     """用 Mahalanobis 椭球判定每个 YOLO 中心点的面身份.
 
@@ -124,6 +131,7 @@ def identify_centers_by_color(
         image_bgr: 原始 BGR 图像 (H, W, 3).
         centers_2d: (N, 2) YOLO 中心点像素坐标.
         mahal_params_path: mahal_params.json 文件路径.
+        verbose: 打印逐中心诊断信息.
 
     Returns:
         {physical_id: np.array([x, y])}, physical_id ∈ {0..5}.
@@ -135,10 +143,16 @@ def identify_centers_by_color(
     image_lab = _get_lab_image(image_bgr)
     H, W = image_bgr.shape[:2]
 
+    if verbose:
+        print(f"  [identify_centers] {len(centers_2d)} 个 YOLO 中心点, "
+              f"Mahalanobis 参数: {len(stats)} 色")
+
     results: Dict[int, np.ndarray] = {}
     used_ids: set = set()
 
-    for pt in centers_2d:
+    CNAME = {0: "W", 1: "Y", 2: "G", 3: "B", 4: "R", 5: "O"}
+
+    for i_pt, pt in enumerate(centers_2d):
         u, v = int(round(pt[0])), int(round(pt[1]))
         r0, r1 = max(0, v - 2), min(H, v + 3)
         c0, c1 = max(0, u - 2), min(W, u + 3)
@@ -148,35 +162,59 @@ def identify_centers_by_color(
         median_lab = np.median(patch.reshape(-1, 3), axis=0).astype(np.float32)
 
         # 计算到 6 个颜色椭球的 Mahalanobis 距离
+        all_dists: Dict[int, float] = {}
         candidates: List[Tuple[int, float]] = []
         for cid, st in stats.items():
             d = _mahal_distance(median_lab, st["center"], st["inv_cov"])
+            all_dists[cid] = d
             if d <= st["radius_90"]:
                 candidates.append((cid, d))
 
+        if verbose:
+            dist_str = " ".join(
+                f"{CNAME.get(c, c)}={all_dists[c]:.2f}"
+                f"{'*' if c in [x[0] for x in candidates] else ''}"
+                for c in sorted(all_dists.keys()))
+            print(f"    center[{i_pt}] @ ({u},{v}) Lab=({median_lab[0]:.1f},{median_lab[1]:.1f},{median_lab[2]:.1f})")
+            print(f"      dist: {dist_str}")
+
         if len(candidates) == 1:
             best_id = candidates[0][0]
+            reason = "唯一命中 90%椭球"
         elif len(candidates) == 0:
             # 远离所有椭球, 取 Mahalanobis 距离最近的颜色
             best_id = min(
                 stats.keys(),
                 key=lambda c: _mahal_distance(median_lab, stats[c]["center"], stats[c]["inv_cov"]),
             )
+            reason = "无命中, 取最近"
         else:
             # 多个候选 (椭球重叠区), 取距离最近的
             best_id = min(candidates, key=lambda x: x[1])[0]
+            cand_names = [f"{CNAME.get(c, c)}(d={d:.2f})" for c, d in candidates]
+            reason = f"多候选({', '.join(cand_names)}), 取最近"
 
-        # 去重保护
-        if best_id in used_ids:
-            remaining = [c for c in stats.keys() if c not in used_ids]
-            if remaining:
+        # 去重保护 (检查 physical_id)
+        phys_id = _COLOR_ID_TO_PHYSICAL[best_id]
+        if phys_id in used_ids:
+            remaining_phys = [p for p in range(6) if p not in used_ids]
+            # 在剩余 physical_id 对应的颜色中选距离最近的
+            remaining_color_ids = [c for c in stats.keys() if _COLOR_ID_TO_PHYSICAL[c] in remaining_phys]
+            if remaining_color_ids:
+                old_color = best_id
                 best_id = min(
-                    remaining,
+                    remaining_color_ids,
                     key=lambda c: _mahal_distance(median_lab, stats[c]["center"], stats[c]["inv_cov"]),
                 )
+                phys_id = _COLOR_ID_TO_PHYSICAL[best_id]
+                reason += f" | 去重: {CNAME[old_color]}已用 → {CNAME[best_id]}"
 
-        used_ids.add(best_id)
-        results[best_id] = pt.copy()
+        used_ids.add(phys_id)
+        results[phys_id] = pt.copy()
+
+        if verbose:
+            face = _PHYS_ID_TO_FACE[phys_id]
+            print(f"      → {face} ({CNAME[best_id]})  [{reason}]")
 
     return results
 
@@ -189,6 +227,7 @@ def coarse_pose_from_colored_centers(
     centers_dict: Dict[int, np.ndarray],
     K: np.ndarray,
     cube_bbox: Optional[Tuple[int, int, int, int]] = None,
+    verbose: bool = False,
 ) -> Optional[Tuple[np.ndarray, np.ndarray]]:
     """用已识别的有色中心点计算初始位姿.
 
@@ -196,42 +235,63 @@ def coarse_pose_from_colored_centers(
         centers_dict: {physical_id: [x, y]}.
         K: 相机内参 (3, 3).
         cube_bbox: (x, y, w, h) 可选, 2 中心时用于合成第三点.
+        verbose: 打印 PnP 诊断信息.
 
     Returns:
         (rvec_3x1, tvec_3x1) 或 None.
     """
     n = len(centers_dict)
     if n < 2:
+        if verbose:
+            print(f"  [coarse_pnp] FAIL: 仅 {n} 个中心点, 需 >=2")
         return None
 
     obj_pts = np.array([CENTERS_3D[cid] for cid in centers_dict.keys()], dtype=np.float64)
     img_pts = np.array(list(centers_dict.values()), dtype=np.float64)
+
+    FACE_NAMES = {0: 'U', 1: 'D', 2: 'F', 3: 'B', 4: 'L', 5: 'R'}
+    if verbose:
+        cids_str = ", ".join(f"{FACE_NAMES[cid]}" for cid in centers_dict.keys())
+        print(f"  [coarse_pnp] {n} 个中心: {cids_str}")
 
     if n >= 4:
         success, rvec, tvec = cv2.solvePnP(
             obj_pts, img_pts, K, None, flags=cv2.SOLVEPNP_ITERATIVE
         )
         if success:
+            if verbose:
+                print(f"    solvePnP 成功, rvec={rvec.flatten()}, tvec={tvec.flatten()}")
             return rvec, tvec
+        if verbose:
+            print(f"    solvePnP 失败")
         return None
 
     if n == 2:
         # 用 bbox 中心作为 cube center (0,0,0) 的近似投影点, 扩为 3 点
         if cube_bbox is None:
+            if verbose:
+                print(f"    FAIL: 2 中心但无 bbox, 无法合成第三点")
             return None
         bx, by, bw, bh = cube_bbox
         bbox_center = np.array([[bx + bw / 2.0, by + bh / 2.0]], dtype=np.float64)
+        if verbose:
+            print(f"    2→3 点: 追加 bbox 中心 ({bbox_center[0,0]:.0f}, {bbox_center[0,1]:.0f}) → cube origin")
         obj_pts = np.vstack([obj_pts, [[0.0, 0.0, 0.0]]])
         img_pts = np.vstack([img_pts, bbox_center])
 
     # n == 3 (或扩至 3): P3P + 法线可见性仲裁
     success, rvecs, tvecs = cv2.solveP3P(obj_pts, img_pts, K, None, flags=cv2.SOLVEPNP_P3P)
     if not success or not rvecs:
+        if verbose:
+            print(f"    P3P 失败")
         return None
+
+    if verbose:
+        print(f"    P3P 返回 {len(rvecs)} 个解")
 
     # 仲裁: 选第一个所有中心面均朝向相机的解
     best_rvec, best_tvec = None, None
-    for rv, tv in zip(rvecs, tvecs):
+    for i_sol, (rv, tv) in enumerate(zip(rvecs, tvecs)):
         R_mat, _ = cv2.Rodrigues(rv)
         valid = True
         for cid in centers_dict.keys():
@@ -241,12 +301,17 @@ def coarse_pose_from_colored_centers(
             if camera_normal[2] >= -1e-4:
                 valid = False
                 break
+        if verbose:
+            status = "✓" if valid else "✗ (面朝后)"
+            print(f"      sol[{i_sol}]: rvec={rv.flatten()} {status}")
         if valid:
             best_rvec = rv
             best_tvec = tv
             break
 
     if best_rvec is None:
+        if verbose:
+            print(f"    所有解均有面朝后, 取第一个")
         best_rvec, best_tvec = rvecs[0], tvecs[0]
 
     return best_rvec, best_tvec
@@ -493,6 +558,7 @@ def refine_pose_per_axis(
     w_edge: float = 1.0,
     w_bbox: float = 0.5,
     max_nfev: int = 80,
+    verbose: bool = False,
 ) -> Optional[Dict]:
     """对指定轴做 LM 优化 (8 参数).
 
@@ -503,6 +569,9 @@ def refine_pose_per_axis(
 
     warm_starts: List[Tuple[float, float]] = [(0.0, 0.0), (15.0, 0.0), (0.0, 15.0)]
     best: Optional[Dict] = None
+
+    if verbose:
+        print(f"  [LM axis={axis}] {len(warm_starts)} warm-starts, max_nfev={max_nfev}")
 
     for t1_deg, t2_deg in warm_starts:
         params0 = np.concatenate([
@@ -521,9 +590,13 @@ def refine_pose_per_axis(
                 f_scale=20.0,
                 max_nfev=max_nfev,
             )
-        except Exception:
+        except Exception as e:
+            if verbose:
+                print(f"    θ0=({t1_deg:+d},{t2_deg:+d}): LM 异常 {e}")
             continue
         if not np.isfinite(res.cost):
+            if verbose:
+                print(f"    θ0=({t1_deg:+d},{t2_deg:+d}): cost 非有限")
             continue
 
         x = res.x
@@ -545,6 +618,10 @@ def refine_pose_per_axis(
         re = rc_arr[2 * n_c + 2 * n_v:2 * n_c + 2 * n_v + n_e]
         rb = rc_arr[2 * n_c + 2 * n_v + n_e:]
         cost = 0.5 * float(np.sum(rc_arr * rc_arr))
+        cost_c = 0.5 * float(np.sum(rc * rc))
+        cost_v = 0.5 * float(np.sum(rv * rv))
+        cost_e = 0.5 * float(np.sum(re * re))
+        cost_b = 0.5 * float(np.sum(rb * rb))
 
         candidate = {
             'axis': axis,
@@ -553,15 +630,215 @@ def refine_pose_per_axis(
             'theta1_deg': t1,
             'theta2_deg': t2,
             'cost': cost,
-            'cost_center': 0.5 * float(np.sum(rc * rc)),
-            'cost_corner': 0.5 * float(np.sum(rv * rv)),
-            'cost_edge': 0.5 * float(np.sum(re * re)),
-            'cost_bbox': 0.5 * float(np.sum(rb * rb)),
+            'cost_center': cost_c,
+            'cost_corner': cost_v,
+            'cost_edge': cost_e,
+            'cost_bbox': cost_b,
         }
+        if verbose:
+            marker = " *" if (best is None or cost < best['cost']) else ""
+            nfev_str = f"nfev={res.nfev}" if hasattr(res, 'nfev') else ""
+            print(f"    θ0=({t1_deg:+.0f},{t2_deg:+.0f}) → θ=({t1:+.1f},{t2:+.1f}) "
+                  f"cost={cost:.1f} (c={cost_c:.1f} v={cost_v:.1f} e={cost_e:.1f} b={cost_b:.1f}) "
+                  f"{nfev_str}{marker}")
         if best is None or cost < best['cost']:
             best = candidate
 
     return best
+
+
+def _refine_zero_theta(
+    rvec0: np.ndarray,
+    tvec0: np.ndarray,
+    centers_dict: Dict[int, np.ndarray],
+    yolo_corners_2d: Optional[np.ndarray],
+    hough_segs: Optional[np.ndarray],
+    hough_buckets: Optional[np.ndarray],
+    cube_bbox: Tuple[int, int, int, int],
+    K: np.ndarray,
+    w_center: float = 2.0,
+    w_corner: float = 1.0,
+    w_edge: float = 1.0,
+    w_bbox: float = 0.5,
+    max_nfev: int = 80,
+    verbose: bool = False,
+) -> Optional[Dict]:
+    """θ=(0,0) 固定, 仅优化 rvec/tvec (6 参数). 用于三轴 cost 接近时的回退."""
+
+    def _residual_zero_theta(params6, cdict, yolo_corners, hsegs, hbuckets, K_, axis_,
+                             cube_bbox_, wc, wv, we, wb):
+        """6-param residual wrapper: params = [rvec₃, tvec₃], θ₁=θ₂=0."""
+        full = np.concatenate([params6, [0.0, 0.0]])
+        return joint_residual_color(
+            full, cdict, yolo_corners, hsegs, hbuckets,
+            K_, axis_, cube_bbox_, wc, wv, we, wb,
+        )
+
+    params0 = np.concatenate([rvec0.flatten(), tvec0.flatten()])
+
+    try:
+        res = least_squares(
+            _residual_zero_theta,
+            params0,
+            args=(centers_dict, yolo_corners_2d, hough_segs, hough_buckets,
+                  K, 'z', cube_bbox, w_center, w_corner, w_edge, w_bbox),
+            method='trf', loss='soft_l1', f_scale=20.0,
+            max_nfev=max_nfev,
+        )
+    except Exception as e:
+        if verbose:
+            print(f"    θ=(0,0): LM 异常 {e}")
+        return None
+
+    if not np.isfinite(res.cost):
+        if verbose:
+            print(f"    θ=(0,0): cost 非有限")
+        return None
+
+    x = np.concatenate([res.x, [0.0, 0.0]])  # 恢复为 8 参数
+    rc_arr = joint_residual_color(
+        x, centers_dict, yolo_corners_2d, hough_segs, hough_buckets,
+        K, 'z', cube_bbox, w_center, w_corner, w_edge, w_bbox,
+    )
+    n_c = len(centers_dict)
+    n_v = len(yolo_corners_2d) if yolo_corners_2d is not None else 0
+    n_e = N_HOUGH_MAX * len(EDGE_SAMPLE_TS)
+    rc = rc_arr[0:2 * n_c]
+    rv = rc_arr[2 * n_c:2 * n_c + 2 * n_v]
+    re = rc_arr[2 * n_c + 2 * n_v:2 * n_c + 2 * n_v + n_e]
+    rb = rc_arr[2 * n_c + 2 * n_v + n_e:]
+    cost = 0.5 * float(np.sum(rc_arr * rc_arr))
+
+    candidate = {
+        'axis': 'z',
+        'rvec': x[0:3].reshape(3, 1),
+        'tvec': x[3:6].reshape(3, 1),
+        'theta1_deg': 0.0,
+        'theta2_deg': 0.0,
+        'cost': cost,
+        'cost_center': 0.5 * float(np.sum(rc * rc)),
+        'cost_corner': 0.5 * float(np.sum(rv * rv)),
+        'cost_edge': 0.5 * float(np.sum(re * re)),
+        'cost_bbox': 0.5 * float(np.sum(rb * rb)),
+    }
+
+    if verbose:
+        nfev_str = f"nfev={res.nfev}" if hasattr(res, 'nfev') else ""
+        print(f"    θ=(0,0) → cost={cost:.1f} "
+              f"(c={candidate['cost_center']:.1f} v={candidate['cost_corner']:.1f} "
+              f"e={candidate['cost_edge']:.1f} b={candidate['cost_bbox']:.1f}) "
+              f"{nfev_str}")
+
+    return candidate
+
+
+def refine_pose_with_corners(
+    rvec0: np.ndarray,
+    tvec0: np.ndarray,
+    yolo_corners_2d: Optional[np.ndarray],
+    K: np.ndarray,
+    dist_threshold_px: float = 150.0,
+    verbose: bool = False,
+) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+    """用匈牙利匹配 YOLO 角点→模型角点, 再做 PnP 精化 rvec/tvec.
+
+    当前仅 2 个 YOLO 中心时 PnP 初值不准, 但 YOLO 通常检出 4-5 个角点。
+    用匈牙利建立硬对应后, cv2.solvePnP 可以做大范围旋转修正。
+
+    θ 固定为 (0,0), 形态学留给后续三轴 LM。
+    """
+    if yolo_corners_2d is None or len(yolo_corners_2d) < 3:
+        return None
+
+    yolo_pts = np.asarray(yolo_corners_2d, dtype=np.float64)
+
+    # 模型角点 (θ=0, 即 CORNERS_3D_BASE)
+    corners_3d = get_dynamic_corners('z', 0.0, 0.0)
+
+    # 仅保留可见角
+    vis_idx = _visible_corner_indices(rvec0)
+    if vis_idx.size < 3:
+        if verbose:
+            print(f"  [corner_pnp] 可见角仅 {vis_idx.size} 个 (<3), 跳过")
+        return None
+
+    visible_3d = corners_3d[vis_idx]
+    proj_2d, _ = cv2.projectPoints(visible_3d, rvec0, tvec0, K, None)
+    proj_2d = proj_2d.reshape(-1, 2)
+
+    # 匈牙利匹配
+    cost = np.linalg.norm(yolo_pts[:, None, :] - proj_2d[None, :, :], axis=2)
+    y_idx, m_local = linear_sum_assignment(cost)
+
+    # 距离过滤
+    kept_pairs = []
+    for yi, mi in zip(y_idx, m_local):
+        d = float(cost[yi, mi])
+        if d < dist_threshold_px:
+            kept_pairs.append((int(yi), int(mi), d))
+
+    if verbose:
+        n_total = len(y_idx)
+        n_kept = len(kept_pairs)
+        print(f"  [corner_pnp] YOLO={len(yolo_pts)} 可见模型角={vis_idx.size} "
+              f"匈牙利={n_total} 阈值后={n_kept} "
+              f"({'成功' if n_kept >= 3 else '不足3对'})")
+        for yi, mi, d in kept_pairs:
+            name = CORNER_NAMES[int(vis_idx[mi])]
+            yc = yolo_pts[yi]
+            mp = proj_2d[mi]
+            print(f"    YOLO[{yi}] ({yc[0]:.0f},{yc[1]:.0f}) ↔ {name} "
+                  f"({mp[0]:.0f},{mp[1]:.0f}) dist={d:.0f}px")
+        # 同时列出被过滤掉的配对
+        filtered = [(int(yi), int(mi), float(cost[yi, mi]))
+                    for yi, mi in zip(y_idx, m_local)
+                    if float(cost[yi, mi]) >= dist_threshold_px]
+        for yi, mi, d in filtered:
+            name = CORNER_NAMES[int(vis_idx[mi])]
+            print(f"    [filtered] YOLO[{yi}] ↔ {name} dist={d:.0f}px")
+
+    if len(kept_pairs) < 3:
+        return None
+
+    obj_pts = np.array([visible_3d[mi] for _, mi, _ in kept_pairs], dtype=np.float64)
+    img_pts = np.array([yolo_pts[yi] for yi, _, _ in kept_pairs], dtype=np.float64)
+
+    success, rvec_out, tvec_out = cv2.solvePnP(
+        obj_pts, img_pts, K, None,
+        flags=cv2.SOLVEPNP_ITERATIVE if len(obj_pts) >= 6 else cv2.SOLVEPNP_EPNP,
+    )
+
+    if not success:
+        if verbose:
+            print(f"    cv2.solvePnP 失败")
+        return None
+
+    if verbose:
+        delta_r_deg = float(np.linalg.norm(rvec_out - rvec0)) * 180.0 / math.pi
+        delta_t = float(np.linalg.norm(tvec_out - tvec0))
+        print(f"    rvec Δ={delta_r_deg:.1f}°  tvec Δ={delta_t:.1f}")
+
+    return rvec_out, tvec_out
+
+
+# ---------------------------------------------------------------------------
+# 并行辅助: 模块级函数供 ProcessPoolExecutor 序列化
+# ---------------------------------------------------------------------------
+
+def _refine_single_axis(args: Tuple) -> Optional[Dict]:
+    """ProcessPoolExecutor 用模块级包装, 供 pickle 序列化."""
+    (axis, rvec_init, tvec_init, centers_dict, yolo_corners_2d,
+     hough_segs, hough_buckets, cube_bbox, K,
+     w_center, w_corner, w_edge, w_bbox, max_nfev, verbose) = args
+    return refine_pose_per_axis(
+        axis, rvec_init, tvec_init, centers_dict,
+        yolo_corners_2d, hough_segs, hough_buckets,
+        cube_bbox, K,
+        w_center=w_center, w_corner=w_corner,
+        w_edge=w_edge, w_bbox=w_bbox,
+        max_nfev=max_nfev,
+        verbose=verbose,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -584,6 +861,7 @@ def solve_pose_color_aware(
     max_nfev: int = 80,
     rvec0: Optional[np.ndarray] = None,
     tvec0: Optional[np.ndarray] = None,
+    verbose: bool = False,
 ) -> Dict:
     """先采色破对称性, 再有色中心 PnP + 三轴轮询 LM.
 
@@ -605,6 +883,8 @@ def solve_pose_color_aware(
 
     # ① 采色识别中心点
     if yolo_centers_2d is None or len(yolo_centers_2d) < 2:
+        if verbose:
+            print(f"  [solve_pose] FAIL: centers_2d 不足 2 个")
         return fail
 
     if not mahal_params_path:
@@ -613,39 +893,129 @@ def solve_pose_color_aware(
         _here = _Path(__file__).resolve().parents[2]
         mahal_params_path = str(_here / "test" / "color_analysis" / "mahal_params.json")
 
-    centers_dict = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path)
+    if verbose:
+        n_c = len(yolo_centers_2d)
+        n_v = len(yolo_corners_2d) if yolo_corners_2d is not None else 0
+        n_h = len(hough_segs) if hough_segs is not None else 0
+        print(f"[solve_pose] centers={n_c} corners={n_v} hough={n_h} "
+              f"bbox=({cube_bbox[0]},{cube_bbox[1]},{cube_bbox[2]},{cube_bbox[3]}) "
+              f"prior={'yes' if rvec0 is not None else 'no'}")
+
+    centers_dict = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path, verbose=verbose)
     if len(centers_dict) < 2:
+        if verbose:
+            print(f"  [solve_pose] FAIL: 颜色识别后仅 {len(centers_dict)} 个中心")
         return fail
 
     # ② 有色中心 PnP (有外部 prior 则跳过)
     if rvec0 is not None and tvec0 is not None:
         rvec_init = rvec0.reshape(3, 1).astype(np.float64).copy()
         tvec_init = tvec0.reshape(3, 1).astype(np.float64).copy()
+        if verbose:
+            print(f"  [coarse_pnp] 复用外部 prior: rvec={rvec_init.flatten()}, tvec={tvec_init.flatten()}")
     else:
-        pnp_result = coarse_pose_from_colored_centers(centers_dict, K, cube_bbox)
+        pnp_result = coarse_pose_from_colored_centers(centers_dict, K, cube_bbox, verbose=verbose)
         if pnp_result is None:
+            if verbose:
+                print(f"  [solve_pose] FAIL: PnP 失败")
             return fail
         rvec_init, tvec_init = pnp_result
 
-    # ③ 三轴轮询
+    # ③ 角点驱动 PnP 精化: 匈牙利匹配 + solvePnP, 修正粗 PnP 的大范围偏差
+    if yolo_corners_2d is not None and len(yolo_corners_2d) >= 3:
+        corner_refined = refine_pose_with_corners(
+            rvec_init, tvec_init, yolo_corners_2d, K, verbose=verbose)
+        if corner_refined is not None:
+            rvec_init, tvec_init = corner_refined
+
+    # ④ 三轴轮询 (并行)
     axis_results: Dict[str, Dict] = {}
     best = None
-    for axis in ('x', 'y', 'z'):
-        result = refine_pose_per_axis(
-            axis, rvec_init, tvec_init, centers_dict,
-            yolo_corners_2d, hough_segs, hough_buckets,
-            cube_bbox, K,
-            w_center=w_center, w_corner=w_corner,
-            w_edge=w_edge, w_bbox=w_bbox,
-            max_nfev=max_nfev,
-        )
-        if result is not None:
-            axis_results[axis] = result
-            if best is None or result['cost'] < best['cost']:
-                best = result
+
+    _task_args = [
+        (a, rvec_init, tvec_init, centers_dict,
+         yolo_corners_2d, hough_segs, hough_buckets, cube_bbox, K,
+         w_center, w_corner, w_edge, w_bbox, max_nfev, verbose)
+        for a in ('x', 'y', 'z')
+    ]
+
+    try:
+        _mp_ctx = mp.get_context('fork')
+    except (ValueError, AttributeError):
+        _mp_ctx = None
+
+    if _mp_ctx is not None:
+        with ProcessPoolExecutor(max_workers=3, mp_context=_mp_ctx) as executor:
+            futures = {executor.submit(_refine_single_axis, ta): ta[0] for ta in _task_args}
+            for fut in as_completed(futures):
+                axis = futures[fut]
+                try:
+                    result = fut.result()
+                except Exception as e:
+                    if verbose:
+                        print(f"  [LM axis={axis}] 进程执行异常: {e}")
+                    result = None
+                if result is not None:
+                    axis_results[axis] = result
+                    if best is None or result['cost'] < best['cost']:
+                        best = result
+    else:
+        # fork 不可用时回退到顺序执行
+        for axis in ('x', 'y', 'z'):
+            result = refine_pose_per_axis(
+                axis, rvec_init, tvec_init, centers_dict,
+                yolo_corners_2d, hough_segs, hough_buckets,
+                cube_bbox, K,
+                w_center=w_center, w_corner=w_corner,
+                w_edge=w_edge, w_bbox=w_bbox,
+                max_nfev=max_nfev, verbose=verbose,
+            )
+            if result is not None:
+                axis_results[axis] = result
+                if best is None or result['cost'] < best['cost']:
+                    best = result
 
     if best is None:
+        if verbose:
+            print(f"  [solve_pose] FAIL: 三轴 LM 均失败")
         return fail
+
+    # ⑤ θ=0 回退: 三轴 cost 接近时, 形态学旋转可能只是噪声, 尝试 θ=(0,0)
+    if len(axis_results) >= 2:
+        ax_costs = [r['cost'] for r in axis_results.values()]
+        spread_ratio = max(ax_costs) / min(ax_costs) if min(ax_costs) > 0 else float('inf')
+        if verbose:
+            print(f"  [zero_theta] 三轴 cost max/min={spread_ratio:.3f}")
+        if spread_ratio < 1.15:
+            zero = _refine_zero_theta(
+                rvec_init, tvec_init, centers_dict,
+                yolo_corners_2d, hough_segs, hough_buckets,
+                cube_bbox, K,
+                w_center=w_center, w_corner=w_corner,
+                w_edge=w_edge, w_bbox=w_bbox,
+                max_nfev=max_nfev,
+                verbose=verbose,
+            )
+            if zero is not None and zero['cost'] < best['cost']:
+                if verbose:
+                    print(f"    → θ=(0,0) 胜出: cost={zero['cost']:.1f} < {best['cost']:.1f}")
+                axis_results['zero'] = zero
+                best = zero
+            elif zero is not None and verbose:
+                print(f"    → 保留三轴最优: cost={best['cost']:.1f} <= {zero['cost']:.1f}")
+
+    if verbose:
+        print(f"  [solve_pose] ✓ 选中 axis={best['axis']} "
+              f"θ=({best['theta1_deg']:+.1f},{best['theta2_deg']:+.1f}) "
+              f"cost={best['cost']:.1f} "
+              f"(c={best['cost_center']:.1f} v={best['cost_corner']:.1f} "
+              f"e={best['cost_edge']:.1f} b={best['cost_bbox']:.1f})")
+        # 打印 axis 对比汇总
+        if len(axis_results) > 1:
+            summary = " | ".join(
+                f"{a}: cost={axis_results[a]['cost']:.0f} θ=({axis_results[a]['theta1_deg']:+.1f},{axis_results[a]['theta2_deg']:+.1f})"
+                for a in ('x', 'y', 'z') if a in axis_results)
+            print(f"    三轴对比: {summary}")
 
     return {
         'rvec': best['rvec'],
