@@ -16,7 +16,7 @@ import math
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 import cv2
 import numpy as np
@@ -53,6 +53,10 @@ UNKNOWN = 7
 # physical_id → face 字母 (与 cube_model CENTERS_3D 顺序一致: W,Y,G,B,O,R)
 _PHYS_ID_TO_FACE = {0: 'U', 1: 'D', 2: 'F', 3: 'B', 4: 'L', 5: 'R'}
 
+_DEFAULT_MAHAL_PARAMS_PATH = str(
+    Path(__file__).resolve().parents[2] / "test" / "color_analysis" / "mahal_params.json"
+)
+
 # face → CENTERS_3D 索引
 _FACE_TO_CENTER_IDX = {'U': 0, 'D': 1, 'F': 2, 'B': 3, 'L': 4, 'R': 5}
 
@@ -60,6 +64,22 @@ _FACE_TO_CENTER_IDX = {'U': 0, 'D': 1, 'F': 2, 'B': 3, 'L': 4, 'R': 5}
 # color: 0=W,1=Y,2=G,3=B,4=R,5=O
 # CENTERS_3D: 0=U(W),1=D(Y),2=F(G),3=B(B),4=L(O),5=R(R)
 _COLOR_ID_TO_PHYSICAL = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4}  # R→R(5), O→L(4)
+
+
+def _check_centers_visible(
+    rvec: np.ndarray,
+    centers_dict: Dict[int, np.ndarray],
+) -> bool:
+    """检查 pose 是否使所有已识别中心面朝向相机."""
+    R_mat, _ = cv2.Rodrigues(rvec)
+    for cid in centers_dict.keys():
+        face = _PHYS_ID_TO_FACE[cid]
+        local_normal = CENTERS_3D[cid] / 1.5
+        camera_normal = R_mat @ local_normal
+        if camera_normal[2] >= -1e-4:
+            return False
+    return True
+
 
 # 8 角邻接面, 用于 corner visibility
 _COLOR_TO_FACE = {'G': 'F', 'B': 'B', 'R': 'R', 'O': 'L', 'W': 'U', 'Y': 'D'}
@@ -124,7 +144,7 @@ def identify_centers_by_color(
     centers_2d: np.ndarray,
     mahal_params_path: str,
     verbose: bool = False,
-) -> Dict[int, np.ndarray]:
+) -> Tuple[Dict[int, np.ndarray], Set[int]]:
     """用 Mahalanobis 椭球判定每个 YOLO 中心点的面身份.
 
     Args:
@@ -134,10 +154,11 @@ def identify_centers_by_color(
         verbose: 打印逐中心诊断信息.
 
     Returns:
-        {physical_id: np.array([x, y])}, physical_id ∈ {0..5}.
+        ({physical_id: np.array([x, y])}, low_conf_phys_ids),
+        其中 low_conf_phys_ids 是未命中 90% 椭球的 physical_id 集合.
     """
     if len(centers_2d) == 0:
-        return {}
+        return {}, set()
 
     stats = _load_mahal_params(mahal_params_path)
     image_lab = _get_lab_image(image_bgr)
@@ -149,6 +170,7 @@ def identify_centers_by_color(
 
     results: Dict[int, np.ndarray] = {}
     used_ids: set = set()
+    low_conf_phys: set = set()
 
     CNAME = {0: "W", 1: "Y", 2: "G", 3: "B", 4: "R", 5: "O"}
 
@@ -178,6 +200,7 @@ def identify_centers_by_color(
             print(f"    center[{i_pt}] @ ({u},{v}) Lab=({median_lab[0]:.1f},{median_lab[1]:.1f},{median_lab[2]:.1f})")
             print(f"      dist: {dist_str}")
 
+        is_low_conf = False
         if len(candidates) == 1:
             best_id = candidates[0][0]
             reason = "唯一命中 90%椭球"
@@ -188,6 +211,7 @@ def identify_centers_by_color(
                 key=lambda c: _mahal_distance(median_lab, stats[c]["center"], stats[c]["inv_cov"]),
             )
             reason = "无命中, 取最近"
+            is_low_conf = True
         else:
             # 多个候选 (椭球重叠区), 取距离最近的
             best_id = min(candidates, key=lambda x: x[1])[0]
@@ -211,12 +235,14 @@ def identify_centers_by_color(
 
         used_ids.add(phys_id)
         results[phys_id] = pt.copy()
+        if is_low_conf:
+            low_conf_phys.add(phys_id)
 
         if verbose:
             face = _PHYS_ID_TO_FACE[phys_id]
             print(f"      → {face} ({CNAME[best_id]})  [{reason}]")
 
-    return results
+    return results, low_conf_phys
 
 
 # ---------------------------------------------------------------------------
@@ -227,6 +253,7 @@ def coarse_pose_from_colored_centers(
     centers_dict: Dict[int, np.ndarray],
     K: np.ndarray,
     cube_bbox: Optional[Tuple[int, int, int, int]] = None,
+    low_conf_phys: Optional[set] = None,
     verbose: bool = False,
 ) -> Optional[Tuple[np.ndarray, np.ndarray]]:
     """用已识别的有色中心点计算初始位姿.
@@ -235,6 +262,7 @@ def coarse_pose_from_colored_centers(
         centers_dict: {physical_id: [x, y]}.
         K: 相机内参 (3, 3).
         cube_bbox: (x, y, w, h) 可选, 2 中心时用于合成第三点.
+        low_conf_phys: 未命中 90% 椭球的 physical_id 集合, P3P 失败时优先剔除.
         verbose: 打印 PnP 诊断信息.
 
     Returns:
@@ -249,21 +277,34 @@ def coarse_pose_from_colored_centers(
     obj_pts = np.array([CENTERS_3D[cid] for cid in centers_dict.keys()], dtype=np.float64)
     img_pts = np.array(list(centers_dict.values()), dtype=np.float64)
 
-    FACE_NAMES = {0: 'U', 1: 'D', 2: 'F', 3: 'B', 4: 'L', 5: 'R'}
     if verbose:
-        cids_str = ", ".join(f"{FACE_NAMES[cid]}" for cid in centers_dict.keys())
+        cids_str = ", ".join(f"{_PHYS_ID_TO_FACE[cid]}" for cid in centers_dict.keys())
         print(f"  [coarse_pnp] {n} 个中心: {cids_str}")
 
-    if n >= 4:
+    if n >= 6:
+        # ITERATIVE (DLT 初值) 稳定, DLT 需 >=6 点
         success, rvec, tvec = cv2.solvePnP(
             obj_pts, img_pts, K, None, flags=cv2.SOLVEPNP_ITERATIVE
         )
         if success:
             if verbose:
-                print(f"    solvePnP 成功, rvec={rvec.flatten()}, tvec={tvec.flatten()}")
+                print(f"    solvePnP ITERATIVE 成功, rvec={rvec.flatten()}, tvec={tvec.flatten()}")
             return rvec, tvec
         if verbose:
-            print(f"    solvePnP 失败")
+            print(f"    solvePnP ITERATIVE 失败")
+        return None
+
+    if n >= 4:
+        # EPNP 只需 >=4 点, 4~5 点时替代 ITERATIVE
+        success, rvec, tvec = cv2.solvePnP(
+            obj_pts, img_pts, K, None, flags=cv2.SOLVEPNP_EPNP
+        )
+        if success:
+            if verbose:
+                print(f"    solvePnP EPNP 成功, rvec={rvec.flatten()}, tvec={tvec.flatten()}")
+            return rvec, tvec
+        if verbose:
+            print(f"    solvePnP EPNP 失败")
         return None
 
     if n == 2:
@@ -310,9 +351,35 @@ def coarse_pose_from_colored_centers(
             break
 
     if best_rvec is None:
-        if verbose:
-            print(f"    所有解均有面朝后, 取第一个")
-        best_rvec, best_tvec = rvecs[0], tvecs[0]
+        # 所有 P3P 解均被面朝后检查拒绝 —— 剔除低置信度中心 (未命中 90% 椭球)
+        # 用剩余 2 个可靠中心 + bbox 中心合成第三点, 配色固定故 2 色锁定坐标系
+        if cube_bbox is not None and n == 3 and low_conf_phys:
+            bad_phys = low_conf_phys & set(centers_dict.keys())
+            phys_to_remove = next(iter(bad_phys)) if bad_phys else None
+
+            if phys_to_remove is not None:
+                subset = {c: centers_dict[c] for c in centers_dict if c != phys_to_remove}
+                bx, by, bw, bh = cube_bbox
+                bbox_center_pt = np.array([[bx + bw / 2.0, by + bh / 2.0]], dtype=np.float64)
+                obj_pts2 = np.array([CENTERS_3D[c] for c in subset.keys()], dtype=np.float64)
+                img_pts2 = np.array(list(subset.values()), dtype=np.float64)
+                obj_pts2 = np.vstack([obj_pts2, [[0.0, 0.0, 0.0]]])
+                img_pts2 = np.vstack([img_pts2, bbox_center_pt])
+
+                success2, rvecs2, tvecs2 = cv2.solveP3P(obj_pts2, img_pts2, K, None, flags=cv2.SOLVEPNP_P3P)
+                if success2 and rvecs2:
+                    for rv2, tv2 in zip(rvecs2, tvecs2):
+                        if _check_centers_visible(rv2, subset):
+                            best_rvec, best_tvec = rv2, tv2
+                            if verbose:
+                                print(f"    剔除低置信 {_PHYS_ID_TO_FACE.get(phys_to_remove, phys_to_remove)} "
+                                      f"→ 2中心+bbox P3P 成功")
+                            break
+
+        if best_rvec is None:
+            if verbose:
+                print(f"    所有解均有面朝后, 取第一个")
+            best_rvec, best_tvec = rvecs[0], tvecs[0]
 
     return best_rvec, best_tvec
 
@@ -768,6 +835,10 @@ def refine_pose_with_corners(
 
     # 匈牙利匹配
     cost = np.linalg.norm(yolo_pts[:, None, :] - proj_2d[None, :, :], axis=2)
+    if not np.isfinite(cost).all():
+        if verbose:
+            print(f"  [corner_pnp] 投影含 NaN/Inf, 跳过")
+        return None
     y_idx, m_local = linear_sum_assignment(cost)
 
     # 距离过滤
@@ -805,7 +876,9 @@ def refine_pose_with_corners(
 
     success, rvec_out, tvec_out = cv2.solvePnP(
         obj_pts, img_pts, K, None,
-        flags=cv2.SOLVEPNP_ITERATIVE if len(obj_pts) >= 6 else cv2.SOLVEPNP_EPNP,
+        rvec=rvec0.copy(), tvec=tvec0.copy(),
+        useExtrinsicGuess=True,
+        flags=cv2.SOLVEPNP_ITERATIVE,
     )
 
     if not success:
@@ -888,10 +961,7 @@ def solve_pose_color_aware(
         return fail
 
     if not mahal_params_path:
-        # 默认路径
-        from pathlib import Path as _Path
-        _here = _Path(__file__).resolve().parents[2]
-        mahal_params_path = str(_here / "test" / "color_analysis" / "mahal_params.json")
+        mahal_params_path = _DEFAULT_MAHAL_PARAMS_PATH
 
     if verbose:
         n_c = len(yolo_centers_2d)
@@ -901,20 +971,25 @@ def solve_pose_color_aware(
               f"bbox=({cube_bbox[0]},{cube_bbox[1]},{cube_bbox[2]},{cube_bbox[3]}) "
               f"prior={'yes' if rvec0 is not None else 'no'}")
 
-    centers_dict = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path, verbose=verbose)
+    centers_dict, low_conf_phys = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path, verbose=verbose)
     if len(centers_dict) < 2:
         if verbose:
             print(f"  [solve_pose] FAIL: 颜色识别后仅 {len(centers_dict)} 个中心")
         return fail
 
-    # ② 有色中心 PnP (有外部 prior 则跳过)
+    # ② 有色中心 PnP (有外部 prior 则验证朝向, 不可用时回退到 coarse PnP)
+    prior_ok = False
     if rvec0 is not None and tvec0 is not None:
         rvec_init = rvec0.reshape(3, 1).astype(np.float64).copy()
         tvec_init = tvec0.reshape(3, 1).astype(np.float64).copy()
+        prior_ok = _check_centers_visible(rvec_init, centers_dict)
         if verbose:
-            print(f"  [coarse_pnp] 复用外部 prior: rvec={rvec_init.flatten()}, tvec={tvec_init.flatten()}")
-    else:
-        pnp_result = coarse_pose_from_colored_centers(centers_dict, K, cube_bbox, verbose=verbose)
+            status = "OK" if prior_ok else "REJECTED (面朝后)"
+            print(f"  [coarse_pnp] 外部 prior: rvec={rvec_init.flatten()}, tvec={tvec_init.flatten()} [{status}]")
+
+    if not prior_ok:
+        pnp_result = coarse_pose_from_colored_centers(
+            centers_dict, K, cube_bbox, low_conf_phys=low_conf_phys, verbose=verbose)
         if pnp_result is None:
             if verbose:
                 print(f"  [solve_pose] FAIL: PnP 失败")

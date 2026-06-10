@@ -1,19 +1,19 @@
 """双向束搜索 (Bidirectional Beam Search with Hash Collision).
 
 正向 C6 表 + 逆向 C3 表, 通过 mask 对撞突破 6 步深度限制.
-有效深度 = 正向深度 (max 6) + 逆向深度 (max 6).
+有效深度 = 正向深度 (max 6) + 逆向深度 (max 3).
 
-算法:
-  1. 正向: 候选 → C6 投影 → 全知颜色矩阵 fwd_colors
-  2. 逆向: target → C3/Cn 投影 → 残缺颜色 bwd_partial
-  3. 对撞: mask(bwd_partial) 与 fwd_colors 逐行比对
-  4. 联通: fwd_path + reverse_inverse(bwd_path)
+优化点:
+  1. 列按需计算: 只取 c6_f_states[:, pos] 单列, 不建完整 (M,54) 矩阵
+  2. 逆向信息预计算: target[bwd_perm]/mask/路径 只算一次
+  3. 按 (pos_a, val_a) 分组: 首列布尔过滤共享, 避免逐 bwd 重复建大数组
 """
 
 import logging
 import re as _re
 import numpy as np
 from typing import Dict, List, Tuple
+from collections import defaultdict
 
 from engine.move_tables import MOVES
 
@@ -21,7 +21,6 @@ ALL_ACTIONS = ['U', "U'", 'D', "D'", 'R', "R'", 'L', "L'",
                'F', "F'", 'B', "B'", 'M', "M'", 'E', "E'", 'S', "S'", None]
 ACTION_IDX = {str(a) if a is not None else 'None': i for i, a in enumerate(ALL_ACTIONS)}
 
-# 动作逆: U↔U', D↔D', etc. None → None
 INVERSE_CODE: Dict[int, int] = {}
 for i in range(0, 12, 2):
     INVERSE_CODE[i] = i + 1
@@ -31,7 +30,6 @@ for i in range(12, 18, 2):
     INVERSE_CODE[i + 1] = i
 INVERSE_CODE[18] = 18
 
-# 统一约定: M=(R L')  M'=(L' R)  E=(U D')  E'=(D U')  S=(F' B)  S'=(B' F)
 SLICE_MOVE_RE = _re.compile(r"^[EMSems]'?$")
 
 Candidate = Tuple[np.ndarray, List[str], int]
@@ -110,6 +108,138 @@ def _count_effective(path: List[str]) -> int:
     return sum(1 for a in path if a != 'None')
 
 
+def _invert_path(path: List[str]) -> List[str]:
+    """逆向路径转换: 倒序 + 动作求逆."""
+    result = []
+    for a in reversed(path):
+        if a == 'None':
+            result.append('None')
+        else:
+            act_idx = ACTION_IDX[a]
+            inv_idx = INVERSE_CODE[act_idx]
+            inv_name = str(ALL_ACTIONS[inv_idx]) if ALL_ACTIONS[inv_idx] is not None else 'None'
+            result.append(inv_name)
+    return result
+
+
+# ── 逆向状态预计算结构 ──
+# (bwd_all_idx, bwd_partial, mask, mask_pos, n_known, bwd_inverted, bwd_dist)
+BwdInfo = Tuple[int, np.ndarray, np.ndarray, np.ndarray, int, List[str], int]
+
+
+def _precompute_bwd_info(
+    bwd_f_states: np.ndarray,
+    bwd_f_idx: np.ndarray,
+    target: np.ndarray,
+    bwd_parents: np.ndarray,
+) -> List[BwdInfo]:
+    """预计算逆向信息, 只做一次 (per frame)."""
+    info_list: List[BwdInfo] = []
+    for bwd_local, bwd_all_idx in enumerate(bwd_f_idx):
+        bwd_perm = bwd_f_states[bwd_local]
+        bwd_partial = target[bwd_perm]
+        mask = bwd_partial != 7
+        n_known = int(mask.sum())
+        if n_known < 2:
+            continue  # 已知面元太少, 无法有效过滤
+        mask_pos = np.where(mask)[0]
+        bwd_path_raw = reconstruct_path(int(bwd_all_idx), bwd_parents)
+        bwd_inverted = _invert_path(bwd_path_raw)
+        bwd_dist = _count_effective(bwd_path_raw)
+        info_list.append((int(bwd_all_idx), bwd_partial, mask, mask_pos,
+                          n_known, bwd_inverted, bwd_dist))
+    return info_list
+
+
+def _process_candidate(
+    prev_colors: np.ndarray,
+    prev_path: List[str],
+    prev_depth: int,
+    c6_f_states: np.ndarray,
+    c6_f_idx: np.ndarray,
+    c6_parents: np.ndarray,
+    bwd_info_list: List[BwdInfo],
+) -> Dict[bytes, Candidate]:
+    """对单个候选做双向碰撞, 返回此候选产出的 merged dict.
+
+    核心优化: 按 (pos_a, val_a) 分组逆向状态, 每组的首列布尔过滤只算一次.
+    """
+    merged: Dict[bytes, Candidate] = {}
+
+    # 按 (pos_a, val_a) 分组
+    groups: Dict[Tuple[int, int], List[BwdInfo]] = defaultdict(list)
+    for info in bwd_info_list:
+        _, bwd_partial, _, mask_pos, n_known, _, _ = info
+        pos_a = int(mask_pos[0])
+        val_a = int(bwd_partial[pos_a])
+        groups[(pos_a, val_a)].append(info)
+
+    # 列缓存: pos → prev_colors[c6_f_states[:, pos]]
+    col_cache: Dict[int, np.ndarray] = {}
+
+    for (pos_a, val_a), group in groups.items():
+        # 首列过滤: 只取一列, 建一次布尔数组
+        if pos_a not in col_cache:
+            col_cache[pos_a] = prev_colors[c6_f_states[:, pos_a]]
+        col_a = col_cache[pos_a]
+        survivors_a = col_a == val_a  # (M,) bool
+        surv_idx_a = np.where(survivors_a)[0]
+
+        if len(surv_idx_a) == 0:
+            continue
+
+        for info in group:
+            (bwd_all_idx, bwd_partial, mask, mask_pos,
+             n_known, bwd_inverted, bwd_dist) = info
+
+            pos_b = int(mask_pos[1])
+            val_b = int(bwd_partial[pos_b])
+
+            # 次列过滤: 只在 survivors_a 上做
+            if pos_b not in col_cache:
+                col_cache[pos_b] = prev_colors[c6_f_states[:, pos_b]]
+            col_b_subset = col_cache[pos_b][surv_idx_a]
+            survivors_b = col_b_subset == val_b
+            surv_idx = surv_idx_a[np.where(survivors_b)[0]]
+
+            if len(surv_idx) == 0:
+                continue
+
+            # 完整 mask 比对 (仅当 n_known > 2)
+            if n_known > 2:
+                fwd_subset = prev_colors[c6_f_states[surv_idx]]  # (S, 54)
+                sub_matches = np.all(fwd_subset[:, mask] == bwd_partial[mask], axis=1)
+                hit_local = surv_idx[np.where(sub_matches)[0]]
+            else:
+                hit_local = surv_idx
+
+            if len(hit_local) == 0:
+                continue
+
+            # 路径重建 (仅对命中的)
+            for lidx in hit_local:
+                fwd_all_idx = c6_f_idx[lidx]
+                fwd_path = reconstruct_path(int(fwd_all_idx), c6_parents)
+                fwd_dist = _count_effective(fwd_path)
+
+                full_path = prev_path + fwd_path + bwd_inverted
+                full_depth = prev_depth + fwd_dist + bwd_dist
+
+                # 碰撞态颜色 = fwd_colors[lidx] 再应用 bwd_inverted
+                full_colors = prev_colors[c6_f_states[lidx]].copy()
+                action_perms = _get_action_perms()
+                for move_name in bwd_inverted:
+                    if move_name != 'None':
+                        p = action_perms[ACTION_IDX[move_name]]
+                        full_colors = np.array([full_colors[pi] for pi in p], dtype=np.uint8)
+
+                key = bytes(full_colors)
+                if key not in merged or full_depth < merged[key][2]:
+                    merged[key] = (full_colors, full_path, full_depth)
+
+    return merged
+
+
 def bidirectional_expand(
     candidates: List[Candidate],
     target: np.ndarray,
@@ -143,90 +273,33 @@ def bidirectional_expand(
                  f"bwd={len(bwd_f_idx):,} states (depth≤{bwd_depth_limit}), "
                  f"candidates={len(candidates)}")
 
-    merged: Dict[bytes, Candidate] = {}
-    total_bwd_checked = 0
-    total_collisions = 0
+    # 预计算逆向信息 (只做一次)
+    bwd_info_list = _precompute_bwd_info(bwd_f_states, bwd_f_idx,
+                                         target, bwd_parents)
+    if not bwd_info_list:
+        logger.debug("  无不满足 n_known≥2 的逆向状态")
+        return []
+
+    # 全局合并 (跨候选去重)
+    global_merged: Dict[bytes, Candidate] = {}
 
     for ci, (prev_colors, prev_path, prev_depth) in enumerate(candidates):
         prev_colors = np.asarray(prev_colors, dtype=np.uint8)
 
-        # 正向: 候选 → C6 投影 → (N_fwd, 54) 全知颜色
-        fwd_colors = prev_colors[c6_f_states]
+        cand_merged = _process_candidate(
+            prev_colors, prev_path, prev_depth,
+            c6_f_states, c6_f_idx, c6_parents,
+            bwd_info_list)
 
-        cand_collisions = 0
-        cand_bwd_checked = 0
+        logger.debug(f"  cand[{ci}]: depth={prev_depth} "
+                     f"prev_path={prev_path[-3:] if prev_path else '[]'} "
+                     f"→ {len(cand_merged)} hits")
 
-        # 逆向驱动: 遍历每个逆向中间状态
-        for bwd_local, bwd_all_idx in enumerate(bwd_f_idx):
-            bwd_perm = bwd_f_states[bwd_local]
-            bwd_partial = target[bwd_perm]
+        for key, val in cand_merged.items():
+            if key not in global_merged or val[2] < global_merged[key][2]:
+                global_merged[key] = val
 
-            mask = bwd_partial != 7
-            n_known_bwd = int(mask.sum())
-            if n_known_bwd == 0:
-                continue
+    logger.debug(f"  合并: {len(global_merged)} unique, "
+                 f"{len(bwd_info_list)} bwd active (n_known≥2)")
 
-            cand_bwd_checked += 1
-            total_bwd_checked += 1
-
-            # 向量化: 所有正向状态 vs 当前逆向状态
-            matches = np.all(fwd_colors[:, mask] == bwd_partial[mask], axis=1)
-            hit_local = np.where(matches)[0]
-
-            if len(hit_local) == 0:
-                continue
-
-            # 逆向路径 (identity → bwd_perm)
-            bwd_path_raw = reconstruct_path(int(bwd_all_idx), bwd_parents)
-            bwd_inverted = _invert_path(bwd_path_raw)
-            bwd_dist = _count_effective(bwd_path_raw)
-
-            for lidx in hit_local:
-                fwd_all_idx = c6_f_idx[lidx]
-                fwd_path = reconstruct_path(int(fwd_all_idx), c6_parents)
-                fwd_dist = _count_effective(fwd_path)
-
-                logger.debug(f"    碰撞: bwd_raw={bwd_path_raw} → "
-                             f"bwd_inv={bwd_inverted}  "
-                             f"fwd={fwd_path[-3:]}  dist={fwd_dist}+{bwd_dist}")
-
-                full_path = prev_path + fwd_path + bwd_inverted
-                full_depth = prev_depth + fwd_dist + bwd_dist
-
-                # 碰撞态 → 目标帧: 应用 bwd_inverted
-                full_colors = fwd_colors[lidx].copy()
-                action_perms = _get_action_perms()
-                for move_name in bwd_inverted:
-                    if move_name != 'None':
-                        p = action_perms[ACTION_IDX[move_name]]
-                        full_colors = np.array([full_colors[pi] for pi in p], dtype=np.uint8)
-
-                key = bytes(full_colors)
-                if key not in merged or full_depth < merged[key][2]:
-                    merged[key] = (full_colors, full_path, full_depth)
-
-                cand_collisions += 1
-                total_collisions += 1
-
-        logger.debug(f"  cand[{ci}]: depth={prev_depth} prev_path={prev_path[-3:] if prev_path else '[]'} "
-                     f"→ fwd={len(c6_f_idx):,} states, "
-                     f"bwd_checked={cand_bwd_checked}, collisions={cand_collisions}")
-
-    logger.debug(f"  合并: {len(merged)} unique, {total_bwd_checked} bwd checks, "
-                 f"{total_collisions} collisions")
-
-    return sorted(merged.values(), key=lambda x: x[2])
-
-
-def _invert_path(path: List[str]) -> List[str]:
-    """逆向路径转换: 倒序 + 动作求逆."""
-    result = []
-    for a in reversed(path):
-        if a == 'None':
-            result.append('None')
-        else:
-            act_idx = ACTION_IDX[a]
-            inv_idx = INVERSE_CODE[act_idx]
-            inv_name = str(ALL_ACTIONS[inv_idx]) if ALL_ACTIONS[inv_idx] is not None else 'None'
-            result.append(inv_name)
-    return result
+    return sorted(global_merged.values(), key=lambda x: x[2])
