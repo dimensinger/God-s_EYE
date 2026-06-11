@@ -26,8 +26,21 @@ import math
 from typing import Dict, List, Optional, Tuple
 
 import cv2
-import numba
 import numpy as np
+
+try:
+    import numba
+except ImportError:
+    # Fallback: create a dummy numba module with a no-op jit decorator
+    import types
+    numba = types.ModuleType("numba")
+    def _noop_jit(*args, **kwargs):
+        if len(args) == 1 and callable(args[0]):
+            return args[0]
+        def wrapper(fn):
+            return fn
+        return wrapper
+    numba.jit = _noop_jit
 from scipy.optimize import least_squares, linear_sum_assignment
 
 from core.utils import (

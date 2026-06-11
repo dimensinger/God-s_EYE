@@ -42,6 +42,18 @@ class FrameObservation:
     hand_mask: Optional[np.ndarray] = None                 # 二值掩码, shape (H, W), uint8, 255为手部
     cube_mask: Optional[np.ndarray] = None                 # 二值掩码, shape (H, W), uint8, 255为魔方可见表面
 
+    # --- Quality Evaluation (Offline Milestone 1 & Adaptive) ---
+    sharpness: Optional[float] = None
+    motion_score: Optional[float] = None                   # MSE with last accepted frame
+    novelty_score: Optional[float] = None                  # Spatial diversity score
+    value_score: Optional[float] = None                    # Composite score for adaptive keyframe selection
+    quality_score: Optional[float] = None
+    grade: Optional[str] = None                            # 'A', 'B', 'C', or 'Rejected'
+    visible_face_count: Optional[int] = None               # 1, 2, or 3
+    visible_center_count: Optional[int] = None
+    visible_corner_count: Optional[int] = None
+    quality_reason: Optional[str] = None
+
     # --- Module C: 姿态解算输出 ---
     refined_corners: Optional[np.ndarray] = None           # 剔除遮挡并做亚像素吸附后的角点
     rvec: Optional[np.ndarray] = None                      # 旋转向量, shape (3, 1)
@@ -62,3 +74,10 @@ class FrameObservation:
     facelet_mahal_dist: Optional[np.ndarray] = None  # shape (54,), 到分配颜色的马氏距离, inf=UNKNOWN
     facelet_locked: Optional[np.ndarray] = None    # shape (54,), bool, 是否被 Mahalanobis r90 锁定
     facelet_r90_mask: Optional[np.ndarray] = None  # shape (54,), uint8 bitmask, bit cid=落在颜色cid的r90内
+
+    # 与 cube_state 相同 physical-face 顺序的 sidecar 数据，供 APP 锁面时使用真实单格置信度。
+    colors_physical_array: Optional[List[int]] = None
+    facelet_physical_confidences: Optional[np.ndarray] = None
+    facelet_physical_vis_mask: Optional[np.ndarray] = None
+    facelet_physical_mahal_dist: Optional[np.ndarray] = None
+    facelet_physical_locked: Optional[np.ndarray] = None

@@ -116,14 +116,14 @@ def _get_lab_image(image_bgr: np.ndarray) -> np.ndarray:
 def identify_centers_by_color(
     image_bgr: np.ndarray,
     centers_2d: np.ndarray,
-    mahal_params_path: str,
+    mahal_params_path: str,  # Kept for signature compatibility but ignored
 ) -> Dict[int, np.ndarray]:
-    """用 Mahalanobis 椭球判定每个 YOLO 中心点的面身份.
+    """用 CIELAB L2 距离判定每个 YOLO 中心点的面身份.
 
     Args:
         image_bgr: 原始 BGR 图像 (H, W, 3).
         centers_2d: (N, 2) YOLO 中心点像素坐标.
-        mahal_params_path: mahal_params.json 文件路径.
+        mahal_params_path: Ignored.
 
     Returns:
         {physical_id: np.array([x, y])}, physical_id ∈ {0..5}.
@@ -131,12 +131,18 @@ def identify_centers_by_color(
     if len(centers_2d) == 0:
         return {}
 
-    stats = _load_mahal_params(mahal_params_path)
+    # 动态导入以避免循环依赖
+    from core.modules.color_accumulator import STD_LAB_PALETTE
+    
     image_lab = _get_lab_image(image_bgr)
     H, W = image_bgr.shape[:2]
 
     results: Dict[int, np.ndarray] = {}
     used_ids: set = set()
+
+    # Create array of standard palette for easy distance calculation
+    cids = list(STD_LAB_PALETTE.keys())
+    palette = np.array([STD_LAB_PALETTE[cid] for cid in cids], dtype=np.float32)
 
     for pt in centers_2d:
         u, v = int(round(pt[0])), int(round(pt[1]))
@@ -147,36 +153,52 @@ def identify_centers_by_color(
             continue
         median_lab = np.median(patch.reshape(-1, 3), axis=0).astype(np.float32)
 
-        # 计算到 6 个颜色椭球的 Mahalanobis 距离
-        candidates: List[Tuple[int, float]] = []
-        for cid, st in stats.items():
-            d = _mahal_distance(median_lab, st["center"], st["inv_cov"])
-            if d <= st["radius_90"]:
-                candidates.append((cid, d))
-
-        if len(candidates) == 1:
-            best_id = candidates[0][0]
-        elif len(candidates) == 0:
-            # 远离所有椭球, 取 Mahalanobis 距离最近的颜色
-            best_id = min(
-                stats.keys(),
-                key=lambda c: _mahal_distance(median_lab, stats[c]["center"], stats[c]["inv_cov"]),
-            )
-        else:
-            # 多个候选 (椭球重叠区), 取距离最近的
-            best_id = min(candidates, key=lambda x: x[1])[0]
-
-        # 去重保护
-        if best_id in used_ids:
-            remaining = [c for c in stats.keys() if c not in used_ids]
-            if remaining:
-                best_id = min(
-                    remaining,
-                    key=lambda c: _mahal_distance(median_lab, stats[c]["center"], stats[c]["inv_cov"]),
-                )
+        # L2 distances in CIELAB
+        dists = np.linalg.norm(palette - median_lab, axis=1)
+        
+        # Sort candidates by distance
+        sorted_indices = np.argsort(dists)
+        
+        # Helper to check if two colors are opposite
+        # 0(W)-1(Y), 2(G)-3(B), 4(R)-5(O)
+        def is_opposite(c1, c2):
+            return (c1 // 2) == (c2 // 2)
+        
+        # Find the best valid color
+        best_id = None
+        for idx in sorted_indices:
+            cid = cids[idx]
+            
+            # Check if used or if its opposite is used
+            if cid in used_ids:
+                continue
+                
+            is_valid = True
+            for used_id in used_ids:
+                if is_opposite(cid, used_id):
+                    is_valid = False
+                    break
+                    
+            if is_valid:
+                best_id = cid
+                break
+                
+        if best_id is None:
+            # If all valid colors are exhausted, just skip this center
+            continue
 
         used_ids.add(best_id)
-        results[best_id] = pt.copy()
+        
+        # Map Color ID to Physical ID (CENTERS_3D index)
+        # STD_LAB_PALETTE: 0=W, 1=Y, 2=G, 3=B, 4=R, 5=O
+        # CENTERS_3D:      0=W, 1=Y, 2=G, 3=B, 4=O, 5=R
+        physical_id = best_id
+        if best_id == 4:
+            physical_id = 5
+        elif best_id == 5:
+            physical_id = 4
+            
+        results[physical_id] = pt.copy()
 
     return results
 
@@ -208,11 +230,25 @@ def coarse_pose_from_colored_centers(
     img_pts = np.array(list(centers_dict.values()), dtype=np.float64)
 
     if n >= 4:
-        success, rvec, tvec = cv2.solvePnP(
-            obj_pts, img_pts, K, None, flags=cv2.SOLVEPNP_ITERATIVE
-        )
-        if success:
-            return rvec, tvec
+        # Try EPnP first as it handles 4+ points robustly without DLT constraints
+        try:
+            success, rvec, tvec = cv2.solvePnP(
+                obj_pts, img_pts, K, None, flags=cv2.SOLVEPNP_EPNP
+            )
+            if success:
+                return rvec, tvec
+        except Exception:
+            pass
+
+        # Try Iterative solver as fallback
+        try:
+            success, rvec, tvec = cv2.solvePnP(
+                obj_pts, img_pts, K, None, flags=cv2.SOLVEPNP_ITERATIVE
+            )
+            if success:
+                return rvec, tvec
+        except Exception:
+            pass
         return None
 
     if n == 2:
@@ -614,6 +650,7 @@ def solve_pose_color_aware(
         mahal_params_path = str(_here / "test" / "color_analysis" / "mahal_params.json")
 
     centers_dict = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path)
+    print(f"[DEBUG] Identified centers: {centers_dict}")
     if len(centers_dict) < 2:
         return fail
 

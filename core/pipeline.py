@@ -10,8 +10,9 @@ from .interfaces import (
     BaseDetector,
     BaseHandSegmenter,
     BaseGeometrySolver,
-    BaseBitboardSynthesizer,
 )
+from .modules.relation_tracker import MultiFaceRelationTracker
+from .modules.grid_sampler import StickerGridSampler
 
 
 class PerceptionPipeline:
@@ -24,21 +25,27 @@ class PerceptionPipeline:
     Attributes:
         detector: 魔方几何检测模块实例。
         hand_segmenter: 手部遮挡分割模块实例。
+        quality_selector: 帧质量评价模块实例。
+        relation_tracker: 多面关系追踪模块实例。
         geometry_solver: 姿态解算模块实例。
-        synthesizer: 颜色提取与位板合成模块实例。
+        grid_sampler: 颜色采样模块实例。
     """
 
     def __init__(
         self,
         detector: BaseDetector,
         hand_segmenter: BaseHandSegmenter,
+        quality_selector,
+        relation_tracker: MultiFaceRelationTracker,
         geometry_solver: BaseGeometrySolver,
-        synthesizer: BaseBitboardSynthesizer,
+        grid_sampler: StickerGridSampler,
     ) -> None:
         self.detector = detector
         self.hand_segmenter = hand_segmenter
+        self.quality_selector = quality_selector
+        self.relation_tracker = relation_tracker
         self.geometry_solver = geometry_solver
-        self.synthesizer = synthesizer
+        self.grid_sampler = grid_sampler
 
     def process_frame(self, obs: FrameObservation, raw_labels=None) -> FrameObservation:
         """处理单帧观测数据。
@@ -55,6 +62,19 @@ class PerceptionPipeline:
         """
         self.detector.process(obs, raw_labels)
         self.hand_segmenter.process(obs)
-        self.geometry_solver.process(obs)
-        self.synthesizer.process(obs)
+        
+        # Determine frame quality
+        # Pass a default high bbox conf if YOLO found a bbox since raw_labels handling might vary
+        bbox_conf = 1.0 if obs.cube_bbox is not None else 0.0
+        # If the detector can supply bbox confidence directly, we should ideally use that.
+        self.quality_selector.process(obs, bbox_conf=bbox_conf)
+
+        # Only run heavy geometry solver on A or B grade frames
+        if obs.grade in ("A", "B"):
+            self.geometry_solver.process(obs)
+            self.relation_tracker.process(obs)
+            
+            # Milestone 4: Sample visible sticker colors without making final assignments
+            self.grid_sampler.process(obs)
+            
         return obs

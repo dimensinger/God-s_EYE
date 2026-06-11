@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>God's EYE Cube Intake</title>
+  <style>
+    :root {
+      --paper: #f4f1ea;
+      --ink: #181713;
+      --muted: #706b60;
+      --line: #cbc3b4;
+      --panel: #fffcf4;
+      --black: #11100e;
+      --green: #009e60;
+      --red: #c41e3a;
+      --yellow: #ffd500;
+      --blue: #0051ba;
+      --orange: #ff5800;
+      --white: #ffffff;
+      --accent: #0b6f5f;
+      --danger: #b22b22;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(24,23,19,.05) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(24,23,19,.04) 1px, transparent 1px),
+        var(--paper);
+      background-size: 28px 28px;
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 370px minmax(580px, 1fr);
+    }
+
+    aside {
+      border-right: 2px solid var(--ink);
+      background: var(--panel);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    main {
+      padding: 24px;
+      display: grid;
+      grid-template-rows: minmax(430px, 1fr) auto;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 18px;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      line-height: .9;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .stamp {
+      border: 2px solid var(--ink);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      transform: rotate(-2deg);
+    }
+
+    .section {
+      border: 2px solid var(--ink);
+      background: #fffaf0;
+      padding: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .drop {
+      position: relative;
+      border: 2px dashed var(--muted);
+      background: #fff;
+      min-height: 128px;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .drop input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .file-name {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 10px;
+      align-items: end;
+      margin-top: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    button {
+      border: 2px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--accent);
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .meter {
+      height: 14px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(45deg, var(--accent), var(--accent) 8px, #0d9b80 8px, #0d9b80 16px);
+      transition: width .25s ease;
+    }
+
+    .status-line {
+      min-height: 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .fact {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fff;
+    }
+
+    .fact b {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+
+    .fact span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pipeline {
+      display: grid;
+      gap: 8px;
+    }
+
+    .coverage {
+      display: grid;
+      gap: 8px;
+    }
+
+    .face-cover {
+      display: grid;
+      grid-template-columns: 24px 1fr 52px;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .cover-bar {
+      height: 10px;
+      border: 1px solid var(--ink);
+      background: #fff;
+    }
+
+    .cover-bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+    }
+
+    .gate {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 9px;
+      font-size: 12px;
+    }
+
+    .gate b {
+      border: 2px solid var(--ink);
+      display: grid;
+      place-items: center;
+      height: 28px;
+      background: #f7ecd8;
+    }
+
+    .gate strong {
+      font-size: 13px;
+    }
+
+    .gate em {
+      color: var(--muted);
+      font-style: normal;
+    }
+
+    .stage-now {
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    #canvas-3d {
+      min-height: 430px;
+      border: 2px solid var(--ink);
+      background: #10100e;
+      box-shadow: 7px 7px 0 var(--ink);
+    }
+
+    .bottom {
+      display: grid;
+      grid-template-columns: minmax(410px, 1fr) minmax(260px, .75fr) minmax(330px, .9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .net {
+      display: grid;
+      grid-template-columns: repeat(4, 90px);
+      grid-template-rows: repeat(3, 104px);
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .face {
+      display: grid;
+      gap: 5px;
+      justify-items: center;
+    }
+
+    .face-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(3, 26px);
+      grid-template-rows: repeat(3, 26px);
+      gap: 2px;
+      padding: 3px;
+      background: var(--ink);
+    }
+
+    .tile {
+      width: 26px;
+      height: 26px;
+      background: #fff;
+    }
+
+    .pos-u { grid-column: 2; grid-row: 1; }
+    .pos-l { grid-column: 1; grid-row: 2; }
+    .pos-f { grid-column: 2; grid-row: 2; }
+    .pos-r { grid-column: 3; grid-row: 2; }
+    .pos-b { grid-column: 4; grid-row: 2; }
+    .pos-d { grid-column: 2; grid-row: 3; }
+
+    pre {
+      margin: 0;
+      height: 318px;
+      overflow: auto;
+      border: 2px solid var(--ink);
+      background: #11100e;
+      color: #f7ecd8;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 10px;
+      max-height: 318px;
+      overflow: auto;
+    }
+
+    .shot {
+      border: 2px solid var(--ink);
+      background: #fff;
+      box-shadow: 3px 3px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    .shot img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: contain;
+      display: block;
+      background: #222;
+    }
+
+    .shot div {
+      padding: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 2px solid var(--ink); }
+      main { grid-template-rows: auto auto; }
+      .bottom { grid-template-columns: 1fr; }
+      #canvas-3d { min-height: 360px; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <h1>God's<br>EYE</h1>
+        <div class="stamp">LOCAL</div>
+      </div>
+
+      <section class="section">
+        <h2>Video Intake</h2>
+        <div class="drop" id="drop">
+          <input id="video" type="file" accept="video/*">
+          <div>
+            <strong>选择魔方视频</strong>
+            <div class="file-name" id="fileName">No file selected</div>
+          </div>
+        </div>
+        <div class="controls">
+          <label>
+            FRAME STRIDE
+            <input id="stride" type="number" min="1" max="30" value="5">
+          </label>
+          <button id="start">RUN</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Job Status</h2>
+        <div class="meter"><span id="bar"></span></div>
+        <div class="status-line" id="status">idle</div>
+        <div class="facts">
+          <div class="fact"><b id="keyframes">0</b><span>keyframes</span></div>
+          <div class="fact"><b id="frames">0</b><span>frames</span></div>
+          <div class="fact"><b id="method">-</b><span>correction</span></div>
+          <div class="fact"><b id="physics">-</b><span>solvable</span></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Pipeline Gates</h2>
+        <div class="pipeline">
+          <div class="gate" id="gate-l0"><b>L0</b><strong>quality sampling</strong><em id="l0stat">0 / 0</em></div>
+          <div class="gate" id="gate-l1"><b>L1</b><strong>YOLO + mask</strong><em id="l1stat">0 / 0</em></div>
+          <div class="gate" id="gate-l2"><b>L2</b><strong>pose + cube grid</strong><em id="l2stat">0</em></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Face Coverage</h2>
+        <div class="coverage" id="coverage"></div>
+      </section>
+    </aside>
+
+    <main>
+      <div id="canvas-3d"></div>
+      <div class="bottom">
+        <section class="section">
+          <h2>Cube Net</h2>
+          <div class="net" id="net"></div>
+        </section>
+        <section class="section">
+          <h2>Keyframe Timeline</h2>
+          <div class="timeline" id="timeline"></div>
+        </section>
+        <section class="section">
+          <h2>Result JSON</h2>
+          <pre id="jsonOut">{}</pre>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const defaultState = {
+      U: [['#FFFFFF','#FFFFFF','#FFFFFF'],['#FFFFFF','#FFFFFF','#FFFFFF'],['#FFFFFF','#FFFFFF','#FFFFFF']],
+      R: [['#C41E3A','#C41E3A','#C41E3A'],['#C41E3A','#C41E3A','#C41E3A'],['#C41E3A','#C41E3A','#C41E3A']],
+      F: [['#009E60','#009E60','#009E60'],['#009E60','#009E60','#009E60'],['#009E60','#009E60','#009E60']],
+      D: [['#FFD500','#FFD500','#FFD500'],['#FFD500','#FFD500','#FFD500'],['#FFD500','#FFD500','#FFD500']],
+      L: [['#FF5800','#FF5800','#FF5800'],['#FF5800','#FF5800','#FF5800'],['#FF5800','#FF5800','#FF5800']],
+      B: [['#0051BA','#0051BA','#0051BA'],['#0051BA','#0051BA','#0051BA'],['#0051BA','#0051BA','#0051BA']],
+    };
+    let cubeState = structuredClone(defaultState);
+    let scene, camera, renderer, controls;
+    const cubeMeshes = [];
+    const faceMeta = {
+      U: { name: 'U', pos: 'pos-u' },
+      L: { name: 'L', pos: 'pos-l' },
+      F: { name: 'F', pos: 'pos-f' },
+      R: { name: 'R', pos: 'pos-r' },
+      B: { name: 'B', pos: 'pos-b' },
+      D: { name: 'D', pos: 'pos-d' },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const videoInput = $('video');
+    videoInput.addEventListener('change', () => {
+      $('fileName').textContent = videoInput.files[0]?.name || 'No file selected';
+    });
+    $('start').addEventListener('click', startJob);
+
+    function init3D() {
+      const el = $('canvas-3d');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x10100e);
+      camera = new THREE.PerspectiveCamera(42, el.clientWidth / el.clientHeight, 0.1, 100);
+      camera.position.set(4.3, 4.2, 6.2);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio || 1);
+      renderer.setSize(el.clientWidth, el.clientHeight);
+      el.appendChild(renderer.domElement);
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const light = new THREE.DirectionalLight(0xffffff, 0.7);
+      light.position.set(5, 7, 8);
+      scene.add(light);
+
+      const internal = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.72 });
+      for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+          for (let z = -1; z <= 1; z++) {
+            const geometry = new THREE.BoxGeometry(0.95, 0.95, 0.95);
+            const mats = Array.from({ length: 6 }, () => internal.clone());
+            const mesh = new THREE.Mesh(geometry, mats);
+            mesh.position.set(x, y, z);
+            mesh.userData = { gridX: x, gridY: y, gridZ: z };
+            scene.add(mesh);
+            cubeMeshes.push(mesh);
+          }
+        }
+      }
+      update3D();
+      animate();
+      window.addEventListener('resize', resize3D);
+    }
+
+    function resize3D() {
+      const el = $('canvas-3d');
+      camera.aspect = el.clientWidth / el.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(el.clientWidth, el.clientHeight);
+    }
+
+    function update3D() {
+      cubeMeshes.forEach(cube => {
+        const { gridX, gridY, gridZ } = cube.userData;
+        const mats = cube.material;
+        for (const mat of mats) mat.color.setHex(0x151515);
+        if (gridX === 1) mats[0].color.setStyle(cubeState.R[1 - gridY][1 - gridZ]);
+        if (gridX === -1) mats[1].color.setStyle(cubeState.L[1 - gridY][gridZ + 1]);
+        if (gridY === 1) mats[2].color.setStyle(cubeState.U[gridZ + 1][gridX + 1]);
+        if (gridY === -1) mats[3].color.setStyle(cubeState.D[1 - gridZ][gridX + 1]);
+        if (gridZ === 1) mats[4].color.setStyle(cubeState.F[1 - gridY][gridX + 1]);
+        if (gridZ === -1) mats[5].color.setStyle(cubeState.B[1 - gridY][1 - gridX]);
+      });
+    }
+
+    function renderNet() {
+      const net = $('net');
+      net.innerHTML = '';
+      Object.entries(faceMeta).forEach(([face, meta]) => {
+        const box = document.createElement('div');
+        box.className = `face ${meta.pos}`;
+        const title = document.createElement('div');
+        title.className = 'face-title';
+        title.textContent = meta.name;
+        const matrix = document.createElement('div');
+        matrix.className = 'matrix';
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const tile = document.createElement('div');
+            tile.className = 'tile';
+            tile.style.background = cubeState[face][r][c];
+            matrix.appendChild(tile);
+          }
+        }
+        box.appendChild(title);
+        box.appendChild(matrix);
+        net.appendChild(box);
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    async function startJob() {
+      const file = videoInput.files[0];
+      if (!file) {
+        $('status').textContent = 'select a video first';
+        return;
+      }
+      $('start').disabled = true;
+      $('status').textContent = 'uploading';
+      $('bar').style.width = '2%';
+      $('timeline').innerHTML = '';
+      $('jsonOut').textContent = '{}';
+      const form = new FormData();
+      form.append('video', file);
+      form.append('frame_stride', $('stride').value || '5');
+      const res = await fetch('/api/process', { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'upload failed');
+      pollJob(data.job_id);
+    }
+
+    async function pollJob(jobId) {
+      const timer = setInterval(async () => {
+        const res = await fetch(`/api/jobs/${jobId}`);
+        const job = await res.json();
+        updateStatus(job);
+        if (job.status === 'done' || job.status === 'error') {
+          clearInterval(timer);
+          $('start').disabled = false;
+        }
+      }, 1500);
+    }
+
+    function updateStatus(job) {
+      $('status').textContent = `${job.status}: ${job.message || ''}`;
+      $('keyframes').textContent = job.keyframes || 0;
+      $('frames').textContent = job.processed_frames || 0;
+      $('l0stat').textContent = `${job.l0_passed || 0} pass / ${job.l0_rejected || 0} reject`;
+      $('l1stat').textContent = (
+        `${job.l1_passed || 0} pass / ${job.l1_rejected || 0} reject`
+        + ` · single ${job.l1_single_face_rejected || 0}`
+      );
+      $('l2stat').textContent = (
+        `${job.l2_processed || 0} key / ${job.sampled_frames || 0} sampled`
+        + ` · single ${job.l2_single_face_skipped || 0}`
+        + ` · pose ${job.l2_pose_failed || 0}`
+        + ` · empty ${job.l2_no_samples || 0}`
+      );
+      ['l0', 'l1', 'l2'].forEach(s => $('gate-' + s).classList.remove('stage-now'));
+      if (job.stage) $('gate-' + job.stage.toLowerCase())?.classList.add('stage-now');
+      const pct = Math.max(0, Math.min(100, Math.round((job.progress || 0) * 100)));
+      $('bar').style.width = `${pct}%`;
+
+      if (job.recent_keyframes) renderTimeline(job.recent_keyframes);
+      if (job.coverage) renderCoverage(job.coverage);
+
+      if (job.partial_state?.hexahedron_state && !job.result?.final_state) {
+        cubeState = job.partial_state.hexahedron_state;
+        $('method').textContent = job.partial_state.completion_checks?.correction_method || 'partial';
+        $('physics').textContent = job.partial_state.completion_checks?.is_complete ? 'READY' : 'UNSTABLE';
+        $('jsonOut').textContent = JSON.stringify({
+          partial: true,
+          gate_status: job.gate_status,
+          coverage: job.coverage,
+          partial_state: job.partial_state
+        }, null, 2);
+        renderNet();
+        update3D();
+      }
+
+      if (job.result?.final_state) {
+        const final = job.result.final_state;
+        cubeState = final.hexahedron_state || cubeState;
+        $('method').textContent = final.completion_checks?.correction_method || '-';
+        $('physics').textContent = final.completion_checks?.is_complete ? 'READY' : 'UNSTABLE';
+        renderCoverage(final.coverage || job.result.coverage || job.coverage);
+        $('jsonOut').textContent = JSON.stringify({
+          final_state: final,
+          pipeline: {
+            converged: job.result.converged,
+            sampled_frames: job.result.sampled_frames,
+            l0_passed: job.result.l0_passed,
+            l0_rejected: job.result.l0_rejected,
+            l1_passed: job.result.l1_passed,
+            l1_rejected: job.result.l1_rejected,
+            l1_single_face_rejected: job.result.l1_single_face_rejected,
+            l2_processed: job.result.l2_processed,
+            l2_single_face_skipped: job.result.l2_single_face_skipped,
+            l2_pose_failed: job.result.l2_pose_failed,
+            l2_no_samples: job.result.l2_no_samples,
+          }
+        }, null, 2);
+        renderNet();
+        update3D();
+      }
+      if (job.status === 'error') {
+        $('jsonOut').textContent = job.traceback || job.message || 'error';
+        $('physics').textContent = 'ERR';
+      }
+    }
+
+    function renderTimeline(items) {
+      const root = $('timeline');
+      root.innerHTML = '';
+      items.slice().reverse().forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'shot';
+        el.innerHTML = `
+          <img src="${item.url}" alt="keyframe ${item.keyframe}">
+          <div>
+            <strong>#${item.keyframe}</strong> frame ${item.frame}<br>
+            grade ${item.grade || '-'} · value ${(item.value_score || 0).toFixed(2)}<br>
+            faces ${item.visible_faces || '-'} · samples ${item.sampled_facelets || 0}
+          </div>
+        `;
+        root.appendChild(el);
+      });
+    }
+
+    function renderCoverage(report) {
+      const root = $('coverage');
+      if (!report?.by_face) return;
+      root.innerHTML = '';
+      ['U', 'L', 'F', 'R', 'B', 'D'].forEach(face => {
+        const info = report.by_face[face];
+        if (!info) return;
+        const pct = Math.round((info.ready || 0) / 9 * 100);
+        const el = document.createElement('div');
+        el.className = 'face-cover';
+        el.innerHTML = `
+          <strong>${face}</strong>
+          <div class="cover-bar"><span style="width:${pct}%"></span></div>
+          <em>${info.ready || 0}/9</em>
+        `;
+        root.appendChild(el);
+      });
+    }
+
+    init3D();
+    renderNet();
+  </script>
+</body>
+</html>

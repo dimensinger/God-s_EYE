@@ -201,3 +201,5 @@ models/
 test/**/*.jpg
 test/**/*.MOV
 test/**/output/
+app_sessions/
+sessions_codex/

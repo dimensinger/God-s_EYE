@@ -14,8 +14,24 @@ from ..interfaces import BaseGeometrySolver
 from ..types import FrameObservation
 from ..utils import refine_cube_mask
 from .geometry_pnp import solve_pose_v1
-from .geometry_pnp_color import solve_pose_color_aware
 
+def _generate_cube_symmetries():
+    axes = [
+        np.array([1, 0, 0], dtype=np.float64), np.array([-1, 0, 0], dtype=np.float64),
+        np.array([0, 1, 0], dtype=np.float64), np.array([0, -1, 0], dtype=np.float64),
+        np.array([0, 0, 1], dtype=np.float64), np.array([0, 0, -1], dtype=np.float64)
+    ]
+    syms = []
+    for x in axes:
+        for y in axes:
+            if abs(np.dot(x, y)) < 1e-6:
+                z = np.cross(x, y)
+                R = np.column_stack((x, y, z))
+                if np.linalg.det(R) > 0.9:
+                    syms.append(R)
+    return syms
+
+CUBE_SYMMETRIES = _generate_cube_symmetries()
 
 class PnPGeometrySolver(BaseGeometrySolver):
     """PnP 姿态解算器实现
@@ -65,6 +81,8 @@ class PnPGeometrySolver(BaseGeometrySolver):
         self.w_center = w_center
         self.w_corner = w_corner
         self.w_bbox = w_bbox
+        
+        self.prev_R = None
 
     def _extract_hough(
         self,
@@ -112,6 +130,30 @@ class PnPGeometrySolver(BaseGeometrySolver):
         )
         return segs, buckets
 
+    def _apply_temporal_tracking(self, rvec_curr: np.ndarray) -> np.ndarray:
+        if self.prev_R is None:
+            self.prev_R, _ = cv2.Rodrigues(rvec_curr)
+            return rvec_curr
+
+        R_curr, _ = cv2.Rodrigues(rvec_curr)
+        best_R = R_curr
+        min_dist = float('inf')
+
+        for R_sym in CUBE_SYMMETRIES:
+            R_test = R_curr @ R_sym
+            R_diff = self.prev_R.T @ R_test
+            trace = np.trace(R_diff)
+            trace = np.clip(trace, -1.0, 3.0)
+            theta = np.arccos((trace - 1.0) / 2.0)
+
+            if theta < min_dist:
+                min_dist = theta
+                best_R = R_test
+
+        self.prev_R = best_R
+        rvec_new, _ = cv2.Rodrigues(best_R)
+        return rvec_new
+
     def process(self, obs: FrameObservation) -> None:
         """执行亚像素角点吸附与 PnP 解算，填充观测数据总线。
 
@@ -146,26 +188,33 @@ class PnPGeometrySolver(BaseGeometrySolver):
             corners_2d=obs.corners_2d,
         )
 
-        # 选择求解器: >=2 中心点 → 有色方案, 否则失败
+        # 使用原版 solve_pose_v1
         if obs.centers_2d is not None and len(obs.centers_2d) >= 2:
-            sol = solve_pose_color_aware(
+            sol = solve_pose_v1(
                 obs.centers_2d,
                 obs.corners_2d,
                 hough_segs.astype(np.float64) if len(hough_segs) > 0 else None,
                 hough_buckets if len(hough_buckets) > 0 else None,
                 obs.cube_bbox,
-                obs.image_bgr,
                 self.K,
+                n_candidates=self.n_candidates,
+                top_k=self.top_k,
                 w_center=self.w_center,
                 w_corner=self.w_corner,
                 w_bbox=self.w_bbox,
+                max_nfev=self.max_nfev
             )
         else:
             sol = {"rvec": None, "tvec": None, "theta1_deg": None, "theta2_deg": None}
 
         if sol["rvec"] is not None:
-            obs.rvec = sol["rvec"]
+            tracked_rvec = self._apply_temporal_tracking(sol["rvec"])
+            obs.rvec = tracked_rvec
             obs.tvec = sol["tvec"]
             obs.axis = sol.get("axis", "z")
             obs.theta1_deg = sol["theta1_deg"]
             obs.theta2_deg = sol["theta2_deg"]
+            if "reprojection_error" in sol:
+                obs.reprojection_error = sol["reprojection_error"]
+            elif "score" in sol: # Some solver versions might return score as error
+                obs.reprojection_error = sol["score"]

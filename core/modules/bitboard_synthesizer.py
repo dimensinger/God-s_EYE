@@ -129,9 +129,9 @@ AREA_FRAC_OF_BBOX = 0.01   # mask∩ > frac × bbox_area 才认为面元可见
 
 
 def get_lab_image(image_bgr: np.ndarray) -> np.ndarray:
-    """BGR uint8 → 标准 CIELAB float32 (L* 0-100, a*/b* -127~127)."""
-    img_float = image_bgr.astype(np.float32) / 255.0
-    return cv2.cvtColor(img_float, cv2.COLOR_BGR2Lab)
+    """BGR -> Standard CIELAB"""
+    image_bgr_f32 = image_bgr.astype(np.float32) / 255.0
+    return cv2.cvtColor(image_bgr_f32, cv2.COLOR_BGR2Lab)
 
 
 # ---------------------------------------------------------------------------
@@ -731,11 +731,11 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             colors_out, learned, c2id, sigma_out = global_color_assignment(
                 flab, final_vis, confs, mahal_stats=self.mahal_stats,
             )
-            return colors_out, flab, final_vis, confs, sample_px, learned, c2id, sigma_out
+            return colors_out, flab, final_vis, confs, sample_px, learned, c2id, sigma_out, polys
 
         # ---- 只做一次采样: 原始 rvec 投影到图像，采样颜色 ----
         (colors, facelets_lab, final_vis_mask, confidences,
-         facelet_sample_pixels, learned_centers, cluster_to_color_id, sigma) = _run_sampling(
+         facelet_sample_pixels, learned_centers, cluster_to_color_id, sigma, polys) = _run_sampling(
             rvec, tvec
         )
 
@@ -764,7 +764,11 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                         facelet_r90_mask[i] |= (1 << c)
                 facelet_locked[i] = (hits == 1 and facelet_mahal_dist[i] < np.inf)
 
-        # ---- 根据 sigma 把 body-frame 颜色映射到 physical-face 顺序 ----
+        # ---- 根据 sigma 把 body-frame 颜色与置信度映射到 physical-face 顺序 ----
+        confidences_physical = confidences.copy()
+        final_vis_mask_physical = final_vis_mask.copy()
+        facelet_mahal_dist_physical = facelet_mahal_dist.copy()
+        facelet_locked_physical = facelet_locked.copy()
         if sigma is not None:
             print(f"  [Sigma] Using body-frame mapping sigma=\n{sigma.round(2)}")
             fn = np.array([
@@ -779,10 +783,20 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                         body_to_phys[body_fi] = phys_fi
                         break
             colors_physical = [UNKNOWN] * 54
+            confidences_physical = np.zeros_like(confidences)
+            final_vis_mask_physical = np.zeros_like(final_vis_mask)
+            facelet_mahal_dist_physical = np.full_like(facelet_mahal_dist, np.inf)
+            facelet_locked_physical = np.zeros_like(facelet_locked)
             for body_fi in range(6):
                 phys_fi = body_to_phys.get(body_fi, body_fi)
                 for j in range(9):
-                    colors_physical[phys_fi * 9 + j] = colors[body_fi * 9 + j]
+                    body_idx = body_fi * 9 + j
+                    phys_idx = phys_fi * 9 + j
+                    colors_physical[phys_idx] = colors[body_idx]
+                    confidences_physical[phys_idx] = confidences[body_idx]
+                    final_vis_mask_physical[phys_idx] = final_vis_mask[body_idx]
+                    facelet_mahal_dist_physical[phys_idx] = facelet_mahal_dist[body_idx]
+                    facelet_locked_physical[phys_idx] = facelet_locked[body_idx]
         else:
             colors_physical = colors.copy()
 
@@ -811,6 +825,8 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         # colors_array 保持 body-frame 顺序 (供可视化投影使用),
         # cube_state 使用映射后的 physical-face 顺序.
         obs.colors_array = colors
+        obs.colors_physical_array = colors_physical
+        obs.sigma_found = (sigma is not None)
         obs.cube_state = build_bitboard(colors_physical, theta1, theta2)
         obs.facelet_sample_pixels = facelet_sample_pixels
         obs.facelet_lab = facelets_lab
@@ -819,3 +835,176 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         obs.facelet_mahal_dist = facelet_mahal_dist
         obs.facelet_locked = facelet_locked
         obs.facelet_r90_mask = facelet_r90_mask
+        obs.facelet_physical_confidences = confidences_physical
+        obs.facelet_physical_vis_mask = final_vis_mask_physical
+        obs.facelet_physical_mahal_dist = facelet_mahal_dist_physical
+        obs.facelet_physical_locked = facelet_locked_physical
+
+        # ---- 保存调试文件 ----
+        self.save_debug_files(
+            obs, polys, facelets_lab, colors, facelet_sample_pixels,
+            confidences, facelet_locked
+        )
+
+    def save_debug_files(
+        self,
+        obs,
+        polys: List[Optional[np.ndarray]],
+        flab: np.ndarray,
+        colors: List[int],
+        sample_px: List[Optional[np.ndarray]],
+        confidences: np.ndarray,
+        locked: np.ndarray,
+    ) -> None:
+        import csv
+
+        debug_dir = Path("debug")
+        debug_dir.mkdir(parents=True, exist_ok=True)
+
+        image_bgr = obs.image_bgr
+        h, w = image_bgr.shape[:2]
+
+        # 1. debug_roi_overlay.png
+        overlay = image_bgr.copy()
+        draw_colors = {
+            0: (255, 255, 255),  # White
+            1: (0, 255, 255),    # Yellow
+            2: (0, 255, 0),      # Green
+            3: (255, 0, 0),      # Blue
+            4: (0, 0, 255),      # Red
+            5: (0, 165, 255),    # Orange
+            7: (128, 128, 128),  # Unknown
+        }
+        
+        for i in range(54):
+            poly = polys[i]
+            if poly is not None:
+                cid = colors[i]
+                color_bgr = draw_colors.get(cid, (128, 128, 128))
+                cv2.polylines(overlay, [np.int32(poly)], isClosed=True, color=color_bgr, thickness=2)
+                cx = int(np.mean(poly[:, 0]))
+                cy = int(np.mean(poly[:, 1]))
+                label = f"{i}:{COLOR_NAMES.get(cid, 'U')[0]}"
+                if locked[i]:
+                    label += "*"
+                cv2.putText(overlay, label, (cx - 15, cy + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 0), 2, cv2.LINE_AA)
+                cv2.putText(overlay, label, (cx - 15, cy + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1, cv2.LINE_AA)
+
+        cv2.imwrite(str(debug_dir / "debug_roi_overlay.png"), overlay)
+        cv2.imwrite(str(debug_dir / f"frame_{obs.frame_id}_roi_overlay.png"), overlay)
+
+        # 2. debug_facelet_samples.png
+        grid_img = np.zeros((9 * 40, 6 * 40, 3), dtype=np.uint8)
+        for i in range(54):
+            face_idx = i // 9
+            slot_idx = i % 9
+            y0 = slot_idx * 40 + 5
+            y1 = y0 + 30
+            x0 = face_idx * 40 + 5
+            x1 = x0 + 30
+            
+            poly = polys[i]
+            spx = sample_px[i]
+            patch = np.zeros((30, 30, 3), dtype=np.uint8)
+            if poly is not None and spx is not None and len(spx) > 0:
+                px_y0, px_x0 = np.min(spx, axis=0)
+                px_y1, px_x1 = np.max(spx, axis=0)
+                if px_y1 > px_y0 and px_x1 > px_x0:
+                    crop = image_bgr[px_y0:px_y1+1, px_x0:px_x1+1]
+                    if crop.size > 0:
+                        patch = cv2.resize(crop, (30, 30))
+            grid_img[y0:y1, x0:x1] = patch
+            cv2.putText(grid_img, str(i), (x0, y0 - 1), cv2.FONT_HERSHEY_SIMPLEX, 0.25, (180, 180, 180), 1, cv2.LINE_AA)
+
+        cv2.imwrite(str(debug_dir / "debug_facelet_samples.png"), grid_img)
+        cv2.imwrite(str(debug_dir / f"frame_{obs.frame_id}_facelet_samples.png"), grid_img)
+
+        # 3. debug_lab_values.csv
+        csv_rows = []
+        csv_rows.append([
+            "facelet_idx", "face", "slot", "visible", 
+            "bgr_b", "bgr_g", "bgr_r", 
+            "lab_l", "lab_a", "lab_b", 
+            "sample_area_pixels", "confidence", "locked", "assigned_color"
+        ])
+        
+        face_names = ['U', 'R', 'F', 'D', 'L', 'B']
+        for i in range(54):
+            face_idx = i // 9
+            slot_idx = i % 9
+            face_name = face_names[face_idx]
+            is_vis = (polys[i] is not None and sample_px[i] is not None and len(sample_px[i]) > 0)
+            bgr_b = bgr_g = bgr_r = 0.0
+            lab_l = lab_a = lab_b = 0.0
+            area = 0
+            conf = float(confidences[i])
+            is_locked = bool(locked[i])
+            assigned_name = COLOR_NAMES.get(colors[i], "Unknown")
+            
+            if is_vis:
+                spx = sample_px[i]
+                area = len(spx)
+                pixels_bgr = image_bgr[spx[:, 0], spx[:, 1]]
+                median_bgr = np.median(pixels_bgr, axis=0)
+                bgr_b, bgr_g, bgr_r = float(median_bgr[0]), float(median_bgr[1]), float(median_bgr[2])
+                lval = flab[i]
+                lab_l, lab_a, lab_b = float(lval[0]), float(lval[1]), float(lval[2])
+                
+            csv_rows.append([
+                i, face_name, slot_idx, int(is_vis),
+                f"{bgr_b:.2f}", f"{bgr_g:.2f}", f"{bgr_r:.2f}",
+                f"{lab_l:.2f}", f"{lab_a:.2f}", f"{lab_b:.2f}",
+                area, f"{conf:.4f}", int(is_locked), assigned_name
+            ])
+            
+        with open(debug_dir / "debug_lab_values.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerows(csv_rows)
+        with open(debug_dir / f"frame_{obs.frame_id}_lab_values.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerows(csv_rows)
+
+        # 4. debug_distance_table.csv
+        dist_rows = []
+        dist_rows.append([
+            "facelet_idx", "face", "slot",
+            "dist_White", "dist_Yellow", "dist_Green", "dist_Blue", "dist_Red", "dist_Orange",
+            "assigned_color", "assigned_dist"
+        ])
+        
+        for i in range(54):
+            face_idx = i // 9
+            slot_idx = i % 9
+            face_name = face_names[face_idx]
+            row = [i, face_name, slot_idx]
+            
+            if polys[i] is not None and self.mahal_stats is not None:
+                lab = flab[i]
+                dists = {}
+                for cid, st in self.mahal_stats.items():
+                    d = _mahal_distance(lab, st["center"], st["inv_cov"])
+                    dists[cid] = d
+                assigned_cid = colors[i]
+                assigned_dist = dists.get(assigned_cid, 999.0)
+                assigned_name = COLOR_NAMES.get(assigned_cid, "Unknown")
+                
+                row.extend([
+                    f"{dists.get(0, 999.0):.4f}",
+                    f"{dists.get(1, 999.0):.4f}",
+                    f"{dists.get(2, 999.0):.4f}",
+                    f"{dists.get(3, 999.0):.4f}",
+                    f"{dists.get(4, 999.0):.4f}",
+                    f"{dists.get(5, 999.0):.4f}",
+                    assigned_name,
+                    f"{assigned_dist:.4f}"
+                ])
+            else:
+                row.extend(["", "", "", "", "", "", "Unknown", ""])
+            dist_rows.append(row)
+            
+        with open(debug_dir / "debug_distance_table.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerows(dist_rows)
+        with open(debug_dir / f"frame_{obs.frame_id}_distance_table.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerows(dist_rows)
