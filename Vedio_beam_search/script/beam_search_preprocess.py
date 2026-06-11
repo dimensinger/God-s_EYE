@@ -14,6 +14,7 @@ import pickle
 import logging
 import time
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
 
@@ -75,22 +76,29 @@ COLOR_BGR = {
 
 
 def _process_frame_full(detector, segmenter, synthesizer,
-                        frame_id: int, img_bgr: np.ndarray):
+                        frame_id: int, img_bgr: np.ndarray,
+                        executor=None):
     """对单帧运行完整 A→B→C→D 管线, 返回 FrameObservation 或 None."""
     H, W = img_bgr.shape[:2]
     obs = FrameObservation(frame_id=frame_id, image_bgr=img_bgr,
                            image_gray=cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY))
 
-    # Module A: Detector
-    detector.process(obs)
+    # Module A + B: detector 和 segmenter 并行 (互不依赖)
+    if executor is not None:
+        fut_a = executor.submit(detector.process, obs)
+        fut_b = executor.submit(segmenter.process, obs)
+        fut_a.result()
+        fut_b.result()
+    else:
+        detector.process(obs)
+        segmenter.process(obs)
+
     if obs.cube_bbox is None:
         return None
     xb, yb, wb, hb = obs.cube_bbox
     if wb <= 0 or hb <= 0 or min(wb, hb) < 10:
         return None
 
-    # Module B: Segmenter
-    segmenter.process(obs)
     if obs.cube_mask is None:
         mask = np.zeros((H, W), dtype=np.uint8)
         mask[yb:yb + hb, xb:xb + wb] = 255
@@ -280,7 +288,8 @@ def main():
     detector = YOLODetector(str(KP_MODEL), conf_threshold=0.25, device="mps")
     segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.1, device="mps")
     synthesizer = BitboardSynthesizer(K)
-    logger.info("模型加载完成")
+    executor = ThreadPoolExecutor(max_workers=2)
+    logger.info("模型加载完成 (detector+segmenter 并行)")
 
     cap = cv2.VideoCapture(VIDEO)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -326,7 +335,7 @@ def main():
                 continue
 
             try:
-                obs = _process_frame_full(detector, segmenter, synthesizer, fid, img_bgr)
+                obs = _process_frame_full(detector, segmenter, synthesizer, fid, img_bgr, executor)
             except Exception:
                 logger.debug(f"  f{fid:>4d} → 管线异常", exc_info=True)
                 obs = None
@@ -359,7 +368,7 @@ def main():
             ret, img_bgr = cap.read()
             if ret and img_bgr is not None:
                 try:
-                    obs = _process_frame_full(detector, segmenter, synthesizer, fid, img_bgr)
+                    obs = _process_frame_full(detector, segmenter, synthesizer, fid, img_bgr, executor)
                 except Exception:
                     logger.debug(f"  f{fid:>4d} → 强制帧管线异常", exc_info=True)
                     obs = None
@@ -379,6 +388,9 @@ def main():
             'tvec': obs.tvec.copy() if obs.tvec is not None else None,
             'centers_2d': obs.centers_2d.copy() if obs.centers_2d is not None else None,
             'corners_2d': obs.corners_2d.copy() if obs.corners_2d is not None else None,
+            'axis': obs.axis,
+            'theta1_deg': obs.theta1_deg,
+            'theta2_deg': obs.theta2_deg,
         }
         out_path = OUT_DIR / f"f{obs.frame_id}_data.pkl"
         with open(out_path, 'wb') as f:
@@ -395,6 +407,7 @@ def main():
         next_sample = obs.frame_id + SAMPLE_INTERVAL
 
     cap.release()
+    executor.shutdown(wait=True)
 
     # 写 frame_index.txt
     saved_sorted = sorted(saved)

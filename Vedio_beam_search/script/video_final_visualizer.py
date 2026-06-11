@@ -23,9 +23,12 @@ _ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_ROOT))
 sys.path.insert(0, str(_ROOT / "Vedio_beam_search"))
 
-from core.utils.cube_model import model_edges_3d, FACELET_TO_FACE
-from core.utils import FACE_NORMALS, BASE_POSITIONS
-from beam_core.visualizer import draw_unfolded_net
+from core.utils import (
+    camera_matrix, model_edges_3d, FACELET_TO_FACE,
+    facelet_positions_with_morphology, facelet_uv_axes_with_morphology,
+    project_facelet_polygon, visible_faces, FACE_NORMALS,
+)
+from beam_core.visualizer import draw_unfolded_net, COLOR_BGR, FACE_NAMES
 from beam_core.beam_search import (
     align_observed_to_standard, swap_d_rows, UNKNOWN,
     GEO_FACE_OF_CENTER, FACE_START as GEO_FACE_START,
@@ -51,12 +54,18 @@ LEFT_W = PANEL_W
 CENTER_W = PANEL_W
 RIGHT_W = PANEL_W
 
+# 原始相机内参 (与 beam_search_preprocess.py 一致)
+K_ORIG = camera_matrix(3840, 2160, focal_mm=13.0, sensor_h_mm=24.0)
+
+# 6 个中心面元的 body-frame 索引
+CENTER_FACELET_IDX = [4, 13, 22, 31, 40, 49]
+
 # Center 面板总高 = 视频行 + 间距 + 展开图行
 CENTER_H = VIDEO_H + GAP + NET_ROW_H
 CANVAS_W = LEFT_W + CENTER_W + RIGHT_W   # 1920
 CANVAS_H = CENTER_H                       # 768
 
-OUT_FPS = 58.38 / 3  # 慢放 3x
+OUT_FPS = 58.38 / 3    # 3x 慢动作
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("video_final")
@@ -119,6 +128,9 @@ def load_pkl(frame_id: int):
     corners = obs.get('corners_2d')
     if corners is not None:
         corners = corners.copy()
+    axis = obs.get('axis', 'z')
+    theta1_deg = obs.get('theta1_deg', 0.0)
+    theta2_deg = obs.get('theta2_deg', 0.0)
 
     # Kabsch 对齐: geometry → WCA standard
     geo_to_std: Dict[str, str] = {}
@@ -135,10 +147,14 @@ def load_pkl(frame_id: int):
 
     return {
         'target': target,
+        'colors_array': np.array(colors, dtype=np.uint8),
         'rvec': rvec,
         'tvec': tvec,
         'centers_2d': centers,
         'corners_2d': corners,
+        'axis': axis,
+        'theta1_deg': theta1_deg,
+        'theta2_deg': theta2_deg,
     }
 
 
@@ -161,51 +177,101 @@ def draw_left_panel(frame_bgr: np.ndarray) -> np.ndarray:
 
 def draw_center_top(frame_bgr: np.ndarray, pkl_data: dict,
                     frame_id: int) -> np.ndarray:
-    """中上面板: 缩放视频 + keypoints + 线框."""
+    """中上面板: 缩放视频 + 面块颜色 + keypoints(彩色+标签) + 线框."""
+    H_orig, W_orig = frame_bgr.shape[:2]
     scaled = cv2.resize(frame_bgr, (VIDEO_W, VIDEO_H), interpolation=cv2.INTER_LANCZOS4)
 
     if pkl_data is None:
+        cv2.putText(scaled, f"f{frame_id}", (12, 32),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
         return scaled
 
-    scale_x = VIDEO_W / frame_bgr.shape[1]
-    scale_y = VIDEO_H / frame_bgr.shape[0]
+    scale_x = VIDEO_W / W_orig
+    scale_y = VIDEO_H / H_orig
 
-    # Keypoints
-    if pkl_data['centers_2d'] is not None:
-        for pt in pkl_data['centers_2d']:
+    rvec = pkl_data.get('rvec')
+    tvec = pkl_data.get('tvec')
+    colors_array = pkl_data.get('colors_array')
+    axis = pkl_data.get('axis', 'z')
+    theta1_deg = pkl_data.get('theta1_deg', 0.0)
+    theta2_deg = pkl_data.get('theta2_deg', 0.0)
+
+    # ── 1. 面块颜色叠加 (半透明) ──
+    if rvec is not None and colors_array is not None:
+        try:
+            positions = facelet_positions_with_morphology(axis, theta1_deg, theta2_deg)
+            uv = facelet_uv_axes_with_morphology(axis, theta1_deg, theta2_deg)
+            R_mat, _ = cv2.Rodrigues(rvec)
+            vis_faces_set = visible_faces(rvec)
+            overlay = scaled.copy()
+            for i in range(54):
+                face = FACELET_TO_FACE[i]
+                if face not in vis_faces_set:
+                    continue
+                n_cam = R_mat @ FACE_NORMALS[face]
+                if n_cam[2] >= -1e-3:
+                    continue
+                poly = project_facelet_polygon(
+                    positions[i], uv[i, 0], uv[i, 1], rvec, tvec, K_ORIG)
+                if poly is None:
+                    continue
+                poly[:, 0] *= scale_x
+                poly[:, 1] *= scale_y
+                cid = int(colors_array[i])
+                bgr = COLOR_BGR.get(cid, (100, 100, 100))
+                cv2.fillPoly(overlay, [np.int32(poly)], bgr)
+            cv2.addWeighted(overlay, 0.35, scaled, 0.65, 0, scaled)
+        except Exception:
+            pass
+
+    # ── 2. 中心关键点 (彩色圆 + 面标签) ──
+    centers = pkl_data.get('centers_2d')
+    if centers is not None and colors_array is not None:
+        for i, idx in enumerate(CENTER_FACELET_IDX):
+            if i < len(centers):
+                pt = centers[i]
+                px, py = int(pt[0] * scale_x), int(pt[1] * scale_y)
+                cid = int(colors_array[idx])
+                bgr = COLOR_BGR.get(cid, (100, 100, 100))
+                cv2.circle(scaled, (px, py), 10, (0, 0, 0), 2)
+                cv2.circle(scaled, (px, py), 8, bgr, -1)
+                label = FACE_NAMES[i]
+                cv2.putText(scaled, label, (px - 7, py + 4),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2)
+                cv2.putText(scaled, label, (px - 7, py + 4),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+
+    # ── 3. 角点关键点 (菱形) ──
+    corners = pkl_data.get('corners_2d')
+    if corners is not None:
+        for pt in corners:
             px, py = int(pt[0] * scale_x), int(pt[1] * scale_y)
-            cv2.circle(scaled, (px, py), 6, (0, 255, 0), 2)
-            cv2.circle(scaled, (px, py), 3, (0, 255, 0), -1)
+            cv2.drawMarker(scaled, (px, py), (0, 255, 255),
+                           cv2.MARKER_DIAMOND, 10, 2)
+            cv2.drawMarker(scaled, (px, py), (0, 180, 180),
+                           cv2.MARKER_DIAMOND, 7, 2)
 
-    if pkl_data['corners_2d'] is not None:
-        for pt in pkl_data['corners_2d']:
-            px, py = int(pt[0] * scale_x), int(pt[1] * scale_y)
-            cv2.circle(scaled, (px, py), 6, (255, 150, 0), 2)
-            cv2.circle(scaled, (px, py), 3, (255, 150, 0), -1)
-
-    # 线框
-    rvec, tvec = pkl_data['rvec'], pkl_data['tvec']
+    # ── 4. 线框 (正确 K 矩阵 + 形态学参数) ──
     if rvec is not None and tvec is not None:
         try:
-            edges_3d, normals_3d = model_edges_3d('z', 0.0, 0.0)
+            edges_3d, normals_3d = model_edges_3d(axis, theta1_deg, theta2_deg)
             R_mat, _ = cv2.Rodrigues(rvec)
             n_cam = normals_3d @ R_mat.T
             vis_mask = n_cam[:, 2] < -1e-3
             vis_idx = np.where(vis_mask)[0]
             if len(vis_idx) > 0:
-                K = np.array([[VIDEO_W, 0, VIDEO_W / 2],
-                              [0, VIDEO_H, VIDEO_H / 2],
-                              [0, 0, 1]], dtype=np.float64)
-                # 线框坐标转换: 原图坐标 → 缩放坐标
                 pts_3d = edges_3d[vis_idx].reshape(-1, 3)
-                pts_2d, _ = cv2.projectPoints(pts_3d, rvec, tvec, K, None)
+                pts_2d, _ = cv2.projectPoints(pts_3d, rvec, tvec, K_ORIG, None)
+                pts_2d = pts_2d.reshape(-1, 2)
+                pts_2d[:, 0] *= scale_x
+                pts_2d[:, 1] *= scale_y
                 edges_2d = pts_2d.reshape(-1, 2, 2)
                 for (p1, p2) in edges_2d.astype(int):
                     cv2.line(scaled, tuple(p1), tuple(p2), (0, 0, 0), 2, cv2.LINE_AA)
         except Exception:
             pass
 
-    # HUD
+    # ── 5. HUD ──
     cv2.putText(scaled, f"f{frame_id}", (12, 32),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
 
@@ -219,18 +285,14 @@ def draw_center_bottom(net_img: np.ndarray) -> np.ndarray:
         return panel
 
     h, w = net_img.shape[:2]
-    scale = CENTER_W / w
-    new_w = CENTER_W
+    scale = min(CENTER_W / w, NET_ROW_H / h)
+    new_w = int(w * scale)
     new_h = int(h * scale)
     scaled = cv2.resize(net_img, (new_w, new_h), interpolation=cv2.INTER_LANCZOS4)
 
     y0 = (NET_ROW_H - new_h) // 2
-    # 防止越界
-    if y0 < 0:
-        scaled = scaled[-y0:new_h + y0, :]
-        y0 = 0
-        new_h = scaled.shape[0]
-    panel[y0:y0 + new_h, :] = scaled
+    x0 = (CENTER_W - new_w) // 2
+    panel[y0:y0 + new_h, x0:x0 + new_w] = scaled
     return panel
 
 
