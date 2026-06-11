@@ -1,0 +1,182 @@
+[
+  {
+    "frame_id": 0,
+    "grade": "B",
+    "quality_score": 0.8024662738715043,
+    "value_score": 0.8024662738715043,
+    "novelty_score": 100.0,
+    "sharpness": 12.331369357521156,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 15,
+    "grade": "A",
+    "quality_score": 0.8031618875698927,
+    "value_score": 0.8031618875698927,
+    "novelty_score": 105.47684478759766,
+    "sharpness": 15.809437849463945,
+    "visible_face_count": 3
+  },
+  {
+    "frame_id": 30,
+    "grade": "B",
+    "quality_score": 0.7004813112415305,
+    "value_score": 0.7004813112415305,
+    "novelty_score": 48.73069381713867,
+    "sharpness": 15.09961803626544,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 45,
+    "grade": "C",
+    "quality_score": 0.7637825292933125,
+    "value_score": 0.7637825292933125,
+    "novelty_score": 115.99663543701172,
+    "sharpness": 18.91264646656248,
+    "visible_face_count": 1
+  },
+  {
+    "frame_id": 60,
+    "grade": "C",
+    "quality_score": 0.7001781864011691,
+    "value_score": 0.7001781864011691,
+    "novelty_score": 67.3536605834961,
+    "sharpness": 27.354326170884832,
+    "visible_face_count": 1
+  },
+  {
+    "frame_id": 75,
+    "grade": "A",
+    "quality_score": 0.6340932280411837,
+    "value_score": 0.6340932280411837,
+    "novelty_score": 16.074617385864258,
+    "sharpness": 9.719966347276433,
+    "visible_face_count": 3
+  },
+  {
+    "frame_id": 90,
+    "grade": "A",
+    "quality_score": 0.7089014335169813,
+    "value_score": 0.7089014335169813,
+    "novelty_score": 53.568180084228516,
+    "sharpness": 8.825366742621526,
+    "visible_face_count": 3
+  },
+  {
+    "frame_id": 105,
+    "grade": "B",
+    "quality_score": 0.6445489683972583,
+    "value_score": 0.6445489683972583,
+    "novelty_score": 21.359725952148438,
+    "sharpness": 9.14758246480683,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 120,
+    "grade": "B",
+    "quality_score": 0.8017021258668349,
+    "value_score": 0.8017021258668349,
+    "novelty_score": 112.32372283935547,
+    "sharpness": 8.510629334174263,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 135,
+    "grade": "B",
+    "quality_score": 0.7177710512191582,
+    "value_score": 0.7177710512191582,
+    "novelty_score": 57.90385818481445,
+    "sharpness": 9.81667424764633,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 150,
+    "grade": "A",
+    "quality_score": 0.6578026206169955,
+    "value_score": 0.6578026206169955,
+    "novelty_score": 27.46051788330078,
+    "sharpness": 14.40792425196965,
+    "visible_face_count": 3
+  },
+  {
+    "frame_id": 165,
+    "grade": "C",
+    "quality_score": 0.8014922899304415,
+    "value_score": 0.8014922899304415,
+    "novelty_score": 130.5267333984375,
+    "sharpness": 7.461449652207925,
+    "visible_face_count": 1
+  },
+  {
+    "frame_id": 180,
+    "grade": "C",
+    "quality_score": 0.7900289290904707,
+    "value_score": 0.7900289290904707,
+    "novelty_score": 93.64895629882812,
+    "sharpness": 13.655082464072146,
+    "visible_face_count": 1
+  },
+  {
+    "frame_id": 195,
+    "grade": "B",
+    "quality_score": 0.8043045115017076,
+    "value_score": 0.8043045115017076,
+    "novelty_score": 118.03112030029297,
+    "sharpness": 21.52255750853809,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 210,
+    "grade": "C",
+    "quality_score": 0.6405742699370299,
+    "value_score": 0.6405742699370299,
+    "novelty_score": 37.48258972167969,
+    "sharpness": 28.045452468352828,
+    "visible_face_count": 1
+  },
+  {
+    "frame_id": 225,
+    "grade": "B",
+    "quality_score": 0.6750591989064874,
+    "value_score": 0.6750591989064874,
+    "novelty_score": 36.261390686035156,
+    "sharpness": 12.682087672085226,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 240,
+    "grade": "B",
+    "quality_score": 0.8069368552514138,
+    "value_score": 0.8069368552514138,
+    "novelty_score": 132.1992950439453,
+    "sharpness": 34.68427625706874,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 255,
+    "grade": "B",
+    "quality_score": 0.710002209762527,
+    "value_score": 0.710002209762527,
+    "novelty_score": 53.65316390991211,
+    "sharpness": 13.47940971351435,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 270,
+    "grade": "B",
+    "quality_score": 0.6496773910898384,
+    "value_score": 0.6496773910898384,
+    "novelty_score": 23.348857879638672,
+    "sharpness": 14.898376652804716,
+    "visible_face_count": 2
+  },
+  {
+    "frame_id": 285,
+    "grade": "A",
+    "quality_score": 0.6611528043604342,
+    "value_score": 0.6611528043604342,
+    "novelty_score": 29.07464599609375,
+    "sharpness": 15.017561841233576,
+    "visible_face_count": 3
+  }
+]

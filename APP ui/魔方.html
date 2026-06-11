@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cube Master - 漫画风魔方复盘</title>
+    
+    <!-- 引入 Tailwind CSS 进行界面排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 引入 Three.js 进行 3D 渲染 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- 引入 Phosphor Icons 图标库 -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- 引入 React 和 ReactDOM (CDN版本) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- 引入 Babel 用于在浏览器中实时编译 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; }
+        #root { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        // ==========================================
+        // 1. 数据解析：严格逆向推导的 100% 正确 CFOP 公式
+        // ==========================================
+        const RAW_SCRAMBLE = "F R U' R' U R U R2 F' R U R U' R' F U R U' R' F' B' U' B U B U B' U' L' U' L U R U R' U' L2 B2 R2 F2";
+
+        const CFOP_SEQUENCE = [
+          { m: "F2", p: "C", d: "C" }, { m: "R2", p: "C", d: "C" }, { m: "B2", p: "C", d: "C" }, { m: "L2", p: "C", d: "C" },
+          { m: "U", p: "F1", d: "F" }, { m: "R", p: "F1", d: "F" }, { m: "U'", p: "F1", d: "F" }, { m: "R'", p: "F1", d: "F" },
+          { m: "U'", p: "F2", d: "F" }, { m: "L'", p: "F2", d: "F" }, { m: "U", p: "F2", d: "F" }, { m: "L", p: "F2", d: "F" },
+          { m: "U", p: "F3", d: "F" }, { m: "B", p: "F3", d: "F" }, { m: "U'", p: "F3", d: "F" }, { m: "B'", p: "F3", d: "F" },
+          { m: "U'", p: "F4", d: "F" }, { m: "B'", p: "F4", d: "F" }, { m: "U", p: "F4", d: "F" }, { m: "B", p: "F4", d: "F" },
+          { m: "F", p: "O", d: "O" }, { m: "R", p: "O", d: "O" }, { m: "U", p: "O", d: "O" }, { m: "R'", p: "O", d: "O" }, { m: "U'", p: "O", d: "O" }, { m: "F'", p: "O", d: "O" },
+          { m: "R", p: "P", d: "P" }, { m: "U", p: "P", d: "P" }, { m: "R'", p: "P", d: "P" }, { m: "U'", p: "P", d: "P" }, { m: "R'", p: "P", d: "P" }, { m: "F", p: "P", d: "P" }, { m: "R2", p: "P", d: "P" }, { m: "U'", p: "P", d: "P" }, { m: "R'", p: "P", d: "P" }, { m: "U'", p: "P", d: "P" }, { m: "R", p: "P", d: "P" }, { m: "U", p: "P", d: "P" }, { m: "R'", p: "P", d: "P" }, { m: "F'", p: "P", d: "P" }
+        ];
+
+        const MOCK_BACKEND_DATA = {
+  "initialScramble": "F R U' R' U R U R2 F' R U R U' R' F U R U' R' F' B' U' B U B U B' U' L' U' L U R U R' U' L2 B2 R2 F2",
+  "playerSolve": [
+    {
+      "id": 1,
+      "move": "F2",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        },
+        {
+          "x": 0,
+          "y": -1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "F2"
+    },
+    {
+      "id": 2,
+      "move": "R2",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        },
+        {
+          "x": 0,
+          "y": -1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R2"
+    },
+    {
+      "id": 3,
+      "move": "B2",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "B2"
+    },
+    {
+      "id": 4,
+      "move": "L2",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "L2"
+    },
+    {
+      "id": 5,
+      "move": "U",
+      "internalPhase": "F1",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U"
+    },
+    {
+      "id": 6,
+      "move": "R",
+      "internalPhase": "F1",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R"
+    },
+    {
+      "id": 7,
+      "move": "U'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 8,
+      "move": "R'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R'"
+    },
+    {
+      "id": 9,
+      "move": "U'",
+      "internalPhase": "F2",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": -1,
+          "y": 0,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 10,
+      "move": "L'",
+      "internalPhase": "F2",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": -1,
+          "y": 0,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "L'"
+    },
+    {
+      "id": 11,
+      "move": "U",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U"
+    },
+    {
+      "id": 12,
+      "move": "L",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "L"
+    },
+    {
+      "id": 13,
+      "move": "U",
+      "internalPhase": "F3",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": 0,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U"
+    },
+    {
+      "id": 14,
+      "move": "B",
+      "internalPhase": "F3",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": 0,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "B"
+    },
+    {
+      "id": 15,
+      "move": "U'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 16,
+      "move": "B'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "B'"
+    },
+    {
+      "id": 17,
+      "move": "U'",
+      "internalPhase": "F4",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": 0,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 18,
+      "move": "B'",
+      "internalPhase": "F4",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": -1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": 0,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "B'"
+    },
+    {
+      "id": 19,
+      "move": "U",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U"
+    },
+    {
+      "id": 20,
+      "move": "B",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": -1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "B"
+    },
+    {
+      "id": 21,
+      "move": "F",
+      "internalPhase": "O",
+      "displayPhase": "O",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": 1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "x": -1,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": -1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "z": -1
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "F"
+    },
+    {
+      "id": 22,
+      "move": "R",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R"
+    },
+    {
+      "id": 23,
+      "move": "U",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U"
+    },
+    {
+      "id": 24,
+      "move": "R'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R'"
+    },
+    {
+      "id": 25,
+      "move": "U'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 26,
+      "move": "F'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "F'"
+    },
+    {
+      "id": 27,
+      "move": "R",
+      "internalPhase": "P",
+      "displayPhase": "P",
+      "activePieces": [
+        {
+          "x": -1,
+          "y": 1,
+          "z": -1
+        },
+        {
+          "x": -1,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "x": -1,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": -1
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "z": -1
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "z": 0
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R"
+    },
+    {
+      "id": 28,
+      "move": "U",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U"
+    },
+    {
+      "id": 29,
+      "move": "R'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R'"
+    },
+    {
+      "id": 30,
+      "move": "U'",
+      "internalPhase": "F4",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 31,
+      "move": "R'",
+      "internalPhase": "F4",
+      "displayPhase": "F",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R'"
+    },
+    {
+      "id": 32,
+      "move": "F",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "F"
+    },
+    {
+      "id": 33,
+      "move": "R2",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R2"
+    },
+    {
+      "id": 34,
+      "move": "U'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 35,
+      "move": "R'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R'"
+    },
+    {
+      "id": 36,
+      "move": "U'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U'"
+    },
+    {
+      "id": 37,
+      "move": "R",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R"
+    },
+    {
+      "id": 38,
+      "move": "U",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "U"
+    },
+    {
+      "id": 39,
+      "move": "R'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        },
+        {
+          "x": 1,
+          "y": -1,
+          "z": 0
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "R'"
+    },
+    {
+      "id": 40,
+      "move": "F'",
+      "internalPhase": "C",
+      "displayPhase": "C",
+      "activePieces": [
+        {
+          "x": 0,
+          "y": -1,
+          "z": 1
+        }
+      ],
+      "optimal": true,
+      "optimalMove": "F'"
+    }
+  ]
+};
+          })
+        };
+
+        // ==========================================
+        // 2. 视觉碎裂特效与音效
+        // ==========================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        const playClickSound = () => {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          
+          const createShardSound = (freq, delay, vol) => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc.type = 'sine'; 
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.6, audioCtx.currentTime + delay + 0.06);
+
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.06);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + 0.06);
+          };
+
+          createShardSound(2800, 0, 0.06);      
+          createShardSound(3600, 0.015, 0.03);  
+          createShardSound(2200, 0.035, 0.02);  
+        };
+
+        const createShatterEffect = (e) => {
+          playClickSound(); 
+
+          const clickX = e.clientX;
+          const clickY = e.clientY;
+          const numParticles = 8;
+          const colors = ['#2563eb', '#f59e0b', '#ffffff', '#ef4444'];
+
+          for (let i = 0; i < numParticles; i++) {
+            const particle = document.createElement('div');
+            document.body.appendChild(particle);
+
+            const size = Math.random() * 8 + 4;
+            particle.style.position = 'fixed';
+            particle.style.left = `${clickX}px`;
+            particle.style.top = `${clickY}px`;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.border = '1px solid #1e3a8a';
+            particle.style.pointerEvents = 'none';
+            particle.style.zIndex = '99999';
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 60 + 20;
+            const tx = Math.cos(angle) * velocity;
+            const ty = Math.sin(angle) * velocity;
+            const rot = Math.random() * 360;
+
+            particle.animate([
+              { transform: `translate(-50%, -50%) rotate(0deg)`, opacity: 1 },
+              { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${rot}deg)`, opacity: 0 }
+            ], {
+              duration: 400 + Math.random() * 300,
+              easing: 'ease-out'
+            }).onfinish = () => particle.remove();
+          }
+        };
+
+        // ==========================================
+        // 3. UI组件：手绘笔触风格
+        // ==========================================
+        const ComicButton = ({ onClick, children, className = "", active = false, variant = "primary", title = "" }) => {
+          const handleClick = (e) => {
+            createShatterEffect(e);
+            if (onClick) onClick(e);
+          };
+
+          const variants = {
+            primary: `bg-[#00CCFF] text-black hover:bg-[#33D6FF]`,
+            secondary: `bg-white text-black hover:bg-gray-100`,
+            active: `bg-yellow-300 text-black shadow-none translate-x-[2px] translate-y-[2px]`
+          };
+
+          return (
+            <button title={title} onClick={handleClick} 
+              className={`pencil-btn relative font-black uppercase tracking-wider flex items-center justify-center select-none cursor-pointer transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none ${variants[active ? 'active' : variant]} ${className}`}>
+              {children}
+            </button>
+          );
+        };
+
+        // ==========================================
+        // 4. Three.js 魔方核心渲染引擎 
+        // ==========================================
+        const parseMove = (move) => {
+          if (!move) return { axis: 'y', slicePos: 1, angle: 0 };
+          const base = move[0], isPrime = move.includes("'"), isDouble = move.includes("2");
+          const mult = isDouble ? 2 : (isPrime ? -1 : 1);
+          let axis, slicePos, angle;
+          switch(base) {
+            case 'R': axis = 'x'; slicePos = 1; angle = -Math.PI/2 * mult; break;
+            case 'L': axis = 'x'; slicePos = -1; angle = Math.PI/2 * mult; break;
+            case 'U': axis = 'y'; slicePos = 1; angle = -Math.PI/2 * mult; break;
+            case 'D': axis = 'y'; slicePos = -1; angle = Math.PI/2 * mult; break;
+            case 'F': axis = 'z'; slicePos = 1; angle = -Math.PI/2 * mult; break;
+            case 'B': axis = 'z'; slicePos = -1; angle = Math.PI/2 * mult; break;
+            default: axis = 'y'; slicePos = 1; angle = 0; break;
+          }
+          return { axis, slicePos, angle };
+        };
+
+        const snapCubie = (c) => {
+          c.position.x = Math.round(c.position.x);
+          c.position.y = Math.round(c.position.y);
+          c.position.z = Math.round(c.position.z);
+          const halfPi = Math.PI / 2;
+          c.rotation.x = Math.round(c.rotation.x / halfPi) * halfPi;
+          c.rotation.y = Math.round(c.rotation.y / halfPi) * halfPi;
+          c.rotation.z = Math.round(c.rotation.z / halfPi) * halfPi;
+          c.updateMatrix();
+        };
+
+        const CubeCanvas = ({ data, currentStep, isPlaying, speed, onStepComplete }) => {
+          const mountRef = useRef(null);
+          const cubeGroupRef = useRef(null);
+          const sceneRef = useRef(null);
+          const animatingRef = useRef(false);
+          const renderedStepRef = useRef(-1); 
+          const animIdRef = useRef(0); 
+          const camState = useRef({ theta: Math.PI / 4, phi: Math.PI / 3, radius: 10 });
+          
+          const scrambleMoves = data.initialScramble.split(/\s+/).filter(m => m);
+          const solveMoves = data.playerSolve;
+          const internalPhase = currentStep < solveMoves.length ? solveMoves[currentStep].internalPhase : 'Done';
+
+          useEffect(() => {
+            const width = mountRef.current.clientWidth, height = mountRef.current.clientHeight;
+            const scene = new THREE.Scene();
+            sceneRef.current = scene;
+            const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            mountRef.current.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1.4); 
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.1); 
+            dirLight.position.set(10, 20, 20);
+            scene.add(dirLight);
+
+            const cubeGroup = new THREE.Group();
+            cubeGroupRef.current = cubeGroup;
+            scene.add(cubeGroup);
+
+            const colors = {
+              R: 0xFF2A4D, L: 0xFF7A00, U: 0xFFD500, D: 0xFFFFFF, F: 0x00A2FF, B: 0x00E53D  
+            };
+            const innerColor = 0xCBD5E1; 
+            const geometry = new THREE.BoxGeometry(0.96, 0.96, 0.96);
+            const edges = new THREE.EdgesGeometry(geometry);
+
+            for (let x = -1; x <= 1; x++) {
+              for (let y = -1; y <= 1; y++) {
+                for (let z = -1; z <= 1; z++) {
+                  const materials = [
+                    new THREE.MeshBasicMaterial({ color: x === 1 ? colors.R : innerColor }),
+                    new THREE.MeshBasicMaterial({ color: x === -1 ? colors.L : innerColor }),
+                    new THREE.MeshBasicMaterial({ color: y === 1 ? colors.U : innerColor }),
+                    new THREE.MeshBasicMaterial({ color: y === -1 ? colors.D : innerColor }),
+                    new THREE.MeshBasicMaterial({ color: z === 1 ? colors.F : innerColor }),
+                    new THREE.MeshBasicMaterial({ color: z === -1 ? colors.B : innerColor })
+                  ];
+                  materials.forEach(mat => mat.userData.originalColor = mat.color.getHex());
+
+                  const wrapper = new THREE.Group();
+                  wrapper.position.set(x, y, z);
+                  wrapper.userData = { initialPos: new THREE.Vector3(x, y, z), isCubie: true, isOperating: false };
+
+                  const visualMesh = new THREE.Mesh(geometry, materials);
+                  wrapper.add(visualMesh);
+                  wrapper.userData.visualMesh = visualMesh;
+                  
+                  const edgesGroup = new THREE.Group();
+                  for (let i = 0; i < 3; i++) {
+                    const lineMat = new THREE.LineBasicMaterial({ color: 0xFFFFFF, linewidth: 2, transparent: true, opacity: 1 });
+                    const line = new THREE.LineSegments(edges, lineMat);
+                    line.scale.setScalar(1 + i * 0.003); 
+                    edgesGroup.add(line);
+                  }
+                  visualMesh.add(edgesGroup); 
+                  wrapper.userData.edgesGroup = edgesGroup;
+                  cubeGroup.add(wrapper);
+                }
+              }
+            }
+
+            let isDragging = false, prevMouse = { x: 0, y: 0 };
+            const onMouseDown = (e) => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; };
+            const onMouseMove = (e) => {
+              if (!isDragging) return;
+              camState.current.theta -= (e.clientX - prevMouse.x) * 0.01;
+              camState.current.phi -= (e.clientY - prevMouse.y) * 0.01;
+              camState.current.phi = Math.max(0.1, Math.min(Math.PI - 0.1, camState.current.phi));
+              prevMouse = { x: e.clientX, y: e.clientY };
+            };
+            const onMouseUp = () => { isDragging = false; };
+            renderer.domElement.addEventListener('mousedown', onMouseDown);
+            window.addEventListener('mousemove', onMouseMove); 
+            window.addEventListener('mouseup', onMouseUp);
+
+            let lastJitterTime = 0;
+            const animateLoop = () => {
+              requestAnimationFrame(animateLoop);
+              const { theta, phi, radius } = camState.current;
+              camera.position.x = radius * Math.sin(phi) * Math.sin(theta);
+              camera.position.y = radius * Math.cos(phi);
+              camera.position.z = radius * Math.sin(phi) * Math.cos(theta);
+              camera.lookAt(0, 0, 0);
+
+              const now = Date.now();
+              const time = now * 0.005; 
+              const breathScale = 1.06 + Math.sin(time) * 0.04; 
+              
+              let doJitter = now - lastJitterTime > 50; 
+              if (doJitter) lastJitterTime = now;
+
+              if (cubeGroupRef.current) {
+                cubeGroupRef.current.children.forEach(c => {
+                  if (c.userData.isCubie) {
+                    if (c.userData.isOperating) {
+                      c.userData.visualMesh.scale.setScalar(breathScale);
+                      if (doJitter && c.userData.edgesGroup) {
+                        c.userData.edgesGroup.children.forEach(line => {
+                          const jitter = 0.05; 
+                          line.rotation.set((Math.random()-0.5)*jitter, (Math.random()-0.5)*jitter, (Math.random()-0.5)*jitter);
+                        });
+                      }
+                    } else if (c.userData.edgesGroup) {
+                      c.userData.edgesGroup.children.forEach(line => line.rotation.set(0, 0, 0));
+                    }
+                  }
+                });
+              }
+              renderer.render(scene, camera);
+            };
+            animateLoop();
+
+            const onResize = () => {
+              if (!mountRef.current) return;
+              camera.aspect = mountRef.current.clientWidth / mountRef.current.clientHeight;
+              camera.updateProjectionMatrix();
+              renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
+            };
+            window.addEventListener('resize', onResize);
+
+            return () => {
+              window.removeEventListener('resize', onResize);
+              renderer.domElement.removeEventListener('mousedown', onMouseDown);
+              window.removeEventListener('mousemove', onMouseMove);
+              window.removeEventListener('mouseup', onMouseUp);
+              if (mountRef.current) mountRef.current.removeChild(renderer.domElement);
+            };
+          }, []);
+
+          const applyMove = useCallback((moveStr, duration = 0) => {
+            return new Promise(resolve => {
+              if (!cubeGroupRef.current) return resolve(false);
+              const { axis, slicePos, angle } = parseMove(moveStr);
+              const pivot = new THREE.Object3D();
+              const currentAnimId = ++animIdRef.current;
+              cubeGroupRef.current.add(pivot);
+
+              const activeCubies = cubeGroupRef.current.children.filter(c => c.userData.isCubie && Math.round(c.position[axis]) === slicePos);
+              activeCubies.forEach(c => pivot.attach(c));
+
+              const finishRotation = () => {
+                pivot.rotation[axis] = angle;
+                pivot.updateMatrixWorld();
+                activeCubies.forEach(c => {
+                  cubeGroupRef.current.attach(c);
+                  snapCubie(c); 
+                });
+                if(pivot.parent) cubeGroupRef.current.remove(pivot);
+                resolve(true);
+              };
+
+              if (duration <= 0) { finishRotation(); } 
+              else {
+                let startTime = null;
+                const animateRotation = (time) => {
+                  if (animIdRef.current !== currentAnimId) {
+                    activeCubies.forEach(c => { if (c.parent === pivot) cubeGroupRef.current.attach(c); });
+                    if (pivot.parent === cubeGroupRef.current) cubeGroupRef.current.remove(pivot);
+                    return resolve(false); 
+                  }
+                  if (!startTime) startTime = time;
+                  const progress = Math.min((time - startTime) / duration, 1);
+                  const ease = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+                  pivot.rotation[axis] = angle * ease;
+
+                  if (progress < 1) requestAnimationFrame(animateRotation);
+                  else finishRotation();
+                };
+                requestAnimationFrame(animateRotation);
+              }
+            });
+          }, []);
+
+          const syncToStep = useCallback(async (targetIndex) => {
+            animIdRef.current++; animatingRef.current = true; 
+            if (!cubeGroupRef.current) return;
+            const allMeshes = [];
+            cubeGroupRef.current.traverse(c => { if (c.userData.isCubie) allMeshes.push(c); });
+            allMeshes.forEach(c => {
+              cubeGroupRef.current.attach(c);
+              c.position.copy(c.userData.initialPos);
+              c.rotation.set(0, 0, 0); c.quaternion.identity(); c.updateMatrix();
+            });
+            const pivots = cubeGroupRef.current.children.filter(c => !c.userData.isCubie);
+            pivots.forEach(p => cubeGroupRef.current.remove(p));
+
+            for (let m of scrambleMoves) await applyMove(m, 0);
+            for (let i = 0; i < targetIndex; i++) await applyMove(solveMoves[i].move, 0);
+            animatingRef.current = false; 
+          }, [scrambleMoves, solveMoves, applyMove]);
+
+          useEffect(() => {
+            let active = true;
+            const processQueue = async () => {
+              if (!isPlaying || animatingRef.current || currentStep >= solveMoves.length) return;
+              animatingRef.current = true;
+              const success = await applyMove(solveMoves[currentStep].move, 400 / speed);
+              if (!active || !success) return;
+              animatingRef.current = false; 
+              renderedStepRef.current = currentStep + 1;
+              onStepComplete(currentStep + 1); 
+            };
+            if (isPlaying) processQueue();
+            return () => { active = false; };
+          }, [isPlaying, currentStep, speed, solveMoves, applyMove, onStepComplete]);
+
+          useEffect(() => {
+            if (renderedStepRef.current !== currentStep) { syncToStep(currentStep); renderedStepRef.current = currentStep; }
+          }, [currentStep, syncToStep]);
+
+          useEffect(() => {
+            if (!cubeGroupRef.current) return;
+            // 获取当前步骤的高亮块数组 activePieces
+            const currentStepData = currentStep < solveMoves.length ? solveMoves[currentStep] : null;
+            const activePieces = currentStepData && currentStepData.activePieces ? currentStepData.activePieces : [];
+
+            cubeGroupRef.current.children.forEach(c => {
+              if (!c.userData.isCubie) return; 
+              const ix = c.userData.initialPos.x, iy = c.userData.initialPos.y, iz = c.userData.initialPos.z;
+              
+              // 简化的两种状态：操作中 (高亮) 和 非操作中 (常亮，不再半透明)
+              let isOperating = false;
+              if (activePieces.some(p => p.x === ix && p.y === iy && p.z === iz)) {
+                isOperating = true;
+              }
+
+              c.userData.visualMesh.material.forEach(mat => {
+                mat.color.setHex(mat.userData.originalColor); 
+                // 所有色块不再半透明，全部常亮显示
+                mat.opacity = 1.0; 
+                mat.transparent = false;
+              });
+
+              if (c.userData.edgesGroup) {
+                c.userData.edgesGroup.children.forEach(line => {
+                  if (isOperating) {
+                    // 高亮显示正在操作的部分
+                    line.material.color.setHex(0x000000); 
+                    line.material.opacity = 1.0;
+                    line.scale.setScalar(1.08); 
+                    c.userData.isOperating = true; 
+                  } else {
+                    // 常亮显示非操作部分
+                    line.material.color.setHex(0xFFFFFF); 
+                    line.material.opacity = 1.0; 
+                    line.scale.setScalar(1.0);
+                    c.userData.visualMesh.scale.setScalar(1);
+                    c.userData.isOperating = false;
+                  }
+                });
+              }
+            });
+          }, [currentStep, solveMoves]);
+
+          return (
+            <div className="w-full h-full relative cursor-grab active:cursor-grabbing overflow-hidden" ref={mountRef}>
+              <div className="absolute top-3 left-3 pointer-events-none text-black text-[10px] leading-tight font-black flex flex-col z-10">
+                <div className="pencil-box bg-white px-2 py-1.5 transform -rotate-2 relative">
+                  <span className="flex items-center gap-1.5"><div className="w-2 h-2 bg-white pencil-box"></div> 底部 (D)</span>
+                  <span className="flex items-center gap-1.5 mt-1.5"><div className="w-2 h-2 bg-[#00CCFF] pencil-box"></div> 正面 (F)</span>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        // ==========================================
+        // 5. 主应用程序视图
+        // ==========================================
+        function App() {
+          const [currentView, setCurrentView] = useState('analyzer');
+          const [currentStepIndex, setCurrentStepIndex] = useState(0);
+          const [isPlaying, setIsPlaying] = useState(false);
+          const [playSpeed, setPlaySpeed] = useState(1);
+          const [showOptimal, setShowOptimal] = useState(false);
+
+          const playerSolve = MOCK_BACKEND_DATA.playerSolve;
+          const totalSteps = playerSolve.length;
+          
+          const displayPhase = currentStepIndex < totalSteps ? playerSolve[currentStepIndex].displayPhase : 'Done';
+
+          const handleTimelineClick = (index) => { setIsPlaying(false); setCurrentStepIndex(index); };
+          const handleStepComplete = useCallback((newIndex) => {
+            setCurrentStepIndex(newIndex);
+            if (newIndex >= totalSteps) setIsPlaying(false);
+          }, [totalSteps]);
+
+          const Sidebar = () => (
+            <div className="w-20 lg:w-64 bg-white pencil-box border-l-0 rounded-l-none flex flex-col p-4 z-20 shrink-0 relative">
+              <div className="flex items-center gap-3 mb-10 mt-4 justify-center lg:justify-start">
+                <i className="ph-bold ph-activity text-black" style={{fontSize: '40px'}}></i>
+                <div className="font-black text-2xl uppercase hidden lg:block tracking-tighter leading-none transform -skew-x-3">
+                  <span className="text-black block text-xl">Cube</span>
+                  <span className="bg-yellow-300 text-black px-2 inline-block mt-1 pencil-box">Master</span>
+                </div>
+              </div>
+              <nav className="flex flex-col gap-4 flex-1">
+                <NavItem icon={<i className="ph-bold ph-activity text-xl"></i>} label="复盘大厅" active={currentView === 'analyzer'} onClick={() => setCurrentView('analyzer')} />
+                <NavItem icon={<i className="ph-bold ph-clock text-xl"></i>} label="复盘记录" active={currentView === 'history'} onClick={() => setCurrentView('history')} />
+                <NavItem icon={<i className="ph-bold ph-book-open text-xl"></i>} label="公式词典" active={currentView === 'dict'} onClick={() => setCurrentView('dict')} />
+                <NavItem icon={<i className="ph-bold ph-trophy text-xl"></i>} label="魔方排名" active={currentView === 'rank'} onClick={() => setCurrentView('rank')} />
+              </nav>
+              <div className="flex flex-col gap-4 mt-auto">
+                <NavItem icon={<i className="ph-bold ph-shopping-cart text-xl"></i>} label="魔方商城" active={currentView === 'shop'} onClick={() => setCurrentView('shop')} />
+                <NavItem icon={<i className="ph-bold ph-user text-xl"></i>} label="我的信息" active={currentView === 'profile'} onClick={() => setCurrentView('profile')} />
+              </div>
+            </div>
+          );
+
+          const NavItem = ({ icon, label, active, onClick }) => (
+            <div onClick={(e) => { createShatterEffect(e); onClick(e); }}
+              className={`flex items-center gap-3 p-3 cursor-pointer transition-all font-black uppercase select-none transform pencil-btn
+                ${active ? 'bg-[#00CCFF] text-black shadow-none translate-y-[2px] translate-x-[2px]' : 'bg-white text-black hover:bg-gray-100 hover:-translate-y-1'}`}>
+              {icon}
+              <span className="hidden lg:block text-xl tracking-tight">{label}</span>
+            </div>
+          );
+
+          return (
+            <div className="flex h-full w-full text-black overflow-hidden selection:bg-yellow-300 selection:text-black font-['Comic_Sans_MS','Marker_Felt','Chalkboard_SE',sans-serif]">
+              <style dangerouslySetInnerHTML={{__html: `
+                .pencil-box {
+                  border: 3px solid #111827;
+                  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+                  box-shadow: 4px 4px 0px 0px rgba(17,24,39,1);
+                }
+                .pencil-btn {
+                  border: 3px solid #111827;
+                  border-radius: 15px 225px 15px 255px/255px 15px 225px 15px;
+                  box-shadow: 4px 4px 0px 0px rgba(17,24,39,1);
+                }
+                .comic-paper {
+                  background-color: #FDFBF4; 
+                  background-image: 
+                    url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01 0.05' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0.9  0 1 0 0 0.85  0 0 1 0 0.7  0 0 0 0.15 0' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+                }
+                .custom-scrollbar::-webkit-scrollbar { width: 12px; }
+                .custom-scrollbar::-webkit-scrollbar-track { background: transparent; border-left: 2px dashed #111827; }
+                .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 4px;}
+              `}} />
+
+              <Sidebar />
+
+              <main className="flex-1 flex flex-col relative z-10 bg-slate-100">
+                {currentView === 'analyzer' && (
+                  <div className="flex flex-col h-full">
+                    <header className="h-20 pencil-box border-t-0 border-x-0 rounded-none flex items-center justify-between px-8 bg-white z-10">
+                      <div className="flex items-center gap-6">
+                        <h1 className="text-4xl font-black uppercase tracking-tighter text-black transform -skew-x-6">
+                          复盘演示 <span className="bg-[#FF3366] text-white px-2 ml-2 text-xl inline-block transform rotate-2 pencil-box">CFOP</span>
+                        </h1>
+                      </div>
+                      <div className="flex gap-4 items-center">
+                        <span className="text-lg font-black uppercase bg-black text-white px-2 py-1 transform -skew-x-6">速度</span>
+                        {[0.5, 1, 2].map(s => (
+                          <ComicButton key={s} variant={playSpeed === s ? "active" : "secondary"} className="w-14 h-12 text-xl" onClick={() => setPlaySpeed(s)}>
+                            {s}x
+                          </ComicButton>
+                        ))}
+                      </div>
+                    </header>
+
+                    <div className="flex-1 flex flex-col lg:flex-row p-6 gap-6 overflow-hidden">
+                      
+                      <div className="flex-1 pencil-box comic-paper relative flex flex-col overflow-hidden">
+                        <CubeCanvas data={MOCK_BACKEND_DATA} currentStep={currentStepIndex} isPlaying={isPlaying} speed={playSpeed} onStepComplete={handleStepComplete} />
+                        
+                        <div className="absolute top-3 right-3 flex gap-1.5">
+                          {['C', 'F', 'O', 'P'].map(p => (
+                            <div key={p} className={`w-8 h-8 flex items-center justify-center font-black text-lg transition-all duration-300 transform pencil-box
+                              ${displayPhase === p ? 'bg-yellow-300 text-black scale-110 rotate-6' : 'bg-white text-gray-300 -skew-x-6'}
+                            `}>{p}</div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="w-full lg:w-[400px] bg-white pencil-box flex flex-col relative">
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-yellow-200/80 transform rotate-2 z-10 pencil-box shadow-none"></div>
+
+                        <div className="flex justify-between items-center p-5 border-b-[3px] border-[#111827] bg-[#00CCFF] rounded-t-[10px]">
+                          <h2 className="font-black text-2xl uppercase tracking-tighter transform -skew-x-6 text-black">ACTION 步骤</h2>
+                          <ComicButton variant={showOptimal ? "active" : "secondary"} className="text-sm px-4 py-2" onClick={() => setShowOptimal(!showOptimal)}>最优解对比</ComicButton>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-4 custom-scrollbar space-y-4 bg-white relative rounded-b-[10px]">
+                          {playerSolve.map((step, idx) => {
+                            const isActive = idx + 1 === currentStepIndex, isWarning = !step.optimal;
+                            return (
+                              <div key={step.id} onClick={(e) => { createShatterEffect(e); handleTimelineClick(idx + 1); }}
+                                className={`p-4 pencil-btn cursor-pointer transition-all duration-150 flex justify-between items-center select-none transform
+                                  ${isActive ? 'bg-[#111827] text-white scale-[1.02] -rotate-1 shadow-none translate-y-[2px] translate-x-[2px]' : 'bg-white text-black hover:bg-gray-100 hover:shadow-[4px_4px_0_0_rgba(17,24,39,1)] hover:-translate-y-1'}
+                                  ${isWarning && !isActive ? 'border-dashed border-[#FF3366]' : ''}
+                                `}>
+                                <div className="flex items-center gap-4">
+                                  <span className={`text-3xl font-black w-14 ${isActive ? 'text-yellow-300' : 'text-black'}`}>{step.move}</span>
+                                  <span className={`text-sm font-black border-2 border-current px-2 py-1 transform skew-x-6 ${isActive ? 'bg-white text-black' : 'text-gray-500'}`}>Phase {step.displayPhase}</span>
+                                </div>
+                                {isWarning && (
+                                  <div className="flex items-center gap-3">
+                                    {showOptimal && (<span className="text-black bg-[#FF3366] pencil-box shadow-none px-2 py-1 font-black transform rotate-3">USE {step.optimalMove}!</span>)}
+                                    <i className={`ph-bold ph-warning-circle text-xl ${isActive ? "text-yellow-300" : "text-[#FF3366]"}`}></i>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    <footer className="h-44 bg-white pencil-box border-b-0 border-x-0 rounded-none p-8 flex flex-col gap-8 z-20 relative">
+                      <div className="relative w-full h-10 flex items-center group">
+                        <div className="absolute w-full h-6 bg-white pencil-box overflow-hidden transform -skew-x-2">
+                          <div className="h-full bg-[#00CCFF] transition-all duration-300 relative" 
+                            style={{ width: `${(currentStepIndex / totalSteps) * 100}%`, backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.15) 10px, rgba(0,0,0,0.15) 20px)' }}
+                          />
+                        </div>
+                        {playerSolve.map((step, idx) => {
+                          const percent = ((idx + 1) / totalSteps) * 100, isCurrent = idx + 1 === currentStepIndex, isWarning = !step.optimal;
+                          return (
+                            <div key={step.id} onClick={(e) => { createShatterEffect(e); handleTimelineClick(idx + 1); }}
+                              className={`absolute w-6 h-8 -ml-3 top-1/2 -translate-y-1/2 cursor-pointer transition-transform hover:scale-125 z-10 pencil-box
+                                ${isCurrent ? 'bg-yellow-300 scale-150 rotate-12' : isWarning ? 'bg-[#FF3366] transform -skew-x-6' : 'bg-white transform skew-x-6'}
+                              `}
+                              style={{ left: `${percent}%` }} title={`Step ${idx + 1}`}
+                            />
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex justify-between items-center mt-2">
+                        <div className="text-2xl font-black uppercase tracking-widest text-black flex items-center">
+                          STEP <span className="bg-black text-white px-3 py-1 ml-3 text-3xl transform rotate-2 pencil-box shadow-none">{currentStepIndex}</span> <span className="ml-2 text-gray-400">/ {totalSteps}</span>
+                        </div>
+                        <div className="flex gap-4 items-center">
+                          <ComicButton variant="secondary" className="w-12 h-12 rounded-full" onClick={() => handleTimelineClick(0)} title="回起点">
+                            <i className="ph-bold ph-skip-back text-2xl"></i>
+                          </ComicButton>
+                          <ComicButton variant="secondary" className="w-14 h-14 rounded-full" onClick={() => handleTimelineClick(Math.max(0, currentStepIndex - 1))} title="上一步">
+                            <i className="ph-bold ph-caret-left text-2xl"></i>
+                          </ComicButton>
+                          <ComicButton variant="primary" className="w-24 h-16 rounded-[30px]" onClick={() => setIsPlaying(!isPlaying)}>
+                            {isPlaying ? <i className="ph-bold ph-pause text-3xl"></i> : <i className="ph-fill ph-play text-3xl ml-2"></i>}
+                          </ComicButton>
+                          <ComicButton variant="secondary" className="w-14 h-14 rounded-full" onClick={() => handleTimelineClick(Math.min(totalSteps, currentStepIndex + 1))} title="下一步">
+                            <i className="ph-bold ph-caret-right text-2xl"></i>
+                          </ComicButton>
+                          <ComicButton variant="secondary" className="w-12 h-12 rounded-full" onClick={() => handleTimelineClick(totalSteps)} title="跳至末尾">
+                            <i className="ph-bold ph-skip-forward text-2xl"></i>
+                          </ComicButton>
+                        </div>
+                        <div className="text-2xl font-black uppercase tracking-widest text-black flex items-center">
+                          PHASE <span className="bg-yellow-300 pencil-box px-4 py-1 text-3xl ml-3 transform -rotate-3">{displayPhase}</span>
+                        </div>
+                      </div>
+                    </footer>
+                  </div>
+                )}
+              </main>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
