@@ -1,6 +1,7 @@
 """通用工具模块: 不依赖具体管线模块, 供 A/B/C/D 各模块复用。"""
 
 from core.utils.mask_refiner import refine_cube_mask
+from core.utils.video_reader import VideoReader
 from core.utils.cube_model import (
     CENTERS_3D,
     CORNERS_3D_BASE,
@@ -19,6 +20,7 @@ from core.utils.cube_model import (
     rotate_z,
     camera_matrix,
     calculate_keypoints,
+    compute_unreliable_layers,
     get_dynamic_corners,
     facelet_positions_with_morphology,
     facelet_uv_axes_with_morphology,
@@ -30,6 +32,7 @@ from core.utils.cube_model import (
 )
 
 __all__ = [
+    "VideoReader",
     "refine_cube_mask",
     # 常量
     "CENTERS_3D",
@@ -50,6 +53,7 @@ __all__ = [
     "rotate_z",
     "camera_matrix",
     "calculate_keypoints",
+    "compute_unreliable_layers",
     "get_dynamic_corners",
     "facelet_positions_with_morphology",
     "facelet_uv_axes_with_morphology",

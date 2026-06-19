@@ -2,6 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Repository
+
+Single git repo (branches `main` + `color-aware-solver`, remote `origin` = `https://github.com/dimensinger/God-s_EYE.git`). Currently on `color-aware-solver`.
+
+`Vedio_beam_search/` was subtree-merged in May 2026 then its contents were migrated into `core/beam_core/`, `core/engine/`, and `scripts/`. The old directory is now empty (files staged for deletion in working tree). The pre-merge standalone copy at `/Users/tcy/Documents/God_s_EyE/Vedio_beam_search.legacy_repo/` is rollback insurance — do not edit it.
+
 ## Setup
 
 ```bash
@@ -11,11 +17,16 @@ source /opt/anaconda3/etc/profile.d/conda.sh && conda activate cube_visualizatio
 
 `data/` (except `.gitkeep`), `models/`, and `*.pt`/`*.onnx`/`*.engine` are gitignored.
 
-## Test commands
+## Commands
 
 All run from repo root under `cube_visualization`:
 
 ```bash
+# Unified entry point: preprocessing → beam search → visualization MP4
+python run.py <video_path> [--scramble SCRAMBLE] [--output-dir DIR] [--s0-frame N]
+# Skip steps: --skip-preprocess, --skip-beam-search, --skip-visualize
+# Human review mode (default on): disable with --no-review
+
 # E2E pipeline benchmark (A→B→C→D, 3 frames)
 python test/test_pipeline_benchmark.py
 
@@ -27,15 +38,9 @@ python test/positionSolve/test_pose_simulation.py
 
 # Mask refinement debug tool (4-panel grids)
 python test/positionSolve/test_mask_refine_tool.py
-
-# Vedio_beam_search — MUST run from within Vedio_beam_search/ (sys.path injection)
-cd Vedio_beam_search
-python script/init_verify.py              # single-frame validation
-python script/video_visualizer.py         # full 58-frame demo MP4
-cd ..
 ```
 
-Vedio_beam_search scripts **must** be run from inside `Vedio_beam_search/` — the `sys.path` injection uses `parents[2]` to reach the perception root.
+All scripts run from repo root. `core` is a top-level package — `sys.path` injection adds repo root.
 
 ## Architecture: A→B→C→D pipeline
 
@@ -44,11 +49,11 @@ Four modules in fixed linear order, each mutating a `FrameObservation` bus (`cor
 ```
 image → A: YOLODetector        → cube_bbox, centers_2d, corners_2d
        → B: YOLOCubeSegmenter  → cube_mask
-       → C: PnPGeometrySolver  → rvec, tvec, theta1_deg, theta2_deg  (calls refine_cube_mask)
+       → C: PnPGeometrySolver  → rvec, tvec, axis, theta1_deg, theta2_deg  (calls refine_cube_mask)
        → D: BitboardSynthesizer → colors_array (len 54), cube_state {state_1,2,3, thetas}
 ```
 
-**Branch context**: on `color-aware-solver` (current branch), Module C calls `solve_pose_color_aware` from `geometry_pnp_color.py`. On `main`, it calls `solve_pose_v1` from `geometry_pnp.py`. Return shapes are identical — drop-in compatible.
+**Branch context**: on `color-aware-solver` (current branch), Module C calls `solve_pose_color_aware` from `core/modules/geometry_pnp_color.py`. On `main`, it calls `solve_pose_v1` from `core/modules/geometry_pnp.py`. Return shapes are identical — drop-in compatible.
 
 Module C (`geometry_pnp_color.py`) key design:
 - Color-driven symmetry breaking: Mahalanobis classification of center keypoints collapses 4×90° ambiguity
@@ -67,113 +72,93 @@ Module D (`bitboard_synthesizer.py`) two stages:
 - **YOLO class order**: 0=cube, 1=center, 2=vertex. center/vertex boxes are ~12×12px — use their centroids, not boxes.
 - **Docstrings**: Chinese (keep the style when editing)
 - **`color_extractor.py`** is a dead stub — do not use or "fix"
-- **Vedio_beam_search** imports `core.utils.cube_model` via `sys.path` injection. Renaming `FACE_NORMALS`, `FACELET_TO_FACE`, or the 0–53 facelet ordering will break it.
+- **`core.beam_core`** and **`core.engine`** import `core.utils.cube_model`. Renaming `FACE_NORMALS`, `FACELET_TO_FACE`, or the 0–53 facelet ordering will break them.
 
-## Vedio_beam_search — temporal beam-search state estimator
+## Temporal beam-search (core/beam_core, core/engine)
 
-Lives inside this repo at `Vedio_beam_search/` (git subtree, original 3-commit history preserved). Consumes per-frame `FrameObservation` and runs beam search over move sequences.
+Consumes per-frame `FrameObservation` PKL files and runs beam search over 19-action move sequences (12 face turns + 6 slice moves M/E/S + None) to denoise temporal cube-state estimates.
 
 Key modules:
-- `engine/cube_state.py`, `engine/move_tables.py` — bitboard move engine
-- `beam_core/beam_search.py` — state expansion + scoring + pruning. Body-frame facelet ranges hardcoded (`FACE_RANGES`, `FACE_START`, `GEO_FACE_OF_CENTER`).
-- `beam_core/action_space.py` — **19-action space**: 12 face turns + 6 slice moves (M/E/S) + None. Slice moves auto-resolved to outer-move sequences (+ global rotation metadata for Kabsch alignment).
-- `beam_core/bidirectional_search.py` — bidirectional beam search: forward C6 table + backward C3 table, hash collision to exceed 6-step depth limit. Column-on-demand optimization avoids building full (M,54) matrices.
-- `beam_core/cube_solver.py` — Kociemba solver wrapper (fallback when beam search fails)
-- `beam_core/errors.py` — `ExecutionFailedError`, `TrackingLostError`, `SolutionFailedError`
-- `beam_core/state_sync.py` — frame↔state alignment via Kabsch
-- `beam_core/pipeline_runner.py` — batch runner that wraps A→B→C→D per frame
-- `beam_core/visualizer.py` — `draw_unfolded_net`, `COLOR_BGR` dict, `FACE_NAMES` list
+- `core/engine/cube_state.py`, `core/engine/move_tables.py` — bitboard move engine
+- `core/beam_core/beam_search.py` — state expansion + scoring + pruning. Body-frame facelet ranges hardcoded (`FACE_RANGES`, `FACE_START`, `GEO_FACE_OF_CENTER`).
+- `core/beam_core/action_space.py` — 19-action space with M/E/S slice move resolution
+- `core/beam_core/bidirectional_search.py` — bidirectional C6↔C3 hash collision search
+- `core/beam_core/solver.py` — `run_table_search()`: main entry called by `run.py` step 2
+- `core/beam_core/cube_solver.py` — Kociemba solver wrapper (fallback when beam search fails)
+- `core/beam_core/errors.py` — `ExecutionFailedError`, `TrackingLostError`, `SolutionFailedError`
+- `core/beam_core/state_sync.py` — frame↔state alignment via Kabsch
+- `core/beam_core/pipeline_runner.py` — batch runner that wraps A→B→C→D per frame
+- `core/beam_core/visualizer.py` — `draw_unfolded_net`, `COLOR_BGR` dict, `FACE_NAMES` list
 
-Video: `Vedio_visualization/IMG_1106.MOV` (gitignored, symlinked from legacy repo).
+### run.py — unified entry point
 
-### PKL preprocessing pipeline
+`run.py` orchestrates three steps:
 
-`script/beam_search_preprocess.py` is the main entry point for generating per-frame PKL files. It samples frames from `finaltest.MOV` at intervals, runs A→B→C→D, and saves valid observations to `output/test3/f{frame_id}_data.pkl`. Uses `ThreadPoolExecutor(max_workers=2)` to run detector and segmenter in parallel.
+1. **`step_preprocess`** — 3-phase adaptive sampling (coarse stride=30 → gap-filling → exhaustive sweep), then A+B in batches and C+D in `ProcessPoolExecutor`. Output: `output/<run>/f{frame_id}_data.pkl` + `frame_index.txt`.
+
+2. **`step_beam_search`** — calls `run_table_search()` with optional human review callback. Theta-based frame reliability gate: `max(|θ₁|,|θ₂|) < 12°` + corner residual vRMS < 25.0.
+
+3. **`step_visualize`** — 3-panel MP4 (video | keypoints/wireframe/net | solution path).
 
 Each PKL contains: `frame_id`, `rvec`, `tvec`, `axis`, `theta1_deg`, `theta2_deg`, `colors_array` (len 54), `centers_2d`, `corners_2d`.
 
-**K matrix convention**: All PKL fields (rvec/tvec/keypoints) were produced with `camera_matrix(3840, 2160, focal_mm=13.0, sensor_h_mm=24.0)` = `[[1170, 0, 1920], [0, 1170, 1080], [0, 0, 1]]`. Any visualization consuming these PKL files must use the same K matrix and scale 2D results to the display resolution. Mismatched K matrices cause wrong wireframe/keypoint projection.
+**K matrix convention**: PKL fields were produced with `camera_matrix(W, H, focal_mm=13.0, sensor_h_mm=24.0)` derived from actual video resolution at runtime. Any visualization consuming PKL files must use the same K derivation — mismatched K causes wrong projection.
 
-- `script/video_final_visualizer.py` — production 3-panel video (video + keypoints/wireframe + unfolded net + solution path). Consumes PKL files from `output/test3/`.
-- `script/video_visualizer.py` — older 3-panel demo (58-frame limit, replaced by `video_final_visualizer.py` for production).
-- `script/patch_axis_theta.py` — utility that re-runs Module C on existing PKL files to add `axis`/`theta1_deg`/`theta2_deg` while preserving `colors_array`/`centers_2d`/`corners_2d`. Passes original `rvec`/`tvec` as initial guess.
-- `script/build_c3_table.py` — builds C3 (corner) BFS table (depth≤3, ~3K states) for backward expansion in bidirectional search.
+**Note**: `run.py` currently uses `cv2.VideoCapture(video_path, cv2.CAP_AVFOUNDATION)` for video I/O. `core/utils/video_reader.py` provides a PyAV-based `VideoReader` with HLG→SDR conversion for iPhone HEVC 10-bit footage, but it is not yet integrated into `run.py`.
 
-### BFS tables (`output/test2/`)
+### Scripts (scripts/)
+
+All auxiliary scripts live under `scripts/`. Run from repo root, not from within `scripts/`.
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/video_final_visualizer.py` | Production 3-panel video (video | keypoints/wireframe/net | solution path) |
+| `scripts/video_visualizer.py` | Older demo (58-frame limit, superseded) |
+| `scripts/video_simple.py` | Minimal overlay without beam-search annotations |
+| `scripts/demo_adaptive_beam.py` | Adaptive beam search entry point |
+| `scripts/beam_search_preprocess_batch.py` | Legacy batch preprocessing (hardcoded to `finaltest.MOV`) |
+| `scripts/patch_axis_theta.py` | Re-runs Module C on existing PKL to add axis/theta fields |
+| `scripts/build_c3_table.py` | Builds C3 BFS table (depth≤3) for backward expansion |
+| `scripts/review.py` | Human review callback for `run.py` (interactive frame re-solve) |
+| `scripts/rebuild_diagnostics.py` | Regenerate diagnostic JPGs from existing PKL files |
+| `scripts/save_frame_data.py` | Dump single-frame PKL from video |
+| `scripts/fix_facelet.py` | Facelet color correction utility |
+
+### BFS tables (`models/bfs_tables/`)
 
 Precomputed BFS tables used by bidirectional search:
 - `bfs_states.npy` / `bfs_parents.npy` / `bfs_depth.npy` — C6 forward table (depth≤6, ~5.9M states)
-- `bfs_c3_states.npy` / `bfs_c3_parents.npy` / `bfs_c3_depth.npy` — C3 backward table (depth≤3, ~3K states)
+- `bfs_c3_states.npy` / `bfs_c3_parents.npy` / `bfs_c3_depth.npy` — C3 backward table (~3K states)
 - `bfs_index.pkl` / `bfs_c3_index.pkl` — state→index lookup dicts
+
+### Other directories
+
+- `test_Vedio/` — Single-frame diagnostic scripts for video testing (HLG→SDR verification, facelet area survey, color extraction)
+- `Vedio/` — Test footage (currently `test_Vedio/单手.MOV`)
+- `archive/` — Historical artifacts from the pre-migration `Vedio_beam_search/` era (diag_scripts, logs, outputs, prompts). Do not edit; reference only.
+- `doc/` — Issue notes (e.g., `frame36_issue.md`)
 
 ### Test files
 
-- `Vedio_beam_search/test/test_bidirectional_perf.py` — bidirectional search performance benchmark (compares v1/v2, scaling tests)
-- `Vedio_beam_search/test/bidirectional/test_bidirectional.py` — bidirectional search integration tests
+- `test/test_pipeline_benchmark.py` — E2E A→B→C→D, 3 frames
+- `test/test_e2e_bitboard.py` — Same 3-frame test calling modules manually
+- `test/positionSolve/test_color_aware_solver.py` — Module C standalone
+- `test/positionSolve/test_pose_simulation.py` — Module C simulation regression (24 scenes, 72 trials)
+- `test/single_test/` — Single-frame test scripts
+- `test/color_analysis/` — Mahalanobis color params (feeds Module C color-aware + Module D)
+- `test/color_separation_study/` — R/O separation study (a*−b* classifier + L* fallback, 96.63% accuracy)
+
+## Video I/O and HLG
+
+`core/utils/video_reader.py` provides a PyAV-based `VideoReader` class with automatic HLG→SDR conversion for iPhone footage (HEVC 10-bit + BT.2020 + HLG). API is compatible with `cv2.VideoCapture` subset: `read()`, `get()`, `set()`, `release()`.
+
+- `_needs_conversion` triggers when `color_trc==18` (HLG) AND `color_primaries==9` (BT.2020) AND 10-bit pixel format
+- Conversion: YUV→RGB→float32→BT.2100 HLG EOTF inverse→BT.2020→BT.709 gamut mapping→soft clip→BT.709 OETF→BGR
+- SDR video falls through to `frame.to_ndarray(format='bgr24')` — equivalent to cv2
+
+**Current state**: `run.py` and `scripts/` still use `cv2.VideoCapture(video_path, cv2.CAP_AVFOUNDATION)`. On macOS, `CAP_AVFOUNDATION` appears to handle HLG correctly for most footage. `VideoReader` is available but not yet integrated into the production pipeline.
 
 ## New modules (not in parent CLAUDE.md)
 
 - `core/modules/classifier_red_orange.py` — a*−b* classifier + L* fallback for R/O disambiguation. 96.63% accuracy (178 samples, 9 video sources). Use when Module D's clustering conflates red with orange.
-- `test/color_separation_study/` — formal R/O separation study (`study_red_orange.py`, `study_round2.py`, `study_Lstar.py`). Outputs: `outputs/report.json`.
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-
-
-
+- `test/color_separation_study/` — Formal R/O separation study (`study_red_orange.py`, `study_round2.py`, `study_Lstar.py`). Outputs: `outputs/report.json`.
