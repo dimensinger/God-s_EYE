@@ -47,6 +47,8 @@ from core.modules.classifier_red_orange import RedOrangeClassifier
 from core.utils import (
     FACE_NORMALS,
     FACELET_TO_FACE,
+    LAYER_FACELETS,
+    facelet_outward_normals_with_morphology,
     facelet_positions_with_morphology,
     facelet_uv_axes_with_morphology,
     project_facelet_polygon,
@@ -221,40 +223,80 @@ def sample_facelet_masked(
     poly_pts_2d: np.ndarray,
     cube_mask: Optional[np.ndarray],
     mahal_stats: Optional[Dict[int, dict]] = None,
+    cube_bbox: Optional[Tuple[int, int, int, int]] = None,
 ) -> Tuple[np.ndarray, float, np.ndarray]:
-    """Stage 1: 在 polygon ∩ cube_mask 内 k-means k=2 取最大簇主色.
+    """Stage 1: 在 polygon ∩ cube_mask 内 k-means k=2 取最大簇主色 (RoI 裁剪版).
 
-    若提供 mahal_stats, 则对主色中位数计算 Mahalanobis 距离,
-    confidence = 几何占比 × Mahalanobis 可靠度.
+    若提供 cube_bbox, 则额外做 inter_area / bbox_area 面积门控.
 
     Returns:
-        color_lab: (3,) float32 主色 Lab 中位数
-        confidence: float [0, 1], 综合几何占比与颜色可靠度
-        sample_pixels: (n, 2) int32 (row, col) — 参与主色估计的像素位置
+        color_lab: (3,) float32 主色 Lab 中位数 (失败时 = [50,0,0])
+        confidence: float [0, 1] (失败时 = 0.01)
+        sample_pixels: (n, 2) int32 (row, col) — 参与主色估计的像素
     """
     h, w = image_bgr.shape[:2]
     empty_px = np.zeros((0, 2), dtype=np.int32)
+    fail_lab = np.array([50.0, 0.0, 0.0], dtype=np.float32)
 
-    # 1. polygon → 二值 mask
-    mask = np.zeros((h, w), dtype=np.uint8)
-    cv2.fillPoly(mask, [np.int32(poly_pts_2d)], 255)
+    # RoI: 多边形包围盒 + 2px margin 防 erode 边界效应
+    poly_i = np.int32(poly_pts_2d)
+    rx, ry, rw, rh = cv2.boundingRect(poly_i)
+    rx = max(0, rx - 2)
+    ry = max(0, ry - 2)
+    rw = min(w - rx, rw + 4)
+    rh = min(h - ry, rh + 4)
+    if rw <= 0 or rh <= 0:
+        return fail_lab, 0.01, empty_px
+
+    poly_local = poly_i.copy()
+    poly_local[:, 0] -= rx
+    poly_local[:, 1] -= ry
+
+    # 1. polygon → RoI mask
+    roi_mask = np.zeros((rh, rw), dtype=np.uint8)
+    cv2.fillPoly(roi_mask, [poly_local], 255)
+    poly_area = cv2.countNonZero(roi_mask)
+    if poly_area == 0:
+        return fail_lab, 0.01, empty_px
 
     # 2. ∩ cube_mask (剔除手指/背景)
     if cube_mask is not None:
-        mask = cv2.bitwise_and(mask, cube_mask)
+        cube_roi = cube_mask[ry:ry + rh, rx:rx + rw]
+        roi_mask = cv2.bitwise_and(roi_mask, cube_roi)
 
-    # 3. 内缩 1px 避开贴片间的黑塑料网格线
+    inter_area = cv2.countNonZero(roi_mask)
+
+    # 3. 面积门控 (与改前 pre-check 等价)
+    if inter_area < 0.15 * poly_area:
+        return fail_lab, 0.01, empty_px
+
+    if cube_bbox is not None:
+        bbox_area = float(cube_bbox[2] * cube_bbox[3])
+        if inter_area < AREA_FRAC_OF_BBOX * bbox_area:
+            return fail_lab, 0.01, empty_px
+
+    # 中心像素必须在 cube_mask 内
+    cx = int(np.mean(poly_pts_2d[:, 0]))
+    cy = int(np.mean(poly_pts_2d[:, 1]))
+    if cube_mask is not None:
+        if not (0 <= cx < w and 0 <= cy < h and cube_mask[cy, cx] > 0):
+            return fail_lab, 0.01, empty_px
+
+    # 4. 内缩 1px 避开贴片间网格线
     kernel = np.ones((3, 3), np.uint8)
-    eroded = cv2.erode(mask, kernel, iterations=1)
+    eroded = cv2.erode(roi_mask, kernel, iterations=1)
 
-    rows, cols = np.where(eroded == 255)
-    n_total = len(rows)
+    rows_roi, cols_roi = np.where(eroded == 255)
+    n_total = len(rows_roi)
     if n_total < MIN_POLYGON_PIXELS:
-        return np.array([50.0, 0.0, 0.0], dtype=np.float32), 0.01, empty_px
+        return fail_lab, 0.01, empty_px
 
-    pixels_lab = image_lab[rows, cols]  # (N, 3)
+    # 还原到全图坐标
+    rows = rows_roi + ry
+    cols = cols_roi + rx
+    pixels_lab = image_lab[rows, cols]
 
-    # 4. k-means k=2, 取面积最大簇 (无 palette 预过滤)
+    # 5. k-means k=2, 取面积最大簇
     labels = _kmeans2(pixels_lab)
     count0 = int((labels == 0).sum())
     count1 = int((labels == 1).sum())
@@ -265,7 +307,7 @@ def sample_facelet_masked(
     median_color = np.median(dom_pixels, axis=0).astype(np.float32)
     geom_conf = float(len(dom_pixels)) / float(n_total)
 
-    # 5. Mahalanobis 颜色可靠度
+    # 6. Mahalanobis 颜色可靠度
     mahal_conf = 1.0
     if mahal_stats is not None:
         min_dist = float("inf")
@@ -720,18 +762,25 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         if self.mahal_stats is not None:
             print(f"[BitboardSynthesizer] Loaded Mahalanobis stats for {len(self.mahal_stats)} colors.")
 
-    def _refine_red_orange(self, colors, facelet_sample_pixels, image_bgr, final_vis_mask):
+    def _refine_red_orange(self, colors, facelet_sample_pixels, image_bgr,
+                           final_vis_mask, facelets_lab=None):
         """对 Hungarian 分配的 R/O facelet 用 RedOrangeClassifier 逐像素复核.
 
         对每个被分配为 R(4)/O(5) 的可见 facelet，取出其采样像素的 BGR 值，
         逐像素分类后多数投票。若多数票与 Hungarian 分配不一致，翻转该 facelet。
+
+        若该 facelet 离 R 和 O 两个 Mahalanobis 椭球都远 (min 距离 > FAR_THRESH)，
+        说明颜色不可靠 (如高光污染)，直接标 UNKNOWN 弃权，宁可不提供约束也不污染束搜索。
         """
         if not hasattr(self, '_ro_clf'):
             self._ro_clf = RedOrangeClassifier()
 
+        FAR_THRESH = 8.0
+
         refined = list(colors)
         checked = 0
         flipped = 0
+        abstained = 0
 
         for i in range(54):
             cid = refined[i]
@@ -739,6 +788,19 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                 continue
             if not final_vis_mask[i]:
                 continue
+
+            # 离两个椭球都远 → 弃权 (None)
+            if self.mahal_stats is not None and facelets_lab is not None:
+                lab = facelets_lab[i]
+                d_list = []
+                for c in (R, O):
+                    st = self.mahal_stats.get(c)
+                    if st is not None:
+                        d_list.append(_mahal_distance(lab, st["center"], st["inv_cov"]))
+                if d_list and min(d_list) > FAR_THRESH:
+                    refined[i] = UNKNOWN
+                    abstained += 1
+                    continue
 
             spx = facelet_sample_pixels[i]
             if spx is None or len(spx) == 0:
@@ -780,8 +842,8 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                     refined[i] = O
                     flipped += 1
 
-        if checked > 0:
-            print(f"  [R/O refine] {checked} facelets checked, {flipped} flipped")
+        if checked > 0 or abstained > 0:
+            print(f"  [R/O refine] {checked} facelets checked, {flipped} flipped, {abstained} abstained")
 
         return refined
 
@@ -806,16 +868,16 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             """返回 (colors, facelets_lab, final_vis_mask, confidences, facelet_sample_pixels,
                        learned_centers, cluster_to_color_id, sigma)."""
             R_in, _ = cv2.Rodrigues(rvec_in)
-            bbox_area = float(cube_bbox[2] * cube_bbox[3]) if cube_bbox is not None else 1.0
-            vis_mask = np.zeros(54, dtype=bool)
-            for i in range(54):
-                face = FACELET_TO_FACE[i]
-                n_cam = R_in @ FACE_NORMALS[face]
-                p_cam = R_in @ positions[i] + tvec_in.reshape(3)
-                v_dir = -p_cam / np.linalg.norm(p_cam)
-                eff_nz = float(np.dot(n_cam, v_dir))
-                if eff_nz > 0:
-                    vis_mask[i] = True
+
+            facelet_normals = facelet_outward_normals_with_morphology(
+                axis, theta1, theta2)
+
+            # 向量化可见性检查: n_cam · (-p_cam/|p_cam|) > 0
+            n_cam_all = (R_in @ facelet_normals.T).T                     # (54, 3)
+            p_cam_all = (R_in @ positions.T).T + tvec_in.reshape(1, 3)   # (54, 3)
+            v_dir_all = -p_cam_all / np.linalg.norm(p_cam_all, axis=1, keepdims=True)
+            eff_nz_all = np.sum(n_cam_all * v_dir_all, axis=1)           # (54,)
+            vis_mask = eff_nz_all > 0
 
             polys: List[Optional[np.ndarray]] = [None] * 54
             for i in range(54):
@@ -826,7 +888,6 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                     rvec_in, tvec_in, self.K,
                 )
 
-            h, w = image_bgr.shape[:2]
             img_lab = get_lab_image(image_bgr)
             flab = np.zeros((54, 3), dtype=np.float32)
             confs = np.zeros(54, dtype=np.float32)
@@ -836,28 +897,13 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             for i in range(54):
                 if not vis_mask[i] or polys[i] is None:
                     continue
-                poly = polys[i]
-                if cube_mask is not None:
-                    poly_mask = np.zeros((h, w), dtype=np.uint8)
-                    cv2.fillPoly(poly_mask, [np.int32(poly)], 255)
-                    poly_area = cv2.countNonZero(poly_mask)
-                    if poly_area == 0:
-                        continue
-                    inter = cv2.bitwise_and(poly_mask, cube_mask)
-                    inter_area = cv2.countNonZero(inter)
-                    if inter_area < 0.15 * poly_area:
-                        continue
-                    if inter_area < AREA_FRAC_OF_BBOX * bbox_area:
-                        continue
-                    cx = int(np.mean(poly[:, 0]))
-                    cy = int(np.mean(poly[:, 1]))
-                    if not (0 <= cx < w and 0 <= cy < h and cube_mask[cy, cx] > 0):
-                        continue
-
                 color, conf, spx = sample_facelet_masked(
-                    image_bgr, img_lab, poly, cube_mask,
+                    image_bgr, img_lab, polys[i], cube_mask,
                     mahal_stats=self.mahal_stats,
+                    cube_bbox=cube_bbox,
                 )
+                if conf <= 0.01:
+                    continue
                 flab[i] = color
                 confs[i] = conf
                 vmask[i] = True
@@ -877,8 +923,42 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
 
         # ---- R/O 精修: 用 RedOrangeClassifier 逐像素复核 Hungarian 分配 ----
         colors = self._refine_red_orange(
-            colors, facelet_sample_pixels, image_bgr, final_vis_mask
+            colors, facelet_sample_pixels, image_bgr, final_vis_mask, facelets_lab
         )
+
+        # ---- cos(视角) 过滤: 侧对面元采色不可靠 ----
+        # R/O: cos<0.5 → 侧对太厉害, 颜色不可靠
+        # W:   cos<0.3 → 白色对角度敏感, 掠射偏色
+        _R_mat, _ = cv2.Rodrigues(rvec)
+        _fnormals = facelet_outward_normals_with_morphology(axis, theta1, theta2)
+        n_cam_all = (_R_mat @ _fnormals.T).T
+        p_cam_all = (_R_mat @ positions.T).T + tvec.reshape(1, 3)
+        v_dir_all = -p_cam_all / np.linalg.norm(p_cam_all, axis=1, keepdims=True)
+        eff_nz_all = np.sum(n_cam_all * v_dir_all, axis=1)
+        n_filtered = 0
+        for _i in range(54):
+            _cid = colors[_i]
+            if _cid == UNKNOWN:
+                continue
+            _cos = float(eff_nz_all[_i])
+            if _cid in (R, O) and _cos < 0.5:
+                colors[_i] = UNKNOWN
+                final_vis_mask[_i] = False
+                n_filtered += 1
+            elif _cid == W and _cos < 0.3:
+                colors[_i] = UNKNOWN
+                final_vis_mask[_i] = False
+                n_filtered += 1
+        if n_filtered > 0:
+            print(f"  [cos-filter] {n_filtered} facelets → UNKNOWN (R/O cos<0.5, W cos<0.3)")
+
+        # ---- 层角点覆盖过滤: 若某一层无任何角点约束, 其面元颜色不可靠 ----
+        if obs.unreliable_layers:
+            for layer_name in obs.unreliable_layers:
+                for fi in LAYER_FACELETS[layer_name]:
+                    if colors[fi] != UNKNOWN:
+                        colors[fi] = UNKNOWN
+                        final_vis_mask[fi] = False
 
         # ---- 计算每面元可靠性指标 ----
         facelet_mahal_dist = np.full(54, np.inf, dtype=np.float32)
