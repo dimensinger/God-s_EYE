@@ -1,6 +1,6 @@
 import numpy as np
 from dataclasses import dataclass
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional, Set, Tuple
 
 
 @dataclass
@@ -49,6 +49,7 @@ class FrameObservation:
     axis: Optional[str] = None                             # 旋转轴假设 'x'|'y'|'z'
     theta1_deg: Optional[float] = None                     # 正方向面层旋转角 (度)
     theta2_deg: Optional[float] = None                     # 反方向面层旋转角 (度)
+    unreliable_layers: Optional[Set[str]] = None           # 角点覆盖为 0 的层名, 其面元颜色不可靠
 
     # --- Module D: 颜色提取与位板合成输出 ---
     colors_array: Optional[List[int]] = None               # length 54 的颜色ID数组 (7为UNKNOWN)
@@ -62,3 +63,4 @@ class FrameObservation:
     facelet_mahal_dist: Optional[np.ndarray] = None  # shape (54,), 到分配颜色的马氏距离, inf=UNKNOWN
     facelet_locked: Optional[np.ndarray] = None    # shape (54,), bool, 是否被 Mahalanobis r90 锁定
     facelet_r90_mask: Optional[np.ndarray] = None  # shape (54,), uint8 bitmask, bit cid=落在颜色cid的r90内
+    sigma: Optional[np.ndarray] = None              # (3, 3) body→physical 旋转矩阵 (Module D Stage2 输出)

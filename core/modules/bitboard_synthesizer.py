@@ -224,7 +224,7 @@ def sample_facelet_masked(
     cube_mask: Optional[np.ndarray],
     mahal_stats: Optional[Dict[int, dict]] = None,
     cube_bbox: Optional[Tuple[int, int, int, int]] = None,
-) -> Tuple[np.ndarray, float, np.ndarray]:
+) -> Tuple[np.ndarray, float, np.ndarray, np.ndarray]:
     """Stage 1: 在 polygon ∩ cube_mask 内 k-means k=2 取最大簇主色 (RoI 裁剪版).
 
     若提供 cube_bbox, 则额外做 inter_area / bbox_area 面积门控.
@@ -233,10 +233,12 @@ def sample_facelet_masked(
         color_lab: (3,) float32 主色 Lab 中位数 (失败时 = [50,0,0])
         confidence: float [0, 1] (失败时 = 0.01)
         sample_pixels: (n, 2) int32 (row, col) — 参与主色估计的像素
+        raw_mean_lab: (3,) float32 全体采样像素均值 (k-means 前, 失败时 = [50,0,0])
     """
     h, w = image_bgr.shape[:2]
     empty_px = np.zeros((0, 2), dtype=np.int32)
     fail_lab = np.array([50.0, 0.0, 0.0], dtype=np.float32)
+    fail_raw = np.array([50.0, 0.0, 0.0], dtype=np.float32)
 
     # RoI: 多边形包围盒 + 2px margin 防 erode 边界效应
     poly_i = np.int32(poly_pts_2d)
@@ -246,7 +248,7 @@ def sample_facelet_masked(
     rw = min(w - rx, rw + 4)
     rh = min(h - ry, rh + 4)
     if rw <= 0 or rh <= 0:
-        return fail_lab, 0.01, empty_px
+        return fail_lab, 0.01, empty_px, fail_raw
 
     poly_local = poly_i.copy()
     poly_local[:, 0] -= rx
@@ -257,7 +259,7 @@ def sample_facelet_masked(
     cv2.fillPoly(roi_mask, [poly_local], 255)
     poly_area = cv2.countNonZero(roi_mask)
     if poly_area == 0:
-        return fail_lab, 0.01, empty_px
+        return fail_lab, 0.01, empty_px, fail_raw
 
     # 2. ∩ cube_mask (剔除手指/背景)
     if cube_mask is not None:
@@ -268,19 +270,19 @@ def sample_facelet_masked(
 
     # 3. 面积门控 (与改前 pre-check 等价)
     if inter_area < 0.15 * poly_area:
-        return fail_lab, 0.01, empty_px
+        return fail_lab, 0.01, empty_px, fail_raw
 
     if cube_bbox is not None:
         bbox_area = float(cube_bbox[2] * cube_bbox[3])
         if inter_area < AREA_FRAC_OF_BBOX * bbox_area:
-            return fail_lab, 0.01, empty_px
+            return fail_lab, 0.01, empty_px, fail_raw
 
     # 中心像素必须在 cube_mask 内
     cx = int(np.mean(poly_pts_2d[:, 0]))
     cy = int(np.mean(poly_pts_2d[:, 1]))
     if cube_mask is not None:
         if not (0 <= cx < w and 0 <= cy < h and cube_mask[cy, cx] > 0):
-            return fail_lab, 0.01, empty_px
+            return fail_lab, 0.01, empty_px, fail_raw
 
     # 4. 内缩 1px 避开贴片间网格线
     kernel = np.ones((3, 3), np.uint8)
@@ -289,7 +291,7 @@ def sample_facelet_masked(
     rows_roi, cols_roi = np.where(eroded == 255)
     n_total = len(rows_roi)
     if n_total < MIN_POLYGON_PIXELS:
-        return fail_lab, 0.01, empty_px
+        return fail_lab, 0.01, empty_px, fail_raw
 
     # 还原到全图坐标
     rows = rows_roi + ry
@@ -323,7 +325,8 @@ def sample_facelet_masked(
 
     confidence = geom_conf * mahal_conf
     sample_pixels = np.stack([rows[dom_idx], cols[dom_idx]], axis=1).astype(np.int32)
-    return median_color, confidence, sample_pixels
+    raw_mean = np.mean(pixels_lab, axis=0).astype(np.float32)
+    return median_color, confidence, sample_pixels, raw_mean
 
 
 # ---------------------------------------------------------------------------
@@ -551,6 +554,112 @@ def infer_layout_from_centers(
             best_sigma = sigma
 
     return best_rotation, best_sigma
+
+
+# ---------------------------------------------------------------------------
+# 几何-物理面一致性验证 + 24-旋转重匹配
+# ---------------------------------------------------------------------------
+
+# body frame 约定: 各几何面中心面元的固定颜色 (中心块不可移动)
+_BODY_CENTER_EXPECTED: Dict[int, int] = {4: W, 13: R, 22: G, 31: Y, 40: O, 49: B}
+# body[4]=+Z/U=White, body[13]=+Y/R=Red, body[22]=+X/F=Green
+# body[31]=-Z/D=Yellow, body[40]=-Y/L=Orange, body[49]=-X/B=Blue
+
+# 颜色 ID → 物理面 ID (与 geometry_pnp_color.py 保持一致)
+_COLOR_TO_PHYS = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4}
+# W=0→U=0, Y=1→D=1, G=2→F=2, B=3→B=3, R=4→R=5, O=5→L=4
+
+
+def check_geo_phys_consistency(colors_array: List[int]) -> Tuple[bool, List[int]]:
+    """验证 colors_array 中心面元是否符合 body-frame 约定.
+
+    Returns:
+        is_consistent: True 表示所有已知中心一致
+        inconsistent: 不一致的中心 body 索引列表
+    """
+    if colors_array is None:
+        return True, []
+    inconsistent = []
+    for body_idx, expected in _BODY_CENTER_EXPECTED.items():
+        actual = colors_array[body_idx]
+        if actual != 7 and actual != expected:
+            inconsistent.append(body_idx)
+    return len(inconsistent) == 0, inconsistent
+
+
+def find_correct_rotation_from_colors(
+    colors_array: List[int],
+) -> Optional[Tuple[Dict[int, int], np.ndarray]]:
+    """用 colors_array 中心色直接在 24 种旋转中找匹配的正确布局.
+
+    对每个非 UNKNOWN 的中心面元, 取其颜色作为 face→color 约束,
+    然后枚举 ALL_ROTATIONS 找唯一满足全部约束的旋转.
+    2 个非对位面即可唯一确定 (6×4=24).
+
+    Returns:
+        (layout, sigma) 若恰好 1 个匹配, 否则 None.
+    """
+    if colors_array is None:
+        return None
+    constraints: Dict[int, int] = {}
+    for center_idx, face_idx in _CENTER_IDX_TO_FACE.items():
+        c = colors_array[center_idx]
+        if c != UNKNOWN:  # UNKNOWN=7
+            constraints[face_idx] = int(c)
+    if len(constraints) < 2:
+        return None
+    consistent = []
+    for layout, sigma in ALL_ROTATIONS:
+        if all(layout[fi] == cid for fi, cid in constraints.items()):
+            consistent.append((layout, sigma))
+    if len(consistent) == 1:
+        return consistent[0]
+    return None
+
+
+def rebuild_centers_dict(
+    centers_dict: Dict[int, np.ndarray],
+    corrected_layout: Dict[int, int],
+    rvec: np.ndarray,
+    tvec: np.ndarray,
+    K: np.ndarray,
+) -> Dict[int, np.ndarray]:
+    """用修正布局重新映射 YOLO 中心点的物理 ID.
+
+    对每个 YOLO 2D 点, 投影 6 个物理中心到图像,
+    找到最近投影, 用修正布局中该 body face 的预期颜色确定正确的物理 ID.
+
+    Args:
+        centers_dict: 原 Module C 的 {phys_id: 2D_point}
+        corrected_layout: {face_idx: color_id}, 来自 find_correct_rotation_from_colors
+        rvec, tvec, K: 当前姿态
+
+    Returns:
+        新的 centers_dict, 2D 点不变但物理 ID 已按修正布局更正.
+    """
+    from core.utils.cube_model import CENTERS_3D
+    # phys_id → face_idx (body frame): 0→U=0, 1→D=3, 2→F=2, 3→B=5, 4→L=4, 5→R=1
+    _phys_to_face = {0: 0, 1: 3, 2: 2, 3: 5, 4: 4, 5: 1}
+    # 投影所有物理中心
+    pts_3d = CENTERS_3D.reshape(-1, 3).astype(np.float64)
+    proj_2d, _ = cv2.projectPoints(pts_3d, rvec, tvec, K, None)
+    proj_2d = proj_2d.reshape(-1, 2)  # (6, 2), 索引=phys_id
+    phys_to_2d = {i: proj_2d[i] for i in range(6)}  # phys_id → projected 2D
+
+    new_centers_dict = {}
+    _used_phys = set()
+    for old_phys, pt_2d in centers_dict.items():
+        # 找该 YOLO 点最近的投影物理中心
+        nearest_phys = min(range(6), key=lambda i: np.linalg.norm(pt_2d - phys_to_2d[i]))
+        face_idx = _phys_to_face[nearest_phys]
+        expected_color = corrected_layout.get(face_idx)
+        if expected_color is None:
+            continue
+        new_phys = _COLOR_TO_PHYS.get(expected_color)
+        if new_phys is not None and new_phys not in _used_phys:
+            new_centers_dict[new_phys] = pt_2d.copy()
+            _used_phys.add(new_phys)
+    return new_centers_dict
 
 
 # ---------------------------------------------------------------------------
@@ -932,11 +1041,12 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             confs = np.zeros(54, dtype=np.float32)
             vmask = np.zeros(54, dtype=bool)
             sample_px: List[Optional[np.ndarray]] = [None] * 54
+            raw_flab = np.zeros((54, 3), dtype=np.float32)
 
             for i in range(54):
                 if not vis_mask[i] or polys[i] is None:
                     continue
-                color, conf, spx = sample_facelet_masked(
+                color, conf, spx, raw_mean = sample_facelet_masked(
                     image_bgr, img_lab, polys[i], cube_mask,
                     mahal_stats=self.mahal_stats,
                     cube_bbox=cube_bbox,
@@ -947,16 +1057,18 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                 confs[i] = conf
                 vmask[i] = True
                 sample_px[i] = spx
+                raw_flab[i] = raw_mean
 
             final_vis = vis_mask & vmask
             colors_out, learned, c2id, sigma_out = global_color_assignment(
                 flab, final_vis, confs, mahal_stats=self.mahal_stats,
             )
-            return colors_out, flab, final_vis, confs, sample_px, learned, c2id, sigma_out
+            return colors_out, flab, final_vis, confs, sample_px, learned, c2id, sigma_out, raw_flab
 
         # ---- 只做一次采样: 原始 rvec 投影到图像，采样颜色 ----
         (colors, facelets_lab, final_vis_mask, confidences,
-         facelet_sample_pixels, learned_centers, cluster_to_color_id, sigma) = _run_sampling(
+         facelet_sample_pixels, learned_centers, cluster_to_color_id, sigma,
+         raw_facelets_lab) = _run_sampling(
             rvec, tvec
         )
 
@@ -1000,14 +1112,17 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                         final_vis_mask[fi] = False
 
         # ---- 白平衡过滤: White 面元若色度偏移过大 → 反光/过曝 ----
+        # 同时检查主导簇中位数和全体像素原始均值, 防止 k-means 把反光分到少数簇
         _WHITE_A_MAX = 12.0
         _WHITE_B_MAX = 12.0
         n_white_glare = 0
         for i in range(54):
             if colors[i] != W or not final_vis_mask[i]:
                 continue
-            lab = facelets_lab[i]
-            if abs(lab[1]) > _WHITE_A_MAX or abs(lab[2]) > _WHITE_B_MAX:
+            lab_dom = facelets_lab[i]
+            lab_raw = raw_facelets_lab[i]
+            if (abs(lab_dom[1]) > _WHITE_A_MAX or abs(lab_dom[2]) > _WHITE_B_MAX or
+                    abs(lab_raw[1]) > _WHITE_A_MAX or abs(lab_raw[2]) > _WHITE_B_MAX):
                 colors[i] = UNKNOWN
                 final_vis_mask[i] = False
                 n_white_glare += 1
@@ -1092,6 +1207,7 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         # colors_array 保持 body-frame 顺序 (供可视化投影使用),
         # cube_state 使用映射后的 physical-face 顺序.
         obs.colors_array = colors
+        obs.sigma = sigma
         obs.cube_state = build_bitboard(colors_physical, theta1, theta2)
         obs.facelet_sample_pixels = facelet_sample_pixels
         obs.facelet_lab = facelets_lab

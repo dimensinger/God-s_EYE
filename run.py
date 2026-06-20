@@ -729,6 +729,82 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
         if n_xval > 0:
             print(f"  [C/D xval] {n_xval} non-center R/O facelets → UNKNOWN (C disagrees with D)")
 
+    # ── 几何-物理面一致性检查 (sigma 验证 + 24-旋转重匹配) ──
+    from core.modules.bitboard_synthesizer import (
+        check_geo_phys_consistency, find_correct_rotation_from_colors,
+        rebuild_centers_dict,
+    )
+    _is_consistent, _inconsistent = check_geo_phys_consistency(obs.colors_array)
+    if not _is_consistent:
+        _inc_str = ", ".join(
+            f"body[{i}]={obs.colors_array[i]}≠expected"
+            for i in _inconsistent
+        )
+        print(f"  [Geo-Phys] INCONSISTENT: {_inc_str}")
+        if obs.colors_array is not None:
+            _result = find_correct_rotation_from_colors(obs.colors_array)
+            if _result is not None:
+                _corrected_layout, _corrected_sigma = _result
+                # 用投影关系将 YOLO 中心点重新分配到正确物理 ID
+                _new_centers_dict = rebuild_centers_dict(
+                    centers_dict, _corrected_layout,
+                    obs.rvec, obs.tvec, K_arr,
+                )
+                if len(_new_centers_dict) >= 2:
+                    _t_retry = time.perf_counter()
+                    _sol2 = solve_pose_color_aware(
+                        centers_2d, corners_2d,
+                        None, None,
+                        cube_bbox, img_bgr, K_arr,
+                        mahal_params_path=color_stats_path,
+                        w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
+                        parallel_axes=False,
+                        override_centers_dict=_new_centers_dict,
+                        cube_mask=cube_mask,
+                    )
+                    if _sol2['rvec'] is not None:
+                        _obs2 = FrameObservation(
+                            frame_id=fid, image_bgr=img_bgr,
+                            image_gray=cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY),
+                        )
+                        _obs2.centers_2d = centers_2d
+                        _obs2.corners_2d = corners_2d
+                        _obs2.cube_bbox = cube_bbox
+                        _obs2.cube_mask = cube_mask
+                        _obs2.rvec = _sol2['rvec']
+                        _obs2.tvec = _sol2['tvec']
+                        _obs2.axis = _sol2.get('axis', 'z')
+                        _obs2.theta1_deg = _sol2['theta1_deg']
+                        _obs2.theta2_deg = _sol2['theta2_deg']
+                        from core.utils.cube_model import compute_unreliable_layers
+                        _obs2.unreliable_layers = compute_unreliable_layers(
+                            _obs2.axis, _obs2.rvec, _obs2.tvec, K_arr, _obs2.corners_2d,
+                        )
+                        _synth2 = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
+                        try:
+                            _synth2.process(_obs2)
+                        except Exception:
+                            _synth2 = None
+                        if _synth2 is not None and _obs2.colors_array is not None:
+                            _is_ok, _ = check_geo_phys_consistency(_obs2.colors_array)
+                            if _is_ok:
+                                obs = _obs2
+                                sol = _sol2
+                                timing['bitboard'] += time.perf_counter() - _t_retry
+                                timing['geo_phys_retry'] = True
+                                print(f"  [Geo-Phys] 修正成功, "
+                                      f"sigma={_obs2.sigma.diagonal().round(2) if _obs2.sigma is not None else 'None'}")
+                            else:
+                                print(f"  [Geo-Phys] 修正后仍不一致, 放弃")
+                        else:
+                            print(f"  [Geo-Phys] 修正后 Module D 失败")
+                    else:
+                        print(f"  [Geo-Phys] 修正后位姿解算失败")
+                else:
+                    print(f"  [Geo-Phys] 修正后仅 {len(_new_centers_dict)} 个中心, 跳过")
+            else:
+                print(f"  [Geo-Phys] 24-旋转匹配无唯一解, 跳过修正")
+
     centers_n = len(centers_2d) if centers_2d is not None else 0
     corners_n = len(corners_2d) if corners_2d is not None else 0
     if centers_n < 2 or corners_n < 4:
@@ -968,8 +1044,8 @@ def step_beam_search(
         review_callback=review_callback,
         max_depth=max_depth,
         max_gap=max_gap,
-        steps_per_move_fast=10,
-        steps_per_move_slow=10,
+        steps_per_move_fast=7,
+        steps_per_move_slow=7,
         fast_threshold=0,
     )
     return results
@@ -1290,8 +1366,8 @@ def main():
                         help="跳过可视化")
     parser.add_argument("--no-review", action="store_true",
                         help="禁用人工介入 (自动跳过问题帧)")
-    parser.add_argument("--max-depth", type=int, default=7,
-                        help="单帧最大搜索深度 (默认 7, 超出则触发人工介入)")
+    parser.add_argument("--max-depth", type=int, default=8,
+                        help="单帧最大搜索深度 (默认 8, 超出则触发人工介入)")
     parser.add_argument("--max-frames", type=int, default=0,
                         help="有效帧上限, 达到后早停 (0=不限制)")
     parser.add_argument("--diagnostics", action="store_true",

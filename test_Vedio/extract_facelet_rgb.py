@@ -9,6 +9,7 @@ import os, sys
 sys.path.insert(0, "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception")
 
 import cv2
+import pickle
 import numpy as np
 
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
@@ -42,8 +43,7 @@ SEG_MODEL = "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/segmen
 OUT_DIR = "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio"
 
 QUERIES = [
-    (371, [10, 13, 15, 20]),
-    (353, [10, 13, 15, 20]),
+    (568, []),
 ]
 
 # ── Init models (same as run.py step_preprocess) ──
@@ -226,6 +226,95 @@ def run_pipeline(frame_id, img_bgr):
         if n_xval > 0:
             print(f"  [C/D xval] {n_xval} non-center R/O facelets → UNKNOWN (C disagrees with D)")
 
+    # ── 几何-物理面一致性检查 (sigma 验证 + 24-旋转重匹配) ──
+    from core.modules.bitboard_synthesizer import (
+        check_geo_phys_consistency, find_correct_rotation_from_colors,
+        rebuild_centers_dict, _BODY_CENTER_EXPECTED,
+    )
+    _is_consistent, _inconsistent = check_geo_phys_consistency(obs.colors_array)
+    if not _is_consistent:
+        _inc_str = ", ".join(
+            f"body[{i}]={obs.colors_array[i]}≠expected"
+            for i in _inconsistent
+        )
+        print(f"  [Geo-Phys] INCONSISTENT: {_inc_str}")
+        print(f"  [Geo-Phys] 中心色: "
+              f"body[4]={obs.colors_array[4]} body[13]={obs.colors_array[13]} "
+              f"body[22]={obs.colors_array[22]} body[31]={obs.colors_array[31]} "
+              f"body[40]={obs.colors_array[40]} body[49]={obs.colors_array[49]}")
+
+        if obs.colors_array is not None:
+            _result = find_correct_rotation_from_colors(obs.colors_array)
+            if _result is not None:
+                _corrected_layout, _corrected_sigma = _result
+                print(f"  [Geo-Phys] 找到一致布局: {_corrected_layout}")
+                print(f"  [Geo-Phys] 原 sigma:\n{obs.sigma}")
+                print(f"  [Geo-Phys] 新 sigma:\n{_corrected_sigma}")
+                # 基于投影几何重建 centers_dict：匹配 YOLO 点到最近投影，用修正后的 layout 赋予正确物理 ID
+                _new_centers_dict = rebuild_centers_dict(
+                    centers_dict, _corrected_layout,
+                    obs.rvec, obs.tvec, K,
+                )
+                print(f"  [Geo-Phys] 新 centers_dict phys_ids: {sorted(_new_centers_dict.keys())}")
+                print(f"  [Geo-Phys] 原 centers_dict phys_ids: {sorted(centers_dict.keys())}")
+                if len(_new_centers_dict) >= 2:
+                    print(f"  [Geo-Phys] 开始重解姿态...")
+                    _sol2 = solve_pose_color_aware(
+                        obs.centers_2d, obs.corners_2d,
+                        None, None,
+                        obs.cube_bbox, obs.image_bgr, K,
+                        mahal_params_path=MAHAL_PATH,
+                        w_center=1.0, w_corner=1.0, max_nfev=80,
+                        parallel_axes=False,
+                        override_centers_dict=_new_centers_dict,
+                        cube_mask=obs.cube_mask,
+                    )
+                    if _sol2['rvec'] is not None:
+                        print(f"  [Geo-Phys] 重解成功, axis={_sol2['axis']} "
+                              f"θ1={_sol2['theta1_deg']:.1f}° θ2={_sol2['theta2_deg']:.1f}°")
+                        _obs2 = FrameObservation(
+                            frame_id=obs.frame_id,
+                            image_bgr=obs.image_bgr,
+                            image_gray=cv2.cvtColor(obs.image_bgr, cv2.COLOR_BGR2GRAY),
+                        )
+                        _obs2.centers_2d = obs.centers_2d
+                        _obs2.corners_2d = obs.corners_2d
+                        _obs2.cube_bbox = obs.cube_bbox
+                        _obs2.cube_mask = obs.cube_mask
+                        _obs2.rvec = _sol2['rvec']
+                        _obs2.tvec = _sol2['tvec']
+                        _obs2.axis = _sol2.get('axis', 'z')
+                        _obs2.theta1_deg = _sol2['theta1_deg']
+                        _obs2.theta2_deg = _sol2['theta2_deg']
+                        _obs2.unreliable_layers = compute_unreliable_layers(
+                            _obs2.axis, _obs2.rvec, _obs2.tvec, K, _obs2.corners_2d,
+                        )
+                        _synth2 = BitboardSynthesizer(K, color_stats_path=MAHAL_PATH)
+                        try:
+                            _synth2.process(_obs2)
+                        except Exception:
+                            _synth2 = None
+                        if _synth2 is not None and _obs2.colors_array is not None:
+                            _is_ok, _bad = check_geo_phys_consistency(_obs2.colors_array)
+                            print(f"  [Geo-Phys] 重跑 Module D 后: "
+                                  f"body[4]={_obs2.colors_array[4]} body[13]={_obs2.colors_array[13]} "
+                                  f"body[22]={_obs2.colors_array[22]} body[31]={_obs2.colors_array[31]} "
+                                  f"body[40]={_obs2.colors_array[40]} body[49]={_obs2.colors_array[49]} "
+                                  f"({'OK' if _is_ok else 'STILL WRONG: ' + str(_bad)})")
+                            if _is_ok:
+                                obs = _obs2
+                                print(f"  [Geo-Phys] 修正成功")
+                            else:
+                                print(f"  [Geo-Phys] 修正后仍不一致: {_bad}, 放弃")
+                        else:
+                            print(f"  [Geo-Phys] 修正后 Module D 失败")
+                    else:
+                        print(f"  [Geo-Phys] 修正后位姿解算失败")
+                else:
+                    print(f"  [Geo-Phys] 修正后仅 {len(_new_centers_dict)} 个中心, 跳过")
+            else:
+                print(f"  [Geo-Phys] 24-旋转匹配无唯一解, 跳过修正")
+
     return obs
 
 
@@ -346,6 +435,24 @@ for frame_id, facelet_list in QUERIES:
     obs = run_pipeline(frame_id, img_bgr)
     if obs is None:
         continue
+
+    # 保存 PKL (与 run.py 格式完全一致)
+    if obs.colors_array is not None and obs.rvec is not None:
+        data = {
+            'frame_id': obs.frame_id,
+            'colors_array': list(obs.colors_array),
+            'rvec': obs.rvec.copy(),
+            'tvec': obs.tvec.copy(),
+            'centers_2d': obs.centers_2d.copy(),
+            'corners_2d': obs.corners_2d.copy(),
+            'axis': obs.axis,
+            'theta1_deg': obs.theta1_deg,
+            'theta2_deg': obs.theta2_deg,
+        }
+        pkl_path = f"{OUT_DIR}/f{frame_id}_data.pkl"
+        with open(pkl_path, 'wb') as f:
+            pickle.dump(data, f)
+        print(f"  PKL saved: {pkl_path}")
 
     # 打印关键点以对比 PKL
     print(f"centers_2d: {obs.centers_2d.tolist() if hasattr(obs.centers_2d, 'tolist') else obs.centers_2d}")
