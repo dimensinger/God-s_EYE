@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>绝对公式 CFOP 后端测试</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="panel input-panel">
+        <p class="eyebrow">Absolute CFOP Backend</p>
+        <h1>绝对公式求解判定</h1>
+        <p class="hint">映射：R 红、L 橙、U 白、D 黄、F 绿、B 蓝。默认自动判断底面。</p>
+        <label>
+          复原公式
+          <textarea id="formula" spellcheck="false">F F R R B L U' L U' D R' D D R D' B' D B D' B D B' D B D' B' F' D D F D F' D' F U' U D' R' D R D' R' D R S' D L D' L' D' B D F' D E' U R D R' D' R' B R R D' R' D' R D R' B' D'</textarea>
+        </label>
+        <div class="row">
+          <label>
+            底色
+            <select id="base">
+              <option value="auto">自动判断</option>
+              <option value="white">白底</option>
+              <option value="yellow">黄底</option>
+              <option value="green">绿底</option>
+              <option value="blue">蓝底</option>
+              <option value="red">红底</option>
+              <option value="orange">橙底</option>
+            </select>
+          </label>
+          <button id="analyze">分析</button>
+        </div>
+      </section>
+
+      <section class="panel status-panel">
+        <div class="panel-head">
+          <h2>底面判断</h2>
+          <span id="solveStatus" class="pill">等待分析</span>
+        </div>
+        <div id="baseSummary" class="summary"></div>
+      </section>
+
+      <section class="panel wide">
+        <div class="panel-head">
+          <h2>CFOP 大阶段</h2>
+          <span class="subtle">C / F / O / P 完成节点</span>
+        </div>
+        <div id="stageSummary" class="stage-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>C 细分</h2>
+          <span class="subtle">四条 Cross 棱块</span>
+        </div>
+        <div id="crossSummary" class="goal-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>F 细分</h2>
+          <span class="subtle">四组 F2L 槽</span>
+        </div>
+        <div id="f2lSummary" class="goal-list"></div>
+      </section>
+
+      <section class="panel wide">
+        <div class="panel-head">
+          <h2>底色候选</h2>
+          <span class="subtle">自动判断时用于校对</span>
+        </div>
+        <div id="candidateSummary" class="candidate-grid"></div>
+      </section>
+
+      <section class="panel wide">
+        <div class="panel-head">
+          <h2>JSON 输出</h2>
+          <span class="subtle">给前端联调用</span>
+        </div>
+        <pre id="output">{}</pre>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

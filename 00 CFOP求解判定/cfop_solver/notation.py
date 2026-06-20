@@ -132,54 +132,49 @@ class ViewOrientation:
         self.z_axis = rotate_vec(self.z_axis, axis_fixed, token.turns)
 
 
-def compile_formula(tokens: list[MoveToken]) -> list[CompiledEvent]:
-    view = ViewOrientation()
+def compile_formula(tokens: list[MoveToken], state: CubeState | None = None) -> list[CompiledEvent]:
+    from .cube_state import CubeState
+    if state is not None:
+        state = state.clone()
+    else:
+        state = CubeState.solved()
+
     events: list[CompiledEvent] = []
+    LOGICAL_CENTER_MAP = {
+        'R': (1, 0, 0), 'L': (-1, 0, 0), 'U': (0, 1, 0), 'D': (0, -1, 0), 'F': (0, 0, 1), 'B': (0, 0, -1),
+        'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1),
+        'M': (-1, 0, 0), 'E': (0, -1, 0), 'S': (0, 0, 1)
+    }
 
     for token in tokens:
+        target_init_pos = LOGICAL_CENTER_MAP.get(token.base)
+        if target_init_pos is None:
+            raise FormulaSyntaxError(f"unsupported token base {token.base!r}")
+
+        center_cubie = next(c for c in state.cubies if c.home_position == target_init_pos)
+        cx, cy, cz = center_cubie.position
+        axis = (cx, cy, cz)
+
         if token.kind == "rotation":
-            axis_user = {"x": FACE_NORMALS["R"], "y": FACE_NORMALS["U"], "z": FACE_NORMALS["F"]}[
-                token.base
-            ]
-            axis_fixed = view.map_vec(axis_user)
-            view.apply_rotation_token(token)
-            events.append(
-                CompiledEvent(
-                    token,
-                    None,
-                    PhysicalTurn(axis_fixed, (-1, 0, 1), token.turns, token.normalized),
-                )
-            )
-            continue
-
-        if token.kind == "face":
-            axis_user = FACE_NORMALS[token.base]
-            axis_fixed = view.map_vec(axis_user)
+            layers = (-1, 0, 1)
+            physical_turn = None
+            basis_turn = PhysicalTurn(axis, layers, token.turns, token.normalized)
+        elif token.kind == "slice":
+            layers = (0,)
+            physical_turn = PhysicalTurn(axis, layers, token.turns, token.normalized)
+            basis_turn = None
+        elif token.kind == "face":
             layers = (1, 0) if token.wide else (1,)
-            events.append(
-                CompiledEvent(
-                    token,
-                    PhysicalTurn(axis_fixed, layers, token.turns, token.normalized),
-                )
-            )
-            continue
+            physical_turn = PhysicalTurn(axis, layers, token.turns, token.normalized)
+            basis_turn = None
+        else:
+            raise FormulaSyntaxError(f"unsupported token kind {token.kind!r}")
 
-        if token.kind == "slice":
-            axis_user = {
-                "M": FACE_NORMALS["L"],
-                "E": FACE_NORMALS["D"],
-                "S": FACE_NORMALS["F"],
-            }[token.base]
-            axis_fixed = view.map_vec(axis_user)
-            events.append(
-                CompiledEvent(
-                    token,
-                    PhysicalTurn(axis_fixed, (0,), token.turns, token.normalized),
-                )
-            )
-            continue
+        turn_to_apply = physical_turn if physical_turn is not None else basis_turn
+        if turn_to_apply is not None:
+            state.apply_turn(turn_to_apply)
 
-        raise FormulaSyntaxError(f"unsupported token kind {token.kind!r}")
+        events.append(CompiledEvent(token, physical_turn, basis_turn))
 
     return events
 
@@ -190,6 +185,21 @@ def state_turns(events: list[CompiledEvent]) -> list[PhysicalTurn]:
 
 def invert_turns(turns: list[PhysicalTurn]) -> list[PhysicalTurn]:
     return [turn.inverse() for turn in reversed(turns)]
+
+
+def invert_tokens(tokens: list[MoveToken]) -> list[MoveToken]:
+    inverted = []
+    for token in reversed(tokens):
+        inverted.append(
+            MoveToken(
+                raw=token.raw,
+                kind=token.kind,
+                base=token.base,
+                turns=-token.turns,
+                wide=token.wide,
+            )
+        )
+    return inverted
 
 
 def physical_turn_to_notation(turn: PhysicalTurn) -> str:
@@ -217,3 +227,4 @@ def physical_turn_to_notation(turn: PhysicalTurn) -> str:
 
 def inverse_scramble_text(turns: list[PhysicalTurn]) -> str:
     return " ".join(physical_turn_to_notation(turn) for turn in invert_turns(turns))
+

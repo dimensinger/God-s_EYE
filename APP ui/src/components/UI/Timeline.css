@@ -1,0 +1,85 @@
+.timeline-container {
+  width: 100%;
+  height: 120px;
+  background-color: #ffffff; /* Apple Canvas */
+  border-top: 1px solid #e0e0e0; /* Apple Hairline */
+  display: flex;
+  flex-direction: column;
+  padding: 12px 80px; /* Apple section padding */
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+.timeline-track {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 60px;
+  margin-top: 10px;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #f0f0f0; /* Apple Divider Soft */
+  z-index: 1;
+  transform: translateY(-50%);
+}
+
+.timeline-node {
+  position: relative;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px; /* Apple full pill */
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0; /* Apple Hairline */
+  margin-right: 24px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: #1d1d1f;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.timeline-node:hover {
+  transform: scale(1.1);
+  background-color: #f5f5f7;
+}
+
+.timeline-node.active {
+  background-color: #0066cc; /* Apple Action Blue */
+  color: #ffffff;
+  border-color: #0066cc;
+  transform: scale(1.2);
+  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3); /* Soft blue shadow for active state */
+}
+
+.timeline-node.suboptimal {
+  border-color: #ff3b30; /* Apple Red */
+  color: #ff3b30;
+}
+
+.timeline-node.suboptimal.active {
+  background-color: #ff3b30;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3);
+}
+
+.timeline-labels {
+  display: flex;
+  color: #1d1d1f;
+  font-size: 14px; /* Apple caption */
+  font-weight: 600;
+  letter-spacing: -0.22px;
+  margin-bottom: 5px;
+}

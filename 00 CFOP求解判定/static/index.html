@@ -3,189 +3,195 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CFOP 求解判定测试台</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <title>God's eye - CFOP 复盘</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f3c94c'/%3E%3Cpath d='M8 8h7v7H8zM17 8h7v7h-7zM8 17h7v7H8zM17 17h7v7h-7z' fill='%23151515'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css?v=interactive3" />
   </head>
   <body>
-    <main class="shell">
-      <section class="workbench">
-        <div class="input-zone">
-          <div class="brand-row">
-            <div>
-              <p class="eyebrow">CFOP Solver Lab</p>
-              <h1>CFOP 求解判定测试台</h1>
-            </div>
-            <div class="status-pill" id="solveStatus">待分析</div>
+    <div class="css-fallback-warning">
+      UI 样式没有加载。请通过 http://127.0.0.1:5057/ 打开，不要直接打开本地 HTML 文件。
+    </div>
+    <div class="app-shell">
+      <header class="top-nav">
+        <div class="brand">
+          <div class="eye-mark">
+            <span></span>
           </div>
+          <strong>God's eye</strong>
+          <i>✦</i>
+        </div>
 
-          <label class="field-label" for="formulaInput">复原公式</label>
-          <textarea
-            id="formulaInput"
-            spellcheck="false"
-            placeholder="R U R' U' y R U R'"
-          ></textarea>
+        <nav class="top-tabs" aria-label="主导航">
+          <button class="tab active" type="button" data-panel="home"><span>⌂</span>首页</button>
+          <button class="tab" type="button" data-panel="training"><span>♢</span>训练</button>
+          <button class="tab" type="button" data-panel="dictionary"><span>▧</span>公式库</button>
+          <button class="tab" type="button" data-panel="profile"><span>♙</span>我的</button>
+        </nav>
 
-          <div class="toolbar">
-            <label class="select-wrap">
-              <span>底色</span>
-              <select id="baseSelect">
-                <option value="auto">自动，白底优先</option>
-                <option value="white">白</option>
-                <option value="yellow">黄</option>
-                <option value="green">绿</option>
-                <option value="blue">蓝</option>
-                <option value="red">红</option>
-                <option value="orange">橙</option>
-              </select>
+        <div class="nav-actions">
+          <button type="button" data-panel="training">♢</button>
+          <button type="button" data-panel="help">?</button>
+          <button type="button" data-panel="settings">⚙</button>
+          <button class="avatar" type="button" data-panel="profile">👨🏻‍💼</button>
+          <strong>Lv.23</strong>
+        </div>
+      </header>
+
+      <main class="home-grid">
+        <section class="feature-column">
+          <button class="feature-card solve-card" type="button" data-panel="scan">
+            <span class="feature-graphic scan-graphic"></span>
+            <span class="feature-arrow">›</span>
+            <strong>识别求解</strong>
+            <small>识别魔方状态<br />智能生成还原步骤</small>
+          </button>
+
+          <button class="feature-card replay-card active-feature" type="button" data-panel="replay">
+            <span class="feature-graphic video-graphic"></span>
+            <span class="feature-arrow">›</span>
+            <strong>视频复盘</strong>
+            <small>回看完整过程<br />发现操作细节</small>
+          </button>
+
+          <button class="feature-card node-card" type="button" data-panel="analysis">
+            <span class="feature-graphic chart-graphic"></span>
+            <span class="feature-arrow">›</span>
+            <strong>节点分析</strong>
+            <small>关键步骤拆解<br />提升解法理解力</small>
+          </button>
+        </section>
+
+        <section class="cube-card">
+          <div class="paper-note">
+            <span>☼</span>
+            <strong>提示</strong>
+            <small>白色面朝上<br />红色面朝前</small>
+          </div>
+          <div id="cubeViewer" class="cube-viewer"></div>
+          <div id="cubeLoading" class="cube-loading">正在分析公式...</div>
+          <div class="cube-water-ring"></div>
+          <div class="cube-toolbar">
+            <label class="mode-check">
+              <input id="highlightModeToggle" type="checkbox" checked />
+              <span>高光</span>
             </label>
-            <button id="analyzeBtn" type="button">分析</button>
+            <label class="mode-check">
+              <input id="shadowModeToggle" type="checkbox" checked />
+              <span>阴影</span>
+            </label>
+            <button id="viewResetBtn" type="button">▧ 切换视角</button>
+            <button id="restartBtn" type="button">↻</button>
           </div>
-
-          <div class="sample-row">
-            <button class="sample" data-formula="R">R</button>
-            <button class="sample" data-formula="R U R' U'">R U R' U'</button>
-            <button class="sample" data-formula="x y z R">x y z R</button>
+          <div class="viewer-overlay">
+            <span id="viewerStep">Start</span>
+            <button id="playBtn" type="button">播放</button>
           </div>
-        </div>
+        </section>
 
-        <div class="cube-strip">
-          <div class="viewer-card">
-            <div id="cubeViewer" class="cube-viewer"></div>
-            <div class="viewer-overlay">
-              <span id="viewerStep">Start</span>
-              <button id="playBtn" type="button">播放</button>
+        <aside class="right-column">
+          <section class="cfop-card">
+            <div class="panel-title-row">
+              <h2>C/F/O/P 操作步数</h2>
+              <span>?</span>
             </div>
+            <div class="cfop-list">
+              <div class="cfop-row c-row"><span>C</span><strong id="stageC">12</strong></div>
+              <div class="cfop-row f-row"><span>F</span><strong id="stageF">15</strong></div>
+              <div class="cfop-row o-row"><span>O</span><strong id="stageO">8</strong></div>
+              <div class="cfop-row p-row"><span>P</span><strong id="stageP">10</strong></div>
+            </div>
+          </section>
+
+          <section class="speed-card">
+            <div class="speed-head">
+              <h2>播放速度</h2>
+              <strong>0.5x</strong>
+            </div>
+            <div class="speed-track">
+              <span></span>
+              <b></b>
+            </div>
+            <div class="speed-labels">
+              <span>0.25x</span><strong>0.5x</strong><span>1x</span><span>1.5x</span><span>2x</span>
+            </div>
+          </section>
+
+          <section class="player-card">
+            <div class="player-buttons">
+              <button id="prevStepBtn" type="button">ӏ‹</button>
+              <button id="bigPlayBtn" class="big-play" type="button">▶</button>
+              <button id="nextStepBtn" type="button">›ӏ</button>
+              <button id="jumpEndBtn" class="jump-btn" type="button">跳至末步 »</button>
+            </div>
+            <div class="time-row">
+              <span>00:38</span>
+              <span>/ 01:24</span>
+            </div>
+            <input id="stepRange" class="step-range" type="range" min="0" max="0" value="0" />
+          </section>
+        </aside>
+
+        <section class="bottom-timeline">
+          <div class="timeline-title">
+            <strong>步骤节点</strong>
+            <span id="stepNodeCount">8 步</span>
           </div>
-          <div class="route-now" id="routeNow">
-            <span id="routeMode">主线播放</span>
-            <strong id="routeName">用户原始公式</strong>
-            <small id="routeMeta">等待分析</small>
+          <div id="timelineList" class="timeline-list"></div>
+        </section>
+      </main>
+
+      <section id="actionPanel" class="action-panel" aria-live="polite">
+        <div class="action-head">
+          <div>
+            <span id="actionKicker">VIDEO REPLAY</span>
+            <h2 id="actionTitle">视频复盘</h2>
           </div>
-          <input id="stepRange" class="step-range" type="range" min="0" max="0" value="0" />
-          <div class="metric">
-            <span>层转步数</span>
-            <strong id="turnCount">0</strong>
-          </div>
-          <div class="metric">
-            <span>整体转体</span>
-            <strong id="basisTurnCount">0</strong>
-          </div>
-          <div class="metric">
-            <span>Token</span>
-            <strong id="tokenCount">0</strong>
-          </div>
+          <button id="actionCloseBtn" type="button">×</button>
         </div>
+        <div id="actionBody" class="action-body"></div>
       </section>
 
-      <section class="panel replay-panel">
-        <div class="panel-title">
-          <h2>复盘总览</h2>
-          <span>主线与问题分支地图</span>
-        </div>
-        <div id="routeStats" class="route-stats"></div>
-        <div id="branchMap" class="branch-map"></div>
-        <div class="replay-grid">
-          <div id="branchCompare" class="branch-compare"></div>
-          <div id="discardedSummary" class="discarded-summary"></div>
-        </div>
-      </section>
+      <div id="toast" class="toast" role="status"></div>
 
-      <section class="phase-panel">
-        <div class="phase" data-stage="C">
-          <span>C</span>
-          <strong id="stageC">未完成</strong>
-        </div>
-        <div class="phase" data-stage="F">
-          <span>F</span>
-          <strong id="stageF">未完成</strong>
-        </div>
-        <div class="phase" data-stage="O">
-          <span>O</span>
-          <strong id="stageO">未完成</strong>
-        </div>
-        <div class="phase" data-stage="P">
-          <span>P</span>
-          <strong id="stageP">未完成</strong>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">
-          <h2>公式自动分段</h2>
-          <span>按阶段触发点切分</span>
-        </div>
-        <div id="segmentList" class="segment-list"></div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">
-          <h2>逐步时间轴</h2>
-          <span>整体转体会改变后续基准面</span>
-        </div>
-        <div id="timelineList" class="timeline-list"></div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">
-          <h2>推荐分支</h2>
-          <span>已筛选的可播放替代路线</span>
-        </div>
-        <div id="branchList" class="branch-list"></div>
-      </section>
-
-      <section class="grid">
-        <div class="panel">
-          <div class="panel-title">
-            <h2>Cross</h2>
-            <span id="baseInfo">D=白</span>
-          </div>
-          <div id="crossList" class="goal-list"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-title">
-            <h2>F2L</h2>
-            <span>4 槽</span>
-          </div>
-          <div id="f2lList" class="goal-list"></div>
-        </div>
-      </section>
-
-      <section class="grid coach-grid">
-        <div class="panel">
-          <div class="panel-title">
-            <h2>复盘教练</h2>
-            <span>低收益与可优化节点</span>
-          </div>
-          <div id="coachIssueList" class="coach-list issue-list"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-title">
-            <h2>操作亮点</h2>
-            <span>仅陈述正向事实</span>
-          </div>
-          <div id="coachHighlightList" class="coach-list highlight-list"></div>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">
-          <h2>收益指标</h2>
-          <span>C→F / F2L / F→O</span>
-        </div>
-        <div id="benefitReviewList" class="benefit-review-list"></div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-title">
-          <h2>分析结果</h2>
-          <span id="scrambleLine">逆推打乱: 无</span>
-        </div>
+      <div class="hidden-runtime" aria-hidden="true">
+        <textarea id="formulaInput" spellcheck="false">R U R' U'</textarea>
+        <select id="baseSelect">
+          <option value="auto">自动，白底优先</option>
+          <option value="white">白</option>
+          <option value="yellow">黄</option>
+          <option value="green">绿</option>
+          <option value="blue">蓝</option>
+          <option value="red">红</option>
+          <option value="orange">橙</option>
+        </select>
+        <button id="analyzeBtn" type="button">解析复盘</button>
+        <span id="solveStatus"></span>
+        <span id="routeMode"></span>
+        <span id="routeName"></span>
+        <span id="routeMeta"></span>
+        <span id="turnCount"></span>
+        <span id="basisTurnCount"></span>
+        <span id="tokenCount"></span>
+        <span id="baseInfo"></span>
+        <span id="scrambleLine"></span>
+        <div id="routeStats"></div>
+        <div id="branchMap"></div>
+        <div id="branchCompare"></div>
+        <div id="branchList"></div>
+        <div id="coachIssueList"></div>
+        <div id="coachHighlightList"></div>
+        <div id="benefitReviewList"></div>
+        <div id="segmentList"></div>
+        <div id="crossList"></div>
+        <div id="f2lList"></div>
+        <div id="discardedSummary"></div>
         <pre id="jsonOutput">{}</pre>
-      </section>
-    </main>
+        <button class="sample" data-formula="R" type="button">R</button>
+        <button class="sample" data-formula="R U R' U'" type="button">R U R' U'</button>
+        <button class="sample" data-formula="x y z R" type="button">x y z R</button>
+      </div>
+    </div>
 
-    <script type="module" src="/app.js?v=searchdiag1"></script>
+    <script type="module" src="./app.js?v=interactive3"></script>
   </body>
 </html>

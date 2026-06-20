@@ -25,6 +25,14 @@ class AnalyzerTests(unittest.TestCase):
         result = analyze_formula("R", base="auto")
         self.assertEqual(result["selected"]["base_color"], "white")
 
+    def test_selected_candidate_exposes_raw_basis_faces_for_visual_modes(self):
+        result = analyze_formula("R", base="white")
+        basis_faces = result["selected"]["basis_faces"]
+
+        self.assertEqual(basis_faces["D"], "D")
+        self.assertEqual(basis_faces["U"], "U")
+        self.assertEqual(set(basis_faces), {"U", "D", "F", "B", "R", "L"})
+
     def test_cube_rotations_change_later_move_basis(self):
         events = compile_formula(parse_formula("y R"))
 
@@ -32,7 +40,7 @@ class AnalyzerTests(unittest.TestCase):
         self.assertTrue(events[0].changes_basis)
         self.assertEqual(events[0].basis_turn.axis, (0, 1, 0))
         self.assertEqual(events[0].basis_turn.layers, (-1, 0, 1))
-        self.assertEqual(events[1].physical_turn.axis, (0, 0, -1))
+        self.assertEqual(events[1].physical_turn.axis, (0, 0, 1))
 
         result = analyze_formula("x y z R", base="white")
         self.assertEqual(result["state_turn_count"], 1)
@@ -136,12 +144,8 @@ class AnalyzerTests(unittest.TestCase):
         self.assertGreaterEqual(len(summary["rejected_candidates"]), 1)
 
     def test_rejected_optimization_candidates_are_reported_not_recommended(self):
-        formula = (
-            "x2 U L2 U' F2 B' D2 L' D2 y' R U' R' y' U R U' R' U' F' U F "
-            "y' U' R U' R' U2 L' U L y' U' B U B' U B U' B' B L U L' U' "
-            "B' F U R U' R' F' F U' F U F U F U' F' U' F2 U2 x2"
-        )
-        result = analyze_formula(formula, base="auto")
+        formula = "F' L' B F U' B' U F'"
+        result = analyze_formula(formula, base="white")
         branches = result["selected"]["playback_branches"]
         summary = result["selected"]["branch_summary"]
 

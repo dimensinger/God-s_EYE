@@ -1,0 +1,49 @@
+# Node / Frontend
+前端ui/node_modules/
+前端ui/dist/
+前端ui/dist-ssr/
+前端ui/*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+venv-test/
+.env
+.pytest_cache/
+*.log
+
+# Models & Media (Do not track core large assets, user managed locally)
+models/
+test\ video/
+*.mp4
+*.mov
+*.avi
+expected_state.png
+final_net_fixed_centers.png
+final_net_result.png
+frame_5s.png
+net_frame_5s.png
+true_final_net*.png
+
+# Session / Temp Files
+recognition_backend/app_sessions/
+test_sessions/
+python_log.txt
+out.txt
+test_out.txt
+server.err.log
+server.out.log
+hierarchical_beam_*.log
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store

@@ -79,29 +79,51 @@ class CubeState:
 
     def slot_is_solved(self, fixed_faces: Iterable[str]) -> bool:
         faces = tuple(fixed_faces)
-        cubie = self.cubie_at(slot_vector(faces))
+        center_positions = {}
+        for face in faces:
+            center_cubie = next(c for c in self.cubies if c.home_position == FACE_NORMALS[face])
+            center_positions[face] = center_cubie.position
+            
+        target_pos = (
+            sum(center_positions[face][0] for face in faces),
+            sum(center_positions[face][1] for face in faces),
+            sum(center_positions[face][2] for face in faces),
+        )
+        cubie = self.cubie_at(target_pos)
         if cubie is None or cubie.home_faces != frozenset(faces):
             return False
-        return all(cubie.stickers.get(face) == FACE_NORMALS[face] for face in faces)
+        return all(cubie.stickers.get(face) == center_positions[face] for face in faces)
 
     def movable_cubies(self) -> list[Cubie]:
         return [cubie for cubie in self.cubies if cubie.kind in ("edge", "corner")]
 
     def is_fully_solved(self) -> bool:
         for cubie in self.movable_cubies():
-            if cubie.position != cubie.home_position:
+            center_positions = {}
+            for face in cubie.home_faces:
+                center_cubie = next(c for c in self.cubies if c.home_position == FACE_NORMALS[face])
+                center_positions[face] = center_cubie.position
+                
+            target_pos = (
+                sum(center_positions[face][0] for face in cubie.home_faces),
+                sum(center_positions[face][1] for face in cubie.home_faces),
+                sum(center_positions[face][2] for face in cubie.home_faces),
+            )
+            if cubie.position != target_pos:
                 return False
             for face in cubie.home_faces:
-                if cubie.stickers[face] != FACE_NORMALS[face]:
+                if cubie.stickers.get(face) != center_positions[face]:
                     return False
         return True
 
     def layer_is_oriented(self, top_face: str, top_normal: Vec) -> bool:
+        center_cubie = next(c for c in self.cubies if c.home_position == FACE_NORMALS[top_face])
+        current_top_normal = center_cubie.position
         for cubie in self.movable_cubies():
-            if dot(cubie.position, top_normal) != 1:
+            if dot(cubie.position, current_top_normal) != 1:
                 continue
             if top_face not in cubie.stickers:
                 return False
-            if cubie.stickers[top_face] != top_normal:
+            if cubie.stickers[top_face] != current_top_normal:
                 return False
         return True

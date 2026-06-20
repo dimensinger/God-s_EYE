@@ -1,0 +1,108 @@
+.controls-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* Apple lg spacing */
+  background-color: #ffffff; /* Apple Canvas */
+  padding: 32px; /* Apple xl */
+  border-radius: 18px; /* Apple rounded.lg */
+  border: 1px solid #e0e0e0; /* Apple Hairline */
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: 0 5px 30px rgba(0, 0, 0, 0.04);
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* Apple xs */
+}
+
+.input-label {
+  color: #1d1d1f;
+  font-size: 14px; /* Apple caption-strong */
+  font-weight: 600;
+  letter-spacing: -0.22px;
+}
+
+.formula-input {
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  color: #1d1d1f;
+  padding: 12px 20px;
+  border-radius: 9999px; /* Apple Search Input Pill */
+  font-size: 17px; /* Apple body */
+  font-weight: 400;
+  outline: none;
+  font-family: monospace;
+  transition: border-color 0.2s;
+}
+
+.formula-input:focus {
+  border-color: #0066cc; /* Apple Action Blue */
+  outline: 1px solid #0066cc;
+}
+
+.playback-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 17px; /* Apple md */
+  margin-top: 17px;
+}
+
+/* Primary Apple Button */
+.btn-primary {
+  background-color: #0066cc; /* Apple Action Blue */
+  color: #ffffff;
+  border: none;
+  padding: 11px 22px;
+  border-radius: 9999px; /* Apple Pill */
+  font-size: 17px; /* Apple body */
+  font-weight: 400;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.btn-primary:active {
+  transform: scale(0.95);
+}
+
+/* Secondary Apple Button (Icon buttons) */
+.btn-icon {
+  background-color: #f5f5f7; /* Apple Parchment */
+  color: #1d1d1f;
+  border: 1px solid #e0e0e0;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px; /* Apple Pill */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.btn-icon:hover {
+  background-color: #e0e0e0;
+}
+
+.btn-icon:active {
+  transform: scale(0.95);
+}
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 12px; /* Apple sm */
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.speed-slider {
+  width: 100px;
+  accent-color: #0066cc;
+}

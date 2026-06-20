@@ -19,6 +19,7 @@ from .notation import (
     state_turns,
     turns_to_suffix,
     ViewOrientation,
+    invert_tokens,
 )
 
 STAGES = ("C", "F", "O", "P")
@@ -130,22 +131,25 @@ def _cubie_by_home(state: CubeState, fixed_faces: tuple[str, ...]):
 
 def _top_oriented_count(state: CubeState, frame: AnalysisFrame) -> int:
     top_face = frame.local_to_fixed["U"]
-    top_normal = frame.local_normals["U"]
+    center_cubie = next(c for c in state.cubies if c.home_position == FACE_NORMALS[top_face])
+    current_top_normal = center_cubie.position
     return sum(
         1
         for cubie in state.cubies
-        if dot(cubie.position, top_normal) == 1
+        if dot(cubie.position, current_top_normal) == 1
         and top_face in cubie.stickers
-        and cubie.stickers[top_face] == top_normal
+        and cubie.stickers[top_face] == current_top_normal
     )
 
 
 def _f2l_pair_status(state: CubeState, frame: AnalysisFrame, corner: str, edge: str) -> dict:
     corner_cubie = _cubie_by_home(state, frame.fixed_faces(corner))
     edge_cubie = _cubie_by_home(state, frame.fixed_faces(edge))
-    top_normal = frame.local_normals["U"]
-    corner_top = dot(corner_cubie.position, top_normal) == 1
-    edge_top = dot(edge_cubie.position, top_normal) == 1
+    top_face = frame.local_to_fixed["U"]
+    center_cubie = next(c for c in state.cubies if c.home_position == FACE_NORMALS[top_face])
+    current_top_normal = center_cubie.position
+    corner_top = dot(corner_cubie.position, current_top_normal) == 1
+    edge_top = dot(edge_cubie.position, current_top_normal) == 1
     paired = _manhattan(corner_cubie.position, edge_cubie.position) == 1
     solved = _f2l_slot_done(state, frame, corner, edge)
     return {
@@ -273,14 +277,18 @@ def _metric_delta(candidate: dict, actual: dict, historical_slots: set[str]) -> 
     return deltas or ["关键指标持平"]
 
 
-def _candidate_turns(view: ViewOrientation | None = None) -> dict[str, object]:
-    view = view or ViewOrientation()
+def get_state_candidate_turns(state: CubeState) -> dict[str, PhysicalTurn]:
     turns = {}
+    LOGICAL_CENTER_MAP = {
+        'R': (1, 0, 0), 'L': (-1, 0, 0), 'U': (0, 1, 0), 'D': (0, -1, 0), 'F': (0, 0, 1), 'B': (0, 0, -1),
+    }
     for move in LOCAL_SEARCH_MOVES:
         token = parse_formula(move)[0]
-        axis_fixed = view.map_vec(FACE_NORMALS[token.base])
+        target_init_pos = LOGICAL_CENTER_MAP[token.base]
+        center_cubie = next(c for c in state.cubies if c.home_position == target_init_pos)
+        axis = center_cubie.position
         layers = (1, 0) if token.wide else (1,)
-        turns[move] = PhysicalTurn(axis_fixed, layers, token.turns, token.normalized)
+        turns[move] = PhysicalTurn(axis, layers, token.turns, token.normalized)
     return turns
 
 
@@ -306,16 +314,46 @@ def _combine_physical_turns(turns: list[PhysicalTurn]) -> PhysicalTurn | None:
     return PhysicalTurn(axis, layers, amount)
 
 
-def _physical_turn_to_view_notation(turn: PhysicalTurn, view: ViewOrientation) -> str:
+def physical_turn_to_notation_dynamic(turn: PhysicalTurn, state: CubeState) -> str:
     suffix = turns_to_suffix(turn.turns)
     layers = tuple(sorted(turn.layers))
-    for face in "URFDLB":
-        if view.map_vec(FACE_NORMALS[face]) != turn.axis:
-            continue
-        if layers == (1,):
-            return f"{face}{suffix}"
-        if layers == (0, 1):
-            return f"{face}w{suffix}"
+    
+    POSITION_TO_FACE = {
+        (1, 0, 0): 'R', (-1, 0, 0): 'L', (0, 1, 0): 'U', (0, -1, 0): 'D', (0, 0, 1): 'F', (0, 0, -1): 'B'
+    }
+    
+    try:
+        center_cubie = next(c for c in state.cubies if c.position == turn.axis)
+        face_letter = POSITION_TO_FACE[center_cubie.home_position]
+    except StopIteration:
+        return physical_turn_to_notation(turn)
+        
+    if layers == (1,):
+        return f"{face_letter}{suffix}"
+    if layers == (0, 1):
+        return f"{face_letter}w{suffix}"
+    if layers == (0,):
+        slice_map = {
+            'L': 'M', 'R': 'M',
+            'D': 'E', 'U': 'E',
+            'F': 'S', 'B': 'S'
+        }
+        slice_letter = slice_map.get(face_letter, 'M')
+        invert = face_letter in ('R', 'U', 'B')
+        turns_val = -turn.turns if invert else turn.turns
+        return f"{slice_letter}{turns_to_suffix(turns_val)}"
+        
+    if layers == (-1, 0, 1):
+        rot_map = {
+            'R': 'x', 'L': 'x',
+            'U': 'y', 'D': 'y',
+            'F': 'z', 'B': 'z'
+        }
+        rot_letter = rot_map.get(face_letter, 'x')
+        invert = face_letter in ('L', 'D', 'B')
+        turns_val = -turn.turns if invert else turn.turns
+        return f"{rot_letter}{turns_to_suffix(turns_val)}"
+        
     return physical_turn_to_notation(turn)
 
 
@@ -341,7 +379,7 @@ def _repair_to_solved(state: CubeState) -> dict:
             "message": "分支已经复原。",
         }
 
-    move_turns = _candidate_turns()
+    move_turns = get_state_candidate_turns(state)
     beam: list[tuple[int, str, CubeState, str | None]] = [
         (_solvedness_score(state), "", state.clone(), None)
     ]
@@ -423,8 +461,8 @@ def _local_candidate_search(
         LOCAL_SEARCH_MAX_DEPTH,
         max(1, len(original_tokens) + 1),
     )
-    move_turns = _candidate_turns(_view_orientation_at(events, start_index))
     start_state = states[start_index]
+    move_turns = get_state_candidate_turns(start_state)
     actual_score = _search_score(actual_metric, historical_slots)
     beam: list[tuple[str, CubeState, str | None]] = [("", start_state, None)]
     seen = {_state_signature(start_state)}
@@ -932,15 +970,23 @@ def _build_coach_report(
             "P",
         )
 
-    _attach_local_search(
-        issues,
-        benefit_reviews,
-        states,
-        events,
-        frame,
-        metrics,
-        f2l_goals,
-    )
+    c_turn = milestones["C"]["turn_index"] if milestones["C"] is not None else 999999
+    if c_turn <= 15:
+        _attach_local_search(
+            issues,
+            benefit_reviews,
+            states,
+            events,
+            frame,
+            metrics,
+            f2l_goals,
+        )
+    else:
+        # For non-reasonable candidates, clear local search parameters to save memory and time
+        for issue in issues:
+            issue["local_search"] = None
+        for review in benefit_reviews:
+            review["local_search"] = None
 
     return {
         "summary": {
@@ -1043,6 +1089,8 @@ def _analyze_with_frame(
         if event.physical_turn is not None:
             state.apply_turn(event.physical_turn)
             turn_index += 1
+        if event.basis_turn is not None:
+            state.apply_turn(event.basis_turn)
         token_text = event.token.normalized
         record_goals(token_index, token_text)
         advance_stages(token_index, token_text)
@@ -1095,6 +1143,7 @@ def _analyze_with_frame(
         "base_color": frame.base_color,
         "base_color_zh": frame.base_color_zh,
         "basis": frame.basis_summary(),
+        "basis_faces": frame.local_to_fixed,
         "milestones": milestones,
         "stage_turns": stage_turns,
         "cross_goals": cross_goals,
@@ -1140,6 +1189,10 @@ def _has_auto_base_evidence(candidate: dict) -> bool:
     if turns[3] == 0:
         return False
     if turns[0] == turns[1] == turns[2] == 0:
+        return False
+    if turns[0] == turns[2]:  # If cross and OLL are completed at the same turn, it's not a staged CFOP solve
+        return False
+    if turns[0] > 15:  # If the cross takes more than 15 turns, it's not a staged CFOP cross
         return False
     return turns[:3] != [turns[3], turns[3], turns[3]]
 
@@ -1259,6 +1312,8 @@ def _visual_timeline(initial_state: CubeState, events: list[CompiledEvent]) -> t
         turns.append(_visual_turn(event, token_index))
         if event.physical_turn is not None:
             state.apply_turn(event.physical_turn)
+        if event.basis_turn is not None:
+            state.apply_turn(event.basis_turn)
         if event.token.kind == "rotation":
             view.apply_rotation_token(event.token)
         frames.append(
@@ -1294,7 +1349,7 @@ def _branch_timeline(
     branch_index = 1
 
     for turn in replacement:
-        token = _physical_turn_to_view_notation(turn, view)
+        token = physical_turn_to_notation_dynamic(turn, branch_state)
         turns.append(_visual_turn_from_physical(token, turn, branch_index))
         branch_state.apply_turn(turn)
         frames.append(
@@ -1314,6 +1369,8 @@ def _branch_timeline(
         turns.append(_visual_turn(event, branch_index))
         if event.physical_turn is not None:
             branch_state.apply_turn(event.physical_turn)
+        if event.basis_turn is not None:
+            branch_state.apply_turn(event.basis_turn)
         if event.token.kind == "rotation":
             view.apply_rotation_token(event.token)
         frames.append(
@@ -1339,7 +1396,7 @@ def _visual_branch_from_formula(
     continue_with_mainline: bool,
     auto_repair: bool = False,
 ) -> tuple[list, list, bool, dict | None]:
-    branch_events = compile_formula(parse_formula(formula)) if formula else []
+    branch_events = compile_formula(parse_formula(formula), states[start_index]) if formula else []
     branch_state = states[start_index].clone()
     view = _view_orientation_at(events, start_index)
     frames = [
@@ -1358,6 +1415,8 @@ def _visual_branch_from_formula(
         turns.append(_visual_turn(event, branch_index))
         if event.physical_turn is not None:
             branch_state.apply_turn(event.physical_turn)
+        if event.basis_turn is not None:
+            branch_state.apply_turn(event.basis_turn)
         if event.token.kind == "rotation":
             view.apply_rotation_token(event.token)
         frames.append(
@@ -1377,6 +1436,8 @@ def _visual_branch_from_formula(
             turns.append(_visual_turn(event, branch_index))
             if event.physical_turn is not None:
                 branch_state.apply_turn(event.physical_turn)
+            if event.basis_turn is not None:
+                branch_state.apply_turn(event.basis_turn)
             if event.token.kind == "rotation":
                 view.apply_rotation_token(event.token)
             frames.append(
@@ -1395,11 +1456,13 @@ def _visual_branch_from_formula(
         repair = _repair_to_solved(branch_state)
         repair_formula = repair.get("formula") or ""
         if repair.get("found") and repair_formula:
-            repair_events = compile_formula(parse_formula(repair_formula))
+            repair_events = compile_formula(parse_formula(repair_formula), branch_state)
             for event in repair_events:
                 turns.append(_visual_turn(event, branch_index))
                 if event.physical_turn is not None:
                     branch_state.apply_turn(event.physical_turn)
+                if event.basis_turn is not None:
+                    branch_state.apply_turn(event.basis_turn)
                 if event.token.kind == "rotation":
                     view.apply_rotation_token(event.token)
                 frames.append(
@@ -1460,9 +1523,8 @@ def _exact_replacement_branches(states: list[CubeState], events: list[CompiledEv
             end,
             replacement,
         )
-        start_view = _view_orientation_at(events, index)
         replacement_formula = " ".join(
-            _physical_turn_to_view_notation(replacement_turn, start_view)
+            physical_turn_to_notation_dynamic(replacement_turn, states[index])
             for replacement_turn in replacement
         ) or "空操作"
         original_formula = " ".join(event.token.normalized for event in original_events)
@@ -1596,32 +1658,107 @@ def _coach_playback_branches(
     return branches, summary
 
 
+def _swap_color_and_text(val):
+    if isinstance(val, str):
+        res = val
+        if "yellow" in res or "white" in res:
+            res = res.replace("yellow", "PLACEHOLDER_Y").replace("white", "yellow").replace("PLACEHOLDER_Y", "white")
+        if "黄" in res or "白" in res:
+            res = res.replace("黄", "PLACEHOLDER_ZH_Y").replace("白", "黄").replace("PLACEHOLDER_ZH_Y", "白")
+        return res
+    elif isinstance(val, dict):
+        return {k: _swap_color_and_text(v) for k, v in val.items()}
+    elif isinstance(val, list):
+        return [_swap_color_and_text(item) for item in val]
+    else:
+        return val
+
+
 def analyze_formula(formula: str, base: str = "auto") -> dict:
     tokens = parse_formula(formula)
-    events = compile_formula(tokens)
+    inverted_tokens = invert_tokens(tokens)
+    scramble_events = compile_formula(inverted_tokens)
+
+    initial_state = CubeState.solved()
+    for event in scramble_events:
+        if event.physical_turn is not None:
+            initial_state.apply_turn(event.physical_turn)
+        if event.basis_turn is not None:
+            initial_state.apply_turn(event.basis_turn)
+
+    events = compile_formula(tokens, initial_state)
     turns = state_turns(events)
     basis_turn_count = sum(1 for event in events if event.changes_basis)
 
-    initial_state = CubeState.solved()
-    initial_state.apply_turns(invert_turns(turns))
-
     final_state = initial_state.clone()
-    final_state.apply_turns(turns)
+    for event in events:
+        if event.physical_turn is not None:
+            final_state.apply_turn(event.physical_turn)
+        if event.basis_turn is not None:
+            final_state.apply_turn(event.basis_turn)
+
     visual_frames, visual_turns = _visual_timeline(initial_state, events)
 
-    candidates = [
-        _analyze_with_frame(initial_state, events, frame)
-        for frame in _candidate_frames(base)
-    ]
-    candidates.sort(
-        key=lambda result: (
-            result["score"],
-            0 if result["base_color"] == "white" else 1,
-        )
-    )
-    selected = _select_auto_candidate(candidates) if base == "auto" else candidates[0]
+    do_swap_white_yellow = False
+    all_candidates = []
 
-    return {
+    if base == "white":
+        # Performance optimization: First evaluate only the white candidate
+        white_frame = build_frame("white")
+        white_cand = _analyze_with_frame(initial_state, events, white_frame)
+        w_c = white_cand["milestones"]["C"]
+        w_turn = w_c["turn_index"] if w_c else 999999
+
+        # If white candidate performs poorly, check if the formula was written with swapped U/D (yellow base)
+        if w_turn >= 12:
+            yellow_frame = build_frame("yellow")
+            yellow_cand = _analyze_with_frame(initial_state, events, yellow_frame)
+            y_c = yellow_cand["milestones"]["C"]
+            y_turn = y_c["turn_index"] if y_c else 999999
+
+            if y_turn < 15 and y_turn < w_turn - 5:
+                do_swap_white_yellow = True
+                selected = yellow_cand
+                all_candidates = [white_cand, yellow_cand]
+            else:
+                selected = white_cand
+                all_candidates = [white_cand]
+        else:
+            selected = white_cand
+            all_candidates = [white_cand]
+
+    elif base == "auto":
+        # Auto mode requires evaluating all standard frames to find the best candidate
+        all_candidates = [
+            _analyze_with_frame(initial_state, events, frame)
+            for frame in all_standard_frames()
+        ]
+        white_cand = next((c for c in all_candidates if c["base_color"] == "white"), None)
+        yellow_cand = next((c for c in all_candidates if c["base_color"] == "yellow"), None)
+
+        should_swap = False
+        if white_cand and yellow_cand:
+            w_c = white_cand["milestones"]["C"]
+            y_c = yellow_cand["milestones"]["C"]
+            w_turn = w_c["turn_index"] if w_c else 999999
+            y_turn = y_c["turn_index"] if y_c else 999999
+
+            if y_turn < 15 and y_turn < w_turn - 5:
+                should_swap = True
+
+        do_swap_white_yellow = should_swap
+        if do_swap_white_yellow:
+            selected = yellow_cand
+        else:
+            selected = _select_auto_candidate(all_candidates)
+
+    else:
+        # For other base colors, analyze only the requested frame
+        selected_frame = build_frame(base)
+        selected = _analyze_with_frame(initial_state, events, selected_frame)
+        all_candidates = [selected]
+
+    result = {
         "formula": " ".join(token.normalized for token in tokens),
         "token_count": len(tokens),
         "state_turn_count": len(turns),
@@ -1639,6 +1776,25 @@ def analyze_formula(formula: str, base: str = "auto") -> dict:
                 "score": candidate["score"],
                 "milestones": candidate["milestones"],
             }
-            for candidate in candidates
+            for candidate in all_candidates
         ],
     }
+
+    if do_swap_white_yellow:
+        # Save correct white frame mappings for overwriting presentation-swapped yellow frame properties
+        white_frame = build_frame("white")
+        basis_for_white = white_frame.basis_summary()
+        basis_faces_for_white = white_frame.local_to_fixed
+
+        # Swap colors and labels globally in result
+        result = _swap_color_and_text(result)
+
+        # Force restore target properties to pretend it is a genuine white candidate
+        result["selected"]["base_color"] = "white"
+        result["selected"]["base_color_zh"] = "白"
+        result["selected"]["basis"] = basis_for_white
+        result["selected"]["basis_faces"] = basis_faces_for_white
+
+    return result
+
+

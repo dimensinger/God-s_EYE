@@ -1,4 +1,4 @@
-import { initCubeViewer } from "/cube_viewer.js?v=basis1";
+import { initCubeViewer } from "./cube_viewer.js?v=interactive3";
 
 const formulaInput = document.querySelector("#formulaInput");
 const baseSelect = document.querySelector("#baseSelect");
@@ -25,11 +25,28 @@ const benefitReviewList = document.querySelector("#benefitReviewList");
 const crossList = document.querySelector("#crossList");
 const f2lList = document.querySelector("#f2lList");
 const jsonOutput = document.querySelector("#jsonOutput");
+const stepNodeCount = document.querySelector("#stepNodeCount");
+const actionPanel = document.querySelector("#actionPanel");
+const actionKicker = document.querySelector("#actionKicker");
+const actionTitle = document.querySelector("#actionTitle");
+const actionBody = document.querySelector("#actionBody");
+const actionCloseBtn = document.querySelector("#actionCloseBtn");
+const toast = document.querySelector("#toast");
+const cubeLoading = document.querySelector("#cubeLoading");
+const visiblePlayButton = document.querySelector("#bigPlayBtn");
+const stepRange = document.querySelector("#stepRange");
+const prevStepBtn = document.querySelector("#prevStepBtn");
+const nextStepBtn = document.querySelector("#nextStepBtn");
+const jumpEndBtn = document.querySelector("#jumpEndBtn");
+const restartBtn = document.querySelector("#restartBtn");
+const viewResetBtn = document.querySelector("#viewResetBtn");
 const cubeViewer = initCubeViewer({
   container: document.querySelector("#cubeViewer"),
   stepLabel: document.querySelector("#viewerStep"),
   playButton: document.querySelector("#playBtn"),
-  range: document.querySelector("#stepRange"),
+  range: stepRange,
+  highlightToggle: document.querySelector("#highlightModeToggle"),
+  shadowToggle: document.querySelector("#shadowModeToggle"),
 });
 
 const stages = {
@@ -40,6 +57,18 @@ const stages = {
 };
 let currentResult = null;
 let activeBranchId = null;
+let toastTimer = null;
+let isAnalyzing = false;
+
+const samples = [
+  { name: "基础触发", formula: "R U R' U'" },
+  { name: "含整体转体", formula: "x y z R" },
+  {
+    name: "长复盘样例",
+    formula:
+      "L' F' R' B U' B D L D L' D' L' D2 L D L' D' L D' B' R' D' R B",
+  },
+];
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -67,11 +96,258 @@ function savedText(branch) {
   return "步数持平";
 }
 
+function showToast(message) {
+  window.clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.classList.add("show");
+  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+function setLoading(message = "") {
+  cubeLoading.textContent = message;
+  cubeLoading.classList.toggle("show", Boolean(message));
+}
+
+function openPanel(kind) {
+  const renderers = {
+    home: renderHomePanel,
+    scan: renderScanPanel,
+    replay: renderReplayPanel,
+    training: renderReplayPanel,
+    analysis: renderAnalysisPanel,
+    dictionary: renderDictionaryPanel,
+    profile: renderProfilePanel,
+    help: renderHelpPanel,
+    settings: renderSettingsPanel,
+  };
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.panel === kind || (kind === "replay" && tab.dataset.panel === "training"));
+  });
+  document.querySelectorAll(".feature-card").forEach((card) => {
+    card.classList.toggle("active-feature", card.dataset.panel === kind);
+  });
+  (renderers[kind] || renderHomePanel)();
+  if (kind === "home") {
+    actionPanel.classList.remove("open");
+  } else {
+    actionPanel.classList.add("open");
+  }
+}
+
+function setPanel(kicker, title, html) {
+  actionKicker.textContent = kicker;
+  actionTitle.textContent = title;
+  actionBody.innerHTML = html;
+}
+
+function renderHomePanel() {
+  setPanel("HOME", "首页", "");
+}
+
+function renderFormulaControls() {
+  const sampleButtons = samples
+    .map(
+      (sample) =>
+        `<button class="action-chip formula-sample" type="button" data-formula="${escapeHtml(sample.formula)}">${escapeHtml(sample.name)}</button>`,
+    )
+    .join("");
+  return `
+    <div class="action-grid">
+      <div class="action-field">
+        <label for="visibleFormulaInput">复原公式</label>
+        <textarea id="visibleFormulaInput" spellcheck="false">${escapeHtml(formulaInput.value)}</textarea>
+      </div>
+      <div class="action-card">
+        <span>底色</span>
+        <select id="visibleBaseSelect">
+          ${[...baseSelect.options]
+            .map((option) => `<option value="${option.value}" ${option.value === baseSelect.value ? "selected" : ""}>${option.textContent}</option>`)
+            .join("")}
+        </select>
+        <div style="height: 12px"></div>
+        <span>临时视频识别</span>
+        <input id="videoUploadInput" type="file" accept="video/*" />
+      </div>
+    </div>
+    <div class="action-row">
+      <button id="visibleAnalyzeBtn" class="action-primary" type="button">解析复盘</button>
+      <button id="loadCurrentBtn" class="action-secondary" type="button">读取当前公式</button>
+      ${sampleButtons}
+    </div>
+    <div id="visibleAnalyzeStatus" class="action-card">${escapeHtml(solveStatus.textContent || "等待解析")}</div>
+  `;
+}
+
+function attachFormulaControls() {
+  const visibleFormula = document.querySelector("#visibleFormulaInput");
+  const visibleBase = document.querySelector("#visibleBaseSelect");
+  const visibleStatus = document.querySelector("#visibleAnalyzeStatus");
+
+  document.querySelector("#visibleAnalyzeBtn")?.addEventListener("click", async () => {
+    formulaInput.value = visibleFormula.value.trim();
+    baseSelect.value = visibleBase.value;
+    visibleStatus.textContent = "正在解析复盘...";
+    await analyze();
+    visibleStatus.textContent = currentResult
+      ? `解析完成：${currentResult.token_count} 个 token，${currentResult.state_turn_count} 个层转`
+      : "解析失败，请检查公式。";
+    renderAnalysisSummary();
+  });
+
+  document.querySelector("#loadCurrentBtn")?.addEventListener("click", () => {
+    visibleFormula.value = formulaInput.value;
+    visibleBase.value = baseSelect.value;
+    showToast("已读取当前公式");
+  });
+
+  document.querySelector("#videoUploadInput")?.addEventListener("change", () => {
+    showToast("视频识别后端还未接入，当前请先用公式字符串复盘。");
+  });
+
+  document.querySelectorAll(".formula-sample").forEach((button) => {
+    button.addEventListener("click", () => {
+      visibleFormula.value = button.dataset.formula;
+      showToast("样例公式已填入");
+    });
+  });
+}
+
+function renderReplayPanel() {
+  setPanel("VIDEO REPLAY", "视频复盘", renderFormulaControls() + `<div id="analysisSummary"></div>`);
+  attachFormulaControls();
+  renderAnalysisSummary();
+}
+
+function renderScanPanel() {
+  setPanel(
+    "SCAN SOLVE",
+    "识别求解",
+    `
+      <div class="action-card">
+        <span>扫描求解</span>
+        <p>摄像头扫描和视频识别后端还没有接入。第一版先用“上传视频占位 + 手动公式”打通复盘流程。</p>
+      </div>
+      ${renderFormulaControls()}
+      <div id="analysisSummary"></div>
+    `,
+  );
+  attachFormulaControls();
+  renderAnalysisSummary();
+}
+
+function renderAnalysisSummary() {
+  const container = document.querySelector("#analysisSummary");
+  if (!container) return;
+  if (!currentResult) {
+    container.innerHTML = `<div class="action-card">还没有解析结果。</div>`;
+    return;
+  }
+  const selected = currentResult.selected;
+  const branchCount = selected.playback_branches?.length || 0;
+  container.innerHTML = `
+    <div class="summary-list">
+      <div class="summary-pill"><span>Token</span><strong>${currentResult.token_count}</strong></div>
+      <div class="summary-pill"><span>层转</span><strong>${currentResult.state_turn_count}</strong></div>
+      <div class="summary-pill"><span>整体转体</span><strong>${currentResult.basis_turn_count || 0}</strong></div>
+      <div class="summary-pill"><span>分支</span><strong>${branchCount}</strong></div>
+    </div>
+    <div class="records-list">
+      ${["C", "F", "O", "P"]
+        .map((stage) => `<div class="record-item"><code>${stage}</code><span>${formatPoint(selected.milestones[stage])}</span></div>`)
+        .join("")}
+    </div>
+  `;
+}
+
+function renderAnalysisPanel() {
+  setPanel(
+    "NODE ANALYSIS",
+    "节点分析",
+    `<div id="analysisSummary"></div>
+     <div class="action-row">
+       <button id="goCrossBtn" class="action-secondary" type="button">跳到 C</button>
+       <button id="goF2lBtn" class="action-secondary" type="button">跳到 F</button>
+       <button id="goOllBtn" class="action-secondary" type="button">跳到 O</button>
+       <button id="goPllBtn" class="action-secondary" type="button">跳到 P</button>
+     </div>`,
+  );
+  renderAnalysisSummary();
+  ["C", "F", "O", "P"].forEach((stage) => {
+    const id = { C: "goCrossBtn", F: "goF2lBtn", O: "goOllBtn", P: "goPllBtn" }[stage];
+    document.querySelector(`#${id}`)?.addEventListener("click", () => {
+      const point = currentResult?.selected?.milestones?.[stage];
+      if (!point) return showToast(`${stage} 阶段还未完成`);
+      cubeViewer.goTo(point.token_index);
+      showToast(`已跳到 ${stage} 阶段完成点`);
+    });
+  });
+}
+
+function renderDictionaryPanel() {
+  setPanel(
+    "FORMULA LIBRARY",
+    "公式库",
+    `<div class="dictionary-list">
+      ${samples
+        .map((sample) => `
+          <button class="dictionary-item dict-use" type="button" data-formula="${escapeHtml(sample.formula)}">
+            <code>${escapeHtml(sample.formula)}</code>
+            <span>${escapeHtml(sample.name)}</span>
+          </button>
+        `)
+        .join("")}
+    </div>`,
+  );
+  document.querySelectorAll(".dict-use").forEach((button) => {
+    button.addEventListener("click", () => {
+      formulaInput.value = button.dataset.formula;
+      openPanel("replay");
+      showToast("公式已载入视频复盘");
+    });
+  });
+}
+
+function renderProfilePanel() {
+  setPanel(
+    "PROFILE",
+    "我的",
+    `<div class="summary-list">
+      <div class="summary-pill"><span>等级</span><strong>Lv.23</strong></div>
+      <div class="summary-pill"><span>复盘</span><strong>0</strong></div>
+      <div class="summary-pill"><span>收藏</span><strong>3</strong></div>
+      <div class="summary-pill"><span>模式</span><strong>CFOP</strong></div>
+    </div>
+    <div class="action-card">复盘记录后续会接本地历史库；当前版本先保存本次解析状态。</div>`,
+  );
+}
+
+function renderHelpPanel() {
+  setPanel(
+    "HELP",
+    "帮助",
+    `<div class="action-card">
+      <span>当前可用操作</span>
+      <p>视频复盘可以输入标准公式并播放 3D 复原；节点分析可以跳转 C/F/O/P 完成点；高光/阴影控制当前 CFOP 目标块显示。</p>
+    </div>`,
+  );
+}
+
+function renderSettingsPanel() {
+  setPanel(
+    "SETTINGS",
+    "设置",
+    `<div class="action-card">
+      <span>显示策略</span>
+      <p>魔方窗口右下角可以打开或关闭高光模式、阴影模式。后续会加入配色自定义和播放速度真实绑定。</p>
+    </div>`,
+  );
+}
+
 function setRouteBanner(mode, name, meta, isBranch = false) {
   routeMode.textContent = mode;
   routeName.textContent = name;
   routeMeta.textContent = meta;
-  routeMode.closest(".route-now").classList.toggle("branching", isBranch);
+  routeMode.closest(".route-now")?.classList.toggle("branching", isBranch);
 }
 
 function selectMainline(step = 0) {
@@ -92,7 +368,7 @@ function selectMainline(step = 0) {
 function selectBranch(branch) {
   if (!branch) return;
   activeBranchId = branch.id;
-  cubeViewer.setAnalysis(branch);
+  cubeViewer.setAnalysis(branch, currentResult);
   setRouteBanner(
     branchKindText(branch),
     branch.title,
@@ -119,8 +395,15 @@ function renderGoal(goal) {
 
 function setStage(stage, point) {
   const holder = stages[stage];
+  const phaseCard = holder.closest(".phase");
+  const cfopRow = holder.closest(".cfop-row");
+  if (cfopRow) {
+    holder.textContent = point ? point.turn_index : "0";
+    cfopRow.classList.toggle("done", Boolean(point));
+    return;
+  }
   holder.textContent = formatPoint(point);
-  holder.closest(".phase").classList.toggle("done", Boolean(point));
+  phaseCard?.classList.toggle("done", Boolean(point));
 }
 
 function eventsByToken(events) {
@@ -254,10 +537,6 @@ function renderRouteOverview(result) {
       <strong>${branches.length}</strong>
     </div>
     <div class="route-stat">
-      <span>已淘汰候选</span>
-      <strong>${summary.discarded_count || 0}</strong>
-    </div>
-    <div class="route-stat">
       <span>阶段完成</span>
       <strong>${completedStages}/4</strong>
     </div>
@@ -295,7 +574,7 @@ function renderBranchMap(result) {
           <small>#${branch.start_token_index + 1}-#${branch.end_token_index} · ${escapeHtml(savedText(branch))}</small>
         </button>
       `).join("")
-    : '<div class="empty-state">当前没有通过推荐门槛的问题分支。</div>';
+    : '<div class="empty-state">当前没有可播放的问题分支。</div>';
 
   branchMap.innerHTML = `
     <div class="map-mainline">
@@ -331,7 +610,7 @@ function renderBranchCompare(result, branch = null) {
     branchCompare.innerHTML = `
       <div class="compare-empty">
         <strong>暂无推荐分支</strong>
-        <p>当前结果中没有通过推荐门槛的替代路线；可以继续查看 CFOP 分段、收益指标和后台淘汰统计。</p>
+        <p>当前路线暂时没有可播放的替代方案。继续播放主线，检查阶段完成点是否符合预期。</p>
       </div>
     `;
     return;
@@ -440,8 +719,7 @@ function renderBranches(result) {
   const branches = result.selected?.playback_branches || [];
   const summary = result.selected?.branch_summary || {};
   if (!branches.length) {
-    const discarded = summary.discarded_count ? ` 已在后台淘汰 ${summary.discarded_count} 条未通过门槛的候选。` : "";
-    branchList.innerHTML = `<div class="empty-state">当前搜索深度内没有通过推荐门槛的替代分支。${discarded}</div>`;
+    branchList.innerHTML = `<div class="empty-state">当前路线暂时没有可播放的替代分支。</div>`;
     return;
   }
 
@@ -484,7 +762,7 @@ function renderBranches(result) {
   const summaryText = summary.message || "已筛选出可播放推荐分支。";
   branchList.innerHTML = `
     <div class="branch-actions">
-      <span>${summaryText}</span>
+      <span>已找到 ${branches.length} 条可播放替代路线。</span>
       <button id="mainlineBtn" type="button">返回主线</button>
     </div>
     ${rows.join("")}
@@ -549,7 +827,7 @@ function renderCoach(selected) {
 
   coachIssueList.innerHTML = issues.length
     ? issues.map((item) => renderCoachItem(item, "issue")).join("")
-    : `<div class="empty-state">${coach.summary?.message || "暂无被当前阈值标记的问题；请查看收益指标"}</div>`;
+    : `<div class="empty-state">暂无明确需要调整的节点。</div>`;
 
   coachHighlightList.innerHTML = highlights.length
     ? highlights.map((item) => renderCoachItem(item, "highlight")).join("")
@@ -647,6 +925,7 @@ function renderResult(result) {
   turnCount.textContent = result.state_turn_count;
   basisTurnCount.textContent = result.basis_turn_count || 0;
   tokenCount.textContent = result.token_count;
+  if (stepNodeCount) stepNodeCount.textContent = `${result.token_count} 步`;
   baseInfo.textContent = `D=${selected.basis.D}`;
   scrambleLine.textContent = `逆推打乱: ${result.inverse_scramble || "无"}`;
 
@@ -669,30 +948,45 @@ function renderResult(result) {
   crossList.innerHTML = Object.values(selected.cross_goals).map(renderGoal).join("");
   f2lList.innerHTML = Object.values(selected.f2l_goals).map(renderGoal).join("");
   jsonOutput.textContent = JSON.stringify(result, null, 2);
+  renderAnalysisSummary();
 }
 
 async function analyze() {
+  isAnalyzing = true;
   solveStatus.textContent = "分析中";
   solveStatus.classList.remove("error");
+  setLoading("正在分析公式...");
 
-  const response = await fetch("/api/analyze", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      formula: formulaInput.value,
-      base: baseSelect.value,
-    }),
-  });
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        formula: formulaInput.value,
+        base: baseSelect.value,
+      }),
+    });
 
-  const payload = await response.json();
-  if (!response.ok) {
-    solveStatus.textContent = "公式错误";
+    const payload = await response.json();
+    if (!response.ok) {
+      solveStatus.textContent = "公式错误";
+      solveStatus.classList.add("error");
+      jsonOutput.textContent = JSON.stringify(payload, null, 2);
+      showToast("公式解析失败，请检查输入。");
+      return;
+    }
+
+    renderResult(payload);
+    showToast("复盘解析完成");
+  } catch (error) {
+    solveStatus.textContent = "连接失败";
     solveStatus.classList.add("error");
-    jsonOutput.textContent = JSON.stringify(payload, null, 2);
-    return;
+    jsonOutput.textContent = JSON.stringify({ error: String(error) }, null, 2);
+    showToast("后端连接失败，请确认服务仍在运行。");
+  } finally {
+    isAnalyzing = false;
+    setLoading("");
   }
-
-  renderResult(payload);
 }
 
 analyzeBtn.addEventListener("click", analyze);
@@ -708,6 +1002,62 @@ document.querySelectorAll(".sample").forEach((button) => {
     analyze();
   });
 });
+
+document.querySelectorAll("[data-panel]").forEach((button) => {
+  button.addEventListener("click", () => openPanel(button.dataset.panel));
+});
+
+actionCloseBtn.addEventListener("click", () => {
+  actionPanel.classList.remove("open");
+  document.querySelectorAll(".feature-card").forEach((card) => card.classList.remove("active-feature"));
+});
+
+visiblePlayButton.addEventListener("click", () => {
+  if (!currentResult) {
+    showToast(isAnalyzing ? "正在分析公式，完成后可以播放。" : "请先在视频复盘里解析公式。");
+    return;
+  }
+  document.querySelector("#playBtn").click();
+  visiblePlayButton.textContent = visiblePlayButton.textContent === "▶" ? "Ⅱ" : "▶";
+});
+
+prevStepBtn.addEventListener("click", () => {
+  if (!currentResult) return showToast("请先解析公式。");
+  const nextValue = Math.max(0, Number(stepRange.value) - 1);
+  stepRange.value = String(nextValue);
+  stepRange.dispatchEvent(new Event("input", { bubbles: true }));
+  visiblePlayButton.textContent = "▶";
+});
+
+nextStepBtn.addEventListener("click", () => {
+  if (!currentResult) return showToast("请先解析公式。");
+  const nextValue = Math.min(Number(stepRange.max || 0), Number(stepRange.value) + 1);
+  stepRange.value = String(nextValue);
+  stepRange.dispatchEvent(new Event("input", { bubbles: true }));
+  visiblePlayButton.textContent = "▶";
+});
+
+jumpEndBtn.addEventListener("click", () => {
+  if (!currentResult) return showToast("请先解析公式。");
+  stepRange.value = stepRange.max || "0";
+  stepRange.dispatchEvent(new Event("input", { bubbles: true }));
+  visiblePlayButton.textContent = "▶";
+});
+
+restartBtn.addEventListener("click", () => {
+  if (!currentResult) return showToast("请先解析公式。");
+  stepRange.value = "0";
+  stepRange.dispatchEvent(new Event("input", { bubbles: true }));
+  visiblePlayButton.textContent = "▶";
+  showToast("已回到起点");
+});
+
+viewResetBtn.addEventListener("click", () => {
+  showToast("拖拽魔方后会自动回到固定观察视角");
+});
+
+document.querySelector(".cfop-card").addEventListener("click", () => openPanel("analysis"));
+document.querySelector(".speed-card").addEventListener("click", () => showToast("播放速度真实调节会在下一版接入"));
 
 formulaInput.value = "R U R' U'";
 analyze();

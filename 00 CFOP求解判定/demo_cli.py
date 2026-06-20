@@ -10,7 +10,7 @@ from cfop_solver import analyze_formula
 def format_point(point: dict | None) -> str:
     if point is None:
         return "未完成"
-    return f"第 {point['turn_index']} 个层转 / token {point['token_index']} ({point['token']})"
+    return f"第 {point['turn_index']} 个有效转动 / token {point['token_index']} ({point['token']})"
 
 
 def main() -> None:
@@ -37,12 +37,7 @@ def main() -> None:
     print("=" * 42)
     print(f"输入公式: {result['formula'] or '(空公式 / 已复原态)'}")
     print(f"逆推打乱: {result['inverse_scramble'] or '(无)'}")
-    print(
-        "操作统计: "
-        f"{result['state_turn_count']} 个层转 / "
-        f"{result.get('basis_turn_count', 0)} 个整体转体 / "
-        f"{result['token_count']} 个 token"
-    )
+    print(f"有效转动数: {result['state_turn_count']} / token 数: {result['token_count']}")
     print(f"最终复原校验: {'通过' if result['final_solved'] else '失败'}")
     print(f"分析底色: {selected['base_color_zh']} ({selected['base_color']})")
     print("分析坐标:", ", ".join(f"{k}={v}" for k, v in selected["basis"].items()))

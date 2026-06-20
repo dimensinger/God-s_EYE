@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>God's eye - 魔方复盘分析</title>
+    <meta name="description" content="God's eye 魔方复盘分析工具 - 智能识别、视频复盘、节点分析" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      window.addEventListener('error', function(e) {
+        document.body.innerHTML += '<div style="color:red;z-index:9999;position:absolute;top:0;left:0;background:white;padding:20px;">' + e.message + '<br>' + e.filename + ':' + e.lineno + '</div>';
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        document.body.innerHTML += '<div style="color:red;z-index:9999;position:absolute;top:0;left:0;background:white;padding:20px;">Unhandled Rejection: ' + e.reason + '</div>';
+      });
+      const oldError = console.error;
+      console.error = function(...args) {
+        document.body.innerHTML += '<div style="color:orange;z-index:9999;position:absolute;top:100px;left:0;background:white;padding:20px;">CONSOLE ERROR: ' + args.join(' ') + '</div>';
+        oldError.apply(console, args);
+      };
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,628 @@
+{
+  "base_color": "white",
+  "base_color_zh": "白",
+  "basis": {
+    "B": "蓝(B)",
+    "D": "白(D)",
+    "F": "绿(F)",
+    "L": "橙(L)",
+    "R": "红(R)",
+    "U": "黄(U)"
+  },
+  "branch_summary": {
+    "candidate_search_count": 2,
+    "candidate_total": 0,
+    "discarded_count": 3,
+    "discarded_reasons": {
+      "no_better_candidate": 2,
+      "no_candidate_search": 1
+    },
+    "exact_replacement_count": 0,
+    "message": "当前搜索深度内没有通过推荐门槛的替代分支。",
+    "recommended_count": 0,
+    "rejected_candidates": []
+  },
+  "coach": {
+    "benefit_reviews": [
+      {
+        "body": "Cross 结束后的第一组 F2L 启动条件越清楚，后续越不容易出现找块停顿。",
+        "facts": [
+          {
+            "label": "已完成 F2L 槽",
+            "value": 3
+          },
+          {
+            "label": "顶层可见 pair",
+            "value": 1
+          },
+          {
+            "label": "邻接配对 pair",
+            "value": 0
+          },
+          {
+            "label": "顶面朝向",
+            "value": "6/9"
+          }
+        ],
+        "group": "C→F",
+        "max_score": 8,
+        "rating": "high",
+        "rating_zh": "较高",
+        "recommendation": "复盘 Cross 末尾是否能顺手保留或送出第一组 F2L pair。",
+        "score": 8,
+        "title": "Cross 完成时的 F2L 启动收益",
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      {
+        "body": "做完当前槽后，剩余 pair 的可见性、邻接配对和已完成槽位稳定性会影响下一组启动成本。",
+        "facts": [
+          {
+            "label": "当前已稳住 F2L",
+            "value": "4/4"
+          },
+          {
+            "label": "本步完成槽数",
+            "value": 1
+          },
+          {
+            "label": "剩余可见 pair",
+            "value": 0
+          },
+          {
+            "label": "剩余邻接 pair",
+            "value": 0
+          },
+          {
+            "label": "回退成本",
+            "value": 0
+          }
+        ],
+        "group": "F2L",
+        "local_search": {
+          "beam_width": 260,
+          "candidate_count": 0,
+          "candidates": [],
+          "conclusion": "当前搜索深度内没有找到指标更高的局部候选。",
+          "end_token_index": 3,
+          "explored_nodes": 7833,
+          "original_formula": "R U R'",
+          "original_turn_count": 3,
+          "searched_depth": 4,
+          "start_token_index": 0
+        },
+        "max_score": 8,
+        "rating": "medium",
+        "rating_zh": "一般",
+        "recommendation": "复盘当前组插入前后，是否能让下一组 pair 更集中在顶层，或减少已完成槽位回退。",
+        "score": 3,
+        "title": "白绿红角块 + 绿红棱块 完成后的后续收益",
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      },
+      {
+        "body": "最后一组 F2L 的插入方式会影响顶层朝向，顶面朝向越多，后续 OLL 压力通常越低。",
+        "facts": [
+          {
+            "label": "顶面朝向",
+            "value": "9/9"
+          },
+          {
+            "label": "OLL 是否完成",
+            "value": "是"
+          },
+          {
+            "label": "PLL 是否同步",
+            "value": "否"
+          }
+        ],
+        "group": "F→O",
+        "local_search": {
+          "beam_width": 260,
+          "candidate_count": 0,
+          "candidates": [],
+          "conclusion": "当前搜索深度内没有找到指标更高的局部候选。",
+          "end_token_index": 3,
+          "explored_nodes": 7833,
+          "original_formula": "R U R'",
+          "original_turn_count": 3,
+          "searched_depth": 4,
+          "start_token_index": 0
+        },
+        "max_score": 9,
+        "rating": "high",
+        "rating_zh": "较高",
+        "recommendation": "后续可在这里加入候选插入公式搜索，比较不同插入方式对 OLL case 的影响。",
+        "score": 9,
+        "title": "F2L 完成时的顶面朝向收益",
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      }
+    ],
+    "highlights": [
+      {
+        "body": "Cross 完成时3 个 F2L 槽已完成，1 组剩余 F2L 顶层可见。这是状态事实，不直接推断主观意图。",
+        "stage": "C",
+        "title": "C→F 衔接条件较好",
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      {
+        "body": "F2L 完成时顶面朝向为 9/9，后续 OLL 成本相对较低或可能出现 skip。",
+        "stage": "O",
+        "title": "F→O 收尾条件较好",
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      },
+      {
+        "body": "F2L 完成时顶层朝向已经完成。这里是结果事实，不自动判断为预判。",
+        "stage": "O",
+        "title": "OLL skip / 同步完成",
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      }
+    ],
+    "issues": [],
+    "metrics": [
+      {
+        "cross_solved_count": 4,
+        "cross_solved_slots": [
+          "DF",
+          "DR",
+          "DB",
+          "DL"
+        ],
+        "f2l_paired_count": 0,
+        "f2l_paired_slots": [],
+        "f2l_remaining_slots": [
+          "DFR"
+        ],
+        "f2l_solved_count": 3,
+        "f2l_solved_slots": [
+          "DRB",
+          "DBL",
+          "DLF"
+        ],
+        "f2l_visible_count": 1,
+        "f2l_visible_slots": [
+          "DFR"
+        ],
+        "phase": "F",
+        "token": "Start",
+        "token_index": 0,
+        "top_oriented_count": 6,
+        "turn_index": 0
+      },
+      {
+        "cross_solved_count": 3,
+        "cross_solved_slots": [
+          "DF",
+          "DB",
+          "DL"
+        ],
+        "f2l_paired_count": 2,
+        "f2l_paired_slots": [
+          "DFR",
+          "DRB"
+        ],
+        "f2l_remaining_slots": [
+          "DFR",
+          "DRB"
+        ],
+        "f2l_solved_count": 2,
+        "f2l_solved_slots": [
+          "DBL",
+          "DLF"
+        ],
+        "f2l_visible_count": 1,
+        "f2l_visible_slots": [
+          "DFR"
+        ],
+        "phase": "F",
+        "token": "R",
+        "token_index": 1,
+        "top_oriented_count": 6,
+        "turn_index": 1
+      },
+      {
+        "cross_solved_count": 3,
+        "cross_solved_slots": [
+          "DF",
+          "DB",
+          "DL"
+        ],
+        "f2l_paired_count": 2,
+        "f2l_paired_slots": [
+          "DFR",
+          "DRB"
+        ],
+        "f2l_remaining_slots": [
+          "DFR",
+          "DRB"
+        ],
+        "f2l_solved_count": 2,
+        "f2l_solved_slots": [
+          "DBL",
+          "DLF"
+        ],
+        "f2l_visible_count": 1,
+        "f2l_visible_slots": [
+          "DFR"
+        ],
+        "phase": "F",
+        "token": "U",
+        "token_index": 2,
+        "top_oriented_count": 6,
+        "turn_index": 2
+      },
+      {
+        "cross_solved_count": 4,
+        "cross_solved_slots": [
+          "DF",
+          "DR",
+          "DB",
+          "DL"
+        ],
+        "f2l_paired_count": 0,
+        "f2l_paired_slots": [],
+        "f2l_remaining_slots": [],
+        "f2l_solved_count": 4,
+        "f2l_solved_slots": [
+          "DFR",
+          "DRB",
+          "DBL",
+          "DLF"
+        ],
+        "f2l_visible_count": 0,
+        "f2l_visible_slots": [],
+        "phase": "P",
+        "token": "R'",
+        "token_index": 3,
+        "top_oriented_count": 9,
+        "turn_index": 3
+      },
+      {
+        "cross_solved_count": 4,
+        "cross_solved_slots": [
+          "DF",
+          "DR",
+          "DB",
+          "DL"
+        ],
+        "f2l_paired_count": 0,
+        "f2l_paired_slots": [],
+        "f2l_remaining_slots": [],
+        "f2l_solved_count": 4,
+        "f2l_solved_slots": [
+          "DFR",
+          "DRB",
+          "DBL",
+          "DLF"
+        ],
+        "f2l_visible_count": 0,
+        "f2l_visible_slots": [],
+        "phase": "Solved",
+        "token": "U'",
+        "token_index": 4,
+        "top_oriented_count": 9,
+        "turn_index": 4
+      }
+    ],
+    "summary": {
+      "highlight_count": 3,
+      "issue_count": 0,
+      "message": "暂无被当前阈值标记的问题；请查看收益指标",
+      "review_count": 3
+    },
+    "timeline_tags": {}
+  },
+  "cross_goals": {
+    "DB": {
+      "completed_at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "label": "白蓝棱块",
+      "slot": "DB"
+    },
+    "DF": {
+      "completed_at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "label": "白绿棱块",
+      "slot": "DF"
+    },
+    "DL": {
+      "completed_at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "label": "白橙棱块",
+      "slot": "DL"
+    },
+    "DR": {
+      "completed_at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "label": "白红棱块",
+      "slot": "DR"
+    }
+  },
+  "events": [
+    {
+      "at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "event": "simultaneous_goals",
+      "goals": [
+        {
+          "completed_at": {
+            "token": "Start",
+            "token_index": 0,
+            "turn_index": 0
+          },
+          "label": "白绿棱块",
+          "slot": "DF",
+          "type": "cross_edge"
+        },
+        {
+          "completed_at": {
+            "token": "Start",
+            "token_index": 0,
+            "turn_index": 0
+          },
+          "label": "白红棱块",
+          "slot": "DR",
+          "type": "cross_edge"
+        },
+        {
+          "completed_at": {
+            "token": "Start",
+            "token_index": 0,
+            "turn_index": 0
+          },
+          "label": "白蓝棱块",
+          "slot": "DB",
+          "type": "cross_edge"
+        },
+        {
+          "completed_at": {
+            "token": "Start",
+            "token_index": 0,
+            "turn_index": 0
+          },
+          "label": "白橙棱块",
+          "slot": "DL",
+          "type": "cross_edge"
+        },
+        {
+          "completed_at": {
+            "token": "Start",
+            "token_index": 0,
+            "turn_index": 0
+          },
+          "edge_slot": "RB",
+          "label": "白红蓝角块 + 红蓝棱块",
+          "slot": "DRB",
+          "type": "f2l_slot"
+        },
+        {
+          "completed_at": {
+            "token": "Start",
+            "token_index": 0,
+            "turn_index": 0
+          },
+          "edge_slot": "BL",
+          "label": "白蓝橙角块 + 蓝橙棱块",
+          "slot": "DBL",
+          "type": "f2l_slot"
+        },
+        {
+          "completed_at": {
+            "token": "Start",
+            "token_index": 0,
+            "turn_index": 0
+          },
+          "edge_slot": "LF",
+          "label": "白橙绿角块 + 橙绿棱块",
+          "slot": "DLF",
+          "type": "f2l_slot"
+        }
+      ]
+    },
+    {
+      "at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "event": "stage_completed",
+      "skip": true,
+      "stage": "C"
+    },
+    {
+      "at": {
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      },
+      "event": "goal_completed",
+      "goals": [
+        {
+          "completed_at": {
+            "token": "R'",
+            "token_index": 3,
+            "turn_index": 3
+          },
+          "edge_slot": "FR",
+          "label": "白绿红角块 + 绿红棱块",
+          "slot": "DFR",
+          "type": "f2l_slot"
+        }
+      ]
+    },
+    {
+      "at": {
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      },
+      "event": "stage_completed",
+      "skip": false,
+      "stage": "F"
+    },
+    {
+      "at": {
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      },
+      "event": "stage_completed",
+      "skip": true,
+      "stage": "O"
+    },
+    {
+      "at": {
+        "token": "U'",
+        "token_index": 4,
+        "turn_index": 4
+      },
+      "event": "stage_completed",
+      "skip": false,
+      "stage": "P"
+    }
+  ],
+  "f2l_goals": {
+    "DBL": {
+      "completed_at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "edge_slot": "BL",
+      "label": "白蓝橙角块 + 蓝橙棱块",
+      "slot": "DBL"
+    },
+    "DFR": {
+      "completed_at": {
+        "token": "R'",
+        "token_index": 3,
+        "turn_index": 3
+      },
+      "edge_slot": "FR",
+      "label": "白绿红角块 + 绿红棱块",
+      "slot": "DFR"
+    },
+    "DLF": {
+      "completed_at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "edge_slot": "LF",
+      "label": "白橙绿角块 + 橙绿棱块",
+      "slot": "DLF"
+    },
+    "DRB": {
+      "completed_at": {
+        "token": "Start",
+        "token_index": 0,
+        "turn_index": 0
+      },
+      "edge_slot": "RB",
+      "label": "白红蓝角块 + 红蓝棱块",
+      "slot": "DRB"
+    }
+  },
+  "milestones": {
+    "C": {
+      "token": "Start",
+      "token_index": 0,
+      "turn_index": 0
+    },
+    "F": {
+      "token": "R'",
+      "token_index": 3,
+      "turn_index": 3
+    },
+    "O": {
+      "token": "R'",
+      "token_index": 3,
+      "turn_index": 3
+    },
+    "P": {
+      "token": "U'",
+      "token_index": 4,
+      "turn_index": 4
+    }
+  },
+  "playback_branches": [],
+  "score": [
+    0,
+    3,
+    3,
+    4
+  ],
+  "snapshots": [
+    {
+      "changes_basis": false,
+      "changes_state": false,
+      "phase": "F",
+      "token": "Start",
+      "token_index": 0,
+      "turn_index": 0
+    },
+    {
+      "changes_basis": false,
+      "changes_state": true,
+      "phase": "F",
+      "token": "R",
+      "token_index": 1,
+      "turn_index": 1
+    },
+    {
+      "changes_basis": false,
+      "changes_state": true,
+      "phase": "F",
+      "token": "U",
+      "token_index": 2,
+      "turn_index": 2
+    },
+    {
+      "changes_basis": false,
+      "changes_state": true,
+      "phase": "P",
+      "token": "R'",
+      "token_index": 3,
+      "turn_index": 3
+    },
+    {
+      "changes_basis": false,
+      "changes_state": true,
+      "phase": "Solved",
+      "token": "U'",
+      "token_index": 4,
+      "turn_index": 4
+    }
+  ],
+  "stage_turns": {
+    "C": 0,
+    "F": 3,
+    "O": 0,
+    "P": 1
+  }
+}
