@@ -836,10 +836,9 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                 result = self._ro_clf.classify(bgr_values[j])
                 if result["label"] == "R":
                     r_votes += 1
-                else:
+                elif result["label"] == "O":
                     o_votes += 1
-                if result["fallback"]:
-                    fb_count += 1
+                # label=None (fuzzy zone) → skip, don't vote
 
             total = r_votes + o_votes
             fb_ratio = fb_count / total if total > 0 else 0
@@ -850,16 +849,37 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             confident = fb_ratio <= 0.5
 
             hungarian_label = "R" if cid == R else "O"
-            classifier_label = "R" if r_votes > o_votes else "O"
+            if r_votes > o_votes:
+                classifier_label = "R"
+            elif o_votes > r_votes:
+                classifier_label = "O"
+            else:
+                classifier_label = None  # all pixels in fuzzy zone
 
             checked += 1
-            if confident and hungarian_label != classifier_label:
+            if confident and classifier_label is not None and hungarian_label != classifier_label:
                 if classifier_label == "R" and majority_r:
                     refined[i] = R
                     flipped += 1
                 elif classifier_label == "O" and majority_o:
                     refined[i] = O
                     flipped += 1
+
+        # 翻转后重检: 若翻转导致 n_R≤1 或 n_O≤1, 清理少数派
+        n_R2 = sum(1 for c in refined if c == R)
+        n_O2 = sum(1 for c in refined if c == O)
+        if n_R2 <= 1 and n_O2 > 1:
+            for i in range(54):
+                if refined[i] == R:
+                    refined[i] = UNKNOWN
+                    final_vis_mask[i] = False
+                    minority_dropped += 1
+        elif n_O2 <= 1 and n_R2 > 1:
+            for i in range(54):
+                if refined[i] == O:
+                    refined[i] = UNKNOWN
+                    final_vis_mask[i] = False
+                    minority_dropped += 1
 
         if checked > 0 or abstained > 0 or minority_dropped > 0:
             print(f"  [R/O refine] {checked} checked, {flipped} flipped, {abstained} far, {minority_dropped} minority→UNKNOWN")
@@ -978,6 +998,21 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                     if colors[fi] != UNKNOWN:
                         colors[fi] = UNKNOWN
                         final_vis_mask[fi] = False
+
+        # ---- 白平衡过滤: White 面元若色度偏移过大 → 反光/过曝 ----
+        _WHITE_A_MAX = 12.0
+        _WHITE_B_MAX = 12.0
+        n_white_glare = 0
+        for i in range(54):
+            if colors[i] != W or not final_vis_mask[i]:
+                continue
+            lab = facelets_lab[i]
+            if abs(lab[1]) > _WHITE_A_MAX or abs(lab[2]) > _WHITE_B_MAX:
+                colors[i] = UNKNOWN
+                final_vis_mask[i] = False
+                n_white_glare += 1
+        if n_white_glare > 0:
+            print(f"  [white-glare] {n_white_glare} White facelets → UNKNOWN (|a*|>{_WHITE_A_MAX:.0f} or |b*|>{_WHITE_B_MAX:.0f})")
 
         # ---- 计算每面元可靠性指标 ----
         facelet_mahal_dist = np.full(54, np.inf, dtype=np.float32)

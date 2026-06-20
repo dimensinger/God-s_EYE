@@ -146,51 +146,147 @@ def _get_lab_image(image_bgr: np.ndarray) -> np.ndarray:
 # 函数 1: 中心点采色识别
 # ---------------------------------------------------------------------------
 
+def _kmeans2_center(data: np.ndarray, max_iter: int = 10) -> np.ndarray:
+    """k-means k=2, 返回 largest cluster 的 labels (Module D 同款).
+
+    初始化: 均值 ± 0.5 标准差.
+    """
+    if len(data) < 2:
+        return np.zeros(len(data), dtype=int), 0
+    mean = np.mean(data, axis=0)
+    std = np.std(data, axis=0) + 1e-6
+    c1, c2 = mean - 0.5 * std, mean + 0.5 * std
+
+    for _ in range(max_iter):
+        d1 = np.linalg.norm(data - c1, axis=1)
+        d2 = np.linalg.norm(data - c2, axis=1)
+        labels = (d1 > d2).astype(int)
+        mask0 = labels == 0
+        mask1 = labels == 1
+        if mask0.sum() == 0 or mask1.sum() == 0:
+            break
+        c1 = np.mean(data[mask0], axis=0)
+        c2 = np.mean(data[mask1], axis=0)
+
+    count0 = mask0.sum()
+    count1 = mask1.sum()
+    dom_label = 0 if count0 >= count1 else 1
+    return labels, dom_label
+
+
 def identify_centers_by_color(
     image_bgr: np.ndarray,
     centers_2d: np.ndarray,
     mahal_params_path: str,
+    cube_mask: Optional[np.ndarray] = None,
+    cube_bbox: Optional[Tuple[int, int, int, int]] = None,
     verbose: bool = False,
 ) -> Tuple[Dict[int, np.ndarray], Set[int]]:
     """用 Mahalanobis 椭球判定每个 YOLO 中心点的面身份.
+
+    像素采集与 Module D stage 1 一致: 圆形 RoI → cube_mask 过滤 → k-means k=2 → 最大簇中位数.
 
     Args:
         image_bgr: 原始 BGR 图像 (H, W, 3).
         centers_2d: (N, 2) YOLO 中心点像素坐标.
         mahal_params_path: mahal_params.json 文件路径.
+        cube_mask: cube 分割掩码 (H, W) uint8, 与 Module D 相同.
+        cube_bbox: (x, y, w, h) bbox, 用于计算采样半径.
         verbose: 打印逐中心诊断信息.
 
     Returns:
-        ({physical_id: np.array([x, y])}, low_conf_phys_ids),
-        其中 low_conf_phys_ids 是未命中 90% 椭球的 physical_id 集合.
+        ({physical_id: np.array([x, y])}, low_conf_phys_ids, center_details),
+        center_details: {physical_id: {"best_color": int, "mahal_dist": float,
+                         "radius_90": float, "in_r90": bool}}
     """
     if len(centers_2d) == 0:
-        return {}, set()
+        return {}, set(), {}
 
     stats = _load_mahal_params(mahal_params_path)
     image_lab = _get_lab_image(image_bgr)
     H, W = image_bgr.shape[:2]
 
+    # 采样半径: bbox 短边 / 20 (≈ facelet 半宽, 确保不超出中心面元)
+    if cube_bbox is not None:
+        bbox_w, bbox_h = cube_bbox[2], cube_bbox[3]
+        radius = max(5, int(min(bbox_w, bbox_h) / 20))
+    else:
+        radius = 10
+
     if verbose:
         print(f"  [identify_centers] {len(centers_2d)} 个 YOLO 中心点, "
-              f"Mahalanobis 参数: {len(stats)} 色")
+              f"Mahalanobis 参数: {len(stats)} 色, 采样半径={radius}px")
 
     results: Dict[int, np.ndarray] = {}
     used_ids: set = set()
     low_conf_phys: set = set()
+    center_details: Dict[int, dict] = {}
 
     CNAME = {0: "W", 1: "Y", 2: "G", 3: "B", 4: "R", 5: "O"}
 
     for i_pt, pt in enumerate(centers_2d):
         u, v = int(round(pt[0])), int(round(pt[1]))
-        r0, r1 = max(0, v - 2), min(H, v + 3)
-        c0, c1 = max(0, u - 2), min(W, u + 3)
-        patch = image_lab[r0:r1, c0:c1]
-        if patch.size == 0:
-            continue
-        median_lab = np.median(patch.reshape(-1, 3), axis=0).astype(np.float32)
 
-        # 计算到 6 个颜色椭球的 Mahalanobis 距离
+        # 1. 圆形 RoI mask (与 Module D polygon→RoI 对应)
+        yy, xx = np.ogrid[:H, :W]
+        dist2 = (xx - u) ** 2 + (yy - v) ** 2
+        roi_mask = np.zeros((H, W), dtype=np.uint8)
+        roi_mask[dist2 <= radius ** 2] = 255
+
+        # 2. ∩ cube_mask (与 Module D 完全一致)
+        if cube_mask is not None:
+            roi_mask = cv2.bitwise_and(roi_mask, cube_mask)
+
+        # 3. 内缩 1px 避开网格线 (与 Module D 一致)
+        kernel = np.ones((3, 3), np.uint8)
+        eroded = cv2.erode(roi_mask, kernel, iterations=1)
+
+        rows, cols = np.where(eroded == 255)
+        n_total = len(rows)
+        if n_total < 5:
+            if verbose:
+                print(f"    center[{i_pt}] @ ({u},{v}) n_px={n_total} < 5, skip")
+            continue
+
+        pixels_lab = image_lab[rows, cols].astype(np.float32)
+
+        # 4. k-means k=2 (与 Module D 完全一致)
+        labels, dom_label = _kmeans2_center(pixels_lab)
+        dom_idx = np.where(labels == dom_label)[0]
+        other_idx = np.where(labels != dom_label)[0]
+        dom_pixels = pixels_lab[dom_idx]
+        other_pixels = pixels_lab[other_idx]
+        median_lab = np.median(dom_pixels, axis=0).astype(np.float32)
+        n_dom = len(dom_idx)
+
+        # 蓝/白 Logo 修正: 蓝色 logo 在中心、白色贴纸在边缘时，取白色簇
+        if len(other_idx) >= 5:
+            median_other = np.median(other_pixels, axis=0).astype(np.float32)
+            # 大簇是否偏蓝: Mahalanobis 最近色 = Blue(3)
+            dists_dom = {c: _mahal_distance(median_lab, st["center"], st["inv_cov"]) for c, st in stats.items()}
+            dom_is_blue = (min(dists_dom, key=dists_dom.get) == 3)
+            # 小簇是否偏白: L*>60 且 饱和度低 (|a*|<12, |b*|<12)
+            other_is_white = (median_other[0] > 60 and abs(median_other[1]) < 12 and abs(median_other[2]) < 12)
+            if dom_is_blue and other_is_white:
+                dists_dom_px = np.sqrt((cols[dom_idx] - u)**2 + (rows[dom_idx] - v)**2)
+                dists_other_px = np.sqrt((cols[other_idx] - u)**2 + (rows[other_idx] - v)**2)
+                mean_dom_dist = dists_dom_px.mean()
+                mean_other_dist = dists_other_px.mean()
+                if verbose:
+                    print(f"    center[{i_pt}] @ ({u},{v}) B/W logo: "
+                          f"蓝距={mean_dom_dist:.1f}px 白距={mean_other_dist:.1f}px")
+                if mean_other_dist > mean_dom_dist:
+                    # 白色在边缘, 蓝色在中心 (logo) → 取白色簇
+                    median_lab = median_other
+                    n_dom = len(other_idx)
+                    if verbose:
+                        print(f"      → logo修正: 取白色簇 Lab=({median_lab[0]:.1f},{median_lab[1]:.1f},{median_lab[2]:.1f})")
+
+        if verbose:
+            print(f"    center[{i_pt}] @ ({u},{v}) n_total={n_total} n_dom={n_dom} "
+                  f"Lab=({median_lab[0]:.1f},{median_lab[1]:.1f},{median_lab[2]:.1f})")
+
+        # 5. Mahalanobis 分类
         all_dists: Dict[int, float] = {}
         candidates: List[Tuple[int, float]] = []
         for cid, st in stats.items():
@@ -204,7 +300,6 @@ def identify_centers_by_color(
                 f"{CNAME.get(c, c)}={all_dists[c]:.2f}"
                 f"{'*' if c in [x[0] for x in candidates] else ''}"
                 for c in sorted(all_dists.keys()))
-            print(f"    center[{i_pt}] @ ({u},{v}) Lab=({median_lab[0]:.1f},{median_lab[1]:.1f},{median_lab[2]:.1f})")
             print(f"      dist: {dist_str}")
 
         is_low_conf = False
@@ -212,7 +307,6 @@ def identify_centers_by_color(
             best_id = candidates[0][0]
             reason = "唯一命中 90%椭球"
         elif len(candidates) == 0:
-            # 远离所有椭球, 取 Mahalanobis 距离最近的颜色
             best_id = min(
                 stats.keys(),
                 key=lambda c: _mahal_distance(median_lab, stats[c]["center"], stats[c]["inv_cov"]),
@@ -220,16 +314,14 @@ def identify_centers_by_color(
             reason = "无命中, 取最近"
             is_low_conf = True
         else:
-            # 多个候选 (椭球重叠区), 取距离最近的
             best_id = min(candidates, key=lambda x: x[1])[0]
             cand_names = [f"{CNAME.get(c, c)}(d={d:.2f})" for c, d in candidates]
             reason = f"多候选({', '.join(cand_names)}), 取最近"
 
-        # 去重保护 (检查 physical_id)
+        # 去重保护
         phys_id = _COLOR_ID_TO_PHYSICAL[best_id]
         if phys_id in used_ids:
             remaining_phys = [p for p in range(6) if p not in used_ids]
-            # 在剩余 physical_id 对应的颜色中选距离最近的
             remaining_color_ids = [c for c in stats.keys() if _COLOR_ID_TO_PHYSICAL[c] in remaining_phys]
             if remaining_color_ids:
                 old_color = best_id
@@ -244,12 +336,18 @@ def identify_centers_by_color(
         results[phys_id] = pt.copy()
         if is_low_conf:
             low_conf_phys.add(phys_id)
+        center_details[phys_id] = {
+            "best_color": best_id,
+            "mahal_dist": float(all_dists[best_id]),
+            "radius_90": float(stats[best_id]["radius_90"]),
+            "in_r90": not is_low_conf,
+        }
 
         if verbose:
             face = _PHYS_ID_TO_FACE[phys_id]
             print(f"      → {face} ({CNAME[best_id]})  [{reason}]")
 
-    return results, low_conf_phys
+    return results, low_conf_phys, center_details
 
 
 # ---------------------------------------------------------------------------
@@ -943,6 +1041,7 @@ def solve_pose_color_aware(
     verbose: bool = False,
     parallel_axes: bool = True,
     override_centers_dict: Optional[Dict[int, np.ndarray]] = None,
+    cube_mask: Optional[np.ndarray] = None,
 ) -> Dict:
     """先采色破对称性, 再有色中心 PnP + 三轴轮询 LM.
 
@@ -955,6 +1054,7 @@ def solve_pose_color_aware(
 
     override_centers_dict: 若提供, 跳过 identify_centers_by_color,
         直接使用此映射 {physical_id: [x, y]} (用于 C/D 一致性修正).
+    cube_mask: cube 分割掩码 (H, W) uint8, 传给 identify_centers_by_color.
     """
     fail = {
         'rvec': None, 'tvec': None, 'axis': None,
@@ -962,7 +1062,7 @@ def solve_pose_color_aware(
         'cost': float('inf'), 'cost_center': float('inf'),
         'cost_corner': float('inf'), 'cost_edge': float('inf'),
         'cost_bbox': float('inf'),
-        'centers_dict': {}, 'axis_results': {},
+        'centers_dict': {}, 'center_details': {}, 'axis_results': {},
     }
 
     # ① 采色识别中心点
@@ -985,11 +1085,15 @@ def solve_pose_color_aware(
     if override_centers_dict is not None:
         centers_dict = override_centers_dict
         low_conf_phys: Set[int] = set()
+        center_details: Dict[int, dict] = {}
         if verbose:
             cids_str = ", ".join(f"{_PHYS_ID_TO_FACE[cid]}" for cid in centers_dict.keys())
             print(f"  [solve_pose] override_centers_dict: {cids_str}")
     else:
-        centers_dict, low_conf_phys = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path, verbose=verbose)
+        centers_dict, low_conf_phys, center_details = identify_centers_by_color(
+            image_bgr, yolo_centers_2d, mahal_params_path,
+            cube_mask=cube_mask, cube_bbox=cube_bbox, verbose=verbose,
+        )
     if len(centers_dict) < 2:
         if verbose:
             print(f"  [solve_pose] FAIL: 颜色识别后仅 {len(centers_dict)} 个中心")
@@ -1162,5 +1266,6 @@ def solve_pose_color_aware(
         'cost_edge': best['cost_edge'],
         'cost_bbox': best['cost_bbox'],
         'centers_dict': centers_dict,
+        'center_details': center_details,
         'axis_results': axis_results,
     }

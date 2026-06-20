@@ -1,13 +1,13 @@
-"""红/橙二分类器 — a*−b* 主判据 + L* 退化.
+"""红/橙二分类器 — a*−b* 主判据.
 
 96.63% 准确率 (178 样本, 9 视频源).
-当 a*−b* 落入模糊区间时退化到 L*: 暗=深红, 亮=橙.
+当 a*−b* 落入模糊区间时返回 None (不参与投票).
 
 用法:
     from core.modules.classifier_red_orange import RedOrangeClassifier
     clf = RedOrangeClassifier()
     result = clf.classify(bgr)
-    # → {"label": "R"|"O", "confidence": 0~1, "ab_diff": float, "fallback": bool}
+    # → {"label": "R"|"O"|None, "confidence": 0~1, "ab_diff": float, "fallback": bool}
 """
 from typing import Any, Dict, List
 
@@ -16,13 +16,12 @@ import cv2
 
 
 class RedOrangeClassifier:
-    """a*−b* 主判据 + L* 退化分类器.
+    """a*−b* 主判据分类器.
 
-    正常 Red:   a*−b* ≈ +10~+15, L* ≈ 50~65
-    深 Red:     a*−b* ≈ 0~+5,   L* ≈ 27~50 (暗)
-    Orange:     a*−b* ≈ -20~-25, L* ≈ 55~70 (亮)
+    正常 Red:   a*−b* ≈ +10~+15
+    Orange:     a*−b* ≈ -20~-25
 
-    模糊区间 a*−b* ∈ [-3.5, 4.5] 内 a*−b* 不可靠, 退化到 L* < 39 → Red.
+    模糊区间 a*−b* ∈ [-3.5, 4.5] 内返回 None, 不参与投票.
     """
 
     AB_THRESH = 0.5    # a*−b* 分界
@@ -78,14 +77,13 @@ class RedOrangeClassifier:
             margin = lo - ab_diff
             confidence = self._CONF_BASE + 0.5 * min(1.0, margin / self._CONF_AB_MARGIN_MAX)
         else:
-            fallback = True
-            if L < self.L_THRESH:
-                label = "R"
-                margin = self.L_THRESH - L
-            else:
-                label = "O"
-                margin = L - self.L_THRESH
-            confidence = self._CONF_BASE + 0.3 * min(1.0, margin / self._CONF_L_MARGIN_MAX)
+            return {
+                "label": None,
+                "confidence": 0.0,
+                "ab_diff": round(float(ab_diff), 2),
+                "L_star": round(float(L), 1),
+                "fallback": True,
+            }
 
         return {
             "label": label,

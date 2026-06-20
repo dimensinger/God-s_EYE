@@ -559,6 +559,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
         mahal_params_path=color_stats_path,
         w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
         parallel_axes=False,
+        cube_mask=cube_mask,
     )
     timing['pose'] = time.perf_counter() - t0
     if sol['rvec'] is None:
@@ -597,20 +598,41 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
     # ── C/D 中心颜色一致性检查 ──
     from core.modules.geometry_pnp_color import (
         _PHYS_ID_TO_CENTER_IDX, _PHYS_ID_TO_COLOR_ID, _COLOR_ID_TO_PHYSICAL,
-        _PHYS_ID_TO_FACE,
+        _PHYS_ID_TO_FACE, _load_mahal_params, _mahal_distance,
     )
     centers_dict = sol.get('centers_dict', {})
+    center_details = sol.get('center_details', {})
     if centers_dict:
         new_centers_dict = {}
+        c_trusted = []
+        d_trusted = []
         for phys_id, pt in centers_dict.items():
             center_idx = _PHYS_ID_TO_CENTER_IDX[phys_id]
             d_color = obs.colors_array[center_idx]
             if d_color != 7:
-                new_phys_id = _COLOR_ID_TO_PHYSICAL[d_color]
-                new_centers_dict[new_phys_id] = pt.copy()
+                d_phys_id = _COLOR_ID_TO_PHYSICAL[d_color]
+                if d_phys_id == phys_id:
+                    new_centers_dict[phys_id] = pt.copy()
+                else:
+                    detail = center_details.get(phys_id, {})
+                    if detail.get('in_r90', False):
+                        new_centers_dict[phys_id] = pt.copy()
+                        c_color = _PHYS_ID_TO_COLOR_ID[phys_id]
+                        obs.colors_array[center_idx] = c_color
+                        c_trusted.append(f"{_PHYS_ID_TO_FACE.get(phys_id, phys_id)}(C={c_color} r90)")
+                    else:
+                        new_centers_dict[d_phys_id] = pt.copy()
+                        d_trusted.append(f"{_PHYS_ID_TO_FACE.get(phys_id, phys_id)}(C={_PHYS_ID_TO_COLOR_ID[phys_id]}→D={d_color})")
             else:
                 if phys_id not in new_centers_dict:
                     new_centers_dict[phys_id] = pt.copy()
+        if c_trusted or d_trusted:
+            parts = []
+            if c_trusted:
+                parts.append(f"信C: {', '.join(c_trusted)}")
+            if d_trusted:
+                parts.append(f"信D: {', '.join(d_trusted)}")
+            print(f"  [C/D check] {' | '.join(parts)}")
 
         # 检查是否有变化
         mismatch = (set(new_centers_dict.keys()) != set(centers_dict.keys()) or
@@ -629,6 +651,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
                     w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
                     parallel_axes=False,
                     override_centers_dict=new_centers_dict,
+                    cube_mask=cube_mask,
                 )
                 if sol2['rvec'] is not None:
                     obs2 = FrameObservation(
@@ -680,6 +703,31 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
             else:
                 print(f"  [C/D retry] SKIP: 修正后仅 {n_c} 个中心")
                 # 继续用原结果，不阻塞
+
+    # ── 非中心 R/O 面元 C/D 交叉验证 ──
+    R, O = 4, 5
+    _CENTER_IDX_SET = set(_PHYS_ID_TO_CENTER_IDX.values())
+    if obs.facelet_lab is not None:
+        x_mahal = _load_mahal_params(color_stats_path)
+        n_xval = 0
+        for i in range(54):
+            if obs.colors_array[i] not in (R, O):
+                continue
+            if i in _CENTER_IDX_SET:
+                continue
+            lab = obs.facelet_lab[i]
+            best_cid = None
+            best_dist = np.inf
+            for cid in range(6):
+                d = _mahal_distance(lab, x_mahal[cid]["center"], x_mahal[cid]["inv_cov"])
+                if d < best_dist:
+                    best_dist = d
+                    best_cid = cid
+            if best_cid is not None and best_cid != obs.colors_array[i]:
+                obs.colors_array[i] = 7
+                n_xval += 1
+        if n_xval > 0:
+            print(f"  [C/D xval] {n_xval} non-center R/O facelets → UNKNOWN (C disagrees with D)")
 
     centers_n = len(centers_2d) if centers_2d is not None else 0
     corners_n = len(corners_2d) if corners_2d is not None else 0
