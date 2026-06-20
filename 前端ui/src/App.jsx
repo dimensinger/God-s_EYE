@@ -18,7 +18,7 @@ import './App.css';
 /* ═══════════════════════════════════════════════════════════
    Left Sidebar: Feature Card (Expandable)
    ═══════════════════════════════════════════════════════════ */
-const FeatureCard = ({ icon, title, desc, color = '#4A7FE5', children, onClickAction }) => {
+const FeatureCard = ({ icon, title, desc, color = '#4A7FE5', children, onClickAction, className = '' }) => {
   const [expanded, setExpanded] = useState(false);
   const cardRef = useRef(null);
 
@@ -42,7 +42,7 @@ const FeatureCard = ({ icon, title, desc, color = '#4A7FE5', children, onClickAc
   };
 
   return (
-    <div className="feature-card" ref={cardRef} onClick={handleClick} style={{ cursor: 'pointer' }}>
+    <div className={`feature-card ${className}`.trim()} ref={cardRef} onClick={handleClick} style={{ cursor: 'pointer' }}>
       <div className="card-header">
         <div className="card-icon" style={{ background: `${color}15` }}>
           {React.cloneElement(icon, { size: 22, color })}
@@ -160,7 +160,7 @@ const ScanCard = () => {
   };
 
   return (
-    <FeatureCard icon={<ScanLine />} title="识别求解" desc={"物理扫描还原状态，获取求解步骤"}>
+    <FeatureCard icon={<ScanLine />} title="识别求解" desc={"扫描初始状态求解"} className="scan-feature-card">
       <div className="sub-tab-header">
         <button 
           className={`sub-tab-btn ${subTab === 'video' ? 'active' : ''}`}
@@ -462,9 +462,12 @@ const AnalysisCard = () => {
 
   const handleAnalyze = async () => {
     setIsAnalyzing(true);
-    await calculateAIRecommendations();
-    setIsAnalyzing(false);
-    setHasAnalyzed(true);
+    try {
+      await calculateAIRecommendations();
+      setHasAnalyzed(true);
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const currentDesc = isAnalyzing 
@@ -482,7 +485,7 @@ const AnalysisCard = () => {
 };
 
 const AISolveCard = () => {
-  const { generateAIFuture } = useCubeStore(s => s);
+  const { generateAIFuture, aiSolveStatus } = useCubeStore(s => s);
   const [isSolving, setIsSolving] = useState(false);
 
   const handleSolve = async () => {
@@ -498,7 +501,7 @@ const AISolveCard = () => {
     <FeatureCard 
       icon={isSolving ? <Loader className="spin" color="#9B59B6" /> : <Zap color="#9B59B6" />} 
       title={isSolving ? "求解中..." : "AI 求解"} 
-      desc={"生成该节点的后续最佳解法"}
+      desc={aiSolveStatus?.message || "生成该节点的后续最佳解法"}
       color="#9B59B6"
       onClickAction={handleSolve}
     />
@@ -511,25 +514,54 @@ const AISolveCard = () => {
 const CFOPPanel = () => {
   const snapshots = useCubeStore(s => s.snapshots);
   const activeBranch = useCubeStore(s => s.activeBranch);
+  const cfopAnalysis = useCubeStore(s => s.cfopAnalysis);
+  const setCurrentIndex = useCubeStore(s => s.setCurrentIndex);
+  const switchBranch = useCubeStore(s => s.switchBranch);
 
-  const counts = useMemo(() => {
+  const targetSnaps = activeBranch ? activeBranch.fullSnapshots : snapshots;
+  const normalizePhase = (phase) => {
+    if (phase === 'O/P') return 'O';
+    if (phase === 'Solved') return 'P';
+    return phase;
+  };
+
+  const { counts, targetIndexes } = useMemo(() => {
     const c = { C: 0, F: 0, O: 0, P: 0 };
-    const targetSnaps = activeBranch ? activeBranch.fullSnapshots : snapshots;
-    if (!targetSnaps) return c;
+    const targets = { C: null, F: null, O: null, P: null };
+
+    if (!activeBranch && cfopAnalysis?.milestones) {
+      let previousTurnIndex = 0;
+      ['C', 'F', 'O', 'P'].forEach(stage => {
+        const milestone = cfopAnalysis.milestones[stage];
+        const milestoneIndex = Number(milestone?.token_index);
+        const milestoneTurnIndex = Number(milestone?.turn_index);
+        const backendCount = cfopAnalysis.stage_turns?.[stage];
+        const fallbackCount = Number.isFinite(milestoneTurnIndex)
+          ? Math.max(0, milestoneTurnIndex - previousTurnIndex)
+          : null;
+        if (Number.isFinite(milestoneTurnIndex)) {
+          previousTurnIndex = milestoneTurnIndex;
+        }
+        c[stage] = Number.isFinite(backendCount) ? backendCount : (fallbackCount ?? 0);
+        targets[stage] = Number.isFinite(milestoneIndex) ? milestoneIndex : null;
+      });
+      return { counts: c, targetIndexes: targets };
+    }
+
+    if (!targetSnaps) return { counts: c, targetIndexes: targets };
     
     targetSnaps.forEach((s, idx) => {
       if (s.move === 'Start') return;
       // if it's the first step after 'Start', we can safely look back.
       const prevSnap = targetSnaps[idx - 1];
       if (!prevSnap) return;
-      const p = prevSnap.phase;
-      if (p === 'C') c.C++;
-      else if (p === 'F') c.F++;
-      else if (p === 'O' || p === 'O/P') c.O++;
-      else if (p === 'P' || p === 'Solved') c.P++;
+      const phase = normalizePhase(prevSnap.phase);
+      if (!['C', 'F', 'O', 'P'].includes(phase)) return;
+      c[phase]++;
+      if (targets[phase] === null) targets[phase] = idx;
     });
-    return c;
-  }, [snapshots, activeBranch]);
+    return { counts: c, targetIndexes: targets };
+  }, [activeBranch, cfopAnalysis, targetSnaps]);
 
   const phases = [
     { key: 'C', color: '#47B881' },
@@ -538,6 +570,13 @@ const CFOPPanel = () => {
     { key: 'P', color: '#E67E22' },
   ];
 
+  const jumpToPhase = (targetIndex) => {
+    if (activeBranch && targetIndex < activeBranch.startIndex) {
+      switchBranch(null);
+    }
+    setCurrentIndex(targetIndex);
+  };
+
   return (
     <div className="cfop-panel">
       <div className="panel-header">
@@ -545,12 +584,25 @@ const CFOPPanel = () => {
         <HelpCircle size={15} className="panel-help" />
       </div>
       <div className="cfop-rows-container">
-        {phases.map(p => (
-          <div className="cfop-row" key={p.key}>
+        {phases.map(p => {
+          const targetIndex = targetIndexes[p.key];
+          const canJump = targetIndex !== null;
+          return (
+          <button
+            type="button"
+            className={`cfop-row ${canJump ? 'clickable' : 'disabled'}`}
+            key={p.key}
+            onClick={() => {
+              if (canJump) jumpToPhase(targetIndex);
+            }}
+            disabled={!canJump}
+            title={canJump ? `跳转到 ${p.key} 阶段第 ${targetIndex} 步` : `${p.key} 阶段暂无节点`}
+          >
             <div className="cfop-badge" style={{ background: p.color }}>{p.key}</div>
             <span className="cfop-count">{counts[p.key]}</span>
-          </div>
-        ))}
+          </button>
+          );
+        })}
       </div>
     </div>
   );

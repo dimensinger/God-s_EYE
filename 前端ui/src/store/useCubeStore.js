@@ -5,37 +5,19 @@ import {
   applyMove, 
   parseFormulaToSnapshots, 
   invertSequence,
-  extractCFOPStateString,
   optimizeFormula,
   getActivePieceIds,
   computePieceLevels,
-  translateFormulaToWhiteBottom,
-  convertAbsoluteToRelativeFormula,
+  getCFOPPhaseForState,
+  extractCFOPStateString,
   detectCrossFace,
   CENTER_INITIAL_POSITIONS,
-  unrollDoubleMoves
+  unrollDoubleMoves,
+  isCubeSolved
 } from '../lib/cubeLogic';
 
-import { solveHexahedronState, solveHexahedronStateCFOP, solveStateStringCFOP, solveStateStringKociemba, invertFormula } from '../lib/cubeSolver';
-
-const getGroupRotationForColor = (color) => {
-  switch (color) {
-    case 'white':
-      return [Math.PI, 0, 0]; // White on top originally, rotate 180 deg to bring to bottom
-    case 'yellow':
-      return [0, 0, 0];       // Yellow is already at bottom
-    case 'green':
-      return [-Math.PI / 2, 0, 0]; // Front green to bottom
-    case 'blue':
-      return [Math.PI / 2, 0, 0];  // Back blue to bottom
-    case 'red':
-      return [0, 0, -Math.PI / 2]; // Right red to bottom
-    case 'orange':
-      return [0, 0, Math.PI / 2];  // Left orange to bottom
-    default:
-      return [Math.PI, 0, 0];
-  }
-};
+import { solveHexahedronState, solveHexahedronStateCFOP, invertFormula } from '../lib/cubeSolver';
+import { solveNodeFuture } from '../lib/aiNodeSolver';
 
 const PREFERRED_FRONT_COLOR = {
   white: 'green',
@@ -80,16 +62,180 @@ const getDynamicGroupRotation = (initialState, finalBaseColor) => {
   return [euler.x, euler.y, euler.z];
 };
 
-function rotationFromViewAxes(viewAxes) {
-  const matrix = new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(...viewAxes.x),
-    new THREE.Vector3(...viewAxes.y),
-    new THREE.Vector3(...viewAxes.z)
-  );
+const CFOP_STAGES = ['C', 'F', 'O', 'P'];
+const SOLVE_BASE_COLORS = ['white', 'yellow', 'green', 'blue', 'red', 'orange'];
 
-  const euler = new THREE.Euler().setFromRotationMatrix(matrix, "XYZ");
-  return [euler.x, euler.y, euler.z];
-}
+const normalizeRecommendationPhase = (phase) => {
+  if (phase === 'Solved') return 'P';
+  if (phase === 'O/P') return 'O';
+  return CFOP_STAGES.includes(phase) ? phase : null;
+};
+
+const getAnalysisPhaseAt = (analysisData, tokenIndex) => {
+  if (!analysisData) return null;
+  const timelinePoint = Array.isArray(analysisData.timeline)
+    ? analysisData.timeline.find(point => Number(point.token_index) === tokenIndex)
+    : null;
+  const snapshotPoint = Array.isArray(analysisData.snapshots) ? analysisData.snapshots[tokenIndex] : null;
+  return normalizeRecommendationPhase(timelinePoint?.stage || snapshotPoint?.phase);
+};
+
+const getStep0CenterPosForInitialState = (initialState, targetBaseColor) => {
+  const baseInitPos = CENTER_INITIAL_POSITIONS[targetBaseColor] || [0, 1, 0];
+  const step0CenterCubie = initialState.find(c =>
+    c.initialPos[0] === baseInitPos[0] &&
+    c.initialPos[1] === baseInitPos[1] &&
+    c.initialPos[2] === baseInitPos[2]
+  );
+  return step0CenterCubie ? step0CenterCubie.position : baseInitPos;
+};
+
+const applyFormulaSolvesWithBase = (state, formula, initialState, targetBaseColor) => {
+  let testState = state;
+  const testStep0CenterPos = getStep0CenterPosForInitialState(initialState, targetBaseColor);
+  const moves = (formula || '').trim().split(/\s+/).filter(Boolean);
+  for (const move of moves) {
+    testState = applyMove(testState, move, testStep0CenterPos, targetBaseColor);
+  }
+  return isCubeSolved(testState);
+};
+
+const requestBackendNodeSolve = async ({
+  stateString,
+  currentPhase,
+  contextBaseColor,
+  currentIndex,
+  remainingFormula,
+  timeoutMs = 12000
+}) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch('http://127.0.0.1:5058/api/solve-node', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        stateString,
+        currentPhase,
+        baseColor: contextBaseColor,
+        currentIndex,
+        remainingFormula
+      }),
+      signal: controller.signal
+    });
+    if (res.ok) return await res.json();
+    console.warn("[useCubeStore] Backend node solve failed:", res.status, await res.text());
+    return null;
+  } catch (err) {
+    console.warn("[useCubeStore] Backend node solve unavailable:", err);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+const requestFormulaAnalysis = async ({ formula, baseColor, timeoutMs = 8000 }) => {
+  if (!formula) return null;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch('http://127.0.0.1:5058/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ formula, base: baseColor || 'auto' }),
+      signal: controller.signal
+    });
+    if (!res.ok) {
+      console.warn("[useCubeStore] Formula analysis failed:", res.status, await res.text());
+      return null;
+    }
+    const data = await res.json();
+    return data.selected || null;
+  } catch (err) {
+    console.warn("[useCubeStore] Formula analysis unavailable:", err);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+const analyzeNodeFuture = async ({
+  targetSnapshots,
+  currentIndex,
+  contextBaseColor,
+  timeoutMs = 12000,
+  maxSearchDepth = null
+}) => {
+  const currentSnapshot = targetSnapshots[currentIndex];
+  if (!currentSnapshot) return null;
+
+  const currentState = currentSnapshot.state;
+  const currentPhase = getCFOPPhaseForState(currentState, contextBaseColor);
+  const stateString = extractCFOPStateString(currentState);
+  const initialState = targetSnapshots[0].state;
+  const getStep0CenterPos = (targetBaseColor) => getStep0CenterPosForInitialState(initialState, targetBaseColor);
+  const remainingFormula = targetSnapshots
+    .slice(currentIndex + 1)
+    .map(s => s.move)
+    .filter(Boolean)
+    .join(' ');
+
+  const backendNodeSolve = await requestBackendNodeSolve({
+    stateString,
+    currentPhase,
+    contextBaseColor,
+    currentIndex,
+    remainingFormula,
+    timeoutMs
+  });
+
+  const backendBaseColor = backendNodeSolve?.baseColor
+    || backendNodeSolve?.candidates?.find(candidate => candidate?.baseColor)?.baseColor
+    || null;
+  const solverBaseColor = backendBaseColor || contextBaseColor;
+  const solverStep0CenterPos = getStep0CenterPos(solverBaseColor);
+  const solveBaseCandidates = [...new Set([
+    solverBaseColor,
+    contextBaseColor,
+    ...SOLVE_BASE_COLORS
+  ].filter(Boolean))];
+  const inferCandidateBaseColor = (candidate) => {
+    if (candidate?.baseColor) return candidate.baseColor;
+    return solveBaseCandidates.find(candidateBaseColor =>
+      applyFormulaSolvesWithBase(currentState, candidate?.formula, initialState, candidateBaseColor)
+    ) || solverBaseColor;
+  };
+  const backendCandidates = (backendNodeSolve?.candidates || []).map(candidate => {
+    const candidateBaseColor = inferCandidateBaseColor(candidate);
+    return {
+      ...candidate,
+      baseColor: candidateBaseColor,
+      step0CenterPos: getStep0CenterPos(candidateBaseColor),
+      phaseSegments: candidate?.phaseSegments || backendNodeSolve?.phaseSegments,
+      formulaMode: candidate?.formulaMode || backendNodeSolve?.formulaMode
+    };
+  });
+
+  const aiSolution = solveNodeFuture({
+    currentState,
+    timelineSnapshots: targetSnapshots,
+    currentIndex,
+    baseColor: solverBaseColor,
+    step0CenterPos: solverStep0CenterPos,
+    maxSearchDepth,
+    backendCandidates
+  });
+
+  return {
+    currentSnapshot,
+    currentState,
+    currentPhase,
+    aiSolution,
+    solverBaseColor,
+    solverStep0CenterPos,
+    getStep0CenterPos
+  };
+};
 
 export const useCubeStore = create((set, get) => ({
   // Core Data
@@ -108,23 +254,31 @@ export const useCubeStore = create((set, get) => ({
   scrambledInitialState: null, // Holds the physically scrambled starting state
   baseColor: 'white',
   groupRotation: [0, 0, 0],
+  cfopAnalysis: null,
   
   savedTimelines: [],
   activeTimelineIndex: 0,
   aiPreviewFormula: null,
+  aiSolveStatus: null,
+  aiNodeMark: null,
   aiRecommendations: [],
   
   // Actions
   resetStore: () => set({
     snapshots: [{ state: createInitialState(), move: 'Start', phase: 'Init' }],
     currentIndex: 0,
+    activeBranch: null,
     currentFormula: '',
     originalFormula: '',
     scrambledInitialState: null,
     baseColor: 'white',
     groupRotation: [0, 0, 0],
+    cfopAnalysis: null,
     isComputing: false,
-    aiPreviewFormula: null
+    aiPreviewFormula: null,
+    aiSolveStatus: null,
+    aiNodeMark: null,
+    aiRecommendations: []
   }),
   setHighlightMode: (val) => set({ isHighlightMode: val }),
   setGrayscaleMode: (val) => set({ isGrayscaleMode: val }),
@@ -140,6 +294,7 @@ export const useCubeStore = create((set, get) => ({
       originalFormula: isBranch ? state.originalFormula : normalizedFormula 
     }));
     let backendBaseColor = null;
+    let backendAnalysis = null;
     let viewAxes = null;
     try {
       try {
@@ -151,6 +306,7 @@ export const useCubeStore = create((set, get) => ({
         });
         if (res.ok) {
           const data = await res.json();
+          backendAnalysis = data.selected || null;
           if (data.selected?.base_color) {
             backendBaseColor = data.selected.base_color;
           }
@@ -177,7 +333,7 @@ export const useCubeStore = create((set, get) => ({
         });
       }
 
-      const snapshots = await parseFormulaToSnapshots(initialState, normalizedFormula);
+      const snapshots = await parseFormulaToSnapshots(initialState, normalizedFormula, backendAnalysis);
       const detectedColor = detectCrossFace(snapshots);
       const finalBaseColor = backendBaseColor || detectedColor || 'white';
       
@@ -195,12 +351,17 @@ export const useCubeStore = create((set, get) => ({
       set({ 
         snapshots, 
         currentIndex: 0, 
+        activeBranch: null,
         currentFormula: formula,
         baseColor: finalBaseColor,
         groupRotation: groupRotation,
-        savedTimelines: [{ name: '原始路径', formula: normalizedFormula, snapshots }],
+        cfopAnalysis: backendAnalysis,
+        savedTimelines: [{ name: '原始路径', formula: normalizedFormula, snapshots, cfopAnalysis: backendAnalysis }],
         activeTimelineIndex: 0,
-        aiPreviewFormula: null
+        aiPreviewFormula: null,
+        aiSolveStatus: null,
+        aiNodeMark: null,
+        aiRecommendations: []
       });
     } catch (e) {
       console.error(e);
@@ -249,11 +410,15 @@ export const useCubeStore = create((set, get) => ({
         scrambledInitialState: currentState,
         snapshots: [{ state: currentState, move: 'Start', phase: 'Init' }],
         currentIndex: 0,
+        activeBranch: null,
         currentFormula: cfopFormula, // Auto fill the CFOP formula
         originalFormula: cfopFormula,
         savedTimelines: [],
         activeTimelineIndex: 0,
+        cfopAnalysis: null,
         aiPreviewFormula: null,
+        aiSolveStatus: null,
+        aiNodeMark: null,
         aiRecommendations: [],
       });
       
@@ -267,62 +432,96 @@ export const useCubeStore = create((set, get) => ({
   },
   
   generateAIFuture: async () => {
-    const { snapshots, currentIndex, baseColor } = get();
-    set({ isComputing: true });
+    const { snapshots, currentIndex, baseColor, activeBranch } = get();
+    set({ isComputing: true, aiNodeMark: null });
     try {
-      const currentState = snapshots[currentIndex].state;
-      const stateString = extractCFOPStateString(currentState);
-      
-      console.log("[useCubeStore] Current state CFOP string:", stateString);
-      
-      let futureFormula = solveStateStringCFOP(stateString);
-      if (!futureFormula) {
-        console.warn("CFOP solver failed, falling back to Kociemba solver...");
-        futureFormula = solveStateStringKociemba(stateString);
-      }
-      
-      console.log("[useCubeStore] Solved futureFormula:", futureFormula);
+      const contextBaseColor = activeBranch && currentIndex >= activeBranch.startIndex
+        ? (activeBranch.baseColor || baseColor)
+        : baseColor;
+      const isBranchContext = Boolean(activeBranch && currentIndex > activeBranch.startIndex);
+      const branchAnchorIndex = isBranchContext ? activeBranch.startIndex : currentIndex;
+      const targetSnapshots = activeBranch && currentIndex >= activeBranch.startIndex
+        ? activeBranch.fullSnapshots
+        : snapshots;
+      const analysis = await analyzeNodeFuture({
+        targetSnapshots,
+        currentIndex,
+        contextBaseColor
+      });
+      if (!analysis) return;
+      const { currentSnapshot, currentState, aiSolution, solverBaseColor, getStep0CenterPos } = analysis;
+
+      const futureFormula = aiSolution.formula;
+      console.log("[useCubeStore] AI future solution:", aiSolution);
       
       const unrolledFutureFormula = unrollDoubleMoves(futureFormula);
-      set({ aiPreviewFormula: unrolledFutureFormula });
+      set({
+        aiPreviewFormula: unrolledFutureFormula,
+        aiSolveStatus: {
+          source: aiSolution.source,
+          message: aiSolution.message,
+          savedMoves: aiSolution.savedMoves,
+          moveCount: aiSolution.moveCount,
+          baseColor: aiSolution.baseColor || solverBaseColor,
+          diagnostics: aiSolution.diagnostics,
+          candidates: aiSolution.candidates
+        }
+      });
       
+      if (!aiSolution.shouldCreateBranch || !futureFormula) {
+        if (isBranchContext) return;
+
+        const newSnapshots = snapshots.map((s, idx) => {
+          if (idx !== currentIndex || !s.branch) return s;
+          const rest = { ...s };
+          delete rest.branch;
+          return rest;
+        });
+        set({ snapshots: newSnapshots });
+        get().switchBranch(null);
+        return;
+      }
+
       if (futureFormula) {
-        const pastMoves = snapshots.slice(1, currentIndex + 1).map(s => s.move).join(' ');
+        const pastMoves = targetSnapshots.slice(1, currentIndex + 1).map(s => s.move).join(' ');
         const newFullFormulaRaw = (pastMoves + ' ' + futureFormula).trim();
         const newFullFormula = unrollDoubleMoves(optimizeFormula(newFullFormulaRaw));
         
         const optimizedFutureMovesRaw = unrollDoubleMoves(optimizeFormula(futureFormula));
         const futureMovesArr = optimizedFutureMovesRaw.split(/\s+/).filter(m => m);
+        const inheritedBranchMoves = isBranchContext
+          ? targetSnapshots.slice(branchAnchorIndex + 1, currentIndex + 1).map(s => s.move)
+          : [];
+        const branchMoves = [...inheritedBranchMoves, ...futureMovesArr];
+        const branchBaseColor = aiSolution.baseColor || solverBaseColor;
+        const branchStep0CenterPos = getStep0CenterPos(branchBaseColor);
+        const branchAnalysisData = await requestFormulaAnalysis({
+          formula: optimizedFutureMovesRaw,
+          baseColor: branchBaseColor
+        });
         
-        const getBranchPhase = (totalPast, bIdx) => {
-          const absIdx = totalPast + bIdx;
-          if (absIdx < 8) return 'C';
-          if (absIdx < 32) return 'F';
-          if (absIdx < 45) return 'O';
-          return 'P';
+        const branchSnapshots = targetSnapshots.slice(0, currentIndex + 1).map(s => ({ ...s }));
+        const branchCurrentPhase = getAnalysisPhaseAt(branchAnalysisData, 0)
+          || getCFOPPhaseForState(currentState, branchBaseColor);
+        const branchCurrentActiveIds = getActivePieceIds(currentState, branchBaseColor);
+        branchSnapshots[currentIndex] = {
+          ...branchSnapshots[currentIndex],
+          phase: branchCurrentPhase,
+          activePieceIds: branchCurrentActiveIds,
+          pieceLevels: computePieceLevels(branchAnalysisData, 0, futureMovesArr.length, branchCurrentActiveIds, currentState, branchBaseColor)
         };
-
-        const branchSnapshots = [...snapshots.slice(0, currentIndex + 1)];
-        let tempState = snapshots[currentIndex].state;
-        const totalPastMoves = branchSnapshots.length - 1;
-
-        // Find the step0CenterPos from the first snapshot (Step 0)
-        const initialState = snapshots[0].state;
-        const baseInitPos = CENTER_INITIAL_POSITIONS[baseColor] || [0, 1, 0];
-        const step0CenterCubie = initialState.find(c =>
-          c.initialPos[0] === baseInitPos[0] &&
-          c.initialPos[1] === baseInitPos[1] &&
-          c.initialPos[2] === baseInitPos[2]
-        );
-        const step0CenterPos = step0CenterCubie ? step0CenterCubie.position : baseInitPos;
+        let tempState = currentState;
+        let branchPhaseFloor = branchCurrentPhase === 'P' || branchCurrentPhase === 'Solved' ? 'P' : 'O';
 
         for (let i = 0; i < futureMovesArr.length; i++) {
           const move = futureMovesArr[i];
-          tempState = applyMove(tempState, move, step0CenterPos, baseColor);
-          const phase = getBranchPhase(totalPastMoves, i);
+          tempState = applyMove(tempState, move, branchStep0CenterPos, branchBaseColor);
+          const phase = getAnalysisPhaseAt(branchAnalysisData, i + 1)
+            || getCFOPPhaseForState(tempState, branchBaseColor, branchPhaseFloor);
+          if (phase === 'P' || phase === 'Solved') branchPhaseFloor = 'P';
           
-          const activeIds = getActivePieceIds(tempState, baseColor);
-          const pieceLevels = computePieceLevels(null, i, futureMovesArr.length, activeIds, tempState, baseColor);
+          const activeIds = getActivePieceIds(tempState, branchBaseColor);
+          const pieceLevels = computePieceLevels(branchAnalysisData, i + 1, futureMovesArr.length, activeIds, tempState, branchBaseColor);
 
           branchSnapshots.push({ 
             state: tempState, 
@@ -334,21 +533,40 @@ export const useCubeStore = create((set, get) => ({
         }
         
         const newSnapshots = snapshots.map(s => {
-          const { branch, ...rest } = s;
+          const rest = { ...s };
+          delete rest.branch;
           return rest;
         });
-        newSnapshots[currentIndex] = {
-          ...newSnapshots[currentIndex],
+        newSnapshots[branchAnchorIndex] = {
+          ...newSnapshots[branchAnchorIndex],
           branch: {
-            moves: futureMovesArr,
+            moves: branchMoves,
             formula: newFullFormula,
-            fullSnapshots: branchSnapshots
+            fullSnapshots: branchSnapshots,
+            savedMoves: aiSolution.savedMoves,
+            source: aiSolution.source,
+            baseColor: branchBaseColor,
+            step0CenterPos: branchStep0CenterPos,
+            cfopAnalysis: branchAnalysisData,
+            phaseSegments: aiSolution.phaseSegments || []
           }
         };
-        set({ snapshots: newSnapshots });
+        set({
+          snapshots: newSnapshots,
+          aiNodeMark: {
+            type: isBranchContext ? 'branch' : 'main',
+            index: currentIndex,
+            branchStartIndex: branchAnchorIndex,
+            savedMoves: Math.max(0, aiSolution.savedMoves || 0),
+            moveCount: aiSolution.moveCount,
+            source: aiSolution.source,
+            baseColor: branchBaseColor,
+            message: aiSolution.message
+          }
+        });
         
-        get().switchBranch(newSnapshots[currentIndex].branch);
-        get().setCurrentIndex(currentIndex + 1);
+        get().switchBranch(newSnapshots[branchAnchorIndex].branch, branchAnchorIndex);
+        get().setCurrentIndex(currentIndex + 1, { preserveAiStatus: true });
       }
     } catch (e) {
       console.error("AI Future search failed in frontend solver:", e);
@@ -357,10 +575,10 @@ export const useCubeStore = create((set, get) => ({
     }
   },
 
-  switchBranch: (branch) => {
+  switchBranch: (branch, startIndex = get().currentIndex) => {
     // Instead of replacing snapshots, set activeBranch
     set({
-      activeBranch: branch ? { ...branch, startIndex: get().currentIndex } : null,
+      activeBranch: branch ? { ...branch, startIndex } : null,
       isComputing: false,
     });
   },
@@ -372,31 +590,153 @@ export const useCubeStore = create((set, get) => ({
       set({
         activeTimelineIndex: index,
         snapshots: tl.snapshots,
+        activeBranch: null,
         currentFormula: tl.formula,
+        cfopAnalysis: tl.cfopAnalysis || null,
         aiPreviewFormula: null,
+        aiSolveStatus: null,
+        aiNodeMark: null,
         aiRecommendations: [], // Clear old recommendations
       });
     }
   },
 
   calculateAIRecommendations: async () => {
-    const { snapshots } = get();
-    const recommendations = [];
-    
-    snapshots.forEach((snap, idx) => {
-      if (snap.branch && snap.branch.savedMoves > 0) {
-        recommendations.push({
-          index: idx,
-          savedMoves: snap.branch.savedMoves,
-          phase: snap.phase
-        });
+    const { snapshots, baseColor } = get();
+    const targetSnapshots = snapshots;
+    const eligibleIndexes = targetSnapshots
+      .map((snap, idx) => ({ snap, idx }))
+      .filter(({ snap, idx }) => {
+        if (idx <= 0 || idx >= targetSnapshots.length - 1) return false;
+        if (!snap?.state || snap.move === 'Start') return false;
+        const phase = normalizeRecommendationPhase(snap.phase);
+        if (!phase) return false;
+        const remainingMoves = targetSnapshots
+          .slice(idx + 1)
+          .filter(s => s.move && s.move !== 'Start')
+          .length;
+        return remainingMoves >= 3;
+      })
+      .map(({ idx }) => idx);
+
+    if (!eligibleIndexes.length) {
+      set({ aiRecommendations: [] });
+      return [];
+    }
+
+    const runSnapshots = targetSnapshots;
+    const bestByPhase = {};
+    let cursor = 0;
+    let completedCount = 0;
+    const workerCount = Math.min(4, eligibleIndexes.length);
+    set({
+      isComputing: true,
+      aiRecommendations: [],
+      aiNodeMark: null,
+      aiSolveStatus: {
+        source: 'node-analysis',
+        message: `节点分析中：0/${eligibleIndexes.length}`,
+        savedMoves: 0,
+        moveCount: 0
       }
     });
-    
-    set({ aiRecommendations: recommendations });
+
+    const scanOne = async (idx) => {
+      const snap = runSnapshots[idx];
+      const phase = normalizeRecommendationPhase(snap.phase);
+      if (!phase) return;
+
+      const analysis = await analyzeNodeFuture({
+        targetSnapshots: runSnapshots,
+        currentIndex: idx,
+        contextBaseColor: baseColor,
+        timeoutMs: 8000
+      });
+      const aiSolution = analysis?.aiSolution;
+      const savedMoves = Math.max(0, aiSolution?.savedMoves || 0);
+      if (!aiSolution?.shouldCreateBranch || !aiSolution.formula || savedMoves < 3) return;
+
+      const recommendation = {
+        index: idx,
+        savedMoves,
+        phase,
+        source: aiSolution.source,
+        moveCount: aiSolution.moveCount,
+        baselineMoveCount: aiSolution.baselineMoveCount,
+        formula: aiSolution.formula,
+        baseColor: aiSolution.baseColor,
+        message: aiSolution.message
+      };
+
+      const currentBest = bestByPhase[phase];
+      if (
+        !currentBest ||
+        recommendation.savedMoves > currentBest.savedMoves ||
+        (recommendation.savedMoves === currentBest.savedMoves && recommendation.moveCount < currentBest.moveCount) ||
+        (recommendation.savedMoves === currentBest.savedMoves && recommendation.moveCount === currentBest.moveCount && recommendation.index < currentBest.index)
+      ) {
+        bestByPhase[phase] = recommendation;
+      }
+    };
+
+    const runWorker = async () => {
+      while (cursor < eligibleIndexes.length) {
+        const idx = eligibleIndexes[cursor];
+        cursor += 1;
+        await scanOne(idx);
+        completedCount += 1;
+        if (get().snapshots === runSnapshots) {
+          set(state => ({
+            aiSolveStatus: state.aiSolveStatus?.source === 'node-analysis'
+              ? { ...state.aiSolveStatus, message: `节点分析中：${completedCount}/${eligibleIndexes.length}` }
+              : state.aiSolveStatus
+          }));
+        }
+      }
+    };
+
+    try {
+      await Promise.all(Array.from({ length: workerCount }, runWorker));
+      if (get().snapshots !== runSnapshots) return [];
+      const recommendations = CFOP_STAGES
+        .map(phase => bestByPhase[phase])
+        .filter(Boolean);
+      set({
+        aiRecommendations: recommendations,
+        aiSolveStatus: {
+          source: 'node-analysis',
+          message: recommendations.length
+            ? `节点分析完成：发现 ${recommendations.length} 个优化点`
+            : '节点分析完成：没有发现节省 3 步以上的节点',
+          savedMoves: 0,
+          moveCount: 0
+        }
+      });
+      return recommendations;
+    } catch (err) {
+      console.error("AI recommendation scan failed:", err);
+      set({
+        aiRecommendations: [],
+        aiSolveStatus: {
+          source: 'node-analysis',
+          message: '节点分析失败，请确认后端求解服务已启动',
+          savedMoves: 0,
+          moveCount: 0
+        }
+      });
+      return [];
+    } finally {
+      if (get().snapshots === runSnapshots) {
+        set({ isComputing: false });
+      }
+    }
   },
 
-  setCurrentIndex: (index) => set({ currentIndex: index, aiPreviewFormula: null }),
+  setCurrentIndex: (index, options = {}) => set((state) => ({
+    currentIndex: index,
+    aiPreviewFormula: null,
+    aiSolveStatus: options.preserveAiStatus ? state.aiSolveStatus : null
+  })),
   
   nextStep: () => set((state) => {
     const targetSnapshots = state.activeBranch ? state.activeBranch.fullSnapshots : state.snapshots;

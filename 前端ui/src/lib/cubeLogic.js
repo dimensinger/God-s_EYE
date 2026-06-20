@@ -230,6 +230,18 @@ export const getPieceInitialPos = (logicalSlot, basis) => {
   return pos;
 };
 
+const getAnalysisStageAt = (analysisData, tokenIndex) => {
+  if (!analysisData) return null;
+  const timelinePoint = Array.isArray(analysisData.timeline)
+    ? analysisData.timeline.find(point => Number(point.token_index) === tokenIndex)
+    : null;
+  const snapshotPoint = Array.isArray(analysisData.snapshots) ? analysisData.snapshots[tokenIndex] : null;
+  const stage = timelinePoint?.stage || snapshotPoint?.phase || null;
+  if (stage === 'Solved') return 'P';
+  if (stage === 'O/P') return 'O';
+  return stage;
+};
+
 export const createInitialState = () => {
   const cubies = [];
   let id = 0;
@@ -463,12 +475,68 @@ const isPieceSolved = (piece) => {
   const dz = Math.abs(piece.position[2] - piece.initialPos[2]);
   if (dx > 0.1 || dy > 0.1 || dz > 0.1) return false;
 
+  const nonZeroInitialAxes = piece.initialPos.filter(v => Math.abs(v) > 0.1).length;
+  if (nonZeroInitialAxes <= 1) return true;
+
   const q = new THREE.Quaternion(...piece.quaternion);
   const vx = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
   const vy = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
   const vz = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
   
   return Math.abs(vx.x - 1) < 0.1 && Math.abs(vy.y - 1) < 0.1 && Math.abs(vz.z - 1) < 0.1;
+};
+
+export const isCubeSolved = (state) => {
+  if (!Array.isArray(state) || state.length === 0) return false;
+  return state.every(isPieceSolved);
+};
+
+export const getCFOPPhaseForState = (state, baseColor = 'white', fallbackLastLayerPhase = 'O') => {
+  if (!Array.isArray(state) || state.length === 0) return 'Init';
+  if (isCubeSolved(state)) return 'Solved';
+
+  const findPiece = (x, y, z) => state.find(p => p.initialPos[0] === x && p.initialPos[1] === y && p.initialPos[2] === z);
+  const baseInitPos = CENTER_INITIAL_POSITIONS[baseColor] || [0, 1, 0];
+  const axisIdx = baseInitPos[0] !== 0 ? 0 : (baseInitPos[1] !== 0 ? 1 : 2);
+  const baseVal = baseInitPos[axisIdx];
+  const otherAxes = [0, 1, 2].filter(i => i !== axisIdx);
+
+  const crossEdgesPos = [];
+  otherAxes.forEach((ax, idx) => {
+    const nextAx = otherAxes[1 - idx];
+    [1, -1].forEach(val => {
+      const pos = [0, 0, 0];
+      pos[axisIdx] = baseVal;
+      pos[ax] = val;
+      pos[nextAx] = 0;
+      crossEdgesPos.push(pos);
+    });
+  });
+
+  const crossDone = crossEdgesPos.every(pos => {
+    const piece = findPiece(...pos);
+    return piece && isPieceSolved(piece);
+  });
+  if (!crossDone) return 'C';
+
+  const f2lDone = [1, -1].every(v1 => [1, -1].every(v2 => {
+    const corner = [0, 0, 0];
+    corner[axisIdx] = baseVal;
+    corner[otherAxes[0]] = v1;
+    corner[otherAxes[1]] = v2;
+
+    const edge = [0, 0, 0];
+    edge[axisIdx] = 0;
+    edge[otherAxes[0]] = v1;
+    edge[otherAxes[1]] = v2;
+
+    const cornerPiece = findPiece(...corner);
+    const edgePiece = findPiece(...edge);
+    return cornerPiece && edgePiece && isPieceSolved(cornerPiece) && isPieceSolved(edgePiece);
+  }));
+  if (!f2lDone) return 'F';
+
+  return fallbackLastLayerPhase === 'P' ? 'P' : 'O';
 };
 const OPPOSITE_COLOR = {
   white: 'yellow',
@@ -582,8 +650,9 @@ export const computePieceLevels = (analysisData, tokenIndex, totalMoves, activeP
   
   const maxCrossToken = crossGoals.length > 0 ? Math.max(...crossGoals.map(g => g.completed_at.token_index)) : -1;
   const maxF2lToken = f2lGoals.length > 0 ? Math.max(...f2lGoals.map(g => g.completed_at.token_index)) : -1;
+  const analysisStage = getAnalysisStageAt(analysisData, tokenIndex);
 
-  if (tokenIndex <= maxCrossToken) {
+  if ((analysisStage && analysisStage === 'C') || (!analysisStage && tokenIndex <= maxCrossToken)) {
     crossGoals.forEach(g => {
       const pos = getPieceInitialPos(g.slot, analysisData.basis);
       if (pos) {
@@ -594,7 +663,7 @@ export const computePieceLevels = (analysisData, tokenIndex, totalMoves, activeP
         }
       }
     });
-  } else if (tokenIndex <= maxF2lToken) {
+  } else if ((analysisStage && analysisStage === 'F') || (!analysisStage && tokenIndex <= maxF2lToken)) {
     crossGoals.forEach(g => {
       const pos = getPieceInitialPos(g.slot, analysisData.basis);
       if (pos) levels[pos.join(',')] = 2;
@@ -638,25 +707,27 @@ export const computePieceLevels = (analysisData, tokenIndex, totalMoves, activeP
   return levels;
 };
 
-export const parseFormulaToSnapshots = async (initialState, formula) => {
+export const parseFormulaToSnapshots = async (initialState, formula, backendAnalysisData = null) => {
   const moves = formula.trim().split(/\s+/).filter(m => m.length > 0);
   
   // Fetch from the actual user CFOP backend at port 5057
-  let analysisData = null;
-  try {
-    const res = await fetch('http://127.0.0.1:5058/api/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ formula, base: 'auto' })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.selected) {
-        analysisData = data.selected;
+  let analysisData = backendAnalysisData;
+  if (!analysisData) {
+    try {
+      const res = await fetch('http://127.0.0.1:5058/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ formula, base: 'auto' })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.selected) {
+          analysisData = data.selected;
+        }
       }
+    } catch (err) {
+      console.warn("Python Backend not available. Falling back to local heuristic.", err);
     }
-  } catch (err) {
-    console.warn("Python Backend not available. Falling back to local heuristic.", err);
   }
 
   const backendBaseColor = analysisData && (analysisData.base_color || (analysisData.auto_detection && analysisData.auto_detection.bottom_color));
@@ -684,7 +755,7 @@ export const parseFormulaToSnapshots = async (initialState, formula) => {
   const snapshots = [{
     state: initialState,
     move: 'Start',
-    phase: analysisData && analysisData.snapshots ? analysisData.snapshots[0].phase : 'Init',
+    phase: getAnalysisStageAt(analysisData, 0) || 'Init',
     activePieceIds: getActivePieceIds(initialState, finalBaseColor),
     pieceLevels: computePieceLevels(analysisData, 0, moves.length, getActivePieceIds(initialState, finalBaseColor), initialState, finalBaseColor),
     flashPieces: [],
@@ -700,8 +771,9 @@ export const parseFormulaToSnapshots = async (initialState, formula) => {
     let activeIds = [];
     let flashIds = [];
 
-    if (analysisData && analysisData.snapshots && analysisData.snapshots[index + 1]) {
-      phaseText = analysisData.snapshots[index + 1].phase;
+    const backendPhase = getAnalysisStageAt(analysisData, index + 1);
+    if (backendPhase) {
+      phaseText = backendPhase;
     } else {
       if (index > moves.length * 0.25) phaseText = 'F';
       if (index > moves.length * 0.6) phaseText = 'O';
@@ -910,4 +982,3 @@ export const unrollDoubleMoves = (formula) => {
     return normalized;
   }).join(' ');
 };
-

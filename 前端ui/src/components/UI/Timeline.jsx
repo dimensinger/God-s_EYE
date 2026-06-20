@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useCubeStore } from '../../store/useCubeStore';
 import './Timeline.css';
 
@@ -9,6 +9,7 @@ const PHASE_COLORS = {
   O: '#9B59B6',
   P: '#E67E22',
   Init: '#95A5A6',
+  Solved: '#47B881',
 };
 
 const BRANCH_COLOR = '#E8834A';
@@ -22,9 +23,7 @@ export const Timeline = () => {
   const currentFormula = useCubeStore(s => s.currentFormula);
   const originalFormula = useCubeStore(s => s.originalFormula);
   const aiRecommendations = useCubeStore(s => s.aiRecommendations);
-  const animationSpeed = useCubeStore(s => s.animationSpeed);
-  const setAnimationSpeed = useCubeStore(s => s.setAnimationSpeed);
-
+  const aiNodeMark = useCubeStore(s => s.aiNodeMark);
   const scrollRef = useRef(null);
 
   // Auto-scroll to active node
@@ -90,13 +89,15 @@ export const Timeline = () => {
             const isLast = idx === snapshots.length - 1;
             const recommendation = aiRecommendations?.find(r => r.index === idx);
             const isRecommended = !!recommendation;
+            const isAIMarked = aiNodeMark?.type !== 'branch' && aiNodeMark?.index === idx;
+            const aiSavedMoves = Math.max(0, aiNodeMark?.savedMoves || 0);
 
             return (
               <div className="timeline-column" key={idx}>
                 {/* Node row: node + connector */}
                 <div className="node-row">
                   <div
-                    className={`timeline-node ${isMainActive ? 'active' : ''} ${isRecommended ? 'ai-recommend-node' : ''} phase-${snap.phase}`}
+                    className={`timeline-node ${isMainActive ? 'active' : ''} ${isRecommended ? 'ai-recommend-node' : ''} ${isAIMarked ? 'ai-solve-marked-node' : ''} phase-${snap.phase}`}
                     style={{
                       '--phase-color': phaseColor
                     }}
@@ -110,17 +111,20 @@ export const Timeline = () => {
                     <span className="step-number" style={{ visibility: isStart ? 'hidden' : 'visible' }}>{idx}</span>
 
                     {isStart ? '⬡' : snap.move}
+                    {isAIMarked && (
+                      <div
+                        className="ai-solve-temp-badge"
+                        title={aiNodeMark?.message || 'AI 求解结果'}
+                      >
+                        CFOP 省{aiSavedMoves}步
+                      </div>
+                    )}
                     {isRecommended && (
                       <div 
                         className="ai-recommend-badge"
-                        style={{ cursor: 'pointer' }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          useCubeStore.getState().switchBranch(snap.branch);
-                          setCurrentIndex(idx + 1);
-                        }}
+                        title={recommendation.message || `该节点可节省 ${recommendation.savedMoves} 步`}
                       >
-                        ✨省{recommendation.savedMoves}
+                        节省{recommendation.savedMoves}步
                       </div>
                     )}
 
@@ -133,22 +137,31 @@ export const Timeline = () => {
                             const branchSnap = snap.branch.fullSnapshots[targetIdx];
                             const branchPhase = branchSnap ? branchSnap.phase : 'P';
                             const isBranchActive = activeBranch && activeBranch.startIndex === idx && currentIndex === targetIdx;
+                            const isBranchAIMarked = aiNodeMark?.type === 'branch' && aiNodeMark.branchStartIndex === idx && aiNodeMark.index === targetIdx;
                             const branchPhaseColor = PHASE_COLORS[branchPhase] || BRANCH_COLOR;
                             
                             return (
                               <React.Fragment key={bIdx}>
                                 <div 
-                                  className={`branch-node ${isBranchActive ? 'active' : ''} phase-${branchPhase}`}
+                                  className={`branch-node ${isBranchActive ? 'active' : ''} ${isBranchAIMarked ? 'ai-solve-marked-node' : ''} phase-${branchPhase}`}
                                   style={{
                                     '--phase-color': branchPhaseColor
                                   }}
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    useCubeStore.getState().switchBranch(snap.branch);
+                                    useCubeStore.getState().switchBranch(snap.branch, idx);
                                     setCurrentIndex(targetIdx);
                                   }}
                                 >
                                   {bMove}
+                                  {isBranchAIMarked && (
+                                    <div
+                                      className="ai-solve-temp-badge branch-ai-solve-temp-badge"
+                                      title={aiNodeMark?.message || 'AI 求解结果'}
+                                    >
+                                      CFOP 省{aiSavedMoves}步
+                                    </div>
+                                  )}
                                 </div>
                                 {bIdx < snap.branch.moves.length - 1 && (
                                   <div className="branch-connector">
