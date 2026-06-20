@@ -594,6 +594,93 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
     if obs.colors_array is None:
         return (fid, False, timing)
 
+    # ── C/D 中心颜色一致性检查 ──
+    from core.modules.geometry_pnp_color import (
+        _PHYS_ID_TO_CENTER_IDX, _PHYS_ID_TO_COLOR_ID, _COLOR_ID_TO_PHYSICAL,
+        _PHYS_ID_TO_FACE,
+    )
+    centers_dict = sol.get('centers_dict', {})
+    if centers_dict:
+        new_centers_dict = {}
+        for phys_id, pt in centers_dict.items():
+            center_idx = _PHYS_ID_TO_CENTER_IDX[phys_id]
+            d_color = obs.colors_array[center_idx]
+            if d_color != 7:
+                new_phys_id = _COLOR_ID_TO_PHYSICAL[d_color]
+                new_centers_dict[new_phys_id] = pt.copy()
+            else:
+                if phys_id not in new_centers_dict:
+                    new_centers_dict[phys_id] = pt.copy()
+
+        # 检查是否有变化
+        mismatch = (set(new_centers_dict.keys()) != set(centers_dict.keys()) or
+                    any(not np.array_equal(new_centers_dict[k], centers_dict[k])
+                        for k in centers_dict if k in new_centers_dict))
+
+        if mismatch:
+            n_c = len(new_centers_dict)
+            if n_c >= 2:
+                t_retry = time.perf_counter()
+                sol2 = solve_pose_color_aware(
+                    centers_2d, corners_2d,
+                    None, None,
+                    cube_bbox, img_bgr, K_arr,
+                    mahal_params_path=color_stats_path,
+                    w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
+                    parallel_axes=False,
+                    override_centers_dict=new_centers_dict,
+                )
+                if sol2['rvec'] is not None:
+                    obs2 = FrameObservation(
+                        frame_id=fid, image_bgr=img_bgr,
+                        image_gray=cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY),
+                    )
+                    obs2.centers_2d = centers_2d
+                    obs2.corners_2d = corners_2d
+                    obs2.cube_bbox = cube_bbox
+                    obs2.cube_mask = cube_mask
+                    obs2.rvec = sol2['rvec']
+                    obs2.tvec = sol2['tvec']
+                    obs2.axis = sol2.get('axis', 'z')
+                    obs2.theta1_deg = sol2['theta1_deg']
+                    obs2.theta2_deg = sol2['theta2_deg']
+                    from core.utils.cube_model import compute_unreliable_layers
+                    obs2.unreliable_layers = compute_unreliable_layers(
+                        obs2.axis, obs2.rvec, obs2.tvec, K_arr, obs2.corners_2d,
+                    )
+
+                    synth2 = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
+                    synth2.process(obs2)
+
+                    # 第二次检查
+                    mismatch2 = False
+                    for phys_id, pt in new_centers_dict.items():
+                        center_idx = _PHYS_ID_TO_CENTER_IDX[phys_id]
+                        d2_color = obs2.colors_array[center_idx]
+                        expected = _PHYS_ID_TO_COLOR_ID[phys_id]
+                        if d2_color != 7 and d2_color != expected:
+                            mismatch2 = True
+                            break
+
+                    if not mismatch2:
+                        obs = obs2
+                        sol = sol2
+                        timing['bitboard'] += time.perf_counter() - t_retry
+                        timing['retry'] = True
+                    else:
+                        c_str = ", ".join(
+                            f"{_PHYS_ID_TO_FACE.get(p,p)}:C{_PHYS_ID_TO_COLOR_ID.get(p,'?')}≠D{obs2.colors_array[_PHYS_ID_TO_CENTER_IDX[p]]}"
+                            for p in sorted(new_centers_dict.keys())
+                        )
+                        print(f"  [C/D retry] FAIL: 修正后仍不一致 {c_str}")
+                        return (fid, False, timing)
+                else:
+                    print(f"  [C/D retry] FAIL: 修正后位姿解算失败")
+                    return (fid, False, timing)
+            else:
+                print(f"  [C/D retry] SKIP: 修正后仅 {n_c} 个中心")
+                # 继续用原结果，不阻塞
+
     centers_n = len(centers_2d) if centers_2d is not None else 0
     corners_n = len(corners_2d) if corners_2d is not None else 0
     if centers_n < 2 or corners_n < 4:
@@ -833,9 +920,9 @@ def step_beam_search(
         review_callback=review_callback,
         max_depth=max_depth,
         max_gap=max_gap,
-        steps_per_move_fast=5,
+        steps_per_move_fast=10,
         steps_per_move_slow=10,
-        fast_threshold=800,
+        fast_threshold=0,
     )
     return results
 

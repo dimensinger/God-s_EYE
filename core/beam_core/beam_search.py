@@ -10,12 +10,12 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import cv2
 import numpy as np
 
-_PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
+_PERCEPTION_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_PERCEPTION_ROOT))
 
-from engine.cube_state import CubeStateEngine
+from core.engine.cube_state import CubeStateEngine
 from core.utils.cube_model import BASE_POSITIONS, FACE_NORMALS, FACELET_TO_FACE
-from beam_core.beam_node import BeamNode, BeamSearchResult
+from core.beam_core.beam_node import BeamNode, BeamSearchResult
 
 logger = logging.getLogger("beam_search")
 
@@ -159,18 +159,16 @@ def _align_observed_to_logical(observed_colors: List[int],
 # Observed → Standard alignment (face-level Kabsch)
 # ---------------------------------------------------------------------------
 def align_observed_to_standard(observed_colors: List[int]) -> List[int]:
-    """将观测色从 body-frame (PnP几何系) 对齐到 WCA 标准展开图布局.
+    """Body-frame → WCA 标准布局.
 
-    通过可见 center 颜色建立 geo_face → std_face 映射, 用 Kabsch 求 SO(3)
-    旋转矩阵, 将 54 个 BASE_POSITIONS 旋转后做 NN 匹配.
-
-    标准布局: U(白)上, L(橙)/F(绿)/R(红)/B(蓝)中行, D(黄)下.
+    通过 center 颜色建立 geo_face → std_face 映射,
+    将 body-frame colors_array 按面复制到 WCA 标准坐标.
+    未映射面元标记为 UNKNOWN.
     """
     if observed_colors is None:
         return [UNKNOWN] * 54
 
-    # Step 1: 建立 geo_face → std_face 映射 (通过 center 颜色)
-    geo_to_std: Dict[str, str] = {}
+    geo_to_std = {}
     for center_idx, geo_face in GEO_FACE_OF_CENTER.items():
         oc = observed_colors[center_idx]
         if oc == UNKNOWN:
@@ -179,41 +177,14 @@ def align_observed_to_standard(observed_colors: List[int]) -> List[int]:
         if std_face is not None:
             geo_to_std[geo_face] = std_face
 
-    if len(geo_to_std) < 2:
-        # 回退: 逐面复制, 无面内旋转
-        remapped = [UNKNOWN] * 54
-        for geo_face, std_face in geo_to_std.items():
-            src_start = FACE_START[geo_face]
-            dst_start = FACE_START[std_face]
-            for local_i in range(9):
-                remapped[dst_start + local_i] = observed_colors[src_start + local_i]
-        return remapped
+    aligned = [UNKNOWN] * 54
+    for geo_face, std_face in geo_to_std.items():
+        geo_start = FACE_START[geo_face]
+        std_start = FACE_START[std_face]
+        for local_i in range(9):
+            aligned[std_start + local_i] = observed_colors[geo_start + local_i]
 
-    # Step 2: Kabsch 求 SO(3) 旋转 (geometry → standard)
-    geo_n, std_n = [], []
-    for geo_f, std_f in geo_to_std.items():
-        geo_n.append(FACE_NORMALS[geo_f])
-        std_n.append(FACE_NORMALS[std_f])
-    A = np.array(geo_n).T
-    B = np.array(std_n).T
-    M = B @ A.T
-    U, _, Vt = np.linalg.svd(M)
-    R = U @ Vt
-    if np.linalg.det(R) < 0:
-        Vt[-1, :] *= -1
-        R = U @ Vt
-
-    # Step 3: 旋转 BASE_POSITIONS, NN 匹配
-    rotated = (R @ BASE_POSITIONS.T).T
-    remapped = [UNKNOWN] * 54
-    for std_i in range(54):
-        target = BASE_POSITIONS[std_i]
-        dists = np.sum((rotated - target) ** 2, axis=1)
-        geo_i = int(np.argmin(dists))
-        if observed_colors[geo_i] != UNKNOWN:
-            remapped[std_i] = observed_colors[geo_i]
-
-    return remapped
+    return aligned
 
 
 # ---------------------------------------------------------------------------
@@ -472,8 +443,8 @@ def expand_multi_step(
     Raises:
         ExecutionFailedError: 活跃节点超过 MAX_BEAM_NODES.
     """
-    from beam_core.action_space import expand_states_19, resolve_slice_moves, SLICE_MOVE_RE
-    from beam_core.errors import ExecutionFailedError
+    from core.beam_core.action_space import expand_states_19, resolve_slice_moves, SLICE_MOVE_RE
+    from core.beam_core.errors import ExecutionFailedError
 
     def _apply_single_action(eng: CubeStateEngine, act: str) -> None:
         """原地应用单个动作 (外层转动或切片转动)."""
@@ -773,7 +744,7 @@ def run_beam_search_adaptive(
     Returns:
         BeamSearchResult 含完整 action_queue / aligned_queue / fallback 信息.
     """
-    from beam_core.errors import TrackingLostError
+    from core.beam_core.errors import TrackingLostError
 
     if len(frame_observations) < 1:
         return BeamSearchResult(

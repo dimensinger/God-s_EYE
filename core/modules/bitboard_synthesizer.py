@@ -770,7 +770,8 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         逐像素分类后多数投票。若多数票与 Hungarian 分配不一致，翻转该 facelet。
 
         若该 facelet 离 R 和 O 两个 Mahalanobis 椭球都远 (min 距离 > FAR_THRESH)，
-        说明颜色不可靠 (如高光污染)，直接标 UNKNOWN 弃权，宁可不提供约束也不污染束搜索。
+        说明颜色不可靠 (如高光污染)，直接标 UNKNOWN 弃权。
+
         """
         if not hasattr(self, '_ro_clf'):
             self._ro_clf = RedOrangeClassifier()
@@ -781,6 +782,23 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         checked = 0
         flipped = 0
         abstained = 0
+        minority_dropped = 0
+
+        # R/O 少数派弃权: 若任一方 ≤1 个面元, 该方全部标 UNKNOWN
+        n_R = sum(1 for c in refined if c == R)
+        n_O = sum(1 for c in refined if c == O)
+        if n_R <= 1 and n_O > 1:
+            for i in range(54):
+                if refined[i] == R:
+                    refined[i] = UNKNOWN
+                    final_vis_mask[i] = False
+                    minority_dropped += 1
+        elif n_O <= 1 and n_R > 1:
+            for i in range(54):
+                if refined[i] == O:
+                    refined[i] = UNKNOWN
+                    final_vis_mask[i] = False
+                    minority_dropped += 1
 
         for i in range(54):
             cid = refined[i]
@@ -789,9 +807,10 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             if not final_vis_mask[i]:
                 continue
 
-            # 离两个椭球都远 → 弃权 (None)
-            if self.mahal_stats is not None and facelets_lab is not None:
-                lab = facelets_lab[i]
+            lab = facelets_lab[i] if facelets_lab is not None else None
+
+            # 离两个椭球都远 → 弃权
+            if self.mahal_stats is not None and lab is not None:
                 d_list = []
                 for c in (R, O):
                     st = self.mahal_stats.get(c)
@@ -842,8 +861,8 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                     refined[i] = O
                     flipped += 1
 
-        if checked > 0 or abstained > 0:
-            print(f"  [R/O refine] {checked} facelets checked, {flipped} flipped, {abstained} abstained")
+        if checked > 0 or abstained > 0 or minority_dropped > 0:
+            print(f"  [R/O refine] {checked} checked, {flipped} flipped, {abstained} far, {minority_dropped} minority→UNKNOWN")
 
         return refined
 

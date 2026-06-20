@@ -65,6 +65,13 @@ _FACE_TO_CENTER_IDX = {'U': 0, 'D': 1, 'F': 2, 'B': 3, 'L': 4, 'R': 5}
 # CENTERS_3D: 0=U(W),1=D(Y),2=F(G),3=B(B),4=L(O),5=R(R)
 _COLOR_ID_TO_PHYSICAL = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4}  # R→R(5), O→L(4)
 
+# physical_id → colors_array 中心面元索引
+# CENTERS_3D[0]=+Z=FL4, [1]=-Z=FL31, [2]=+X=FL22, [3]=-X=FL49, [4]=-Y=FL40, [5]=+Y=FL13
+_PHYS_ID_TO_CENTER_IDX = {0: 4, 1: 31, 2: 22, 3: 49, 4: 40, 5: 13}
+
+# physical_id → color_id (inverse of _COLOR_ID_TO_PHYSICAL)
+_PHYS_ID_TO_COLOR_ID = {0: 0, 1: 1, 2: 2, 3: 3, 4: 5, 5: 4}
+
 
 def _check_centers_visible(
     rvec: np.ndarray,
@@ -266,7 +273,8 @@ def coarse_pose_from_colored_centers(
         verbose: 打印 PnP 诊断信息.
 
     Returns:
-        (rvec_3x1, tvec_3x1) 或 None.
+        [(rvec_3x1, tvec_3x1), ...] 至少 1 个候选, 或 None.
+        当 n==2 时可能返回多个 P3P 解, 供上游多初始值 LM 轮询.
     """
     n = len(centers_dict)
     if n < 2:
@@ -289,7 +297,7 @@ def coarse_pose_from_colored_centers(
         if success:
             if verbose:
                 print(f"    solvePnP ITERATIVE 成功, rvec={rvec.flatten()}, tvec={tvec.flatten()}")
-            return rvec, tvec
+            return [(rvec, tvec)]
         if verbose:
             print(f"    solvePnP ITERATIVE 失败")
         return None
@@ -302,7 +310,7 @@ def coarse_pose_from_colored_centers(
         if success:
             if verbose:
                 print(f"    solvePnP EPNP 成功, rvec={rvec.flatten()}, tvec={tvec.flatten()}")
-            return rvec, tvec
+            return [(rvec, tvec)]
         if verbose:
             print(f"    solvePnP EPNP 失败")
         return None
@@ -330,8 +338,8 @@ def coarse_pose_from_colored_centers(
     if verbose:
         print(f"    P3P 返回 {len(rvecs)} 个解")
 
-    # 仲裁: 选第一个所有中心面均朝向相机的解
-    best_rvec, best_tvec = None, None
+    # 仲裁: 收集所有中心面均朝向相机的解
+    valid_candidates: list = []
     for i_sol, (rv, tv) in enumerate(zip(rvecs, tvecs)):
         R_mat, _ = cv2.Rodrigues(rv)
         valid = True
@@ -346,42 +354,39 @@ def coarse_pose_from_colored_centers(
             status = "✓" if valid else "✗ (面朝后)"
             print(f"      sol[{i_sol}]: rvec={rv.flatten()} {status}")
         if valid:
-            best_rvec = rv
-            best_tvec = tv
-            break
+            valid_candidates.append((rv, tv))
 
-    if best_rvec is None:
-        # 所有 P3P 解均被面朝后检查拒绝 —— 剔除低置信度中心 (未命中 90% 椭球)
-        # 用剩余 2 个可靠中心 + bbox 中心合成第三点, 配色固定故 2 色锁定坐标系
-        if cube_bbox is not None and n == 3 and low_conf_phys:
-            bad_phys = low_conf_phys & set(centers_dict.keys())
-            phys_to_remove = next(iter(bad_phys)) if bad_phys else None
+    if valid_candidates:
+        if verbose and len(valid_candidates) > 1:
+            print(f"    收集 {len(valid_candidates)} 个有效 P3P 解, 供多初始值轮询")
+        return valid_candidates
 
-            if phys_to_remove is not None:
-                subset = {c: centers_dict[c] for c in centers_dict if c != phys_to_remove}
-                bx, by, bw, bh = cube_bbox
-                bbox_center_pt = np.array([[bx + bw / 2.0, by + bh / 2.0]], dtype=np.float64)
-                obj_pts2 = np.array([CENTERS_3D[c] for c in subset.keys()], dtype=np.float64)
-                img_pts2 = np.array(list(subset.values()), dtype=np.float64)
-                obj_pts2 = np.vstack([obj_pts2, [[0.0, 0.0, 0.0]]])
-                img_pts2 = np.vstack([img_pts2, bbox_center_pt])
+    # 所有 P3P 解均被面朝后检查拒绝
+    if cube_bbox is not None and n == 3 and low_conf_phys:
+        bad_phys = low_conf_phys & set(centers_dict.keys())
+        phys_to_remove = next(iter(bad_phys)) if bad_phys else None
 
-                success2, rvecs2, tvecs2 = cv2.solveP3P(obj_pts2, img_pts2, K, None, flags=cv2.SOLVEPNP_P3P)
-                if success2 and rvecs2:
-                    for rv2, tv2 in zip(rvecs2, tvecs2):
-                        if _check_centers_visible(rv2, subset):
-                            best_rvec, best_tvec = rv2, tv2
-                            if verbose:
-                                print(f"    剔除低置信 {_PHYS_ID_TO_FACE.get(phys_to_remove, phys_to_remove)} "
-                                      f"→ 2中心+bbox P3P 成功")
-                            break
+        if phys_to_remove is not None:
+            subset = {c: centers_dict[c] for c in centers_dict if c != phys_to_remove}
+            bx, by, bw, bh = cube_bbox
+            bbox_center_pt = np.array([[bx + bw / 2.0, by + bh / 2.0]], dtype=np.float64)
+            obj_pts2 = np.array([CENTERS_3D[c] for c in subset.keys()], dtype=np.float64)
+            img_pts2 = np.array(list(subset.values()), dtype=np.float64)
+            obj_pts2 = np.vstack([obj_pts2, [[0.0, 0.0, 0.0]]])
+            img_pts2 = np.vstack([img_pts2, bbox_center_pt])
 
-        if best_rvec is None:
-            if verbose:
-                print(f"    所有解均有面朝后, 取第一个")
-            best_rvec, best_tvec = rvecs[0], tvecs[0]
+            success2, rvecs2, tvecs2 = cv2.solveP3P(obj_pts2, img_pts2, K, None, flags=cv2.SOLVEPNP_P3P)
+            if success2 and rvecs2:
+                for rv2, tv2 in zip(rvecs2, tvecs2):
+                    if _check_centers_visible(rv2, subset):
+                        if verbose:
+                            print(f"    剔除低置信 {_PHYS_ID_TO_FACE.get(phys_to_remove, phys_to_remove)} "
+                                  f"→ 2中心+bbox P3P 成功")
+                        return [(rv2, tv2)]
 
-    return best_rvec, best_tvec
+    if verbose:
+        print(f"    所有解均有面朝后, 取第一个")
+    return [(rvecs[0], tvecs[0])]
 
 
 # ---------------------------------------------------------------------------
@@ -634,7 +639,8 @@ def refine_pose_per_axis(
     lower = np.array([-np.inf]*6 + [-THETA_BOUND_RAD, -THETA_BOUND_RAD])
     upper = np.array([+np.inf]*6 + [+THETA_BOUND_RAD, +THETA_BOUND_RAD])
 
-    warm_starts: List[Tuple[float, float]] = [(0.0, 0.0), (15.0, 0.0), (0.0, 15.0)]
+    theta_grid = [-30.0, -15.0, 0.0, 15.0, 30.0]
+    warm_starts: List[Tuple[float, float]] = [(t1, t2) for t1 in theta_grid for t2 in theta_grid]
     best: Optional[Dict] = None
 
     if verbose:
@@ -935,6 +941,8 @@ def solve_pose_color_aware(
     rvec0: Optional[np.ndarray] = None,
     tvec0: Optional[np.ndarray] = None,
     verbose: bool = False,
+    parallel_axes: bool = True,
+    override_centers_dict: Optional[Dict[int, np.ndarray]] = None,
 ) -> Dict:
     """先采色破对称性, 再有色中心 PnP + 三轴轮询 LM.
 
@@ -944,6 +952,9 @@ def solve_pose_color_aware(
          'centers_dict', 'axis_results'}
     cente_dict': {physical_id: [x, y]} 供下游调试.
     axis_results: dict[axis] → per-axis refine result, 供调试.
+
+    override_centers_dict: 若提供, 跳过 identify_centers_by_color,
+        直接使用此映射 {physical_id: [x, y]} (用于 C/D 一致性修正).
     """
     fail = {
         'rvec': None, 'tvec': None, 'axis': None,
@@ -971,7 +982,14 @@ def solve_pose_color_aware(
               f"bbox=({cube_bbox[0]},{cube_bbox[1]},{cube_bbox[2]},{cube_bbox[3]}) "
               f"prior={'yes' if rvec0 is not None else 'no'}")
 
-    centers_dict, low_conf_phys = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path, verbose=verbose)
+    if override_centers_dict is not None:
+        centers_dict = override_centers_dict
+        low_conf_phys: Set[int] = set()
+        if verbose:
+            cids_str = ", ".join(f"{_PHYS_ID_TO_FACE[cid]}" for cid in centers_dict.keys())
+            print(f"  [solve_pose] override_centers_dict: {cids_str}")
+    else:
+        centers_dict, low_conf_phys = identify_centers_by_color(image_bgr, yolo_centers_2d, mahal_params_path, verbose=verbose)
     if len(centers_dict) < 2:
         if verbose:
             print(f"  [solve_pose] FAIL: 颜色识别后仅 {len(centers_dict)} 个中心")
@@ -987,68 +1005,108 @@ def solve_pose_color_aware(
             status = "OK" if prior_ok else "REJECTED (面朝后)"
             print(f"  [coarse_pnp] 外部 prior: rvec={rvec_init.flatten()}, tvec={tvec_init.flatten()} [{status}]")
 
-    if not prior_ok:
-        pnp_result = coarse_pose_from_colored_centers(
+    # ② 收集初始化候选
+    init_candidates: List[Tuple[np.ndarray, np.ndarray]] = []
+    if prior_ok:
+        init_candidates = [(rvec0.reshape(3, 1).astype(np.float64).copy(),
+                            tvec0.reshape(3, 1).astype(np.float64).copy())]
+    else:
+        pnp_results = coarse_pose_from_colored_centers(
             centers_dict, K, cube_bbox, low_conf_phys=low_conf_phys, verbose=verbose)
-        if pnp_result is None:
+        if pnp_results is None:
             if verbose:
                 print(f"  [solve_pose] FAIL: PnP 失败")
             return fail
-        rvec_init, tvec_init = pnp_result
+        init_candidates = pnp_results
 
-    # ③ 角点驱动 PnP 精化: 匈牙利匹配 + solvePnP, 修正粗 PnP 的大范围偏差
-    if yolo_corners_2d is not None and len(yolo_corners_2d) >= 3:
-        corner_refined = refine_pose_with_corners(
-            rvec_init, tvec_init, yolo_corners_2d, K, verbose=verbose)
-        if corner_refined is not None:
-            rvec_init, tvec_init = corner_refined
+    # 候选太少时用随机扰动补充 (2 中心时 P3P 常只返回 1 个有效解)
+    if len(init_candidates) == 1:
+        rv0, tv0 = init_candidates[0]
+        theta0 = np.linalg.norm(rv0)
+        if theta0 > 1e-6:
+            axis0 = rv0 / theta0
+        else:
+            axis0 = np.array([[0.0], [0.0], [1.0]])
+        for angle_deg in [-30, -15, 15, 30]:
+            rot, _ = cv2.Rodrigues(axis0 * math.radians(angle_deg))
+            rv_pert, _ = cv2.Rodrigues(rot @ cv2.Rodrigues(rv0)[0])
+            init_candidates.append((rv_pert.reshape(3, 1), tv0.copy()))
 
-    # ④ 三轴轮询 (并行)
+    if verbose and len(init_candidates) > 1:
+        print(f"  [solve_pose] 多初始值轮询: {len(init_candidates)} 个候选")
+
+    # ③+④ 对每个候选: 角点精化 + 三轴轮询, 选全局最优
     axis_results: Dict[str, Dict] = {}
     best = None
 
-    _task_args = [
-        (a, rvec_init, tvec_init, centers_dict,
-         yolo_corners_2d, hough_segs, hough_buckets, cube_bbox, K,
-         w_center, w_corner, w_edge, w_bbox, max_nfev, verbose)
-        for a in ('x', 'y', 'z')
-    ]
+    for cand_idx, (rvec_init, tvec_init) in enumerate(init_candidates):
+        if verbose and len(init_candidates) > 1:
+            print(f"  [candidate {cand_idx}] rvec={rvec_init.flatten()}")
 
-    try:
-        _mp_ctx = mp.get_context('fork')
-    except (ValueError, AttributeError):
-        _mp_ctx = None
+        # ③ 角点驱动 PnP 精化
+        if yolo_corners_2d is not None and len(yolo_corners_2d) >= 3:
+            corner_refined = refine_pose_with_corners(
+                rvec_init, tvec_init, yolo_corners_2d, K, verbose=verbose)
+            if corner_refined is not None:
+                rvec_init, tvec_init = corner_refined
 
-    if _mp_ctx is not None:
-        with ProcessPoolExecutor(max_workers=3, mp_context=_mp_ctx) as executor:
-            futures = {executor.submit(_refine_single_axis, ta): ta[0] for ta in _task_args}
-            for fut in as_completed(futures):
-                axis = futures[fut]
-                try:
-                    result = fut.result()
-                except Exception as e:
-                    if verbose:
-                        print(f"  [LM axis={axis}] 进程执行异常: {e}")
-                    result = None
+        # ④ 三轴轮询
+        if not parallel_axes:
+            for axis in ('x', 'y', 'z'):
+                result = refine_pose_per_axis(
+                    axis, rvec_init, tvec_init, centers_dict,
+                    yolo_corners_2d, hough_segs, hough_buckets,
+                    cube_bbox, K,
+                    w_center=w_center, w_corner=w_corner,
+                    w_edge=w_edge, w_bbox=w_bbox,
+                    max_nfev=max_nfev, verbose=verbose,
+                )
                 if result is not None:
                     axis_results[axis] = result
                     if best is None or result['cost'] < best['cost']:
                         best = result
-    else:
-        # fork 不可用时回退到顺序执行
-        for axis in ('x', 'y', 'z'):
-            result = refine_pose_per_axis(
-                axis, rvec_init, tvec_init, centers_dict,
-                yolo_corners_2d, hough_segs, hough_buckets,
-                cube_bbox, K,
-                w_center=w_center, w_corner=w_corner,
-                w_edge=w_edge, w_bbox=w_bbox,
-                max_nfev=max_nfev, verbose=verbose,
-            )
-            if result is not None:
-                axis_results[axis] = result
-                if best is None or result['cost'] < best['cost']:
-                    best = result
+        else:
+            _task_args = [
+                (a, rvec_init, tvec_init, centers_dict,
+                 yolo_corners_2d, hough_segs, hough_buckets, cube_bbox, K,
+                 w_center, w_corner, w_edge, w_bbox, max_nfev, verbose)
+                for a in ('x', 'y', 'z')
+            ]
+
+            try:
+                _mp_ctx = mp.get_context('fork')
+            except (ValueError, AttributeError):
+                _mp_ctx = None
+
+            if _mp_ctx is not None:
+                with ProcessPoolExecutor(max_workers=3, mp_context=_mp_ctx) as executor:
+                    futures = {executor.submit(_refine_single_axis, ta): ta[0] for ta in _task_args}
+                    for fut in as_completed(futures):
+                        axis = futures[fut]
+                        try:
+                            result = fut.result()
+                        except Exception as e:
+                            if verbose:
+                                print(f"  [LM axis={axis}] 进程执行异常: {e}")
+                            result = None
+                        if result is not None:
+                            axis_results[axis] = result
+                            if best is None or result['cost'] < best['cost']:
+                                best = result
+            else:
+                for axis in ('x', 'y', 'z'):
+                    result = refine_pose_per_axis(
+                        axis, rvec_init, tvec_init, centers_dict,
+                        yolo_corners_2d, hough_segs, hough_buckets,
+                        cube_bbox, K,
+                        w_center=w_center, w_corner=w_corner,
+                        w_edge=w_edge, w_bbox=w_bbox,
+                        max_nfev=max_nfev, verbose=verbose,
+                    )
+                    if result is not None:
+                        axis_results[axis] = result
+                        if best is None or result['cost'] < best['cost']:
+                            best = result
 
     if best is None:
         if verbose:
