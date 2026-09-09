@@ -355,6 +355,18 @@ PYTHONDONTWRITEBYTECODE=1 python \
   test/positionSolve/benchmark_cube_pnp_unknown.py --cases 20
 ```
 
+剖析显示单个 4+1 案例的 `12.65 s`（剖析器下）中有 `12.17 s` 位于 256 个映射
+的固定对应精化；485 次 `least_squares` 因八参数数值差分产生约 15.5 万次残差
+调用，而 2,592 次 SQPnP 本身只占约 `0.17 s`。第一轮优化保持候选数和目标函数
+不变：OpenCV 投影雅可比提供 rvec/tvec 六列，并用链式法则解析计算两列层角导数。
+解析雅可比与中心差分的最大绝对差为 `1.042e-7`、最大尺度化差为 `3.143e-8`。
+
+同一 20 例在解析雅可比下为 `68.801 s`；把远高于验收要求的精化终止条件从
+`1e-12/500 nfev` 调整到 `1e-9/150 nfev` 后为 `60.355 s`，均值 `3.018 s`、
+中位数 `2.694 s`、P95 `4.735 s`，仍为 `20/20`。相对冻结基线总耗时减少
+`43.3%`，即 `1.76x`。4+1 Julia 全根链路仍只确认一个 D4 代表、解析展开八解，
+全部 RMS 小于 `4.5e-12 px` 并包含 GT。
+
 ## 11. 代码索引
 
 | 文件 | 作用 |
@@ -376,6 +388,7 @@ PYTHONDONTWRITEBYTECODE=1 python \
 | `test_cube_pnp_sparse_random.py` | coarse/discrete 生成器随机稀疏召回测试 |
 | `test_cube_pnp_sparse_end_to_end.py` | 默认离散生成器的 4+q 全根端到端测试 |
 | `benchmark_cube_pnp_unknown.py` | 20 例优化基准、逐例四面板、总览和 JSON 输出 |
+| `test_cube_pnp_unknown_jacobian.py` | 固定映射解析雅可比与中心差分的一致性测试 |
 
 ## 12. 临时项、限制与下一步
 

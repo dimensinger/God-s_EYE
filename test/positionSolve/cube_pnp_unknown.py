@@ -144,6 +144,120 @@ def validate_pose_with_all_points(
     )
 
 
+def _fixed_mapping_residual_and_jacobian(
+    params: np.ndarray,
+    center_map: np.ndarray,
+    corner_map: np.ndarray,
+    centers_2d: np.ndarray,
+    corners_2d: np.ndarray,
+    K: np.ndarray,
+    *,
+    compute_jacobian: bool,
+) -> tuple[np.ndarray, np.ndarray | None]:
+    """固定对应的重投影残差及 8 参数解析雅可比。
+
+    OpenCV 直接给出投影对 rvec/tvec 的前六列导数；层角导数由
+    ``d projection / d camera_point @ R @ d corner / d theta`` 得到。
+    theta 参数以弧度计，因此不需要额外的度数缩放。
+    """
+    params = np.asarray(params, dtype=np.float64)
+    rvec = params[:3].reshape(3, 1)
+    tvec = params[3:6].reshape(3, 1)
+    theta1_deg = math.degrees(params[6])
+    theta2_deg = math.degrees(params[7])
+    center_map = np.asarray(center_map, dtype=int)
+    corner_map = np.asarray(corner_map, dtype=int)
+    centers_2d = np.asarray(centers_2d, dtype=np.float64).reshape(-1, 2)
+    corners_2d = np.asarray(corners_2d, dtype=np.float64).reshape(-1, 2)
+    residual = np.full(
+        2 * (len(centers_2d) + len(corners_2d)), 100.0, dtype=np.float64
+    )
+    jacobian = (
+        np.zeros((len(residual), 8), dtype=np.float64)
+        if compute_jacobian else None
+    )
+
+    valid_centers = np.where(center_map >= 0)[0]
+    if len(valid_centers):
+        object_centers = CENTERS_3D[center_map[valid_centers]]
+        projected, projection_jacobian = cv2.projectPoints(
+            object_centers, rvec, tvec, K, None
+        )
+        rows = (2 * valid_centers[:, None] + np.arange(2)).reshape(-1)
+        residual[rows] = (
+            centers_2d[valid_centers] - projected.reshape(-1, 2)
+        ).reshape(-1)
+        if jacobian is not None:
+            jacobian[rows, :6] = -projection_jacobian[:, :6]
+
+    valid_corners = np.where(corner_map >= 0)[0]
+    if len(valid_corners):
+        dynamic_corners = get_dynamic_corners("z", theta1_deg, theta2_deg)
+        model_ids = corner_map[valid_corners]
+        object_corners = dynamic_corners[model_ids]
+        projected, projection_jacobian = cv2.projectPoints(
+            object_corners, rvec, tvec, K, None
+        )
+        row_offset = 2 * len(centers_2d)
+        rows = (row_offset + 2 * valid_corners[:, None] + np.arange(2)).reshape(-1)
+        residual[rows] = (
+            corners_2d[valid_corners] - projected.reshape(-1, 2)
+        ).reshape(-1)
+        if jacobian is not None:
+            jacobian[rows, :6] = -projection_jacobian[:, :6]
+            R, _ = cv2.Rodrigues(rvec)
+            camera_points = (R @ object_corners.T).T + tvec.reshape(1, 3)
+            fx, fy = float(K[0, 0]), float(K[1, 1])
+            for local_index, (model_id, point, camera_point) in enumerate(
+                zip(model_ids, object_corners, camera_points)
+            ):
+                x_camera, y_camera, z_camera = camera_point
+                projection_wrt_camera = np.array([
+                    [fx / z_camera, 0.0, -fx * x_camera / (z_camera * z_camera)],
+                    [0.0, fy / z_camera, -fy * y_camera / (z_camera * z_camera)],
+                ])
+                if model_id < 4:
+                    corner_derivative = np.array([point[1], -point[0], 0.0])
+                    theta_column = 6
+                else:
+                    corner_derivative = np.array([-point[1], point[0], 0.0])
+                    theta_column = 7
+                image_derivative = projection_wrt_camera @ (R @ corner_derivative)
+                jacobian[rows[2 * local_index:2 * local_index + 2], theta_column] = -image_derivative
+
+    return residual, jacobian
+
+
+def _fixed_mapping_residual(
+    params: np.ndarray,
+    center_map: np.ndarray,
+    corner_map: np.ndarray,
+    centers_2d: np.ndarray,
+    corners_2d: np.ndarray,
+    K: np.ndarray,
+) -> np.ndarray:
+    return _fixed_mapping_residual_and_jacobian(
+        params, center_map, corner_map, centers_2d, corners_2d, K,
+        compute_jacobian=False,
+    )[0]
+
+
+def _fixed_mapping_jacobian(
+    params: np.ndarray,
+    center_map: np.ndarray,
+    corner_map: np.ndarray,
+    centers_2d: np.ndarray,
+    corners_2d: np.ndarray,
+    K: np.ndarray,
+) -> np.ndarray:
+    jacobian = _fixed_mapping_residual_and_jacobian(
+        params, center_map, corner_map, centers_2d, corners_2d, K,
+        compute_jacobian=True,
+    )[1]
+    assert jacobian is not None
+    return jacobian
+
+
 def _polish_mapping_seed(
     center_map: np.ndarray,
     corner_map: np.ndarray,
@@ -166,19 +280,17 @@ def _polish_mapping_seed(
     upper = np.array([+np.inf] * 6 + [+math.pi / 4.0, +math.pi / 4.0])
     for _ in range(3):
         polished = least_squares(
-            joint_residual_hard,
+            _fixed_mapping_residual,
             params,
-            args=(
-                center_map, corner_map, centers_2d, corners_2d,
-                None, None, K, None, 1.0, 1.0, 0.0, 0.0,
-            ),
+            jac=_fixed_mapping_jacobian,
+            args=(center_map, corner_map, centers_2d, corners_2d, K),
             bounds=(lower, upper),
             method="trf",
             loss="linear",
-            xtol=1e-12,
-            ftol=1e-12,
-            gtol=1e-12,
-            max_nfev=500,
+            xtol=1e-9,
+            ftol=1e-9,
+            gtol=1e-9,
+            max_nfev=150,
         )
         params = polished.x
         rvec = params[:3].reshape(3, 1)
