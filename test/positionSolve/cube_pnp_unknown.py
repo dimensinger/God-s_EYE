@@ -18,7 +18,7 @@ from core.modules.geometry_pnp import (
     joint_residual_hard,
     solve_pose_v1,
 )
-from core.utils import CENTERS_3D, get_dynamic_corners
+from core.utils import CENTERS_3D, CORNERS_3D_BASE, get_dynamic_corners
 from cube_pnp_all_roots import AllRootsReport, solve_all_roots
 from cube_pnp_polynomial import build_four_point_system, ground_truth_variables
 from cube_pnp_prototype import (
@@ -32,6 +32,9 @@ from cube_pnp_symmetry import (
     canonical_mapping_key,
     transform_solution,
 )
+
+
+_CORNER_CENTER_ADJACENCY = CORNERS_3D_BASE @ CENTERS_3D.T > 0.0
 
 
 @dataclass
@@ -101,6 +104,21 @@ def _assignment(
     return mapping, residual
 
 
+def _project_with_rotation(
+    points_3d: np.ndarray,
+    rotation_matrix: np.ndarray,
+    tvec: np.ndarray,
+    K: np.ndarray,
+) -> np.ndarray:
+    """已知旋转矩阵时直接执行无畸变针孔投影，避免重复 Rodrigues。"""
+    camera_points = (
+        np.asarray(points_3d, dtype=np.float64) @ rotation_matrix.T
+        + np.asarray(tvec, dtype=np.float64).reshape(1, 3)
+    )
+    normalized = camera_points[:, :2] / camera_points[:, 2:3]
+    return normalized * np.array([K[0, 0], K[1, 1]]) + np.array([K[0, 2], K[1, 2]])
+
+
 def validate_pose_with_all_points(
     centers_2d: np.ndarray,
     corners_2d: np.ndarray,
@@ -109,25 +127,35 @@ def validate_pose_with_all_points(
     tvec: np.ndarray,
     theta1_deg: float,
     theta2_deg: float,
+    *,
+    rotation_matrix: np.ndarray | None = None,
+    dynamic_corners: np.ndarray | None = None,
 ) -> AssignmentValidation | None:
     """按当前姿态生成可见模型点，并对全部观测做类型内一对一分配。"""
-    visible_centers = _visible_center_indices(rvec)
-    projected_centers, _ = cv2.projectPoints(
-        CENTERS_3D[visible_centers], rvec, tvec, K, None
+    if rotation_matrix is None:
+        rotation_matrix, _ = cv2.Rodrigues(rvec)
+    center_camera_z = (CENTERS_3D @ rotation_matrix.T)[:, 2]
+    visible_centers = np.where(center_camera_z < -1e-3)[0]
+    projected_centers = _project_with_rotation(
+        CENTERS_3D[visible_centers], rotation_matrix, tvec, K
     )
     center_assignment = _assignment(
-        centers_2d, projected_centers.reshape(-1, 2), visible_centers
+        centers_2d, projected_centers, visible_centers
     )
     if center_assignment is None:
         return None
 
-    visible_corners = _visible_corner_indices(rvec)
-    dynamic_corners = get_dynamic_corners("z", theta1_deg, theta2_deg)
-    projected_corners, _ = cv2.projectPoints(
-        dynamic_corners[visible_corners], rvec, tvec, K, None
+    visible_faces = center_camera_z < 0.0
+    visible_corners = np.where(
+        np.any(_CORNER_CENTER_ADJACENCY[:, visible_faces], axis=1)
+    )[0]
+    if dynamic_corners is None:
+        dynamic_corners = get_dynamic_corners("z", theta1_deg, theta2_deg)
+    projected_corners = _project_with_rotation(
+        dynamic_corners[visible_corners], rotation_matrix, tvec, K
     )
     corner_assignment = _assignment(
-        corners_2d, projected_corners.reshape(-1, 2), visible_corners
+        corners_2d, projected_corners, visible_corners
     )
     if corner_assignment is None:
         return None
@@ -297,10 +325,14 @@ def _polish_mapping_seed(
         tvec = params[3:6].reshape(3, 1)
         theta1_deg = math.degrees(params[6])
         theta2_deg = math.degrees(params[7])
-        new_center_map, new_corner_map = establish_correspondences(
-            rvec, tvec, theta1_deg, theta2_deg,
+        validation = validate_pose_with_all_points(
             centers_2d, corners_2d, K,
+            rvec, tvec, theta1_deg, theta2_deg,
         )
+        if validation is None:
+            return None
+        new_center_map = validation.center_map
+        new_corner_map = validation.corner_map
         if (
             np.array_equal(new_center_map, center_map)
             and np.array_equal(new_corner_map, corner_map)
@@ -308,11 +340,6 @@ def _polish_mapping_seed(
             break
         center_map, corner_map = new_center_map, new_corner_map
 
-    validation = validate_pose_with_all_points(
-        centers_2d, corners_2d, K, rvec, tvec, theta1_deg, theta2_deg
-    )
-    if validation is None:
-        return None
     return CorrespondenceHypothesis(
         center_map=validation.center_map,
         corner_map=validation.corner_map,
@@ -370,6 +397,11 @@ def generate_discrete_correspondence_hypotheses(
             if tuple(assignment) != min(orbit):
                 continue
         model_corner_assignments.append(assignment)
+    dynamic_by_theta = {
+        (float(theta1), float(theta2)): get_dynamic_corners("z", theta1, theta2)
+        for theta1 in theta_grid_deg
+        for theta2 in theta_grid_deg
+    }
     for center_obs in range(len(centers_2d)):
         for corner_obs_ids in itertools.combinations(range(len(corners_2d)), 3):
             image_minimal = np.vstack([
@@ -377,30 +409,31 @@ def generate_discrete_correspondence_hypotheses(
                 corners_2d[list(corner_obs_ids)],
             ])
             for corner_model_ids in model_corner_assignments:
-                refs = (
-                    CubePointRef("center", canonical_center_index),
-                    *(CubePointRef("corner", index) for index in corner_model_ids),
-                )
                 for theta1 in theta_grid_deg:
                     for theta2 in theta_grid_deg:
-                        object_minimal = model_points(refs, theta1, theta2)
+                        dynamic_corners = dynamic_by_theta[(float(theta1), float(theta2))]
+                        object_minimal = np.vstack([
+                            CENTERS_3D[canonical_center_index],
+                            dynamic_corners[list(corner_model_ids)],
+                        ])
+                        raw_pose_count += 1
                         ok, rvec, tvec = cv2.solvePnP(
-                            object_minimal,
-                            image_minimal,
-                            K,
-                            None,
+                            object_minimal, image_minimal, K, None,
                             flags=cv2.SOLVEPNP_SQPNP,
                         )
-                        raw_pose_count += 1
                         if not ok:
                             continue
                         R, _ = cv2.Rodrigues(rvec)
-                        camera_points = (R @ object_minimal.T).T + tvec.reshape(1, 3)
+                        camera_points = (
+                            (R @ object_minimal.T).T + tvec.reshape(1, 3)
+                        )
                         if np.any(camera_points[:, 2] <= 0.0):
                             continue
                         validation = validate_pose_with_all_points(
                             centers_2d, corners_2d, K,
                             rvec, tvec, theta1, theta2,
+                            rotation_matrix=R,
+                            dynamic_corners=dynamic_corners,
                         )
                         if validation is None:
                             continue
