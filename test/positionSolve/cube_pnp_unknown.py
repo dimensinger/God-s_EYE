@@ -358,10 +358,12 @@ def generate_discrete_correspondence_hypotheses(
     K: np.ndarray,
     *,
     theta_grid_deg: Sequence[float] = (-40.0, 0.0, 40.0),
+    theta_pairs_deg: Sequence[tuple[float, float]] | None = None,
     canonical_center_index: int = 3,
     max_raw_mappings: int = 256,
     max_polished_hypotheses: int = 128,
     quotient_symmetry: bool = True,
+    polish_hypotheses: bool = True,
 ) -> tuple[list[CorrespondenceHypothesis], int]:
     """显式枚举规范中心+三角点对应，以额外点误差筛选。
 
@@ -397,10 +399,19 @@ def generate_discrete_correspondence_hypotheses(
             if tuple(assignment) != min(orbit):
                 continue
         model_corner_assignments.append(assignment)
+    theta_pairs = (
+        tuple((float(theta1), float(theta2)) for theta1, theta2 in theta_pairs_deg)
+        if theta_pairs_deg is not None
+        else tuple(
+            (float(theta1), float(theta2))
+            for theta1 in theta_grid_deg
+            for theta2 in theta_grid_deg
+        )
+    )
+    if not theta_pairs:
+        raise ValueError("at least one theta pair is required")
     dynamic_by_theta = {
-        (float(theta1), float(theta2)): get_dynamic_corners("z", theta1, theta2)
-        for theta1 in theta_grid_deg
-        for theta2 in theta_grid_deg
+        pair: get_dynamic_corners("z", pair[0], pair[1]) for pair in theta_pairs
     }
     for center_obs in range(len(centers_2d)):
         for corner_obs_ids in itertools.combinations(range(len(corners_2d)), 3):
@@ -409,48 +420,47 @@ def generate_discrete_correspondence_hypotheses(
                 corners_2d[list(corner_obs_ids)],
             ])
             for corner_model_ids in model_corner_assignments:
-                for theta1 in theta_grid_deg:
-                    for theta2 in theta_grid_deg:
-                        dynamic_corners = dynamic_by_theta[(float(theta1), float(theta2))]
-                        object_minimal = np.vstack([
-                            CENTERS_3D[canonical_center_index],
-                            dynamic_corners[list(corner_model_ids)],
-                        ])
-                        raw_pose_count += 1
-                        ok, rvec, tvec = cv2.solvePnP(
-                            object_minimal, image_minimal, K, None,
-                            flags=cv2.SOLVEPNP_SQPNP,
+                for theta1, theta2 in theta_pairs:
+                    dynamic_corners = dynamic_by_theta[(theta1, theta2)]
+                    object_minimal = np.vstack([
+                        CENTERS_3D[canonical_center_index],
+                        dynamic_corners[list(corner_model_ids)],
+                    ])
+                    raw_pose_count += 1
+                    ok, rvec, tvec = cv2.solvePnP(
+                        object_minimal, image_minimal, K, None,
+                        flags=cv2.SOLVEPNP_SQPNP,
+                    )
+                    if not ok:
+                        continue
+                    R, _ = cv2.Rodrigues(rvec)
+                    camera_points = (
+                        (R @ object_minimal.T).T + tvec.reshape(1, 3)
+                    )
+                    if np.any(camera_points[:, 2] <= 0.0):
+                        continue
+                    validation = validate_pose_with_all_points(
+                        centers_2d, corners_2d, K,
+                        rvec, tvec, theta1, theta2,
+                        rotation_matrix=R,
+                        dynamic_corners=dynamic_corners,
+                    )
+                    if validation is None:
+                        continue
+                    key = (
+                        tuple(validation.center_map.tolist()),
+                        tuple(validation.corner_map.tolist()),
+                    )
+                    old = best_raw.get(key)
+                    if old is None or validation.rms_px < old[0]:
+                        best_raw[key] = (
+                            validation.rms_px,
+                            rvec,
+                            tvec,
+                            float(theta1),
+                            float(theta2),
+                            validation,
                         )
-                        if not ok:
-                            continue
-                        R, _ = cv2.Rodrigues(rvec)
-                        camera_points = (
-                            (R @ object_minimal.T).T + tvec.reshape(1, 3)
-                        )
-                        if np.any(camera_points[:, 2] <= 0.0):
-                            continue
-                        validation = validate_pose_with_all_points(
-                            centers_2d, corners_2d, K,
-                            rvec, tvec, theta1, theta2,
-                            rotation_matrix=R,
-                            dynamic_corners=dynamic_corners,
-                        )
-                        if validation is None:
-                            continue
-                        key = (
-                            tuple(validation.center_map.tolist()),
-                            tuple(validation.corner_map.tolist()),
-                        )
-                        old = best_raw.get(key)
-                        if old is None or validation.rms_px < old[0]:
-                            best_raw[key] = (
-                                validation.rms_px,
-                                rvec,
-                                tvec,
-                                float(theta1),
-                                float(theta2),
-                                validation,
-                            )
 
     if quotient_symmetry:
         raw_by_orbit: dict[
@@ -469,6 +479,22 @@ def generate_discrete_correspondence_hypotheses(
     else:
         raw_source = best_raw.values()
     ranked_raw = sorted(raw_source, key=lambda item: item[0])[:max_raw_mappings]
+    if not polish_hypotheses:
+        hypotheses = [
+            CorrespondenceHypothesis(
+                center_map=item[-1].center_map,
+                corner_map=item[-1].corner_map,
+                rvec=item[1],
+                tvec=item[2],
+                theta1_deg=item[3],
+                theta2_deg=item[4],
+                validation=item[-1],
+                source_cost=item[0] * item[0],
+            )
+            for item in ranked_raw[:max_polished_hypotheses]
+        ]
+        return hypotheses, raw_pose_count
+
     polished_by_map: dict[
         tuple[tuple[int, ...], tuple[int, ...]], CorrespondenceHypothesis
     ] = {}
