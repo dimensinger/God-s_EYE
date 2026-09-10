@@ -5,7 +5,7 @@
 - 仓库：`rubiks-cube-perception`
 - 分支：`color-aware-solver`
 - 交接标记：`cube-pnp-action-handoff-20260910`
-- 本交接提交的父节点：`e9098d6`
+- 交接文档提交：`8b4b3ec`；干净导入兼容修复紧随其后并包含在交接标签中；
 - 最近阶段提交：
   - `b895a7b`：68种角点布局支撑分类；
   - `32f88ba`：数值 Macaulay/action-matrix 全根原型；
