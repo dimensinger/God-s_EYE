@@ -37,10 +37,14 @@ end
 for (path_index, path) in enumerate(ARGS)
     polynomials = read_polynomials(path)
     full_system = System(polynomials)
-    omissions = haskey(ENV, "CUBE_2X2_OMIT_ONLY") ? [parse(Int, ENV["CUBE_2X2_OMIT_ONLY"])] : 1:6
+    square_input = haskey(ENV, "CUBE_2X2_SQUARE_INPUT")
+    omissions = square_input ? [0] :
+        (haskey(ENV, "CUBE_2X2_OMIT_ONLY") ? [parse(Int, ENV["CUBE_2X2_OMIT_ONLY"])] : 1:6)
     for omitted in omissions
-        keep = [index for index in 1:7 if index != omitted]
+        keep = square_input ? collect(1:6) : [index for index in 1:7 if index != omitted]
         system = System(polynomials[keep])
+        volume = mixed_volume(system)
+        println("CUBE_2X2_BKK ", basename(path), " ", omitted, " ", volume)
         elapsed = @elapsed result = solve(
             system;
             start_system=:polyhedral,
@@ -48,7 +52,8 @@ for (path_index, path) in enumerate(ARGS)
             show_progress=false,
         )
         roots = solutions(result; only_nonsingular=false)
-        valid = filter(root -> maximum(abs.(evaluate(full_system, root))) < 1e-7, roots)
+        valid = square_input ? roots :
+            filter(root -> maximum(abs.(evaluate(full_system, root))) < 1e-7, roots)
         valid_real = filter(root -> maximum(abs.(imag.(root))) < 1e-8, valid)
         positive = filter(root -> all(real.(root[1:4]) .> 0.0), valid_real)
         physical = filter(
