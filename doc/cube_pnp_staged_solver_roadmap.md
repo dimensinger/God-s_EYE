@@ -169,7 +169,7 @@
 - A：协议与固定种子生成器已实现；2000例 Staged 压力集已运行。
 - B：批量 polyhedral-homotopy 全根 oracle 已实现；2000例 GT 召回通过。
 - C：20例原二角 `Full` 根集合对照通过；272种全身份布局 Staged 对照通过。
-- D：支持结构普查完成；已选择单一通用32根模板为主线，模板生成进行中。
+- D：数值 action-matrix 原型已与272组合同伦逐根一致；固定模板压缩进行中。
 - E–G：等待 D 保持272/272逐根召回后再继续。
 
 首轮数据见 `doc/cube_pnp_staged_initial_experiment.md`，下一批次数据见
