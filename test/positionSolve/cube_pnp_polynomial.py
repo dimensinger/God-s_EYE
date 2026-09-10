@@ -40,15 +40,17 @@ class QuadraticPolynomialSystem:
         """
         output = Path(path)
         lines = ["# Cube-PnP sparse quadratic system; indices are 1-based"]
-        for k in range(8):
-            for i in range(8):
-                for j in range(i, 8):
+        equation_count = len(self.constant)
+        variable_count = len(self.variable_names)
+        for k in range(equation_count):
+            for i in range(variable_count):
+                for j in range(i, variable_count):
                     coefficient = self.quadratic[k, i, j]
                     if i != j:
                         coefficient *= 2.0
                     if abs(coefficient) > coefficient_tol:
                         lines.append(f"Q {k + 1} {i + 1} {j + 1} {coefficient:.17g}")
-            for i in range(8):
+            for i in range(variable_count):
                 coefficient = self.linear[k, i]
                 if abs(coefficient) > coefficient_tol:
                     lines.append(f"L {k + 1} {i + 1} {coefficient:.17g}")
