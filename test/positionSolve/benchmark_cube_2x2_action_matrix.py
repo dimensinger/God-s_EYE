@@ -99,6 +99,7 @@ def main() -> None:
             "macaulay_rank": result.diagnostics.rank,
             "quotient_dimension": result.diagnostics.quotient_dimension,
             "basis_max_degree": result.diagnostics.basis_max_degree,
+            "basis_signature": result.diagnostics.basis_signature,
             "pivot_min_abs": result.diagnostics.pivot_min_abs,
             "pivot_ratio": result.diagnostics.pivot_ratio,
         }
@@ -134,6 +135,7 @@ def main() -> None:
         "basis_max_degrees": sorted(
             {item["basis_max_degree"] for item in records}
         ),
+        "basis_signatures": sorted({item["basis_signature"] for item in records}),
         "square_residual_max": max(item["square_residual_max"] for item in records),
         "gt_relative_error_max": max(item["gt_relative_error"] for item in records),
         "pivot_min_abs": min(item["pivot_min_abs"] for item in records),

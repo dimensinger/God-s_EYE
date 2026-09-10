@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import itertools
 from typing import Iterable
 
@@ -26,6 +27,7 @@ class ActionMatrixDiagnostics:
     basis_max_degree: int
     pivot_min_abs: float
     pivot_ratio: float
+    basis_signature: str
 
 
 @dataclass(frozen=True)
@@ -315,6 +317,9 @@ def _solve_depth_action_matrix(
         basis_max_degree=max(map(sum, basis)),
         pivot_min_abs=float(np.min(pivot_values)),
         pivot_ratio=float(np.max(pivot_values) / np.min(pivot_values)),
+        basis_signature=hashlib.sha1(
+            repr(tuple(basis)).encode("utf-8")
+        ).hexdigest()[:10],
     )
     return depths, diagnostics
 
