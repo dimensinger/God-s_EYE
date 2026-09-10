@@ -20,7 +20,6 @@ from core.utils.cube_model import (
     rotate_z,
     camera_matrix,
     calculate_keypoints,
-    compute_unreliable_layers,
     get_dynamic_corners,
     facelet_positions_with_morphology,
     facelet_uv_axes_with_morphology,
@@ -53,7 +52,6 @@ __all__ = [
     "rotate_z",
     "camera_matrix",
     "calculate_keypoints",
-    "compute_unreliable_layers",
     "get_dynamic_corners",
     "facelet_positions_with_morphology",
     "facelet_uv_axes_with_morphology",
@@ -63,3 +61,11 @@ __all__ = [
     "visible_faces",
     "model_edges_3d",
 ]
+
+# 该工具在部分开发分支才存在；避免一个可选符号阻断其余几何工具的干净导入。
+try:
+    from core.utils.cube_model import compute_unreliable_layers
+except ImportError:
+    pass
+else:
+    __all__.append("compute_unreliable_layers")
