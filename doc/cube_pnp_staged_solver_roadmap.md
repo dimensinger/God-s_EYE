@@ -166,9 +166,23 @@
 
 ## 执行状态
 
-- A：协议与固定种子生成器已实现；20例开发集已冻结，2000例正式集待运行。
-- B：批量 polyhedral-homotopy 全根 oracle 已实现；首轮20例通过。
-- C：GT 对照已启动并通过20例；原二角 `Full` 根集合对照尚未接入。
+- A：协议与固定种子生成器已实现；2000例 Staged 压力集已运行。
+- B：批量 polyhedral-homotopy 全根 oracle 已实现；2000例 GT 召回通过。
+- C：20例原二角 `Full` 根集合对照通过；全身份布局覆盖尚未完成。
 - D–G：必须等待 C 的正式 Go/No-Go 门槛，不提前实施有损筛选。
 
-首轮数据见 `doc/cube_pnp_staged_initial_experiment.md`。
+首轮数据见 `doc/cube_pnp_staged_initial_experiment.md`，下一批次数据见
+`doc/cube_pnp_staged_batch2_experiment.md`。
+
+### 阶段 C 下一批次交付目标（冻结）
+
+1. 实现原二角8变量系统的单进程批量 polyhedral 全根后端；
+2. 每个 `1C+4V` 案例取一个跨层、一般位置 `1C+3V` 最小子集求全部根，以第5点回代；
+3. 将 Full 与 Staged 候选统一成 `(R,t,theta1,theta2)` 并按数值容差去重；
+4. 冻结20例必须同时满足 `GT⊆Staged`、`Full⊆Staged`、全部路径无失败；
+5. 保存根数、候选数、冷启动与 warm 耗时，任何差异自动列为反例；
+6. 通过后扩大 Staged 批次；未通过则停止 D–G 并分析反例。
+
+说明：完整五点系统的任意解必然是其一般位置四点子系统的解，因此全根求解一个
+`1C+3V` 子集并以第5点严格回代，足以得到该五点观测的 Full 解集。若子系统雅可比
+退化或同伦路径失败，该案例不计为通过，必须改用其他子集或保守枚举全部四个子集。
