@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 from typing import Sequence
 
 import cv2
@@ -47,6 +48,7 @@ class QuotientAllRootsReport:
     real_roots: list[np.ndarray]
     positive_depth_roots: list[np.ndarray]
     physical_solutions: list[QuotientPoseSolution]
+    postprocess_seconds: float = 0.0
 
 
 def _parse_batch_output(
@@ -205,15 +207,18 @@ def solve_all_quotient_roots_batch(
                 f"{completed.stdout}"
             )
     stats, roots = _parse_batch_output(completed.stdout, len(systems))
-    return [
-        _recover_report(
+    reports = []
+    for system, points, item_refs, item_stats, item_roots in zip(
+        systems, image_points, refs, stats, roots
+    ):
+        started = time.perf_counter()
+        report = _recover_report(
             system, points, item_refs, K, item_stats, item_roots,
             imaginary_tol=imaginary_tol,
             equation_tol=equation_tol,
             alignment_tol=alignment_tol,
             reprojection_tol_px=reprojection_tol_px,
         )
-        for system, points, item_refs, item_stats, item_roots in zip(
-            systems, image_points, refs, stats, roots
-        )
-    ]
+        report.postprocess_seconds = time.perf_counter() - started
+        reports.append(report)
+    return reports
