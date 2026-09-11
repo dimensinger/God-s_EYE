@@ -5,6 +5,9 @@ __pycache__/
 
 # C extensions
 *.so
+test/positionSolve/native/cube_polish.dll
+test/positionSolve/native/*.build.json
+test/positionSolve/native/.build-cache/
 
 # Distribution / packaging
 .Python

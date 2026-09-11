@@ -35,10 +35,18 @@ function read_polynomials(path)
     polynomials
 end
 
-for (case_index, path) in enumerate(ARGS)
+input_paths = length(ARGS) == 2 && ARGS[1] == "--system-list" ? readlines(ARGS[2]) : ARGS
+for (case_index, path) in enumerate(input_paths)
     polynomials = read_polynomials(path)
-    # 固定省略第一条距离式；完整七式在 Python 侧统一回代。
-    system = System(polynomials[2:7])
+    # 默认保持历史协议；固定模板验收可指定同一个方形子系统逐一比较32根。
+    omitted = 1
+    for line in eachline(path)
+        if startswith(line, "# OMIT_DISTANCE ")
+            omitted = parse(Int, split(line)[3])
+        end
+    end
+    1 <= omitted <= 6 || error("invalid omitted distance equation")
+    system = System(polynomials[[i for i in 1:7 if i != omitted]])
     elapsed = @elapsed result = solve(
         system;
         start_system=:polyhedral,

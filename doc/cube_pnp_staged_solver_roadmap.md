@@ -169,8 +169,11 @@
 - A：协议与固定种子生成器已实现；2000例 Staged 压力集已运行。
 - B：批量 polyhedral-homotopy 全根 oracle 已实现；2000例 GT 召回通过。
 - C：20例原二角 `Full` 根集合对照通过；272种全身份布局 Staged 对照通过。
-- D：数值 action-matrix 原型已与272组合同伦逐根一致；固定模板压缩进行中。
-- E–G：等待 D 保持272/272逐根召回后再继续。
+- D：已完成。射影固定模板与272组合同伦逐根一致；本机冻结集 warm p95
+  `0.5030 ms`，1088例独立留出集 warm p95 `0.5075 ms`，均为100%真值召回。
+- E：下一阶段。先建立1632个跨层注入对应的未约简基线，再逐项验证 D4 轨道约简、
+  几何不变量前筛与共享计算不改变候选解集合。
+- F–G：等待 E 的集合等价性验收后继续。
 
 首轮数据见 `doc/cube_pnp_staged_initial_experiment.md`，下一批次数据见
 `doc/cube_pnp_staged_batch2_experiment.md`。
@@ -226,3 +229,4 @@
 只差变量/方程置换，则先规范化为同一模板，不为等价结构生成重复代码。
 
 支持普查结果见 `doc/cube_2x2_action_matrix_stage.md`。
+固定模板与独立性能复核见 `doc/cube_2x2_projective_integration_20260911.md`。
