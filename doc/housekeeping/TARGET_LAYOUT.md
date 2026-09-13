@@ -1,5 +1,7 @@
 # 目标目录与模块所有权
 
+> Phase 1 的设计稿保留在下方作为决策记录。Phase 3 按最终验收口径已落地：`core/` 只放生产管线并按 `pipeline/module_a_detection/module_b_segmentation/module_c_pose/module_d_state/temporal/shared` 分类；`test/` 使用完全同名的模块分类，开发和历史版放在各模块之下。不再建立另一套 `current/candidates/research` 可导入源码树。
+
 这是迁移设计，不表示这些目录已经是生产实现。Phase 1 不创建第二套可导入源码，以避免新旧 package 同时存在。
 
 ```text
@@ -63,4 +65,3 @@ rubiks-cube-perception/
 3. 逐模块建立 candidate adapter，先并列测试，再选择 current。
 4. 最后迁移目录；每一次移动独立提交并登记 relocation manifest。
 5. 所有调用点稳定后才归档旧路径，且归档仍不删除。
-

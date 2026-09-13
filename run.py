@@ -23,20 +23,22 @@ import numpy as np
 
 _ROOT = Path(__file__).resolve().parent
 
-from core.utils.cube_model import camera_matrix
-from core.beam_core.solver import run_table_search
+from core.shared.cube_model import camera_matrix
+from core.temporal.beam_core.solver import run_table_search
 
 # ── 默认路径 ────────────────────────────────────────────────
 DEFAULT_KP_MODEL = str(_ROOT / "models" / "keypoint_detection" / "keydetection.pt")
 DEFAULT_SEG_MODEL = str(_ROOT / "models" / "segmentation" / "seg_best.pt")
-DEFAULT_MAHAL_PARAMS = str(_ROOT / "test" / "color_analysis" / "mahal_params.json")
+DEFAULT_MAHAL_PARAMS = str(
+    _ROOT / "test" / "module_d_state" / "development" / "color_analysis" / "mahal_params.json"
+)
 DEFAULT_TABLE_DIR = str(_ROOT / "models" / "bfs_tables")
 # ── 日志 ──
 
 
 def _open_video(video_path: str):
     """延迟加载 PyAV，使 CLI/配置检查不要求视频运行时依赖。"""
-    from core.utils.video_reader import VideoReader
+    from core.shared.video_reader import VideoReader
     return VideoReader(video_path)
 
 
@@ -84,8 +86,8 @@ def _process_batch(
 
     pre_read_frames: 如果提供, 跳过 seek I/O, 直接使用内存中的帧.
     """
-    from core.types import FrameObservation
-    from core.utils import refine_cube_mask
+    from core.pipeline.observation import FrameObservation
+    from core.shared import refine_cube_mask
     from concurrent.futures import ProcessPoolExecutor, as_completed
     import os
 
@@ -241,8 +243,8 @@ def step_preprocess(
     返回 True 表示有可靠帧产出。
     max_valid_frames: C+D 计算帧数上限, 达到后早停 (0=不限制, 含失败帧).
     """
-    from core.modules.detector_yolo import YOLODetector
-    from core.modules.segmenter_hand import YOLOCubeSegmenter
+    from core.module_a_detection.detector_yolo import YOLODetector
+    from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 
     logger = logging.getLogger("run.preprocess")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -548,9 +550,9 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
     (fid, img_bgr, centers_2d, corners_2d, cube_bbox, cube_mask,
      K_arr, color_stats_path, max_nfev) = args
 
-    from core.modules.geometry_pnp_color import solve_pose_color_aware
-    from core.modules.bitboard_synthesizer import BitboardSynthesizer
-    from core.types import FrameObservation
+    from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware
+    from core.module_d_state.bitboard_synthesizer import BitboardSynthesizer
+    from core.pipeline.observation import FrameObservation
     import os
     os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
@@ -584,7 +586,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
     obs.theta1_deg = sol['theta1_deg']
     obs.theta2_deg = sol['theta2_deg']
 
-    from core.utils.cube_model import compute_unreliable_layers
+    from core.shared.cube_model import compute_unreliable_layers
     obs.unreliable_layers = compute_unreliable_layers(
         obs.axis, obs.rvec, obs.tvec, K_arr, obs.corners_2d,
     )
@@ -601,7 +603,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
         return (fid, False, timing)
 
     # ── C/D 中心颜色一致性检查 ──
-    from core.modules.geometry_pnp_color import (
+    from core.module_c_pose.geometry_pnp_color import (
         _PHYS_ID_TO_CENTER_IDX, _PHYS_ID_TO_COLOR_ID, _COLOR_ID_TO_PHYSICAL,
         _PHYS_ID_TO_FACE, _load_mahal_params, _mahal_distance,
     )
@@ -672,7 +674,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
                     obs2.axis = sol2.get('axis', 'z')
                     obs2.theta1_deg = sol2['theta1_deg']
                     obs2.theta2_deg = sol2['theta2_deg']
-                    from core.utils.cube_model import compute_unreliable_layers
+                    from core.shared.cube_model import compute_unreliable_layers
                     obs2.unreliable_layers = compute_unreliable_layers(
                         obs2.axis, obs2.rvec, obs2.tvec, K_arr, obs2.corners_2d,
                     )
@@ -735,7 +737,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
             print(f"  [C/D xval] {n_xval} non-center R/O facelets → UNKNOWN (C disagrees with D)")
 
     # ── 几何-物理面一致性检查 (sigma 验证 + 24-旋转重匹配) ──
-    from core.modules.bitboard_synthesizer import (
+    from core.module_d_state.bitboard_synthesizer import (
         check_geo_phys_consistency, find_correct_rotation_from_colors,
         rebuild_centers_dict,
     )
@@ -781,7 +783,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
                         _obs2.axis = _sol2.get('axis', 'z')
                         _obs2.theta1_deg = _sol2['theta1_deg']
                         _obs2.theta2_deg = _sol2['theta2_deg']
-                        from core.utils.cube_model import compute_unreliable_layers
+                        from core.shared.cube_model import compute_unreliable_layers
                         _obs2.unreliable_layers = compute_unreliable_layers(
                             _obs2.axis, _obs2.rvec, _obs2.tvec, K_arr, _obs2.corners_2d,
                         )
@@ -821,7 +823,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
         return (fid, False, timing)
 
     # 几乎不转动 + 角点残差小 才算可靠 (转动中途颜色被涂抹; 高残差=坏位姿)
-    from core.modules.geometry_pnp_color import r_corner_color_residual
+    from core.module_c_pose.geometry_pnp_color import r_corner_color_residual
     TH_MAX_DEG = 12.0
     VRMS_MAX = 25.0
     max_theta = max(abs(obs.theta1_deg or 0.0), abs(obs.theta2_deg or 0.0))
@@ -865,7 +867,7 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
 def _draw_pkl_diagnostic(frame_id: int, pkl_data: dict,
                          img_bgr: np.ndarray, K: np.ndarray, diag_dir: Path):
     """从缓存的 PKL 数据绘制诊断图 (不重跑 C+D)."""
-    from core.types import FrameObservation
+    from core.pipeline.observation import FrameObservation
 
     obs = FrameObservation(
         frame_id=frame_id,
@@ -887,13 +889,13 @@ def _draw_pkl_diagnostic(frame_id: int, pkl_data: dict,
 def _draw_diagnostic(obs: "FrameObservation", img_bgr: np.ndarray,
                      K: np.ndarray, diag_dir: Path):
     """绘制诊断图: 视频帧 + 关键点/线框/颜色圆点 | RAW + ALIGNED 展开图."""
-    from core.utils import (
+    from core.shared import (
         model_edges_3d, FACE_NORMALS, FACELET_TO_FACE,
         facelet_positions_with_morphology, facelet_uv_axes_with_morphology,
         project_facelet_polygon, visible_faces,
     )
-    from core.beam_core.visualizer import draw_unfolded_net, COLOR_BGR, FACE_NAMES, FACE_RANGES
-    from core.beam_core.beam_search import align_observed_to_standard, swap_d_rows
+    from core.temporal.beam_core.visualizer import draw_unfolded_net, COLOR_BGR, FACE_NAMES, FACE_RANGES
+    from core.temporal.beam_core.beam_search import align_observed_to_standard, swap_d_rows
 
     H, W = img_bgr.shape[:2]
     s = W / 3840.0  # size scale relative to 4K
@@ -1071,13 +1073,13 @@ def step_visualize(
 
     复用 video_final_visualizer 的核心逻辑。
     """
-    from core.utils import (
+    from core.shared import (
         model_edges_3d, FACELET_TO_FACE, FACE_NORMALS,
         facelet_positions_with_morphology, facelet_uv_axes_with_morphology,
         project_facelet_polygon, visible_faces,
     )
-    from core.beam_core.visualizer import draw_unfolded_net, COLOR_BGR, FACE_NAMES
-    from core.beam_core.beam_search import (
+    from core.temporal.beam_core.visualizer import draw_unfolded_net, COLOR_BGR, FACE_NAMES
+    from core.temporal.beam_core.beam_search import (
         align_observed_to_standard, swap_d_rows, UNKNOWN,
         GEO_FACE_OF_CENTER, FACE_START as GEO_FACE_START,
         VIRT_COLOR_TO_FACE,
@@ -1388,7 +1390,7 @@ def main():
     if args.output_dir:
         out_dir = Path(args.output_dir)
     else:
-        out_dir = _ROOT / "Vedio_beam_search" / "output" / video_path.stem
+        out_dir = _ROOT / "output" / video_path.stem
     out_dir.mkdir(parents=True, exist_ok=True)
     log_dir = out_dir / "log"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -1473,7 +1475,7 @@ def main():
                      f"cands={len(results['candidates'])}")
         if results['solved']:
             for colors, path, depth in results['candidates']:
-                from core.engine.cube_state import CubeStateEngine
+                from core.temporal.engine.cube_state import CubeStateEngine
                 SOLVED = np.array(CubeStateEngine.solved().get_all_facelets(),
                                   dtype=np.uint8)
                 if np.array_equal(np.asarray(colors, dtype=np.uint8), SOLVED):

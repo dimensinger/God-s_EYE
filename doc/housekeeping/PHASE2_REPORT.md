@@ -1,5 +1,7 @@
 # Housekeeping Phase 2：可重写运行边界
 
+> 历史阶段记录：其中的“新运行壳”建议已被 Phase 3 的最终决策取代。Phase 3 保留现有 `run.py`，不新写管线。
+
 ## 本阶段结论
 
 Phase 2 没有尝试把 `GodsEYE_manual` 变成主版本，也没有选择新的 A/B/C/D 算法。完成的是一层可重写基础：Python 包可以正常导入，CLI 可以在没有模型、BFS 表和视频的情况下加载，A→B→C→D 的总线与顺序已有自动门禁。
@@ -18,7 +20,7 @@ Phase 2 没有尝试把 `GodsEYE_manual` 变成主版本，也没有选择新的
 
 ## 自动门禁
 
-`tests/housekeeping/` 使用标准库 `unittest`，不新增 pytest 依赖，包含 11 项测试：
+`test/pipeline/structure/` 使用标准库 `unittest`，不新增 pytest 依赖，包含 11 项测试：
 
 - `FrameObservation` 必需字段；
 - A/B/C/D 抽象接口签名；
@@ -37,7 +39,7 @@ Phase 2 没有尝试把 `GodsEYE_manual` 变成主版本，也没有选择新的
 运行命令：
 
 ```bash
-python3 -m unittest discover -s tests/housekeeping -v
+python3 -m unittest discover -s test/pipeline/structure -v
 ```
 
 ## 仍未通过的产品级事项
@@ -61,4 +63,3 @@ python3 -m unittest discover -s tests/housekeeping -v
 6. 新壳达到端到端验收后，再决定旧 `run.py` 是降级为兼容入口还是完全替换。
 
 这一路线允许各模块开发完成后重新整合，同时避免再次依赖某个历史快照的目录结构。
-
