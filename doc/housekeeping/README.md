@@ -1,0 +1,9 @@
+# Housekeeping 索引
+
+- `PHASE1_REPORT.md`：事实基线、风险与下一阶段门禁。
+- `TARGET_LAYOUT.md`：按 `run.py` 意图划分的目标模块结构。
+- `MANUAL_MIGRATION_MATRIX.md`：`GodsEYE_manual` 的逐提交族群处理方案。
+
+工作区级二进制恢复包、盘点 CSV/JSON 和移动账本位于：
+`/Users/tcy/Documents/God_s_EyE/housekeeping/20260913/`。
+
