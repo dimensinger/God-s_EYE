@@ -1,7 +1,6 @@
 """通用工具模块: 不依赖具体管线模块, 供 A/B/C/D 各模块复用。"""
 
 from core.utils.mask_refiner import refine_cube_mask
-from core.utils.video_reader import VideoReader
 from core.utils.cube_model import (
     CENTERS_3D,
     CORNERS_3D_BASE,
@@ -61,6 +60,14 @@ __all__ = [
     "visible_faces",
     "model_edges_3d",
 ]
+
+
+def __getattr__(name: str):
+    """按需加载带 PyAV 依赖的视频读取器。"""
+    if name == "VideoReader":
+        from core.utils.video_reader import VideoReader
+        return VideoReader
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 # 该工具在部分开发分支才存在；避免一个可选符号阻断其余几何工具的干净导入。
 try:

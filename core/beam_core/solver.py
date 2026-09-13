@@ -3,7 +3,6 @@
 从 beam_search_hierarchical 提取, 独立于交互界面和脚本。
 """
 
-import sys
 import re
 import time
 import pickle
@@ -12,11 +11,6 @@ from pathlib import Path
 from typing import Dict, List, Tuple, Optional, Callable
 
 import numpy as np
-
-# sys.path: 确保感知根可导入
-_ROOT = Path(__file__).resolve().parents[1]
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
 
 from core.engine.move_tables import MOVES
 from core.engine.cube_state import CubeStateEngine
@@ -29,7 +23,7 @@ from core.beam_core.beam_search import (
     FACE_START as GEO_FACE_START,
     VIRT_COLOR_TO_FACE,
 )
-from scripts.table_query import load_table, reconstruct_path
+from core.beam_core.table_store import load_table, reconstruct_path
 from core.beam_core.bidirectional_search import bidirectional_expand
 from core.utils import FACELET_TO_FACE
 

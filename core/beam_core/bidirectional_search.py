@@ -15,7 +15,7 @@ import numpy as np
 from typing import Dict, List, Tuple
 from collections import defaultdict
 
-from engine.move_tables import MOVES
+from core.engine.move_tables import MOVES
 
 ALL_ACTIONS = ['U', "U'", 'D', "D'", 'R', "R'", 'L', "L'",
                'F', "F'", 'B', "B'", 'M', "M'", 'E', "E'", 'S', "S'", None]

@@ -11,19 +11,13 @@
 from __future__ import annotations
 
 import re
-import sys
 from dataclasses import dataclass
-from pathlib import Path
 from typing import List, Optional, Tuple
 
 import cv2
 import numpy as np
 
-# 感知管线路径 (Vedio_beam_search 嵌入在 rubiks-cube-perception 仓库下)
-_PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(_PERCEPTION_ROOT))
-
-from engine.cube_state import CubeStateEngine
+from core.engine.cube_state import CubeStateEngine
 from core.types import FrameObservation
 from core.modules.bitboard_synthesizer import COLOR_NAMES, UNKNOWN
 from core.utils import refine_cube_mask

@@ -5,7 +5,7 @@ Part I implementation per 技术文档2.0.md §2.1 (Morphology) and §2.2 (Bitbo
 """
 
 from __future__ import annotations
-from engine.move_tables import MOVES
+from core.engine.move_tables import MOVES
 
 # ---------------------------------------------------------------------------
 # Constants

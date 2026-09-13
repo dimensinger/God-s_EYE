@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from typing import List, Optional, Tuple
 
-from engine.cube_state import CubeStateEngine
+from core.engine.cube_state import CubeStateEngine
 
 # ---------------------------------------------------------------------------
 # 常量

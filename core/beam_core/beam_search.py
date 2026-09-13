@@ -2,16 +2,11 @@
 
 from __future__ import annotations
 
-import sys
 import logging
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import cv2
 import numpy as np
-
-_PERCEPTION_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_PERCEPTION_ROOT))
 
 from core.engine.cube_state import CubeStateEngine
 from core.utils.cube_model import BASE_POSITIONS, FACE_NORMALS, FACELET_TO_FACE

@@ -22,9 +22,8 @@ import cv2
 import numpy as np
 
 _ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(_ROOT))
 
-from core.utils import camera_matrix, VideoReader
+from core.utils.cube_model import camera_matrix
 from core.beam_core.solver import run_table_search
 
 # ── 默认路径 ────────────────────────────────────────────────
@@ -35,9 +34,15 @@ DEFAULT_TABLE_DIR = str(_ROOT / "models" / "bfs_tables")
 # ── 日志 ──
 
 
+def _open_video(video_path: str):
+    """延迟加载 PyAV，使 CLI/配置检查不要求视频运行时依赖。"""
+    from core.utils.video_reader import VideoReader
+    return VideoReader(video_path)
+
+
 def _video_K(video_path: str) -> np.ndarray:
     """从视频实际分辨率推算内参矩阵."""
-    cap = VideoReader(video_path)
+    cap = _open_video(video_path)
     w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     cap.release()
@@ -97,7 +102,7 @@ def _process_batch(
         batch_timing['io'] = 0.0
     else:
         t0 = time.perf_counter()
-        cap = VideoReader(video_path)
+        cap = _open_video(video_path)
         frames = {}
         for fid in batch_fids:
             cap.set(cv2.CAP_PROP_POS_FRAMES, fid)
@@ -244,7 +249,7 @@ def step_preprocess(
     diag_dir = out_dir / "diagnostics" if diagnostics else None
 
     # ── 探测视频 ──
-    cap = VideoReader(video_path)
+    cap = _open_video(video_path)
     reported = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     lo, hi = 0, reported - 1
     while lo < hi:
@@ -1134,7 +1139,7 @@ def step_visualize(
     logger.info(f"预加载 {len(pkl_cache)} 帧 PKL")
 
     # ── 打开视频 ──
-    cap = VideoReader(video_path)
+    cap = _open_video(video_path)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     src_fps = cap.get(cv2.CAP_PROP_FPS)
     out_fps = src_fps / fps_divisor

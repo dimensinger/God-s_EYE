@@ -2,21 +2,16 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from typing import Dict, List, Optional
 
 import cv2
 import numpy as np
 
-_PERCEPTION_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(_PERCEPTION_ROOT))
-
 from core.types import FrameObservation
 from core.utils import refine_cube_mask
 from core.modules.geometry_pnp import line_angle_bucket
 from core.modules.geometry_pnp_color import solve_pose_color_aware
-from beam_core.beam_search import is_frame_reliable
+from core.beam_core.beam_search import is_frame_reliable
 
 
 class PipelineRunner:
