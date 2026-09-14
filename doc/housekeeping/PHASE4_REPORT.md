@@ -31,9 +31,10 @@
 
 模拟平台的 87.5% 是整理前已存在的基线失败，本阶段没有将它伪装成 90% 通过。beam smoke test 中 R/O 回退正常执行但未命中，搜索结果为 `solved=False`，符合“不报错、不必跑完整视频”的验收口径。
 
-## 切换方法
+## 已完成的切换
 
-1. 在原工作树创建只用于保存的 `archive/pre-phase4-dirty-20260914` 提交，冻结所有有意义的 tracked 修改和未跟踪源码。
-2. 把大型未跟踪输出原样移至工作区级 archive，不删除。
-3. 在原 `rubiks-cube-perception/` 目录中检出 Phase 4 提交的新主开发分支，保留已存在的 ignored 模型和 BFS 表。
-4. 独立 worktree 作为切换回滚保险保留，暂不删除。
+1. 原脏源码已冻结为 `archive/pre-phase4-dirty-20260914@9c43b95`。
+2. 大型未跟踪输出已原样移至工作区级 `housekeeping/20260914/dirty_payload/`，未删除。
+3. 正式开发目录恢复为 `/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception`，分支为 `development/current`。
+4. 已从正式目录再次完成全部验收；其中亚毫秒 warm `p95=0.555 ms`。
+5. 独立 `worktrees/housekeeping-run-map-v1` 仍作为切换回滚保险，暂不删除。
