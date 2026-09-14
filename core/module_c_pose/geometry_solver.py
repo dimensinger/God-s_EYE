@@ -10,9 +10,9 @@ from typing import Optional
 import cv2
 import numpy as np
 
-from ..interfaces import BaseGeometrySolver
-from ..types import FrameObservation
-from ..utils import refine_cube_mask
+from ..pipeline.interfaces import BaseGeometrySolver
+from ..pipeline.observation import FrameObservation
+from ..shared import refine_cube_mask, compute_unreliable_layers
 from .geometry_pnp import solve_pose_v1
 from .geometry_pnp_color import solve_pose_color_aware
 
@@ -159,6 +159,7 @@ class PnPGeometrySolver(BaseGeometrySolver):
                 w_center=self.w_center,
                 w_corner=self.w_corner,
                 w_bbox=self.w_bbox,
+                cube_mask=obs.cube_mask,
             )
         else:
             sol = {"rvec": None, "tvec": None, "theta1_deg": None, "theta2_deg": None}
@@ -169,3 +170,7 @@ class PnPGeometrySolver(BaseGeometrySolver):
             obs.axis = sol.get("axis", "z")
             obs.theta1_deg = sol["theta1_deg"]
             obs.theta2_deg = sol["theta2_deg"]
+            obs.unreliable_layers = compute_unreliable_layers(
+                obs.axis, obs.rvec, obs.tvec, self.K,
+                obs.corners_2d,
+            )

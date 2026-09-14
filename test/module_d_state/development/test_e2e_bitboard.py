@@ -425,7 +425,7 @@ def trace_facelet_sampling(obs, facelet_ids, K):
             continue
 
         # Stage 4: sample
-        color, conf, spx = sample_facelet_masked(
+        color, conf, spx, _raw = sample_facelet_masked(
             obs.image_bgr, img_lab, poly, cube_mask,
             mahal_stats=mahal_stats,
         )

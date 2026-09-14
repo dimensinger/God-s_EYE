@@ -6,7 +6,11 @@
     python test_Vedio/extract_facelet_rgb.py
 """
 import os, sys
-sys.path.insert(0, "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception")
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+WORKSPACE_ROOT = PROJECT_ROOT.parent
+sys.path.insert(0, str(PROJECT_ROOT))
 
 import cv2
 import pickle
@@ -30,20 +34,22 @@ from core.temporal.beam_core.visualizer import draw_unfolded_net, COLOR_BGR
 from core.temporal.beam_core.beam_search import align_observed_to_standard, swap_d_rows
 
 # ── Paths ──
-video_path = "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/Vedio/test_Vedio/单手.MOV"
+video_path = str(WORKSPACE_ROOT / "GodsEYE_manual" / "test_Vedio" / "单手.MOV")
 # K from actual video resolution (same as _video_K)
 _cap = VideoReader(video_path)
 _W = int(_cap.get(3)); _H = int(_cap.get(4))
 _cap.release()
 K = camera_matrix(_W, _H, focal_mm=13.0, sensor_h_mm=24.0)
 print(f"Video: {_W}x{_H}, K: fx={K[0,0]:.0f}")
-MAHAL_PATH = "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test/module_d_state/development/color_analysis/mahal_params.json"
-KP_MODEL = "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/keypoint_detection/keydetection.pt"
-SEG_MODEL = "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/segmentation/seg_best.pt"
-OUT_DIR = "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio"
+MAHAL_PATH = str(PROJECT_ROOT / "test" / "module_d_state" / "development" / "color_analysis" / "mahal_params.json")
+KP_MODEL = str(PROJECT_ROOT / "models" / "keypoint_detection" / "keydetection.pt")
+SEG_MODEL = str(PROJECT_ROOT / "models" / "segmentation" / "seg_best.pt")
+OUT_DIR = str(Path(__file__).resolve().parent)
 
 QUERIES = [
-    (568, []),
+    (437, []),
+    (10, []),
+    (13, []),
 ]
 
 # ── Init models (same as run.py step_preprocess) ──

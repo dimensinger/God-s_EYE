@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 from core.pipeline.observation import FrameObservation
-from core.shared import refine_cube_mask
+from core.shared import refine_cube_mask, compute_unreliable_layers
 from core.module_c_pose.geometry_pnp import line_angle_bucket
 from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware
 from core.temporal.beam_core.beam_search import is_frame_reliable
@@ -243,6 +243,7 @@ class PipelineRunner:
             max_nfev=80,
             rvec0=_r0,
             tvec0=_t0,
+            cube_mask=obs.cube_mask,
         )
         if sol['rvec'] is None:
             self._prev_rvec = None
@@ -255,6 +256,10 @@ class PipelineRunner:
         obs.axis = sol.get('axis', 'z')
         obs.theta1_deg = sol['theta1_deg']
         obs.theta2_deg = sol['theta2_deg']
+        obs.unreliable_layers = compute_unreliable_layers(
+            obs.axis, obs.rvec, obs.tvec, self.K,
+            obs.corners_2d,
+        )
 
         self._prev_rvec = sol['rvec'].copy()
         self._prev_tvec = sol['tvec'].copy()

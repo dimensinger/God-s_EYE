@@ -89,7 +89,7 @@ for i in range(54):
         cy_p = int(np.mean(poly[:, 1]))
         if not (0 <= cx_p < w and 0 <= cy_p < h and cube_mask[cy_p, cx_p] > 0):
             continue
-    color_lab, conf, spx = sample_facelet_masked(
+    color_lab, conf, spx, _raw = sample_facelet_masked(
         img_bgr, img_lab, poly, cube_mask, mahal_stats=mahal_stats)
     flab[i] = color_lab
     confs[i] = conf
@@ -125,7 +125,7 @@ for i in [51, 52, 53]:
     print(f"  Lab mean: L={px_lab[:,0].mean():.1f}, a={px_lab[:,1].mean():.1f}, b={px_lab[:,2].mean():.1f}")
     print(f"  Lab std:  L={px_lab[:,0].std():.1f}, a={px_lab[:,1].std():.1f}, b={px_lab[:,2].std():.1f}")
     # k-means k=2 后的结果
-    color_lab, conf, spx = sample_facelet_masked(
+    color_lab, conf, spx, _raw = sample_facelet_masked(
         img_bgr, img_lab, poly, cube_mask, mahal_stats=mahal_stats)
     print(f"  k-means k=2 主色 Lab: L={color_lab[0]:.1f}, a={color_lab[1]:.1f}, b={color_lab[2]:.1f}")
     print(f"  Stage1 confidence: {conf:.3f}")

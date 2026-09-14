@@ -87,7 +87,7 @@ for i in range(54):
         cy_p = int(np.mean(poly[:, 1]))
         if not (0 <= cx_p < w and 0 <= cy_p < h and cube_mask[cy_p, cx_p] > 0):
             continue
-    color_lab, conf, spx = sample_facelet_masked(img_bgr, img_lab, poly, cube_mask)
+    color_lab, conf, spx, _raw = sample_facelet_masked(img_bgr, img_lab, poly, cube_mask)
     flab[i] = color_lab
     confs[i] = conf
     vmask[i] = True

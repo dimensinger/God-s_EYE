@@ -208,6 +208,7 @@ class StateSyncAgent:
             obs.image_bgr, self.K,
             mahal_params_path=self.mahal_params_path,
             max_nfev=80,
+            cube_mask=obs.cube_mask,
         )
         if sol['rvec'] is None:
             return obs

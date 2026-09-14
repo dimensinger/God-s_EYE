@@ -25,7 +25,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 import cv2
@@ -173,7 +173,7 @@ def run_pipeline_on_frame(detector, segmenter, img_bgr):
             if not (0 <= cx < W and 0 <= cy < H and obs.cube_mask[cy, cx] > 0):
                 continue
 
-        _, _, sample_px = sample_facelet_masked(
+        _, _, sample_px, _raw = sample_facelet_masked(
             img_bgr, image_lab, poly, obs.cube_mask
         )
         if sample_px is not None and len(sample_px) > 0:

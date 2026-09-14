@@ -5,6 +5,7 @@
 用法:
     conda activate cube_visualization
     python test/color_annotator.py /path/to/video.MOV
+    python test/color_annotator.py /path/to/video.MOV -o orange_only.json --start-frame 353 --end-frame 371
 
 交互:
     y/r/b/g/w/o  — 切换标注颜色模式 (Yellow/Red/Blue/Green/White/Orange)
@@ -20,11 +21,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-# 确保能 import core.shared 中的 cv2 BGR→Lab 辅助
+# PyAV 视频读取器 (自动 HLG→SDR)
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from core.shared.video_reader import VideoReader
+
+# 确保能 import core.utils 中的 cv2 BGR→Lab 辅助
 cv2_lab_helper_available = False
 try:
-    import sys as _sys
-    _sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
     from core.module_d_state.bitboard_synthesizer import get_lab_image
     cv2_lab_helper_available = True
 except Exception:
@@ -63,17 +66,21 @@ CIRCLE_THICKNESS = 2
 
 
 class AnnotatorApp:
-    def __init__(self, video_path: str, out_json: str = None) -> None:
+    def __init__(self, video_path: str, out_json: str = None, stride: int = 1,
+                 start_frame: int = 0, end_frame: int = None) -> None:
         self.video_path = Path(video_path)
         if not self.video_path.exists():
             raise FileNotFoundError(video_path)
 
-        self.cap = cv2.VideoCapture(str(self.video_path))
+        self.cap = VideoReader(str(self.video_path))
         if not self.cap.isOpened():
             raise RuntimeError(f"Cannot open video: {video_path}")
 
         self.total_frames = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT))
-        self.frame_idx = 0
+        self.start_frame = start_frame
+        self.end_frame = end_frame if end_frame is not None else self.total_frames - 1
+        self.frame_idx = start_frame
+        self.stride = stride
         self._read_frame()
 
         # 状态
@@ -103,8 +110,7 @@ class AnnotatorApp:
     # 帧读取
     # -----------------------------------------------------------------------
     def _read_frame(self) -> bool:
-        self.cap.set(cv2.CAP_PROP_POS_FRAMES, self.frame_idx)
-        ret, self.frame_bgr = self.cap.read()
+        ret, self.frame_bgr = self.cap.read(frame_position=self.frame_idx)
         if ret and self.frame_bgr is not None:
             # 预计算 Lab (用于后续保存 lab 值)
             self.frame_lab = cv2.cvtColor(self.frame_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -257,7 +263,8 @@ class AnnotatorApp:
         # 3. 当前模式 / 帧号 / 统计
         mode_text = f"MODE: {COLOR_NAMES[self.current_color_id]} ({COLOR_ABBR[self.current_color_id]})"
         cv2.putText(vis, mode_text, (15, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.7, COLOR_BGR[self.current_color_id], 2)
-        frame_text = f"frame {self.frame_idx}/{self.total_frames}"
+        range_text = f"[{self.start_frame}–{self.end_frame}]" if self.start_frame != 0 or self.end_frame != self.total_frames - 1 else ""
+        frame_text = f"frame {self.frame_idx}/{self.total_frames}  {range_text}"
         cv2.putText(vis, frame_text, (15, 52), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (200, 200, 200), 1)
 
         # 右侧统计
@@ -276,7 +283,7 @@ class AnnotatorApp:
         vis = self._draw_zoom(vis)
 
         # 5. 底部快捷键提示
-        hint = "keys: y/r/b/g/w/o=mode | p/space=next | ←/→=nav | z=undo | q=save&quit"
+        hint = f"keys: y/r/b/g/w/o=mode | p/space=+{self.stride} | ←=-{self.stride} | z=undo | q=save&quit | range={self.start_frame}–{self.end_frame}"
         th, _ = cv2.getTextSize(hint, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)[0]
         cv2.putText(vis, hint, (15, h - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (150, 150, 150), 1)
 
@@ -289,6 +296,7 @@ class AnnotatorApp:
         print("=" * 60)
         print("Color Annotator")
         print(f"  video : {self.video_path}")
+        print(f"  reader: {self.cap}")
         print(f"  output: {self.out_path}")
         print("=" * 60)
         print("")
@@ -303,22 +311,22 @@ class AnnotatorApp:
             elif key in COLOR_ID_BY_KEY:
                 self.current_color_id = COLOR_ID_BY_KEY[key]
             elif key == ord("p") or key == ord(" ") or key == 3:  # p / 空格 / →
-                self._next_frame()
+                self._next_frame(self.stride)
             elif key == 2:  # ←
-                self._prev_frame()
+                self._prev_frame(self.stride)
             elif key == ord("z"):
                 self._undo_last()
 
         self._save_and_exit()
 
-    def _next_frame(self) -> None:
-        if self.frame_idx < self.total_frames - 1:
-            self.frame_idx += 1
+    def _next_frame(self, step: int = 1) -> None:
+        if self.frame_idx < self.end_frame:
+            self.frame_idx = min(self.frame_idx + step, self.end_frame)
             self._read_frame()
 
-    def _prev_frame(self) -> None:
-        if self.frame_idx > 0:
-            self.frame_idx -= 1
+    def _prev_frame(self, step: int = 1) -> None:
+        if self.frame_idx > self.start_frame:
+            self.frame_idx = max(self.frame_idx - step, self.start_frame)
             self._read_frame()
 
     # -----------------------------------------------------------------------
@@ -378,9 +386,13 @@ def main():
     parser = argparse.ArgumentParser(description="Color annotation collector for Rubik's cube videos")
     parser.add_argument("video", help="Path to input video file")
     parser.add_argument("-o", "--output", default=None, help="Output JSON path (default: <video>.color_annotations.json)")
+    parser.add_argument("-s", "--stride", type=int, default=1, help="p/← 跳帧步长 (default: 1)")
+    parser.add_argument("--start-frame", type=int, default=0, help="起始帧 (default: 0)")
+    parser.add_argument("--end-frame", type=int, default=None, help="结束帧 (含, default: 最后一帧)")
     args = parser.parse_args()
 
-    app = AnnotatorApp(args.video, out_json=args.output)
+    app = AnnotatorApp(args.video, out_json=args.output, stride=args.stride,
+                       start_frame=args.start_frame, end_frame=args.end_frame)
     app.run()
 
 

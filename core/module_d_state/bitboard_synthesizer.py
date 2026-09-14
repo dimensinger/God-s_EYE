@@ -928,6 +928,13 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                 if d_list and min(d_list) > FAR_THRESH:
                     refined[i] = UNKNOWN
                     abstained += 1
+                    if lab is not None:
+                        _md_r = _mahal_distance(lab, self.mahal_stats[R]["center"], self.mahal_stats[R]["inv_cov"])
+                        _md_o = _mahal_distance(lab, self.mahal_stats[O]["center"], self.mahal_stats[O]["inv_cov"])
+                        _body_to_face_ab = {4:'U',13:'R',22:'F',31:'D',40:'L',49:'B'}
+                        print(f"    [R/O far] body[{i:2d}] {_body_to_face_ab.get(i,'?')} "
+                              f"Lab=({lab[0]:.0f},{lab[1]:.0f},{lab[2]:.0f}) "
+                              f"md(R)={_md_r:.1f} md(O)={_md_o:.1f} → UNKNOWN")
                     continue
 
             spx = facelet_sample_pixels[i]
@@ -966,13 +973,26 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
                 classifier_label = None  # all pixels in fuzzy zone
 
             checked += 1
+            action = "keep"
             if confident and classifier_label is not None and hungarian_label != classifier_label:
                 if classifier_label == "R" and majority_r:
                     refined[i] = R
                     flipped += 1
+                    action = "flip→R"
                 elif classifier_label == "O" and majority_o:
                     refined[i] = O
                     flipped += 1
+                    action = "flip→O"
+            _body_to_face = {4:'U',13:'R',22:'F',31:'D',40:'L',49:'B'}
+            _fi = _body_to_face.get(i, f"f{i//9}")
+            _mds = ""
+            if self.mahal_stats is not None and lab is not None:
+                _md_r = _mahal_distance(lab, self.mahal_stats[R]["center"], self.mahal_stats[R]["inv_cov"])
+                _md_o = _mahal_distance(lab, self.mahal_stats[O]["center"], self.mahal_stats[O]["inv_cov"])
+                _mds = f" md(R)={_md_r:.1f} md(O)={_md_o:.1f}"
+            print(f"    [{_fi}] body[{i:2d}] Lab=({lab[0]:.0f},{lab[1]:.0f},{lab[2]:.0f}){_mds}  "
+                  f"H={hungarian_label}  R={r_votes} O={o_votes} (r={r_ratio:.0%})  "
+                  f"clf={classifier_label}  → {action}")
 
         # 翻转后重检: 若翻转导致 n_R≤1 或 n_O≤1, 清理少数派
         n_R2 = sum(1 for c in refined if c == R)

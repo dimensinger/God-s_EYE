@@ -122,7 +122,7 @@ for i in range(54):
     else:
         mask_px = poly_area
 
-    color_lab, conf, spx = sample_facelet_masked(img_bgr, img_lab, poly, cube_mask, mahal_stats=mahal_stats)
+    color_lab, conf, spx, _raw = sample_facelet_masked(img_bgr, img_lab, poly, cube_mask, mahal_stats=mahal_stats)
     n_px = spx.shape[0] if spx is not None else 0
     if n_px == 0 or np.all(color_lab == 0):
         facelet_data.append((i, face, eff_nz, n_px, None, None, None, None, False))
@@ -177,7 +177,7 @@ for i in range(54):
         cy_p = int(np.mean(poly[:, 1]))
         if not (0 <= cx_p < W and 0 <= cy_p < H and cube_mask[cy_p, cx_p] > 0):
             continue
-    color_lab, conf, spx = sample_facelet_masked(img_bgr, img_lab, poly, cube_mask, mahal_stats=mahal_stats)
+    color_lab, conf, spx, _raw = sample_facelet_masked(img_bgr, img_lab, poly, cube_mask, mahal_stats=mahal_stats)
     flab[i] = color_lab
     confs[i] = conf
     vmask[i] = True

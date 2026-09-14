@@ -76,7 +76,7 @@ for i in target_ids:
         continue
 
     poly = project_facelet_polygon(positions[i], uv_axes[i, 0], uv_axes[i, 1], rvec, tvec, K)
-    color_lab, conf, px = sample_facelet_masked(image_bgr, img_lab, poly, cube_mask)
+    color_lab, conf, px, _raw = sample_facelet_masked(image_bgr, img_lab, poly, cube_mask)
     print(f"  Lab raw: L={color_lab[0]:.1f}, a={color_lab[1]:.1f}, b={color_lab[2]:.1f}")
     print(f"  confidence={conf:.3f}, n_pixels={len(px)}")
 
@@ -125,7 +125,7 @@ for i in range(54):
         cy_p = int(np.mean(poly[:, 1]))
         if not (0 <= cx_p < w and 0 <= cy_p < h and cube_mask[cy_p, cx_p] > 0):
             continue
-    color_lab, conf, spx = sample_facelet_masked(image_bgr, img_lab, poly, cube_mask)
+    color_lab, conf, spx, _raw = sample_facelet_masked(image_bgr, img_lab, poly, cube_mask)
     flab[i] = color_lab
     confs[i] = conf
     vmask[i] = True
@@ -242,7 +242,7 @@ def _draw_mask_overlay(img, cube_mask):
 sample_px_viz = [None] * 54
 for i in range(54):
     if final_vis[i]:
-        _, _, spx = sample_facelet_masked(image_bgr, img_lab, polys[i], cube_mask)
+        _, _, spx, _raw = sample_facelet_masked(image_bgr, img_lab, polys[i], cube_mask)
         sample_px_viz[i] = spx
 
 p1 = _draw_mask_overlay(image_bgr, obs.cube_mask)

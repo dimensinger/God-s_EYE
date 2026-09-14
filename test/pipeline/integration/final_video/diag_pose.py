@@ -6,7 +6,7 @@
 用法:
     conda activate cube_visualization
     cd /Users/tcy/Documents/God_s_EyE/rubiks-cube-perception
-    python test/pipeline/integration/final_video/diag_pose.py
+    python test/finaltest/diag_pose.py
 """
 
 import sys
@@ -44,7 +44,7 @@ from core.temporal.beam_core.beam_search import align_observed_to_standard
 VIDEO_PATH = "/Users/tcy/Documents/God_s_EyE/finaltest.MOV"
 KP_MODEL = _PROJECT_ROOT / "models" / "keypoint_detection" / "keydetection.pt"
 SEG_MODEL = _PROJECT_ROOT / "models" / "segmentation" / "seg_best.pt"
-MAHAL_PATH = str(_PROJECT_ROOT / "test" / "color_analysis" / "mahal_params.json")
+MAHAL_PATH = str(_PROJECT_ROOT / "test" / "module_d_state" / "development" / "color_analysis" / "mahal_params.json")
 OUT_DIR = _PROJECT_ROOT / "test" / "finaltest" / "diag_pose"
 FRAMES_TO_TEST = [0, 5, 10, 15, 20, 25, 30]
 

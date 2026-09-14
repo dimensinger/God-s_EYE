@@ -127,10 +127,12 @@ def scramble_to_s0(scramble_str: str) -> np.ndarray:
 
 # ── 观测加载 ──────────────────────────────────────────────
 
-def load_observation(pkl_dir: Path, frame_id: int):
+def load_observation(pkl_dir: Path, frame_id: int, *, ignore_ro: bool = False):
     """加载 PKL 帧, 返回 (target, visible) in WCA standard coordinates.
 
     优先加载用户修正版 f{frame_id}_data_user.pkl, 其次原始版。
+
+    ignore_ro=True: 将 Red(4)/Orange(5) 全部替换为 UNKNOWN, 不修改磁盘上的 PKL。
     """
     user_pkl = pkl_dir / f'f{frame_id}_data_user.pkl'
     pkl_path = user_pkl if user_pkl.exists() else pkl_dir / f'f{frame_id}_data.pkl'
@@ -144,6 +146,9 @@ def load_observation(pkl_dir: Path, frame_id: int):
         aligned = list(colors)
     else:
         aligned = swap_d_rows(align_observed_to_standard(colors))
+
+    if ignore_ro:
+        aligned = [UNKNOWN if c in (4, 5) else c for c in aligned]
 
     geo_to_std: Dict[str, str] = {}
     for center_idx, geo_face in GEO_FACE_OF_CENTER.items():
@@ -247,6 +252,7 @@ def run_table_search(
     steps_per_move_fast: int = 5,
     steps_per_move_slow: int = 10,
     fast_threshold: int = 800,
+    ignore_ro: bool = False,
 ) -> dict:
     """分层束搜索主循环。
 
@@ -307,7 +313,7 @@ def run_table_search(
         depth_limit = min(raw_limit, max_depth)
         t_step = time.perf_counter()
 
-        target, visible = load_observation(pkl_dir, frame_id)
+        target, visible = load_observation(pkl_dir, frame_id, ignore_ro=ignore_ro)
         n_vis = len(visible)
         n_known = int((target[visible] != 7).sum())
 
@@ -364,8 +370,49 @@ def run_table_search(
         else:
             logger.warning(f"f{frame_id:>4d}  ✗  gap={gap}  {mode}  "
                            f"vis={n_vis}  known={n_known}  ({step_time:.2f}s)  table hit=0")
-            stats.append({'frame': frame_id, 'gap': gap, 'hit': False,
-                          'visible': n_vis, 'known': n_known, 'time': step_time})
+            new_stats = {'frame': frame_id, 'gap': gap, 'hit': False,
+                         'visible': n_vis, 'known': n_known, 'time': step_time}
+            results['n_skip'] += 1
+
+            # ── R/O 回退: hit=0 时重试, 将 Red(4)/Orange(5) 视为 UNKNOWN ──
+            if not ignore_ro:
+                t_ro = time.perf_counter()
+                target_ro, visible_ro = load_observation(pkl_dir, frame_id, ignore_ro=True)
+                n_vis_ro = len(visible_ro)
+                n_known_ro = int((target_ro[visible_ro] != 7).sum())
+                if n_known_ro > 0 and n_known_ro != n_known:
+                    if depth_limit <= 6:
+                        filtered_states, depth_mask = filter_by_depth(states, depths, depth_limit)
+                        new_candidates_ro = expand_candidates(
+                            candidates, filtered_states, depth_mask, parents,
+                            target_ro, visible_ro, n_known_ro)
+                    else:
+                        new_candidates_ro = bidirectional_expand(
+                            candidates, target_ro,
+                            fwd_states_np, parents, depths, min(6, depth_limit),
+                            bwd_states, bwd_parents, bwd_depths, min(3, depth_limit - 6))
+                    ro_time = time.perf_counter() - t_ro
+                    if new_candidates_ro:
+                        new_candidates = new_candidates_ro
+                        candidates = new_candidates
+                        last_frame_id = frame_id
+                        depths_range = sorted(set(d for _, _, d in candidates))
+                        shortest = ' '.join(a for a in candidates[0][1] if a != 'None')
+                        logger.info(f"  → R/O回退命中: {len(candidates)} cands ({ro_time:.2f}s)")
+                        logger.info(f"  depths={depths_range[:5]}  shortest={shortest}")
+                        new_stats = {'frame': frame_id, 'gap': gap, 'hit': True,
+                                     'candidates': len(new_candidates),
+                                     'visible': n_vis_ro, 'known': n_known_ro,
+                                     'time': step_time + ro_time, 'ro_retry': True}
+                        results['n_hit'] += 1
+                        results['n_skip'] -= 1
+                if not new_candidates:
+                    logger.info(f"  → R/O回退未命中 (known: {n_known}→{n_known_ro})")
+
+            stats.append(new_stats)
+
+            if new_candidates:
+                continue
 
             # ── 人工介入: 仅当下一帧即将不可达时触发 ──
             if review_callback is not None:

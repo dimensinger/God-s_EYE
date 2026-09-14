@@ -51,7 +51,7 @@ SCRAMBLE = "L2 U B2 D' F2 D B2 D2 L' F' L B D2 F2 U' B2 D' F2 D'"
 
 KP_MODEL = PERCEPTION_ROOT / "models" / "keypoint_detection" / "keydetection.pt"
 SEG_MODEL = PERCEPTION_ROOT / "models" / "segmentation" / "seg_best.pt"
-COLOR_STATS = PERCEPTION_ROOT / "test" / "color_analysis" / "mahal_params.json"
+COLOR_STATS = PERCEPTION_ROOT / "test" / "module_d_state" / "development" / "color_analysis" / "mahal_params.json"
 
 COLOR_NAMES_ZH = {0: "白", 1: "黄", 2: "绿", 3: "蓝", 4: "红", 5: "橙", 7: "?"}
 FACE_IDX_NAMES = {0: "U", 1: "R", 2: "F", 3: "D", 4: "L", 5: "B"}

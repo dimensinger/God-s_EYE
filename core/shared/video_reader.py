@@ -97,7 +97,7 @@ class VideoReader:
         self._container.close()
 
     def isOpened(self) -> bool:
-        return self._container is not None and not self._container.streams.video[0].disposition
+        return self._container is not None and len(self._container.streams.video) > 0
 
     # ── 内部实现 ──────────────────────────────────────────────
 

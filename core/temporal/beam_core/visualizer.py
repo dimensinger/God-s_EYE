@@ -57,8 +57,8 @@ def _draw_face(img, colors, face_name, top_left_x, top_left_y):
         cv2.rectangle(img, (x + 1, y + 1), (x + CELL - 1, y + CELL - 1), bgr, -1)
         cv2.rectangle(img, (x, y), (x + CELL, y + CELL), (60, 60, 60), 1)
         id_str = str(global_i)
-        cv2.putText(img, id_str, (x + 3, y + 14), font, 0.32, (0, 0, 0), 2, cv2.LINE_AA)
-        cv2.putText(img, id_str, (x + 3, y + 14), font, 0.32, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.putText(img, id_str, (x + 3, y + 16), font, 0.5, (0, 0, 0), 2, cv2.LINE_AA)
+        cv2.putText(img, id_str, (x + 3, y + 16), font, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
 
 
 def draw_unfolded_net(colors: List[int], title: str = "Cube Net",
