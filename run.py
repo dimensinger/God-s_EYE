@@ -12,6 +12,7 @@ import sys
 import re
 import time
 import pickle
+import json
 import logging
 import argparse
 from datetime import datetime
@@ -27,8 +28,8 @@ from core.shared.cube_model import camera_matrix
 from core.temporal.beam_core.solver import run_table_search
 
 # ── 默认路径 ────────────────────────────────────────────────
-DEFAULT_KP_MODEL = str(_ROOT / "models" / "keypoint_detection" / "keydetection.pt")
-DEFAULT_SEG_MODEL = str(_ROOT / "models" / "segmentation" / "seg_best.pt")
+DEFAULT_KP_MODEL = str(_ROOT / "models" / "keypoint_detection" / "v6_best_epoch26_map50_0.942.pt")
+DEFAULT_SEG_MODEL = str(_ROOT / "models" / "segmentation" / "seg_best_edition3.pt")
 DEFAULT_MAHAL_PARAMS = str(
     _ROOT / "test" / "module_d_state" / "development" / "color_analysis" / "mahal_params.json"
 )
@@ -87,7 +88,6 @@ def _process_batch(
     pre_read_frames: 如果提供, 跳过 seek I/O, 直接使用内存中的帧.
     """
     from core.pipeline.observation import FrameObservation
-    from core.shared import refine_cube_mask
     from concurrent.futures import ProcessPoolExecutor, as_completed
     import os
 
@@ -134,10 +134,8 @@ def _process_batch(
     batch_timing['segmenter'] = time.perf_counter() - t0
     logger.info(f"    A+B: det={batch_timing['detector']:.1f}s  seg={batch_timing['segmenter']:.1f}s")
 
-    # 过滤 + refine
+    # 过滤: 直接使用分割掩码, 不做 refine
     cd_tasks = []
-    t_refine = 0.0
-    n_refined = 0
     for obs in obs_list:
         fid = obs.frame_id
         if obs.cube_bbox is None:
@@ -151,21 +149,11 @@ def _process_batch(
             mask = np.zeros(obs.image_bgr.shape[:2], dtype=np.uint8)
             mask[yb:yb + hb, xb:xb + wb] = 255
             obs.cube_mask = mask
-        t0 = time.perf_counter()
-        obs.cube_mask = refine_cube_mask(
-            obs.image_bgr, obs.cube_mask, obs.cube_bbox,
-            corners_2d=obs.corners_2d,
-        )
-        t_refine += time.perf_counter() - t0
-        n_refined += 1
         cd_tasks.append((
             fid, obs.image_bgr, obs.centers_2d, obs.corners_2d,
             obs.cube_bbox, obs.cube_mask,
         ))
-    batch_timing['mask_refine'] = t_refine
-
-    logger.info(f"    A/B 过滤: {len(cd_tasks)}/{len(obs_list)} 通过 "
-                 f"(refine={t_refine:.1f}s / {n_refined} frames)")
+    logger.info(f"    A/B 过滤: {len(cd_tasks)}/{len(obs_list)} 通过 (refine 已禁用)")
 
     # 检查缓存: 已有有效 PKL 则跳过 C+D, 但诊断图仍需生成
     pending_cd = []
@@ -205,17 +193,17 @@ def _process_batch(
                        for ta in task_args}
             for fut in as_completed(futures):
                 fid, ok, cd_timing = fut.result()
+                cd_details.append(cd_timing)
                 if ok:
                     n_ok += 1
                     all_reliable.append(fid)
-                    cd_details.append(cd_timing)
                 else:
                     n_fail += 1
                     n_cd_fail += 1
         batch_timing['cd_wall'] = time.perf_counter() - t0
         logger.info(f"    C+D: {n_ok} ok / {n_fail} fail "
                      f"({batch_timing['cd_wall']:.1f}s wall, "
-                     f"{len(cd_details)} 有效帧)")
+                     f"{len(cd_details)} 次尝试)")
         return {'ok': n_ok, 'ab_fail': n_ab_fail, 'cd_fail': n_cd_fail,
                 'cached': n_cached, 'timing': batch_timing, 'cd_details': cd_details}
 
@@ -234,318 +222,119 @@ def step_preprocess(
     batch_size: int = 8,
     device: str = "mps",
     diagnostics: bool = False,
-    coarse_stride: int = 30,
-    max_gap: int = 50,
     max_valid_frames: int = 0,
 ) -> bool:
-    """两阶段稀疏采样: 粗采样(stride=30) → 空洞检测(>50帧) → 等距插值。
+    """顺序读取全部帧, 批量 A/B 推理与多进程 C/D, 不做跳帧或掩码精修。
 
-    返回 True 表示有可靠帧产出。
-    max_valid_frames: C+D 计算帧数上限, 达到后早停 (0=不限制, 含失败帧).
+    max_valid_frames: 处理帧数上限 (0=不限), 包含未通过筛选的帧。
+    所有通过筛选的帧均写入索引, 不再剔除相邻帧。
     """
     from core.module_a_detection.detector_yolo import YOLODetector
     from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 
+    if batch_size <= 0 or max_valid_frames < 0:
+        raise ValueError("batch_size 必须为正数, max_valid_frames 不能为负数")
+    started = time.perf_counter()
     logger = logging.getLogger("run.preprocess")
     out_dir.mkdir(parents=True, exist_ok=True)
     diag_dir = out_dir / "diagnostics" if diagnostics else None
-
-    # ── 探测视频 ──
-    cap = _open_video(video_path)
-    reported = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    lo, hi = 0, reported - 1
-    while lo < hi:
-        mid = (lo + hi + 1) // 2
-        cap.set(cv2.CAP_PROP_POS_FRAMES, mid)
-        if cap.read()[0]:
-            lo = mid
-        else:
-            hi = mid - 1
-    cap.release()
-    total_frames = lo + 1
-    logger.info(f"视频: {total_frames} 可读帧 (报告 {reported})")
-
-    # ── 加载模型 ──
-    logger.info("加载 YOLO 模型...")
+    logger.info(f"关键点模型: {kp_model}")
+    logger.info(f"分割模型: {seg_model}")
+    logger.info("顺序逐帧读取; mask refine 和 12° 转角门槛已禁用")
     detector = YOLODetector(kp_model, conf_threshold=0.25, device=device)
     segmenter = YOLOCubeSegmenter(seg_model, conf_threshold=0.1, device=device)
 
     all_reliable: List[int] = []
-    total_ab_fail = 0
-    total_cd_fail = 0
-    total_ok = 0
-    total_cached = 0
-    all_cd_details: List[dict] = []
-    agg_io = 0.0
-    agg_det = 0.0
-    agg_seg = 0.0
-    agg_refine = 0.0
-    agg_cd_wall = 0.0
-
-    def _bar(done, total, width=30, label=""):
-        pct = done / total if total > 0 else 1
-        filled = int(width * pct)
-        bar = "█" * filled + "░" * (width - filled)
-        print(f"\r  [{bar}] {done}/{total} {label}", end="", flush=True,
-              file=sys.stderr)
-
-    def _accum(res: dict):
-        nonlocal total_ok, total_ab_fail, total_cd_fail, total_cached
-        nonlocal agg_io, agg_det, agg_seg, agg_refine, agg_cd_wall
-        total_ok += res['ok']
-        total_ab_fail += res['ab_fail']
-        total_cd_fail += res['cd_fail']
-        total_cached += res['cached']
-        bt = res['timing']
-        agg_io += bt.get('io', 0)
-        agg_det += bt.get('detector', 0)
-        agg_seg += bt.get('segmenter', 0)
-        agg_refine += bt.get('mask_refine', 0)
-        agg_cd_wall += bt.get('cd_wall', 0)
-        all_cd_details.extend(res['cd_details'])
-
-    # ════════════════════════════════════════════════════════════════
-    # Phase 1: 粗采样 — stride=30 (随机 seek)
-    # ════════════════════════════════════════════════════════════════
-    coarse_fids = list(range(0, total_frames, coarse_stride))
-    phase1_batches = [coarse_fids[i:i + batch_size] for i in range(0, len(coarse_fids), batch_size)]
-    logger.info(f"Phase 1 (粗采样, stride={coarse_stride}): {len(coarse_fids)} 帧, "
-                 f"{len(phase1_batches)} batches")
-
-    early_stop = False
-    for i, batch in enumerate(phase1_batches):
-        _bar(i, len(phase1_batches), label=f"batch f{min(batch)}-f{max(batch)}")
-        _accum(_process_batch(
-            batch, video_path, out_dir, detector, segmenter,
-            K, mahal_params, all_reliable, diag_dir, logger))
-        if max_valid_frames > 0 and total_ok + total_cd_fail >= max_valid_frames:
-            early_stop = True
-            logger.info(f"  早停: {total_ok + total_cd_fail} 次 C+D ≥ {max_valid_frames}")
-            break
-    _bar(min(i + 1, len(phase1_batches)), len(phase1_batches), label="完成")
-    print()
-
-    anchors = sorted(set(all_reliable))
-    logger.info(f"Phase 1 完成: {len(anchors)} 个锚点 (有效帧: {total_ok})")
-
-    # ════════════════════════════════════════════════════════════
-    # Phase 2: 空洞检测 + 等距插值 (只取必要帧, 不逐帧填充)
-    # ════════════════════════════════════════════════════════════
-    _attempted_all: Set[int] = set(coarse_fids)  # 排除 Phase 1 已尝试的帧
-
-    def _equispaced_candidates(lo: int, hi: int, target: int) -> List[int]:
-        """对空洞 (lo, hi) 生成候选帧, 使子区间 ≈ target.
-
-        策略: 在 gap 内按 target/2 步长撒 anchor 点, 对其尝试过的点搜索
-        周围邻居. 所有候选按“距最近理想等距点”排序, 取前 5 个且相互间距 ≥ min_gap.
-        这样候选自然分布在 gap 的多个理想位置附近, 而不是拥挤在中点.
-        """
-        G = hi - lo
-        if G <= max_gap:
-            return []
-        _min_gap = 10
-        max_offset = min(20, max(8, G // 2))
-
-        half_step = max(1, target // 2)
-        anchors_pos = [p for p in range(lo + half_step, hi, half_step)
-                       if lo + _min_gap <= p <= hi - _min_gap]
-
-        # 理想等距点
-        N = max(1, int(np.ceil(G / target)) - 1)
-        step = G / (N + 1)
-        ideal_points = [lo + int(round((i + 1) * step)) for i in range(N)]
-
-        def _dist_to_nearest_ideal(p):
-            return min(abs(p - ip) for ip in ideal_points)
-
-        # 收集候选池
-        pool: List[int] = []
-        for ap in anchors_pos:
-            if ap not in _attempted_all:
-                pool.append(ap)
-            else:
-                for offset in range(1, max_offset + 1):
-                    for sign in [1, -1]:
-                        nc = ap + sign * offset
-                        if (lo + _min_gap <= nc <= hi - _min_gap
-                                and nc not in _attempted_all
-                                and nc not in pool):
-                            pool.append(nc)
-
-        if not pool:
-            return []
-
-        # 按距最近理想点排序 — 覆盖 gap 的多个子区域
-        pool.sort(key=_dist_to_nearest_ideal)
-        # 取前 5 个, 相互间距 ≥ 5 (防止 1-帧簇, 但允许跨理想点分布)
-        result = []
-        for c in pool:
-            if len(result) >= 5:
-                break
-            if all(abs(c - r) >= 5 for r in result):
-                result.append(c)
-        return result
-
-    for p2_pass in range(1, 8):  # 最多 7 轮, 处理候选失败导致的残留空洞
-        if early_stop:
-            break
-        _anchors = sorted(set(all_reliable))
-        _gaps: List[Tuple[int, int]] = []
-        if _anchors:
-            if _anchors[0] - 0 > max_gap:
-                _gaps.append((0, _anchors[0]))
-            for a, b in zip(_anchors, _anchors[1:]):
-                if b - a > max_gap:
-                    _gaps.append((a, b))
-            if total_frames - 1 - _anchors[-1] > max_gap:
-                _gaps.append((_anchors[-1], total_frames - 1))
-        elif not _anchors and len(_attempted_all) == len(coarse_fids):
-            _gaps.append((0, total_frames - 1))
-
-        if not _gaps:
-            if p2_pass == 1:
-                logger.info(f"Phase 2: 无空洞 (所有锚点间距 ≤ {max_gap})")
-            break
-
-        all_cands: List[int] = []
-        for lo, hi in _gaps:
-            all_cands.extend(_equispaced_candidates(lo, hi, coarse_stride))
-
-        if not all_cands:
-            logger.warning(f"Phase 2 pass {p2_pass}: {len(_gaps)} 个空洞但无候选帧")
-            break
-
-        _attempted_all.update(all_cands)
-        _batches = [all_cands[i:i + batch_size] for i in range(0, len(all_cands), batch_size)]
-        logger.info(f"Phase 2 pass {p2_pass}: {len(_gaps)} 个空洞, "
-                     f"{len(all_cands)} 候选帧, {len(_batches)} batches "
-                     f"(target≈{coarse_stride} 帧, max_gap={max_gap})")
-
-        for bi, _batch in enumerate(_batches):
-            if early_stop:
-                break
-            _bar(bi, len(_batches), label=f"f{min(_batch)}-f{max(_batch)}")
-            _accum(_process_batch(
-                _batch, video_path, out_dir, detector, segmenter,
-                K, mahal_params, all_reliable, diag_dir, logger))
-            if max_valid_frames > 0 and total_ok + total_cd_fail >= max_valid_frames:
-                early_stop = True
-                break
-        _bar(len(_batches), len(_batches), label="完成")
-        print()
-
-    # ════════════════════════════════════════════════════════════════
-    # Phase 3: 穷举扫描 — 对 Phase 2 残留的空洞, 逐帧遍历保证全覆盖
-    # ════════════════════════════════════════════════════════════════
-    _anchors = sorted(set(all_reliable))
-    _residual_gaps: List[Tuple[int, int]] = []
-    if _anchors:
-        if _anchors[0] - 0 > max_gap:
-            _residual_gaps.append((0, _anchors[0]))
-        for a, b in zip(_anchors, _anchors[1:]):
-            if b - a > max_gap:
-                _residual_gaps.append((a, b))
-        if total_frames - 1 - _anchors[-1] > max_gap:
-            _residual_gaps.append((_anchors[-1], total_frames - 1))
-
-    if _residual_gaps:
-        logger.info(f"Phase 3 (穷举扫描): {len(_residual_gaps)} 个残留空洞, "
-                     f"逐帧检查所有未尝试帧")
-        _sweep_stride = 1  # 逐帧检查, 确保穷举
-        _exhaust_cands: List[int] = []
-        for lo, hi in _residual_gaps:
-            for f in range(lo + _sweep_stride, hi, _sweep_stride):
-                if f not in _attempted_all:
-                    _exhaust_cands.append(f)
-        if _exhaust_cands:
-            logger.info(f"  穷举候选: {len(_exhaust_cands)} 帧 "
-                         f"(stride={_sweep_stride}, 空洞总帧数={sum(b-a for a,b in _residual_gaps)})")
-            _exhaust_batches = [_exhaust_cands[i:i + batch_size]
-                                for i in range(0, len(_exhaust_cands), batch_size)]
-            for bi, _batch in enumerate(_exhaust_batches):
-                if early_stop:
+    details: List[dict] = []
+    totals = {'ok': 0, 'ab_fail': 0, 'cd_fail': 0, 'cached': 0}
+    stages = {'io': 0.0, 'detector': 0.0, 'segmenter': 0.0, 'cd_wall': 0.0}
+    cap = _open_video(video_path)
+    reported = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    logger.info(f"视频报告 {reported} 帧, batch_size={batch_size}")
+    frame_id = 0
+    reached_eof = False
+    try:
+        while not reached_eof:
+            frames = {}
+            t_io = time.perf_counter()
+            for _ in range(batch_size):
+                if max_valid_frames and frame_id >= max_valid_frames:
                     break
-                _bar(bi, len(_exhaust_batches), label=f"f{min(_batch)}-f{max(_batch)}")
-                _accum(_process_batch(
-                    _batch, video_path, out_dir, detector, segmenter,
-                    K, mahal_params, all_reliable, diag_dir, logger))
-                if max_valid_frames > 0 and total_ok + total_cd_fail >= max_valid_frames:
-                    early_stop = True
+                ok, img = cap.read()
+                if not ok:
+                    reached_eof = True
                     break
-            _bar(len(_exhaust_batches), len(_exhaust_batches), label="完成")
-            print()
+                frames[frame_id] = img
+                frame_id += 1
+            stages['io'] += time.perf_counter() - t_io
+            if not frames:
+                break
+            res = _process_batch(
+                list(frames), video_path, out_dir, detector, segmenter,
+                K, mahal_params, all_reliable, diag_dir, logger,
+                pre_read_frames=frames,
+            )
+            for key in totals:
+                totals[key] += res[key]
+            for key in ('detector', 'segmenter', 'cd_wall'):
+                stages[key] += res['timing'].get(key, 0.0)
+            details.extend(res['cd_details'])
+            logger.info(f"顺序处理进度: {frame_id}/{reported} 帧")
+    finally:
+        cap.release()
 
-            # 报告穷举结果
-            _anchors = sorted(set(all_reliable))
-            _still_gaps = []
-            if _anchors:
-                for a, b in zip(_anchors, _anchors[1:]):
-                    if b - a > max_gap:
-                        _still_gaps.append((a, b))
-            if _still_gaps:
-                for lo, hi in _still_gaps:
-                    logger.warning(f"  ✗ 空洞 [{lo}, {hi}] (G={hi-lo}) — "
-                                   f"所有帧均解算失败, 确认为不可解区域")
-            else:
-                logger.info(f"  ✓ 穷举扫描填补了所有残留空洞")
-        else:
-            logger.info(f"  残留空洞内所有帧已在 Phase 1/2 尝试过, 无需穷举")
+    reliable = sorted(set(all_reliable))
+    (out_dir / 'frame_index.txt').write_text(','.join(map(str, reliable)))
+    elapsed = time.perf_counter() - started
+    valid_details = [d for d in details if d['is_reliable']]
 
-    # ── 写索引 ──
-    reliable_sorted = sorted(set(all_reliable))
-    index_path = out_dir / 'frame_index.txt'
-    with open(index_path, 'w') as f:
-        f.write(','.join(str(x) for x in reliable_sorted))
+    def averages(items):
+        return {
+            key: sum(d.get(key, 0.0) for d in items) / len(items) if items else None
+            for key in ('pose', 'bitboard', 'pkl_write', 'diagnostic', 'cd_total')
+        }
 
-    # ── 剔除间距过近帧 ──
-    min_gap = 5
-    filtered = [reliable_sorted[0]]
-    for f in reliable_sorted[1:]:
-        if f - filtered[-1] >= min_gap:
-            filtered.append(f)
-    n_removed = len(reliable_sorted) - len(filtered)
-    if n_removed > 0:
-        logger.info(f"剔除间距 < {min_gap} 帧: {n_removed} 帧 → 剩余 {len(filtered)}")
-        with open(index_path, 'w') as f:
-            f.write(','.join(str(x) for x in filtered))
-
-    logger.info(f"预处理完成: {len(filtered)}/{total_frames} 可靠帧, "
-                 f"A/B 失败: {total_ab_fail}, C+D 失败: {total_cd_fail}")
-
-    # ── 耗时统计 ──
-    n_cd = len(all_cd_details)
-    logger.info("=" * 56)
-    logger.info(f"耗时统计 (有效帧: {total_ok} 新算 + {total_cached} 缓存, "
-                 f"C+D 失败: {total_cd_fail})")
-    logger.info(f"  总 wall-clock: I/O={agg_io:.1f}s  Det={agg_det:.1f}s  "
-                 f"Seg={agg_seg:.1f}s  MaskRefine={agg_refine:.1f}s  "
-                 f"C+D(wall)={agg_cd_wall:.1f}s")
-    if n_cd > 0:
-        def _avg(key):
-            return sum(d.get(key, 0) for d in all_cd_details) / n_cd
-        def _sum(key):
-            return sum(d.get(key, 0) for d in all_cd_details)
-        logger.info(f"  C+D 有效帧数: {n_cd}")
-        logger.info(f"  C+D 各阶段总耗时: "
-                     f"Pose={_sum('pose'):.1f}s  "
-                     f"Bitboard={_sum('bitboard'):.1f}s  "
-                     f"PKL={_sum('pkl_write'):.1f}s  "
-                     f"Diag={_sum('diagnostic'):.1f}s")
-        logger.info(f"  C+D 各阶段均值 (每有效帧): "
-                     f"Pose={_avg('pose'):.2f}s  "
-                     f"Bitboard={_avg('bitboard'):.2f}s  "
-                     f"PKL={_avg('pkl_write'):.3f}s  "
-                     f"Diag={_avg('diagnostic'):.2f}s")
-        cd_mean = sum(sum(d.get(k, 0) for k in ['pose','bitboard','pkl_write','diagnostic'])
-                      for d in all_cd_details) / n_cd
-        logger.info(f"  C+D 均值/帧: {cd_mean:.2f}s (不含诊断图: "
-                     f"{cd_mean - _avg('diagnostic'):.2f}s)")
-    logger.info("=" * 56)
-
-    return len(reliable_sorted) > 0
+    summary = {
+        'video': str(Path(video_path).resolve()),
+        'kp_model': str(Path(kp_model).resolve()),
+        'seg_model': str(Path(seg_model).resolve()),
+        'camera_matrix': K.tolist(),
+        'sampling': 'sequential_all_frames', 'mask_refine': False,
+        'theta_limit_deg': None, 'batch_size': batch_size,
+        'reported_frames': reported, 'processed_frames': frame_id,
+        'reliable_frames': len(reliable), **totals,
+        'preprocess_total_seconds': elapsed,
+        'wall_seconds_per_processed_frame': elapsed / frame_id if frame_id else None,
+        'stage_wall_seconds': stages,
+        'cd_attempts': len(details),
+        'cd_mean_seconds_all_attempts': averages(details),
+        'cd_mean_seconds_reliable_frames': averages(valid_details),
+    }
+    (out_dir / 'timing_summary.json').write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+    with (out_dir / 'frame_timings.jsonl').open('w') as handle:
+        for detail in sorted(details, key=lambda d: d['frame_id']):
+            handle.write(json.dumps(detail, ensure_ascii=False) + "\n")
+    logger.info(f"预处理完成: 读取 {frame_id} 帧, 保存 {len(reliable)} 帧; "
+                f"A/B 失败={totals['ab_fail']}, C+D 失败={totals['cd_fail']}")
+    logger.info(f"预处理总耗时: {elapsed:.3f}s; 吞吐均值: "
+                f"{elapsed / frame_id if frame_id else 0:.3f}s/读取帧")
+    logger.info(f"阶段 wall-clock: {stages}")
+    logger.info(f"C+D 单帧均值 (所有尝试): {averages(details)}")
+    logger.info(f"C+D 单帧均值 (保存帧): {averages(valid_details)}")
+    return bool(reliable)
 
 
 def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
+    """记录所有 C/D 尝试的实际耗时, 包含未通过筛选的帧。"""
+    started = time.perf_counter()
+    fid, ok, timing = _process_cd_impl(args, out_dir, diagnostics_dir)
+    timing.update(frame_id=fid, is_reliable=ok,
+                  cd_total=time.perf_counter() - started)
+    return fid, ok, timing
+
+
+def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
     """Module C+D (子进程), 返回 (frame_id, is_reliable, timing_dict)."""
     (fid, img_bgr, centers_2d, corners_2d, cube_bbox, cube_mask,
      K_arr, color_stats_path, max_nfev) = args
@@ -822,13 +611,9 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
     if known_centers <= 1:
         return (fid, False, timing)
 
-    # 几乎不转动 + 角点残差小 才算可靠 (转动中途颜色被涂抹; 高残差=坏位姿)
+    # 保留角点残差检查, 允许非归位的层转角
     from core.module_c_pose.geometry_pnp_color import r_corner_color_residual
-    TH_MAX_DEG = 12.0
     VRMS_MAX = 25.0
-    max_theta = max(abs(obs.theta1_deg or 0.0), abs(obs.theta2_deg or 0.0))
-    if max_theta >= TH_MAX_DEG:
-        return (fid, False, timing)
     rvr = r_corner_color_residual(
         obs.rvec, obs.tvec, obs.axis,
         obs.theta1_deg, obs.theta2_deg,
@@ -1332,6 +1117,7 @@ def _draw_solution_panel(
 
 
 def main():
+    run_started = time.perf_counter()
     parser = argparse.ArgumentParser(
         description="魔方感知 + 束搜索 + 可视化 统一入口",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -1351,10 +1137,6 @@ def main():
                         help="打乱状态帧号 (默认 121)")
     parser.add_argument("--batch-size", type=int, default=8,
                         help="预处理批大小 (默认 8)")
-    parser.add_argument("--coarse-stride", type=int, default=30,
-                        help="粗采样步长, 也用作等距插值目标间距 (默认 30)")
-    parser.add_argument("--max-gap", type=int, default=50,
-                        help="锚点间最大容忍间隔, 超过则等距插值 (默认 50)")
     parser.add_argument("--table-dir", default=DEFAULT_TABLE_DIR,
                         help="C6/C3 表目录")
     parser.add_argument("--kp-model", default=DEFAULT_KP_MODEL,
@@ -1376,7 +1158,7 @@ def main():
     parser.add_argument("--max-depth", type=int, default=8,
                         help="单帧最大搜索深度 (默认 8, 超出则触发人工介入)")
     parser.add_argument("--max-frames", type=int, default=0,
-                        help="有效帧上限, 达到后早停 (0=不限制)")
+                        help="顺序读取的处理帧数上限 (0=不限制)")
     parser.add_argument("--diagnostics", action="store_true",
                         help="每帧输出诊断图 (视频+标注 | 展开图) 到 diagnostics/")
     args = parser.parse_args()
@@ -1434,8 +1216,6 @@ def main():
             batch_size=args.batch_size,
             device=args.device,
             diagnostics=args.diagnostics,
-            coarse_stride=args.coarse_stride,
-            max_gap=args.max_gap,
             max_valid_frames=args.max_frames,
         )
         if not ok:
@@ -1500,7 +1280,15 @@ def main():
     else:
         logger.info("跳过可视化 (--skip-visualize)")
 
-    logger.info("全部完成.")
+    elapsed = time.perf_counter() - run_started
+    summary_path = out_dir / "timing_summary.json"
+    if not args.skip_preprocess and summary_path.exists():
+        summary = json.loads(summary_path.read_text())
+        summary['run_total_seconds'] = elapsed
+        count = summary['processed_frames']
+        summary['run_wall_seconds_per_processed_frame'] = elapsed / count if count else None
+        summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+    logger.info(f"全部完成. 总耗时={elapsed:.3f}s")
 
 
 if __name__ == "__main__":
