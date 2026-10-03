@@ -201,6 +201,8 @@ models/
 .claude/
 
 # Test artifacts (videos, images, output dirs)
+/run/
+/test_Vedio/
 test/**/*.jpg
 test/**/*.MOV
 test/**/output/
