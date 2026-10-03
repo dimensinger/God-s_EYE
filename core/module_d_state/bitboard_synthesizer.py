@@ -1063,6 +1063,12 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             sample_px: List[Optional[np.ndarray]] = [None] * 54
             raw_flab = np.zeros((54, 3), dtype=np.float32)
 
+            # 先发布采样缓冲区, 中途异常时也能诊断已经采到的面元。
+            obs.facelet_lab = flab
+            obs.facelet_confidences = confs
+            obs.facelet_vis_mask = vmask
+            obs.facelet_sample_pixels = sample_px
+
             for i in range(54):
                 if not vis_mask[i] or polys[i] is None:
                     continue
@@ -1092,10 +1098,14 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
             rvec, tvec
         )
 
+        obs.colors_array = colors
+        obs.sigma = sigma
+
         # ---- R/O 精修: 用 RedOrangeClassifier 逐像素复核 Hungarian 分配 ----
         colors = self._refine_red_orange(
             colors, facelet_sample_pixels, image_bgr, final_vis_mask, facelets_lab
         )
+        obs.colors_array = colors
 
         # ---- cos(视角) 过滤: 侧对面元采色不可靠 ----
         # R/O: cos<0.5 → 侧对太厉害, 颜色不可靠

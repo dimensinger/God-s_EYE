@@ -38,6 +38,9 @@ class FrameObservation:
     cube_confidence: Optional[float] = None                # 最高置信度 cube 检测框分数
     centers_2d: Optional[np.ndarray] = None                # 面中心点, shape (N, 2), N<=6
     corners_2d: Optional[np.ndarray] = None                # 外角点, shape (M, 2), M<=8
+    raw_detections: Optional[np.ndarray] = None            # (N,6): x1,y1,x2,y2,class,confidence, 诊断用
+    raw_centers_2d: Optional[np.ndarray] = None             # 过滤前的中心点, 无 cube 框时也保留
+    raw_corners_2d: Optional[np.ndarray] = None             # 过滤前的角点, 无 cube 框时也保留
 
     # --- Module B: 遮挡物分割输出 ---
     hand_mask: Optional[np.ndarray] = None                 # 二值掩码, shape (H, W), uint8, 255为手部

@@ -73,6 +73,10 @@ class YOLODetector(BaseDetector):
             cls = boxes.cls.cpu().numpy().astype(int)
             conf = boxes.conf.cpu().numpy()
 
+            obs.raw_detections = np.column_stack((xyxy, cls, conf))
+            obs.raw_centers_2d = xywh[cls == self.CLASS_CENTER, :2].astype(np.float32)
+            obs.raw_corners_2d = xywh[cls == self.CLASS_VERTEX, :2].astype(np.float32)
+
             cube_idx = np.where(cls == self.CLASS_CUBE)[0]
             if cube_idx.size == 0:
                 continue

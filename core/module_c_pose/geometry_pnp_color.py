@@ -16,7 +16,7 @@ import math
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 import cv2
 import numpy as np
@@ -1042,6 +1042,7 @@ def solve_pose_color_aware(
     parallel_axes: bool = True,
     override_centers_dict: Optional[Dict[int, np.ndarray]] = None,
     cube_mask: Optional[np.ndarray] = None,
+    diagnostic_callback: Optional[Callable[[Dict], None]] = None,
 ) -> Dict:
     """先采色破对称性, 再有色中心 PnP + 三轴轮询 LM.
 
@@ -1055,6 +1056,7 @@ def solve_pose_color_aware(
     override_centers_dict: 若提供, 跳过 identify_centers_by_color,
         直接使用此映射 {physical_id: [x, y]} (用于 C/D 一致性修正).
     cube_mask: cube 分割掩码 (H, W) uint8, 传给 identify_centers_by_color.
+    diagnostic_callback: 可选中间结果回调, 发布中心身份、初始候选与轴优化结果。
     """
     fail = {
         'rvec': None, 'tvec': None, 'axis': None,
@@ -1065,10 +1067,16 @@ def solve_pose_color_aware(
         'centers_dict': {}, 'center_details': {}, 'axis_results': {},
     }
 
+    def publish(**details):
+        if diagnostic_callback is not None:
+            diagnostic_callback(details)
+
     # ① 采色识别中心点
     if yolo_centers_2d is None or len(yolo_centers_2d) < 2:
         if verbose:
             print(f"  [solve_pose] FAIL: centers_2d 不足 2 个")
+        fail['failure_reason'] = 'insufficient_detected_centers'
+        publish(**fail)
         return fail
 
     if not mahal_params_path:
@@ -1094,9 +1102,13 @@ def solve_pose_color_aware(
             image_bgr, yolo_centers_2d, mahal_params_path,
             cube_mask=cube_mask, cube_bbox=cube_bbox, verbose=verbose,
         )
+    fail['centers_dict'] = centers_dict
+    fail['center_details'] = center_details
+    publish(centers_dict=centers_dict, center_details=center_details)
     if len(centers_dict) < 2:
         if verbose:
             print(f"  [solve_pose] FAIL: 颜色识别后仅 {len(centers_dict)} 个中心")
+        fail['failure_reason'] = 'insufficient_identified_centers'
         return fail
 
     # ② 有色中心 PnP (有外部 prior 则验证朝向, 不可用时回退到 coarse PnP)
@@ -1120,8 +1132,11 @@ def solve_pose_color_aware(
         if pnp_results is None:
             if verbose:
                 print(f"  [solve_pose] FAIL: PnP 失败")
+            fail['failure_reason'] = 'initial_pnp_failed'
             return fail
         init_candidates = pnp_results
+
+    publish(initial_candidates=[{'rvec': r, 'tvec': t} for r, t in init_candidates])
 
     # 候选太少时用随机扰动补充 (2 中心时 P3P 常只返回 1 个有效解)
     if len(init_candidates) == 1:
@@ -1167,6 +1182,7 @@ def solve_pose_color_aware(
                 )
                 if result is not None:
                     axis_results[axis] = result
+                    publish(candidate=cand_idx, axis_result=result)
                     if best is None or result['cost'] < best['cost']:
                         best = result
         else:
@@ -1215,6 +1231,8 @@ def solve_pose_color_aware(
     if best is None:
         if verbose:
             print(f"  [solve_pose] FAIL: 三轴 LM 均失败")
+        fail['failure_reason'] = 'all_axis_refinements_failed'
+        fail['axis_results'] = axis_results
         return fail
 
     # ⑤ θ=0 回退: 三轴 cost 接近时, 形态学旋转可能只是噪声, 尝试 θ=(0,0)

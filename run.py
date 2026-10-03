@@ -72,144 +72,189 @@ def setup_logging(log_dir: Path, name: str) -> logging.Logger:
 
 
 def _process_batch(
-    batch_fids: List[int],
-    video_path: str,
-    out_dir: Path,
-    detector, segmenter,
-    K: np.ndarray,
-    mahal_params: str,
-    all_reliable: List[int],
-    diag_dir,
-    logger,
-    pre_read_frames: dict = None,
+    batch_fids: List[int], video_path: str, out_dir: Path,
+    detector, segmenter, K: np.ndarray, mahal_params: str,
+    all_reliable: List[int], diag_dir, logger, pre_read_frames: dict = None,
 ) -> dict:
-    """处理一批帧: I/O → A+B → 过滤 → C+D。返回计数字典 + 耗时字典。
-
-    pre_read_frames: 如果提供, 跳过 seek I/O, 直接使用内存中的帧.
-    """
+    """批量 A/B 与多进程 C/D; 每个已读取帧均有独立诊断收尾。"""
     from core.pipeline.observation import FrameObservation
+    from core.pipeline.diagnostics import FrameDiagnostic
     from concurrent.futures import ProcessPoolExecutor, as_completed
     import os
 
-    MAX_WORKERS = min(os.cpu_count() or 4, 8)
-    n_ab_fail = 0
-    n_cd_fail = 0
-    batch_timing = {}
-
+    batch_timing = {'io': 0.0, 'diagnostic_ab': 0.0}
     logger.info(f"  Batch f{min(batch_fids)}-f{max(batch_fids)} ({len(batch_fids)} 帧)")
-
-    # I/O
     if pre_read_frames is not None:
         frames = {fid: pre_read_frames[fid] for fid in batch_fids if fid in pre_read_frames}
-        batch_timing['io'] = 0.0
     else:
-        t0 = time.perf_counter()
+        started = time.perf_counter()
         cap = _open_video(video_path)
         frames = {}
-        for fid in batch_fids:
-            cap.set(cv2.CAP_PROP_POS_FRAMES, fid)
-            ok, img = cap.read()
-            if ok:
-                frames[fid] = img
-        cap.release()
-        batch_timing['io'] = time.perf_counter() - t0
-    logger.info(f"    I/O: {len(frames)}/{len(batch_fids)} ({batch_timing['io']:.1f}s)")
+        try:
+            for fid in batch_fids:
+                cap.set(cv2.CAP_PROP_POS_FRAMES, fid)
+                ok, img = cap.read()
+                if ok:
+                    frames[fid] = img
+        finally:
+            cap.release()
+        batch_timing['io'] = time.perf_counter() - started
+    result = {'ok': 0, 'ab_fail': 0, 'cd_fail': 0, 'cached': 0,
+              'timing': batch_timing, 'cd_details': [], 'frame_details': []}
+    contexts = []
+    for fid, image in sorted(frames.items()):
+        obs = FrameObservation(fid, image, cv2.cvtColor(image, cv2.COLOR_BGR2GRAY))
+        context = FrameDiagnostic(obs)
+        context.record('input', 'completed')
+        # 先落原帧图与记录, 批量推理或工作进程意外退出也有基础证据。
+        context.emit(K, diag_dir)
+        contexts.append(context)
 
-    if not frames:
-        return {'ok': 0, 'ab_fail': len(batch_fids), 'cd_fail': 0, 'cached': 0,
-                'timing': batch_timing, 'cd_details': []}
+    def finish_ab(context, reason, error=None):
+        context.reason = reason
+        context.status = 'rejected'
+        if error is not None:
+            context.exception(error)
+        else:
+            context.record(context.stage, 'rejected', reason)
+        context.emit(K, diag_dir)
+        result['ab_fail'] += 1
+        result['frame_details'].append(dict(
+            frame_id=context.obs.frame_id, status=context.status,
+            stop_stage=context.stage, failure_reason=context.reason,
+            is_reliable=False, diagnostic=context.diagnostic_seconds))
 
-    # A+B
-    obs_list = [FrameObservation(
-        frame_id=fid, image_bgr=img,
-        image_gray=cv2.cvtColor(img, cv2.COLOR_BGR2GRAY),
-    ) for fid, img in sorted(frames.items())]
+    for stage, model, timing_name in (('A', detector, 'detector'),
+                                       ('B', segmenter, 'segmenter')):
+        if not contexts:
+            break
+        for context in contexts:
+            context.enter(stage, diag_dir)
+        started = time.perf_counter()
+        try:
+            if model is None:
+                raise RuntimeError(f'{stage} model initialization failed')
+            model.process_batch([context.obs for context in contexts])
+        except Exception as error:
+            batch_timing[timing_name] = time.perf_counter() - started
+            logger.exception(f"{stage} 批处理异常, 为每帧保留现有诊断")
+            for context in contexts:
+                finish_ab(context, 'batch_exception', error)
+            contexts = []
+        finally:
+            batch_timing.setdefault(timing_name, time.perf_counter() - started)
+        remaining = []
+        for context in contexts:
+            obs = context.obs
+            if stage == 'A':
+                if obs.cube_bbox is None:
+                    finish_ab(context, 'no_cube_bbox')
+                    continue
+                if min(obs.cube_bbox[2:]) < 10:
+                    finish_ab(context, 'cube_bbox_too_small')
+                    continue
+            elif obs.cube_mask is None:
+                x, y, w, h = obs.cube_bbox
+                obs.cube_mask = np.zeros(obs.image_bgr.shape[:2], dtype=np.uint8)
+                obs.cube_mask[max(y, 0):max(y+h, 0), max(x, 0):max(x+w, 0)] = 255
+                context.record('B', 'fallback', 'segmentation_missing; using bbox mask')
+            context.record(stage, 'completed')
+            context.checkpoint(diag_dir)
+            remaining.append(context)
+        contexts = remaining
 
-    t0 = time.perf_counter()
-    detector.process_batch(obs_list)
-    batch_timing['detector'] = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    segmenter.process_batch(obs_list)
-    batch_timing['segmenter'] = time.perf_counter() - t0
-    logger.info(f"    A+B: det={batch_timing['detector']:.1f}s  seg={batch_timing['segmenter']:.1f}s")
-
-    # 过滤: 直接使用分割掩码, 不做 refine
-    cd_tasks = []
-    for obs in obs_list:
-        fid = obs.frame_id
-        if obs.cube_bbox is None:
-            n_ab_fail += 1
-            continue
-        xb, yb, wb, hb = obs.cube_bbox
-        if min(wb, hb) < 10:
-            n_ab_fail += 1
-            continue
-        if obs.cube_mask is None:
-            mask = np.zeros(obs.image_bgr.shape[:2], dtype=np.uint8)
-            mask[yb:yb + hb, xb:xb + wb] = 255
-            obs.cube_mask = mask
-        cd_tasks.append((
-            fid, obs.image_bgr, obs.centers_2d, obs.corners_2d,
-            obs.cube_bbox, obs.cube_mask,
-        ))
-    logger.info(f"    A/B 过滤: {len(cd_tasks)}/{len(obs_list)} 通过 (refine 已禁用)")
-
-    # 检查缓存: 已有有效 PKL 则跳过 C+D, 但诊断图仍需生成
-    pending_cd = []
-    n_cached = 0
-    for t in cd_tasks:
-        fid = t[0]
-        pkl_path = out_dir / f"f{fid}_data.pkl"
+    batch_timing['diagnostic_ab'] = sum(
+        d.get('diagnostic', 0.0) for d in result['frame_details'])
+    batch_timing['diagnostic_ab'] += sum(c.diagnostic_seconds for c in contexts)
+    logger.info(f"    A/B 过滤: {len(contexts)}/{len(frames)} 通过 (refine 已禁用)")
+    pending = []
+    for context in contexts:
+        obs = context.obs
+        pkl_path = out_dir / f'f{obs.frame_id}_data.pkl'
         if pkl_path.exists():
             try:
-                with open(pkl_path, 'rb') as f:
-                    saved = pickle.load(f)
+                with pkl_path.open('rb') as handle:
+                    saved = pickle.load(handle)
                 if 'axis' in saved and 'colors_array' in saved:
-                    all_reliable.append(fid)
-                    n_cached += 1
-                    if diag_dir is not None:
-                        _draw_pkl_diagnostic(fid, saved, t[1], K, diag_dir)
+                    for name in ('rvec', 'tvec', 'axis', 'theta1_deg', 'theta2_deg', 'colors_array'):
+                        setattr(obs, name, saved.get(name))
+                    context.stage, context.status = 'cache', 'cached'
+                    context.emit(K, diag_dir)
+                    all_reliable.append(obs.frame_id)
+                    result['cached'] += 1
+                    result['frame_details'].append(dict(frame_id=obs.frame_id,
+                        status='cached', stop_stage='cache', is_reliable=True,
+                        failure_reason='', diagnostic=context.diagnostic_seconds))
                     continue
-            except Exception:
-                pass
-        pending_cd.append(t)
+            except (OSError, ValueError, EOFError, pickle.UnpicklingError) as error:
+                context.record('cache', 'warning', str(error))
+        pending.append(context)
 
-    if n_cached:
-        logger.info(f"    缓存命中: {n_cached}")
-
-    # C+D
-    cd_details = []
-    if pending_cd:
-        task_args = [
-            (fid, img, centers, corners, bbox, mask,
-             K, mahal_params, 80)
-            for (fid, img, centers, corners, bbox, mask) in pending_cd
-        ]
-        t0 = time.perf_counter()
-        n_ok, n_fail = 0, 0
-        with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
-            futures = {pool.submit(_process_cd, ta, out_dir, diag_dir): ta[0]
-                       for ta in task_args}
-            for fut in as_completed(futures):
-                fid, ok, cd_timing = fut.result()
-                cd_details.append(cd_timing)
-                if ok:
-                    n_ok += 1
-                    all_reliable.append(fid)
-                else:
-                    n_fail += 1
-                    n_cd_fail += 1
-        batch_timing['cd_wall'] = time.perf_counter() - t0
-        logger.info(f"    C+D: {n_ok} ok / {n_fail} fail "
-                     f"({batch_timing['cd_wall']:.1f}s wall, "
-                     f"{len(cd_details)} 次尝试)")
-        return {'ok': n_ok, 'ab_fail': n_ab_fail, 'cd_fail': n_cd_fail,
-                'cached': n_cached, 'timing': batch_timing, 'cd_details': cd_details}
-
-    batch_timing['cd_wall'] = 0.0
-    return {'ok': 0, 'ab_fail': n_ab_fail, 'cd_fail': 0, 'cached': n_cached,
-            'timing': batch_timing, 'cd_details': []}
+    started = time.perf_counter()
+    if pending:
+        completed = set()
+        for context in pending:
+            context.enter('worker_dispatch', diag_dir)
+        try:
+            with ProcessPoolExecutor(max_workers=min(os.cpu_count() or 4, 8)) as pool:
+                futures = {}
+                for context in pending:
+                    obs = context.obs
+                    args = (obs.frame_id, obs.image_bgr, obs.centers_2d, obs.corners_2d,
+                            obs.cube_bbox, obs.cube_mask, K, mahal_params, 80)
+                    try:
+                        future = pool.submit(_process_cd, args, out_dir, diag_dir)
+                        futures[future] = context
+                    except Exception as error:
+                        context.enter('worker_dispatch', diag_dir)
+                        context.exception(error)
+                        context.emit(K, diag_dir)
+                        result['cd_fail'] += 1
+                        completed.add(obs.frame_id)
+                        result['frame_details'].append(dict(frame_id=obs.frame_id,
+                            status='error', stop_stage=context.stage, is_reliable=False,
+                            failure_reason=context.reason, diagnostic=context.diagnostic_seconds))
+                for future in as_completed(futures):
+                    context = futures[future]
+                    try:
+                        fid, ok, timing = future.result()
+                    except Exception as error:
+                        logger.exception(f'f{context.obs.frame_id} 子进程异常')
+                        if diag_dir is not None:
+                            context.restore(diag_dir)
+                        context.exception(error)
+                        context.record('worker', 'error', 'worker_result_unavailable')
+                        context.emit(K, diag_dir)
+                        fid, ok = context.obs.frame_id, False
+                        timing = dict(frame_id=fid, is_reliable=False, status='error',
+                                      stop_stage=context.stage, failure_reason=context.reason,
+                                      diagnostic=context.diagnostic_seconds)
+                    completed.add(fid)
+                    result['frame_details'].append(timing)
+                    result['cd_details'].append(timing)
+                    if ok:
+                        result['ok'] += 1
+                        all_reliable.append(fid)
+                    else:
+                        result['cd_fail'] += 1
+        except Exception as error:
+            logger.exception('C/D 进程池未能正常完成, 为未收尾帧生成兜底诊断')
+            for context in pending:
+                if context.obs.frame_id in completed:
+                    continue
+                if diag_dir is not None:
+                    context.restore(diag_dir)
+                context.exception(error)
+                context.record('worker', 'error', 'pool_unavailable_or_interrupted')
+                context.emit(K, diag_dir)
+                result['cd_fail'] += 1
+                result['frame_details'].append(dict(frame_id=context.obs.frame_id,
+                    is_reliable=False, status='error', stop_stage=context.stage,
+                    failure_reason=context.reason, diagnostic=context.diagnostic_seconds))
+    batch_timing['cd_wall'] = time.perf_counter() - started if pending else 0.0
+    logger.info(f"    C+D: {result['ok']} ok / {result['cd_fail']} fail "
+                f"({batch_timing['cd_wall']:.1f}s wall)")
+    return result
 
 
 def step_preprocess(
@@ -241,14 +286,51 @@ def step_preprocess(
     logger.info(f"关键点模型: {kp_model}")
     logger.info(f"分割模型: {seg_model}")
     logger.info("顺序逐帧读取; mask refine 和 12° 转角门槛已禁用")
-    detector = YOLODetector(kp_model, conf_threshold=0.25, device=device)
-    segmenter = YOLOCubeSegmenter(seg_model, conf_threshold=0.1, device=device)
+    class UnavailableModel:
+        def __init__(self, error):
+            self.error = error
+
+        def process_batch(self, observations):
+            raise self.error
+
+    initialization_errors = {}
+    try:
+        detector = YOLODetector(kp_model, conf_threshold=0.25, device=device)
+    except Exception as error:
+        logger.exception('A 模型初始化失败, 继续读取视频并输出失败诊断')
+        initialization_errors['A'] = f'{type(error).__name__}: {error}'
+        detector = UnavailableModel(error)
+    try:
+        segmenter = YOLOCubeSegmenter(seg_model, conf_threshold=0.1, device=device)
+    except Exception as error:
+        logger.exception('B 模型初始化失败, 继续读取视频并输出失败诊断')
+        initialization_errors['B'] = f'{type(error).__name__}: {error}'
+        segmenter = UnavailableModel(error)
 
     all_reliable: List[int] = []
     details: List[dict] = []
+    frame_details: List[dict] = []
     totals = {'ok': 0, 'ab_fail': 0, 'cd_fail': 0, 'cached': 0}
-    stages = {'io': 0.0, 'detector': 0.0, 'segmenter': 0.0, 'cd_wall': 0.0}
-    cap = _open_video(video_path)
+    stages = {'io': 0.0, 'detector': 0.0, 'segmenter': 0.0, 'cd_wall': 0.0, 'diagnostic_ab': 0.0}
+    def input_failure(fid, reason, error=None):
+        from core.pipeline.observation import FrameObservation
+        from core.pipeline.diagnostics import FrameDiagnostic
+        placeholder = np.zeros((360, 640, 3), dtype=np.uint8)
+        context = FrameDiagnostic(FrameObservation(fid, placeholder, placeholder[:, :, 0]),
+                                  stage='input', status='error', reason=reason)
+        context.record('input', 'error', reason, placeholder=True)
+        if error is not None:
+            context.exception(error)
+        context.emit(K, diag_dir)
+        frame_details.append(dict(frame_id=fid, status='error', stop_stage='input',
+                                  failure_reason=context.reason, is_reliable=False,
+                                  diagnostic=context.diagnostic_seconds, placeholder=True))
+
+    try:
+        cap = _open_video(video_path)
+    except Exception as error:
+        input_failure(0, 'video_open_failed', error)
+        raise
     reported = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     logger.info(f"视频报告 {reported} 帧, batch_size={batch_size}")
     frame_id = 0
@@ -260,8 +342,15 @@ def step_preprocess(
             for _ in range(batch_size):
                 if max_valid_frames and frame_id >= max_valid_frames:
                     break
-                ok, img = cap.read()
+                try:
+                    ok, img = cap.read()
+                except Exception as error:
+                    input_failure(frame_id, 'decode_exception', error)
+                    reached_eof = True
+                    break
                 if not ok:
+                    if frame_id < reported:
+                        input_failure(frame_id, 'decode_stopped_before_reported_end')
                     reached_eof = True
                     break
                 frames[frame_id] = img
@@ -276,9 +365,10 @@ def step_preprocess(
             )
             for key in totals:
                 totals[key] += res[key]
-            for key in ('detector', 'segmenter', 'cd_wall'):
+            for key in ('detector', 'segmenter', 'cd_wall', 'diagnostic_ab'):
                 stages[key] += res['timing'].get(key, 0.0)
             details.extend(res['cd_details'])
+            frame_details.extend(res.get('frame_details', res['cd_details']))
             logger.info(f"顺序处理进度: {frame_id}/{reported} 帧")
     finally:
         cap.release()
@@ -291,7 +381,7 @@ def step_preprocess(
     def averages(items):
         return {
             key: sum(d.get(key, 0.0) for d in items) / len(items) if items else None
-            for key in ('pose', 'bitboard', 'pkl_write', 'diagnostic', 'cd_total')
+            for key in ('pose', 'bitboard', 'pkl_write', 'diagnostic', 'cd_total', 'algorithm_total')
         }
 
     summary = {
@@ -299,6 +389,7 @@ def step_preprocess(
         'kp_model': str(Path(kp_model).resolve()),
         'seg_model': str(Path(seg_model).resolve()),
         'camera_matrix': K.tolist(),
+        'initialization_errors': initialization_errors,
         'sampling': 'sequential_all_frames', 'mask_refine': False,
         'theta_limit_deg': None, 'batch_size': batch_size,
         'reported_frames': reported, 'processed_frames': frame_id,
@@ -306,6 +397,13 @@ def step_preprocess(
         'preprocess_total_seconds': elapsed,
         'wall_seconds_per_processed_frame': elapsed / frame_id if frame_id else None,
         'stage_wall_seconds': stages,
+        'diagnostic_images': sum((diag_dir / f'f{i}_diag.jpg').exists()
+                                 for i in range(frame_id)) if diag_dir else 0,
+        'failure_counts': {
+            reason: sum(d.get('failure_reason') == reason for d in frame_details)
+            for reason in sorted({d.get('failure_reason', '') for d in frame_details
+                                  if d.get('failure_reason')})
+        },
         'cd_attempts': len(details),
         'cd_mean_seconds_all_attempts': averages(details),
         'cd_mean_seconds_reliable_frames': averages(valid_details),
@@ -313,7 +411,7 @@ def step_preprocess(
     (out_dir / 'timing_summary.json').write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     with (out_dir / 'frame_timings.jsonl').open('w') as handle:
-        for detail in sorted(details, key=lambda d: d['frame_id']):
+        for detail in sorted(frame_details, key=lambda d: d['frame_id']):
             handle.write(json.dumps(detail, ensure_ascii=False) + "\n")
     logger.info(f"预处理完成: 读取 {frame_id} 帧, 保存 {len(reliable)} 帧; "
                 f"A/B 失败={totals['ab_fail']}, C+D 失败={totals['cd_fail']}")
@@ -326,18 +424,38 @@ def step_preprocess(
 
 
 def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
-    """记录所有 C/D 尝试的实际耗时, 包含未通过筛选的帧。"""
+    """所有退出路径均输出诊断, 保留最后获得的观测与重算记录。"""
+    from core.pipeline.observation import FrameObservation
+    from core.pipeline.diagnostics import FrameDiagnostic
     started = time.perf_counter()
-    fid, ok, timing = _process_cd_impl(args, out_dir, diagnostics_dir)
-    timing.update(frame_id=fid, is_reliable=ok,
+    fid, image, centers, corners, bbox, mask, K = args[:7]
+    obs = FrameObservation(fid, image, cv2.cvtColor(image, cv2.COLOR_BGR2GRAY),
+                           cube_bbox=bbox, cube_mask=mask,
+                           centers_2d=centers, corners_2d=corners)
+    context = FrameDiagnostic(obs)
+    if diagnostics_dir is not None:
+        context.restore(diagnostics_dir)
+    context.timings = {}
+    ok = False
+    try:
+        _, ok, _ = _process_cd_impl(args, out_dir, context, diagnostics_dir)
+    except Exception as error:
+        context.exception(error)
+    finally:
+        context.emit(K, diagnostics_dir)
+    timing = context.timings
+    timing.update(frame_id=fid, is_reliable=ok, status=context.status,
+                  stop_stage=context.stage, failure_reason=context.reason,
                   cd_total=time.perf_counter() - started)
+    timing['algorithm_total'] = timing['cd_total'] - context.diagnostic_seconds
+    context.checkpoint(diagnostics_dir)
     return fid, ok, timing
 
 
-def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
+def _process_cd_impl(args, out_dir: Path, context, diagnostics_dir=None):
     """Module C+D (子进程), 返回 (frame_id, is_reliable, timing_dict)."""
     (fid, img_bgr, centers_2d, corners_2d, cube_bbox, cube_mask,
-     K_arr, color_stats_path, max_nfev) = args
+     K_arr, color_stats_path, max_nfev) = args[:9]
 
     from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware
     from core.module_d_state.bitboard_synthesizer import BitboardSynthesizer
@@ -345,26 +463,38 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
     import os
     os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
-    timing = {}
+    timing = context.timings
+    obs = context.obs
+    detected_obs = obs
 
+    def reject(reason, **details):
+        context.status = 'rejected'
+        context.reason = reason
+        context.record(context.stage, 'rejected', reason, **details)
+        return fid, False, timing
+
+    def observe_pose(details):
+        context.record(context.stage, 'partial', **details)
+        context.checkpoint(diagnostics_dir)
+
+    context.enter('C', diagnostics_dir)
     t0 = time.perf_counter()
-    sol = solve_pose_color_aware(
-        centers_2d, corners_2d,
-        None, None,
-        cube_bbox, img_bgr, K_arr,
-        mahal_params_path=color_stats_path,
-        w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
-        parallel_axes=False,
-        cube_mask=cube_mask,
-    )
-    timing['pose'] = time.perf_counter() - t0
+    try:
+        sol = solve_pose_color_aware(
+            centers_2d, corners_2d,
+            None, None,
+            cube_bbox, img_bgr, K_arr,
+            mahal_params_path=color_stats_path,
+            w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
+            parallel_axes=False,
+            cube_mask=cube_mask,
+            diagnostic_callback=observe_pose,
+        )
+    finally:
+        timing['pose'] = time.perf_counter() - t0
+    context.capture('C_initial', solution=sol)
     if sol['rvec'] is None:
-        return (fid, False, timing)
-
-    obs = FrameObservation(
-        frame_id=fid, image_bgr=img_bgr,
-        image_gray=cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY),
-    )
+        return reject(sol.get('failure_reason', 'pose_solve_failed'))
     obs.centers_2d = centers_2d
     obs.corners_2d = corners_2d
     obs.cube_bbox = cube_bbox
@@ -380,16 +510,20 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
         obs.axis, obs.rvec, obs.tvec, K_arr, obs.corners_2d,
     )
 
+    context.record('C', 'completed')
+    context.enter('D', diagnostics_dir)
     t0 = time.perf_counter()
     synthesizer = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
     try:
         synthesizer.process(obs)
-    except Exception:
-        return (fid, False, timing)
-    timing['bitboard'] = time.perf_counter() - t0
+    finally:
+        timing['bitboard'] = time.perf_counter() - t0
+    context.capture('D_initial')
 
     if obs.colors_array is None:
-        return (fid, False, timing)
+        return reject('no_colors_output')
+    context.record('D', 'completed')
+    context.enter('consistency', diagnostics_dir)
 
     # ── C/D 中心颜色一致性检查 ──
     from core.module_c_pose.geometry_pnp_color import (
@@ -439,6 +573,8 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
             n_c = len(new_centers_dict)
             if n_c >= 2:
                 t_retry = time.perf_counter()
+                context.capture('before_center_retry')
+                context.enter('C_center_retry', diagnostics_dir)
                 sol2 = solve_pose_color_aware(
                     centers_2d, corners_2d,
                     None, None,
@@ -448,7 +584,9 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                     parallel_axes=False,
                     override_centers_dict=new_centers_dict,
                     cube_mask=cube_mask,
+                    diagnostic_callback=observe_pose,
                 )
+                context.capture("C_center_retry", solution=sol2)
                 if sol2['rvec'] is not None:
                     obs2 = FrameObservation(
                         frame_id=fid, image_bgr=img_bgr,
@@ -458,6 +596,8 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                     obs2.corners_2d = corners_2d
                     obs2.cube_bbox = cube_bbox
                     obs2.cube_mask = cube_mask
+                    for name in ('raw_detections', 'raw_centers_2d', 'raw_corners_2d', 'cube_confidence'):
+                        setattr(obs2, name, getattr(detected_obs, name))
                     obs2.rvec = sol2['rvec']
                     obs2.tvec = sol2['tvec']
                     obs2.axis = sol2.get('axis', 'z')
@@ -468,8 +608,12 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                         obs2.axis, obs2.rvec, obs2.tvec, K_arr, obs2.corners_2d,
                     )
 
+                    context.obs = obs2
+                    context.enter('D_center_retry', diagnostics_dir)
                     synth2 = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
                     synth2.process(obs2)
+                    context.capture("D_center_retry")
+                    context.enter("consistency", diagnostics_dir)
 
                     # 第二次检查
                     mismatch2 = False
@@ -483,6 +627,7 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
 
                     if not mismatch2:
                         obs = obs2
+                        context.obs = obs
                         sol = sol2
                         timing['bitboard'] += time.perf_counter() - t_retry
                         timing['retry'] = True
@@ -492,13 +637,16 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                             for p in sorted(new_centers_dict.keys())
                         )
                         print(f"  [C/D retry] FAIL: 修正后仍不一致 {c_str}")
-                        return (fid, False, timing)
+                        return reject('center_conflict_after_retry', conflicts=c_str)
                 else:
                     print(f"  [C/D retry] FAIL: 修正后位姿解算失败")
-                    return (fid, False, timing)
+                    return reject('center_retry_pose_failed')
             else:
                 print(f"  [C/D retry] SKIP: 修正后仅 {n_c} 个中心")
                 # 继续用原结果，不阻塞
+
+    context.obs = obs
+    context.enter('consistency', diagnostics_dir)
 
     # ── 非中心 R/O 面元 C/D 交叉验证 ──
     R, O = 4, 5
@@ -532,6 +680,7 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
     )
     _is_consistent, _inconsistent = check_geo_phys_consistency(obs.colors_array)
     if not _is_consistent:
+        context.record('consistency', 'warning', 'geo_phys_inconsistent', indices=_inconsistent)
         _inc_str = ", ".join(
             f"body[{i}]={obs.colors_array[i]}≠expected"
             for i in _inconsistent
@@ -548,6 +697,8 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                 )
                 if len(_new_centers_dict) >= 2:
                     _t_retry = time.perf_counter()
+                    context.capture('before_geo_phys_retry')
+                    context.enter('C_geo_phys_retry', diagnostics_dir)
                     _sol2 = solve_pose_color_aware(
                         centers_2d, corners_2d,
                         None, None,
@@ -557,7 +708,9 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                         parallel_axes=False,
                         override_centers_dict=_new_centers_dict,
                         cube_mask=cube_mask,
+                        diagnostic_callback=observe_pose,
                     )
+                    context.capture("C_geo_phys_retry", solution=_sol2)
                     if _sol2['rvec'] is not None:
                         _obs2 = FrameObservation(
                             frame_id=fid, image_bgr=img_bgr,
@@ -567,6 +720,8 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                         _obs2.corners_2d = corners_2d
                         _obs2.cube_bbox = cube_bbox
                         _obs2.cube_mask = cube_mask
+                        for name in ('raw_detections', 'raw_centers_2d', 'raw_corners_2d', 'cube_confidence'):
+                            setattr(_obs2, name, getattr(detected_obs, name))
                         _obs2.rvec = _sol2['rvec']
                         _obs2.tvec = _sol2['tvec']
                         _obs2.axis = _sol2.get('axis', 'z')
@@ -576,15 +731,22 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
                         _obs2.unreliable_layers = compute_unreliable_layers(
                             _obs2.axis, _obs2.rvec, _obs2.tvec, K_arr, _obs2.corners_2d,
                         )
+                        context.obs = _obs2
+                        context.enter('D_geo_phys_retry', diagnostics_dir)
                         _synth2 = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
                         try:
                             _synth2.process(_obs2)
-                        except Exception:
+                        except Exception as error:
+                            context.exception(error)
+                            context.capture('D_geo_phys_retry_error')
                             _synth2 = None
+                        else:
+                            context.capture('D_geo_phys_retry')
                         if _synth2 is not None and _obs2.colors_array is not None:
                             _is_ok, _ = check_geo_phys_consistency(_obs2.colors_array)
                             if _is_ok:
                                 obs = _obs2
+                                context.obs = obs
                                 sol = _sol2
                                 timing['bitboard'] += time.perf_counter() - _t_retry
                                 timing['geo_phys_retry'] = True
@@ -601,15 +763,19 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
             else:
                 print(f"  [Geo-Phys] 24-旋转匹配无唯一解, 跳过修正")
 
+    context.obs = obs
+    context.status = 'pending'
+    context.enter('quality', diagnostics_dir)
+    context.capture('selected_result')
     centers_n = len(centers_2d) if centers_2d is not None else 0
     corners_n = len(corners_2d) if corners_2d is not None else 0
     if centers_n < 2 or corners_n < 4:
-        return (fid, False, timing)
+        return reject('insufficient_keypoints', centers=centers_n, corners=corners_n)
 
     known_centers = sum(1 for i in [4, 13, 22, 31, 40, 49]
                         if obs.colors_array[i] != 7)
     if known_centers <= 1:
-        return (fid, False, timing)
+        return reject('insufficient_known_centers', known_centers=known_centers)
 
     # 保留角点残差检查, 允许非归位的层转角
     from core.module_c_pose.geometry_pnp_color import r_corner_color_residual
@@ -620,8 +786,9 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
         obs.corners_2d, K_arr, weight=1.0).reshape(-1, 2)
     nz = rvr[np.any(rvr != 0, axis=1)]
     vRMS = float(np.sqrt(np.mean(np.sum(nz ** 2, axis=1)))) if len(nz) else 0.0
+    context.record('quality', 'measured', corner_rms=vRMS, threshold=VRMS_MAX)
     if vRMS >= VRMS_MAX:
-        return (fid, False, timing)
+        return reject('corner_rms_too_large', corner_rms=vRMS, threshold=VRMS_MAX)
 
     data = {
         'frame_id': obs.frame_id,
@@ -634,18 +801,15 @@ def _process_cd_impl(args, out_dir: Path, diagnostics_dir: Optional[Path] = None
         'theta1_deg': obs.theta1_deg,
         'theta2_deg': obs.theta2_deg,
     }
+    context.enter('save', diagnostics_dir)
     t0 = time.perf_counter()
     with open(out_dir / f"f{obs.frame_id}_data.pkl", 'wb') as f:
         pickle.dump(data, f)
     timing['pkl_write'] = time.perf_counter() - t0
 
-    if diagnostics_dir is not None:
-        t0 = time.perf_counter()
-        _draw_diagnostic(obs, img_bgr, K_arr, diagnostics_dir)
-        timing['diagnostic'] = time.perf_counter() - t0
-    else:
-        timing['diagnostic'] = 0.0
-
+    context.status = 'passed'
+    context.reason = ''
+    context.record('save', 'completed')
     return (fid, True, timing)
 
 
@@ -673,132 +837,10 @@ def _draw_pkl_diagnostic(frame_id: int, pkl_data: dict,
 
 def _draw_diagnostic(obs: "FrameObservation", img_bgr: np.ndarray,
                      K: np.ndarray, diag_dir: Path):
-    """绘制诊断图: 视频帧 + 关键点/线框/颜色圆点 | RAW + ALIGNED 展开图."""
-    from core.shared import (
-        model_edges_3d, FACE_NORMALS, FACELET_TO_FACE,
-        facelet_positions_with_morphology, facelet_uv_axes_with_morphology,
-        project_facelet_polygon, visible_faces,
-    )
-    from core.temporal.beam_core.visualizer import draw_unfolded_net, COLOR_BGR, FACE_NAMES, FACE_RANGES
-    from core.temporal.beam_core.beam_search import align_observed_to_standard, swap_d_rows
-
-    H, W = img_bgr.shape[:2]
-    s = W / 3840.0  # size scale relative to 4K
-
-    # ── 左: 视频帧 + 标注 ──
-    ann = img_bgr.copy()
-
-    # 关键点
-    if obs.centers_2d is not None:
-        for pt in obs.centers_2d:
-            px, py = int(pt[0]), int(pt[1])
-            cv2.circle(ann, (px, py), max(4, int(10 * s)), (0, 0, 0), max(1, int(2 * s)))
-            cv2.circle(ann, (px, py), max(3, int(8 * s)), (0, 255, 0), -1)
-
-    if obs.corners_2d is not None:
-        for pt in obs.corners_2d:
-            px, py = int(pt[0]), int(pt[1])
-            ms = max(4, int(10 * s))
-            cv2.drawMarker(ann, (px, py), (0, 255, 255),
-                           cv2.MARKER_DIAMOND, ms, max(1, int(2 * s)))
-
-    # 线框
-    rv, tv = obs.rvec, obs.tvec
-    ax = getattr(obs, 'axis', 'z') or 'z'
-    t1 = getattr(obs, 'theta1_deg', 0.0) or 0.0
-    t2 = getattr(obs, 'theta2_deg', 0.0) or 0.0
-
-    if rv is not None and tv is not None:
-        try:
-            edges_3d, normals_3d = model_edges_3d(ax, t1, t2)
-            R_mat, _ = cv2.Rodrigues(rv)
-            n_cam = normals_3d @ R_mat.T
-            vis_idx = np.where(n_cam[:, 2] < -1e-3)[0]
-            if len(vis_idx) > 0:
-                pts_3d = edges_3d[vis_idx].reshape(-1, 3)
-                pts_2d, _ = cv2.projectPoints(pts_3d, rv, tv, K, None)
-                for (p1, p2) in pts_2d.reshape(-1, 2, 2).astype(int):
-                    cv2.line(ann, tuple(p1), tuple(p2), (0, 0, 0), 2, cv2.LINE_AA)
-        except Exception:
-            pass
-
-    # 面元颜色圆点 + 大号 ID
-    if rv is not None and tv is not None and obs.colors_array is not None:
-        try:
-            positions = facelet_positions_with_morphology(ax, t1, t2)
-            uv = facelet_uv_axes_with_morphology(ax, t1, t2)
-            R_mat2, _ = cv2.Rodrigues(rv)
-            vis_faces_set = visible_faces(rv)
-            for i in range(54):
-                face = FACELET_TO_FACE[i]
-                if face not in vis_faces_set:
-                    continue
-                if (R_mat2 @ FACE_NORMALS[face])[2] >= -1e-3:
-                    continue
-                poly = project_facelet_polygon(
-                    positions[i], uv[i, 0], uv[i, 1], rv, tv, K)
-                if poly is None:
-                    continue
-                cx = int(np.mean(poly[:, 0]))
-                cy = int(np.mean(poly[:, 1]))
-                cid = int(obs.colors_array[i])
-                bgr = COLOR_BGR.get(cid, (100, 100, 100))
-                cv2.circle(ann, (cx, cy), max(8, int(28 * s)), (0, 0, 0), max(1, int(2 * s)))
-                cv2.circle(ann, (cx, cy), max(7, int(26 * s)), bgr, -1)
-                label = str(i)
-                fs = max(0.4, s)
-                (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, fs, max(1, int(2 * s)))
-                cv2.putText(ann, label, (cx - tw // 2, cy + th // 2),
-                            cv2.FONT_HERSHEY_SIMPLEX, fs, (255, 255, 255), max(1, int(3 * s)))
-                cv2.putText(ann, label, (cx - tw // 2, cy + th // 2),
-                            cv2.FONT_HERSHEY_SIMPLEX, fs, (0, 0, 0), max(1, int(2 * s)))
-        except Exception:
-            pass
-
-    # HUD
-    n_known = sum(1 for c in obs.colors_array if c != 7) if obs.colors_array is not None else 0
-    cv2.putText(ann, f"f{obs.frame_id}  known={n_known}/54  axis={ax}  t1={t1:.1f}  t2={t2:.1f}", (12, 32),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
-
-    # ── 右: RAW + ALIGNED 两个展开图 ──
-    right_panels = []
-    if obs.colors_array is not None:
-        colors_list = list(obs.colors_array)
-        # RAW body-frame
-        raw_net = draw_unfolded_net(colors_list, title=f"f{obs.frame_id} RAW (body-frame)")
-        # ALIGNED standard
-        try:
-            aligned = swap_d_rows(align_observed_to_standard(colors_list))
-        except Exception:
-            aligned = colors_list
-        aligned_net = draw_unfolded_net(aligned, title="ALIGNED (standard)")
-
-        # 缩放到相同宽度并排
-        target_w = 520
-        for net in [raw_net, aligned_net]:
-            nh, nw = net.shape[:2]
-            scale = target_w / nw
-            scaled = cv2.resize(net, (target_w, int(nh * scale)), interpolation=cv2.INTER_LANCZOS4)
-            right_panels.append(scaled)
-
-        gap = np.full((8, target_w, 3), 40, dtype=np.uint8)
-        right = np.vstack([right_panels[0], gap, right_panels[1]])
-    else:
-        right = np.full((300, 520, 3), 50, dtype=np.uint8)
-
-    # 对齐高度
-    rh = right.shape[0]
-    if rh < H:
-        pad_top = (H - rh) // 2
-        pad_bot = H - rh - pad_top
-        right = cv2.copyMakeBorder(right, pad_top, pad_bot, 0, 0, cv2.BORDER_CONSTANT, value=(40, 40, 40))
-    elif rh > H:
-        right = right[:H, :]
-
-    canvas = np.hstack([ann, right])
-    diag_dir.mkdir(parents=True, exist_ok=True)
-    out_path = diag_dir / f"f{obs.frame_id}_diag.jpg"
-    cv2.imwrite(str(out_path), canvas, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    """缓存诊断入口, 使用与新处理帧相同的容错绘图。"""
+    from core.pipeline.diagnostics import FrameDiagnostic
+    context = FrameDiagnostic(obs, stage='cache', status='cached')
+    context.emit(K, diag_dir)
 
 
 # ── 步骤 2: 束搜索 ──────────────────────────────────────────
@@ -1199,7 +1241,18 @@ def main():
     logger.info(f"S0 帧号: {s0_frame_id}")
 
     # ── 步骤 1: 预处理 ──
-    K = _video_K(str(video_path))
+    try:
+        K = _video_K(str(video_path))
+    except Exception as error:
+        if args.diagnostics:
+            from core.pipeline.observation import FrameObservation
+            from core.pipeline.diagnostics import FrameDiagnostic
+            image = np.zeros((360, 640, 3), dtype=np.uint8)
+            context = FrameDiagnostic(FrameObservation(0, image, image[:, :, 0]), stage='input')
+            context.exception(error)
+            context.record('input', 'error', 'video_metadata_unavailable', placeholder=True)
+            context.emit(np.eye(3), out_dir / 'diagnostics')
+        raise
     logger.info(f"视频: {video_path}")
     logger.info(f"内参: fx={K[0,0]:.0f} ({K.shape[1]}x{K.shape[0]})")
     if not args.skip_preprocess:
