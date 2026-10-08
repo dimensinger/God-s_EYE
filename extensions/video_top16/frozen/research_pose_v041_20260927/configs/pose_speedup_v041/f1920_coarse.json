@@ -1,0 +1,155 @@
+{
+  "version": "0.4.1",
+  "seed": 2026092604,
+  "L_ref": 3.0,
+  "distance_range": [
+    5.0,
+    20.0
+  ],
+  "angles_deg": [
+    -45,
+    -30,
+    -15,
+    0,
+    15,
+    30
+  ],
+  "orientations": 512,
+  "distance_bins": 16,
+  "library_block_size": 512,
+  "orientation_method": "scrambled Sobol Shoemake SO3",
+  "camera": {
+    "image_size": [
+      1280,
+      720
+    ],
+    "focal_range": [
+      1920,
+      1920
+    ],
+    "calibration_focal": 1920,
+    "principal_point": "image center",
+    "distortion": "rectified points only; nonzero distortion explicitly unsupported"
+  },
+  "anchors": {
+    "count": 1,
+    "source": "center of observed_rois[0].roi (xyxy)"
+  },
+  "domains": {
+    "center_roi_error_fraction": [
+      -0.25,
+      0.25
+    ],
+    "roi_scale_range": [
+      0.8,
+      1.2
+    ],
+    "truncation": "image clipping retained, including zero observed points",
+    "pressure_center_error_fraction": 1.25
+  },
+  "corruption": {
+    "clean_sigma_px": 0,
+    "position_sigma_px": 2.0,
+    "region_moderate_area_fraction": [
+      0.2,
+      0.4
+    ],
+    "region_severe_area_fraction": [
+      0.45,
+      0.7
+    ],
+    "region_types": [
+      "disk",
+      "stripe",
+      "half_plane",
+      "same_layer"
+    ],
+    "extra_dropout": 0.1,
+    "extra_poisson": 0.5,
+    "confidence": 0.9,
+    "noise_clip_px": 5.0
+  },
+  "roles": {
+    "development500": {
+      "source": "20260923_real3059_joint500",
+      "observations": 500,
+      "nature": "existing reused development set, not new holdout"
+    }
+  },
+  "retrieval": {
+    "dim": 64,
+    "pool": 256,
+    "reference_pool": 4096,
+    "reference_calibration_geometries": 16,
+    "exact_chunk": 8192
+  },
+  "refinement": {
+    "starts": 16,
+    "outer": 2,
+    "max_nfev": 8,
+    "scale_px": 3.0,
+    "unmatched_px": 20.0,
+    "assignment_radius_px": 40.0,
+    "rotation_step_deg": 20,
+    "angle_step_deg": 20,
+    "translation_step_depth_fraction": 0.15,
+    "loss": "Huber of 2D distance; continuous, observed unmatched penalty fixed"
+  },
+  "training": {
+    "seed": 2026092604,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 128,
+    "epochs": 120,
+    "checkpoint_interval": 20,
+    "early_stop_evaluations": 3
+  },
+  "budgets": {
+    "new_artifacts_gib": 4,
+    "online_peak_gib": 2,
+    "library_revisions": 1,
+    "model_revisions": 1,
+    "objective_revisions": 1,
+    "performance_changes": 2
+  },
+  "acceptance": {
+    "bbox_relative": 0.05,
+    "min_gt_coverage": 0.5,
+    "grazing_deg": 80,
+    "layer_or_angle_gate": false
+  },
+  "C1_checkpoint": "D:\\Projects\\other\\GodsEye\\handoff_20260910\\rubiks-cube-perception\\artifacts\\pose_speedup_v031\\20260926_run001\\phase04\\C1\\selected_by_quality.pt",
+  "judge": "tools.pose_speedup_v031.phase01_eval.judge + original output legality",
+  "threads": 1,
+  "git_branch_created": false,
+  "isolation": "new v0.4.1 directory; original v0.4 and C1 unchanged",
+  "input_contract": {
+    "default_confidence": 1.0,
+    "no_roi": "NO_ROI;16 empty slots",
+    "multiple_roi": "UNSUPPORTED_ROI_COUNT;16 empty slots",
+    "zero_points": "NO_OBSERVATIONS;16 empty slots",
+    "one_or_two_points": "LOW_INFORMATION;retain observation-supported legal interpretations, remaining slots empty"
+  },
+  "C1_entry": "tools.pose_speedup_v03.l0_solver.predict(observation, tools.pose_speedup_v031.c0_proposal.ProposalIndex(C1_checkpoint)); original configuration",
+  "library_name": "M0_d5_20",
+  "source_dataset": "inputs/size_trial500_d5_20_57mm_f1920",
+  "evaluation": {
+    "full_denominator": 500,
+    "sample_seed": 20260927,
+    "sample_count": 100,
+    "A": "GT parameter diagnostic",
+    "A_proj": "GT visible projection diagnostic",
+    "B": "observation-only"
+  },
+  "A_distance_log_step": 0.13862943611198905,
+  "publish_active_library": false,
+  "coarse": {
+    "enabled": true,
+    "radius_roi": 0.25,
+    "unmatched_roi": 0.2,
+    "sigma_roi": 0.05,
+    "outer": 2,
+    "max_nfev": 12,
+    "variables": "6 pose parameters; layer angles fixed in coarse stage"
+  }
+}

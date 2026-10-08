@@ -1,0 +1,14 @@
+{
+  "name": "v065",
+  "reference_config": "research_pose_v05_20260927/artifacts/v0.5.7/final_r1/final_config.json",
+  "online_entry": "pose_v06.composition_066.Pipeline.infer",
+  "options": {
+    "compiled_geometry": true,
+    "fast_surface": true,
+    "skip_boundary_probe": true,
+    "fused_lookup": true
+  },
+  "online_uses_gt": false,
+  "max_candidates": 16,
+  "status": "frozen_after_500_quality_60_coordinate_3x500_timing"
+}

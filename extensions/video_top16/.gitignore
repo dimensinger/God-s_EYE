@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.nbc
+*.nbi
+outputs/
+frozen/research_pose_v06_20260928/module062/vendor/
+!*.pt
+!*.pyd
+!*.dll
+!*.npy

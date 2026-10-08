@@ -1,0 +1,16 @@
+{
+  "version": "v0.5.7-composed-r1-draft",
+  "input_contract": "R1",
+  "selector": [
+    "v0.5.3 index",
+    "v0.5.2 prepared projection and fallback",
+    "v0.5.4 lazy ranking"
+  ],
+  "adjuster": "v0.5.6 batch solver revision 2",
+  "batch_settings": "research_pose_v05_20260927/modules/v056/batch_solver_config_v2.json",
+  "frames": 500,
+  "max_candidates": 16,
+  "threads": 1,
+  "online_uses_gt": false,
+  "final_approved": false
+}
