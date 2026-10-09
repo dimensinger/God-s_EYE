@@ -173,3 +173,81 @@ python test/module_c_pose/development/solver_lab/report_cube_pnp_noisy_axes.py \
 本轮所有代码仍在 `test/module_c_pose/development/solver_lab/`，未替换生产 Module C，也未修改无噪声亚毫秒模板内核。
 
 验证通过：新接口 10 项回归测试，原射影消元模板 9 项回归测试（含冻结的 272 个系统全根检验）。
+
+## Facelet 投影重叠验收
+
+2026 年 10 月 9 日，主验收由轴误差改为用户确认的 **每个纳入验收的 facelet，其预测与真值投影四边形的 IoU 严格大于 0.70**。判据实现与独立测试已通过；上一版含噪候选方案在此标准下未达到全召回。生产代码和 `cube_pnp_noisy_candidates.py` 均未改变。
+
+### 判据与排除规则
+
+GT 投影为 G_i，候选投影为 P_i，IoU 为交集面积除以并集面积。每个候选的分数是 `max_g min_i IoU(P[g(i)], G[i])`：g 只允许 24 个整体正方体旋转诱导的统一编号映射，i 遍历预先固定的可验收集合。只做整体重标记，不旋转或重新拟合候选，也不逐片做最近邻匹配。因而标准正方体换一个等价轴仍得 1 分，角度接近闭合但投影实际错位的候选仍会扣分。此处验收几何，不验收颜色身份。
+
+采用核心 `core/shared/cube_model.py` 的 facelet 中心、局部轴和外法向，完整表面的半边长为 0.5。不是采色时缩边至 0.45 的 ROI，也不以包围盒面积替代四边形面积。
+
+排除名单只在 GT 侧计算一次，所有候选共用，并逐片记录原因：
+
+1. 背面或位于相机后的片不计分。
+2. 外法向与指向相机的射线夹角超过 80°，视为极端倾斜，不计分。按每片中心处的透视射线计算，不只看法向的 z 分量。
+3. 对 GT 表面做 5×5 射线采样，若按核心模型 54 个表面得到的可见比例低于 50%，视为主要被自身遮挡，不计分。采样只用于固定排除集合；计分仍比较完整投影四边形，不是栅格掩膜 IoU。
+4. 结构上无法约束的投影不计分：包括缺层角自由变化、无离轴中心时的精确绕轴规范自由度。代码对这些已知精确变换做有限扰动并核对观测不变，判断哪些片的投影会改变。
+
+**局部雅可比降秩本身不自动授权排除**，因为奇异点仍可能存在二阶约束。噪声敏感、拟合不好或错误候选声明的“不可观测”也不能成为排除理由。缺中心时两角不可独立测量，但外层贴片的投影可保持不变，因此仍须验收；中层投影会变化，才被排除。没有可计分片时返回 `not_evaluable`，不是通过。
+
+可见性筛选不包含手遮挡、圆角和转层露出的内部塑料；未做相机图像边界裁剪。当前是模拟器外表面的几何投影验收，不是对真实视频可见像素的完整验收。原同层四角测试也仍保留其可见性简化，不能当作真实遮挡数据的通过率。
+
+### 判据本身的验收
+
+独立测试共 17 项，通过：矩形解析交集、旋转正方形、尺度与坐标原点不变性、过大预测块惩罚、与共享几何投影一致、24 个一一映射、闭合换轴、非闭合 D4 等价、缺层排除、无中心外层保留、单片失败不能被均值掩盖、空集合不通过、错误候选不能改变排除名单，以及严格大于而非大于等于门限。
+
+批量运行曾发现 OpenCV 的 float32 凸多边形求交把编号 123 的一片与自身的 IoU 算为约 0.348。GT 自检中止了该次运行。正式版本改用 float64 Sutherland–Hodgman 凸裁剪，并加入全部 24 个测试姿态的自身、微小平移和反向顶点序回归。先前中止的 `facelet_*_v1` 输出不作统计依据。
+
+最终 240 条运行记录均通过 GT 自重叠校验；报告生成时再次逐例重建排除集合，并重算最优候选和 top-1 的每例成绩。另有原含噪求解器 10 项测试及消元模板 9 项测试通过，共 36 项回归。
+
+### 冻结求解器后的测试结果
+
+完整观测仍为 4 角加 1 离轴中心，24 个姿态、两个固定噪声方向、四档噪声，共 192 条记录。每档 48 条；rho=0 时两个方向对应相同输入，实际只有 24 个不同的无噪声姿态。
+
+| rho | 坐标 RMS 大致范围 px | 集合内存在逐片通过的候选 | 最小点残差候选通过 | 集合最好候选的最差片 IoU 中位数 |
+|---:|---:|---:|---:|---:|
+| 0 | 0 | 48/48 | 48/48 | 1.000 |
+| 0.002 | 1.00–1.76 | 43/48 | 37/48 | 0.846 |
+| 0.008 | 3.99–7.05 | 12/48 | 3/48 | 0.559 |
+| 0.016 | 7.98–14.11 | 4/48 | 0/48 | 0.366 |
+
+完整观测每例计分 9–27 片。这里“集合通过”允许验收器利用 GT 找集合中最好的候选，只度量召回；它不是部署时可以直接获得的选择结果。不能把每片分别在不同候选里达到 0.70 拼成一个通过样本。
+
+缺层与缺锚另测 48 条记录，每种情况每档 4 例，候选集合通过数如下；实际每例仍计分 6–21 片，没有空集合通过的情况。
+
+| 输入布局 | rho=0 | rho=0.002 | rho=0.008 |
+|---|---:|---:|---:|
+| 仅上层四角加离轴中心 | 4/4 | 3/4 | 2/4 |
+| 仅下层四角加离轴中心 | 4/4 | 4/4 | 1/4 |
+| 跨层四角但无中心 | 4/4 | 4/4 | 1/4 |
+| 跨层四角加轴上中心 | 4/4 | 4/4 | 1/4 |
+
+### 失败分析与下一步
+
+完整观测在 rho=0.002 失败的五例，额外做了“给定真值身份并从真值参数开始最小二乘精化”的诊断，最差片 IoU 分别仍为 0.5765、0.6765、0.6852、0.5790、0.5361，与原集合最好的值相同。该诊断只解释失败，不加入候选集合，也不修改召回成绩。这说明五例不能只归因于未知对应或缺少好的初值：点噪声经几何敏感方向放大后，正确对应附近的最小二乘点估计也不满足逐片重叠要求。
+
+仅上层的低噪声失败例，原候选最好为 0.6946，而真值初始化的已知对应精化可达 0.7133，说明此例还存在候选生成遗漏或收敛分支问题。不同失败机制需要分开处理。
+
+根据当前固定噪声协议，GT 自身始终落在求解器的点误差门限内。因此“集合未通过”并不证明满足 facelet 标准的可行解不存在，只说明当前有限候选没有足够覆盖该解附近。下一轮应把候选覆盖尺度从粗略的角度类别改成投影 facelet 的变化，并比较增加一个冗余点的收益。不能用放宽极端倾斜门限、排除弱约束片或收紧候选门限来人为提高成绩。
+
+产物均在当前 `solver_lab`：`facelet_overlap_criterion.py` 是判据，`test_facelet_overlap_criterion.py` 是独立测试，`benchmark_facelet_overlap.py` 重测冻结求解器，`report_facelet_overlap.py` 复核和绘图。紧凑逐例记录、排除名单、源文件哈希与真值初始化诊断保存在 `reference/facelet_overlap_validation_20261009.json`。完整原始记录和图保存在被 Git 忽略的 `output/facelet_full_v2`、`output/facelet_missing_v2`、`output/facelet_report`。
+
+从仓库根目录，在 `cube_visualization` 环境复现，建议 OPENBLAS、OMP、MKL 线程数均为 1：
+
+```bash
+python test/module_c_pose/development/solver_lab/test_facelet_overlap_criterion.py
+python test/module_c_pose/development/solver_lab/benchmark_facelet_overlap.py \
+  --cases 24 --workers 4 --output test/module_c_pose/development/solver_lab/output/facelet_full_v2
+python test/module_c_pose/development/solver_lab/benchmark_facelet_overlap.py \
+  --cases 4 --seeds 11 --rhos 0,0.002,0.008 \
+  --regimes top_only,bottom_only,no_center,axis_center --workers 2 \
+  --output test/module_c_pose/development/solver_lab/output/facelet_missing_v2
+python test/module_c_pose/development/solver_lab/report_facelet_overlap.py \
+  --runs test/module_c_pose/development/solver_lab/output/facelet_full_v2 \
+         test/module_c_pose/development/solver_lab/output/facelet_missing_v2 \
+  --output test/module_c_pose/development/solver_lab/output/facelet_report \
+  --reference test/module_c_pose/development/solver_lab/reference/facelet_overlap_validation_20261009.json
+```
