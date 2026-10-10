@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.nbc
+*.nbi
+outputs/
+frozen/research_pose_v06_20260928/module062/vendor/
+# 生产资源位于仓库根models/video_top16，不在冻结源码树添加模型。

@@ -103,3 +103,15 @@ python extensions/video_top16/frozen/handoff_20260910/rubiks-cube-perception/cor
 - `camera.json`、`color_stage.log`、`log/`：本次K和运行日志。
 
 本次不执行束搜索，不生成搜索表或解法路径。诊断显示Top1，同时保存完整Top16供后续审阅。
+
+## 正式合并历史（2026-10-10）
+
+在补齐origin历史后，确认共同祖先为1d6ca27；同事分支74c28d0和已验收current版本516510c正常分叉。
+随后将远程Top16分支正式合入development/current，保留两个父提交。
+备份分支backup/current-top16-integrated-20261010固定指向合并前已验收的516510c。
+
+9处同名新增文件冲突分别位于README、adapter、frontend、d4_adapter、baseline、common、
+pose_runtime、verify及worker；逐项确认差异是已验收的资源配置、诊断与平台适配，保留当前实现。
+远程旧冻结路径的11个模型/库/动态库资源文件不重新引入生产源码树，实际部署资源继续统一存放
+在models/video_top16；合并新增的局部.gitignore保留缓存规则并去掉模型跟踪例外。
+本次正式合并不改变A/B/C/D算法、阈值或已验收的运行时代码；600帧验收结果仍适用。
