@@ -1,134 +1,48 @@
-> 2026-10-10：默认主管线已更新为新视觉模型＋Top16姿态解算与可靠帧门控，当前Module D保留。流程、环境及600帧验收见 [更新说明](doc/top16_mainline_update.md)。
+# Rubik’s Cube Perception
 
-# Rubik's Cube Perception System
+当前生产分支为 `development/current`。统一入口是 `run.py`，逐帧运行 A→B→C→D，再按需运行束搜索和视频可视化。
 
-工业级、抗遮挡的魔方视觉识别系统。
+| 模块 | 生产实现 | 输出 |
+|---|---|---|
+| A 检测 | `core/module_a_detection/KeypointDetector`；D50 定位＋neck-mild 关键点 | 定位框、中心点、角点 |
+| B 分割 | `core/module_b_segmentation/segmenter_hand.py`；原 YOLO-seg | 可见表面掩码 |
+| C 姿态 | `core/module_c_pose/top16_solver.py` | Top16、姿态参数、cost 与混淆指数 |
+| D 颜色 | `core/module_d_state/bitboard_synthesizer.py`；原 Lab 采样、聚类/Hungarian、红橙复核 | 54 面片颜色、bitboard |
 
-## 架构概述
+A 的预处理、定位推理和关键点解码均位于 `core/module_a_detection/runtime/`。A/C 共用 `core/shared/inference_backend.py` 的常驻工作进程；冻结姿态包使用独立进程隔离同名 `core` 包。`extensions/video_top16/frontend.py` 仅是加载桥接，不再包含另一份检测实现。
 
-本项目采用 **AI 感知 + CV 几何推理** 的异构管线架构，四模块按固定顺序串联：
+## 运行
 
-| 模块 | 技术栈 | 职责 |
-|------|--------|------|
-| Detector (A) | YOLOv8 `keydetection.pt` | 魔方检测 + 中心/角点关键点 |
-| Segmenter (B) | YOLOv8-seg `seg_best.pt` | 魔方表面掩码提取（反推手部遮挡） |
-| Geometry Solver (C) | Halton-Shoemake + RANSAC + LM | PnP 姿态解算，输出 rvec/tvec/thetas |
-| Bitboard Synthesizer (D) | 两阶段自适应聚色 + Hungarian | 54 色提取与三份 uint64 位板合成 |
-
-**当前状态：** 单帧颜色识别正确率约 70%，可作为 v1 benchmark 基线。
-
-## 目录结构
-
-```
-rubiks-cube-perception/
-├── core/                    # 后端核心算法库
-│   ├── types.py             # 统一数据总线 FrameObservation
-│   ├── interfaces.py        # 模块抽象基类 ABCs
-│   ├── pipeline.py          # PerceptionPipeline 主循环编排
-│   ├── modules/
-│   │   ├── detector_yolo.py         # A: YOLO 检测
-│   │   ├── segmenter_hand.py        # B: YOLO-seg 分割
-│   │   ├── geometry_pnp.py          # C: PnP 求解器核心
-│   │   ├── geometry_solver.py       # C: PnPGeometrySolver 包装
-│   │   └── bitboard_synthesizer.py  # D: 颜色提取与位板合成
-│   └── utils/               # 共享几何/图像工具
-├── test/                    # 测试与 benchmark 脚本
-│   ├── test_e2e_bitboard.py          # 端到端颜色提取测试
-│   ├── test_pipeline_benchmark.py    # Pipeline 集成复现测试
-│   ├── test_pose_refinement.py       # 姿态精化诊断
-│   └── ...
-├── data/                    # 辅助数据 (.gitignored)
-└── models/                  # 模型权重 (.gitignored)
-```
-
-## 数据流
-
-```
-image_bgr/gray
-    │
-    ▼
-┌─────────────┐
-│  Detector   │ → cube_bbox, centers_2d, corners_2d
-└─────────────┘
-    │
-    ▼
-┌─────────────┐
-│  Segmenter  │ → cube_mask
-└─────────────┘
-    │
-    ▼
-┌─────────────┐
-│ GeoSolver   │ → refined cube_mask, rvec, tvec, theta1, theta2
-└─────────────┘
-    │
-    ▼
-┌─────────────┐
-│ Synthesizer │ → colors_array, cube_state {state_1, state_2, state_3, thetas}
-└─────────────┘
-```
-
-## 环境准备
-
-```bash
-conda create -n cube_visualization python=3.11
-conda activate cube_visualization
-pip install -r requirements.txt
-```
-
-依赖：`numpy`, `opencv-python`, `scipy`, `ultralytics`
-
-## 模型权重
-
-需要预先放置在 `models/` 目录下（被 `.gitignore` 排除）：
-
-| 文件 | 任务 | 类 |
-|------|------|-----|
-| `models/keypoint_detection/keydetection.pt` | detect | cube, center, vertex |
-| `models/segmentation/seg_best.pt` | segment | cube |
-
-权重文件不随仓库分发，由训练管线 `Rubiks_RealDatalabel_Pipeline/` 产出。
-
-## 运行 Benchmark
-
-### 1. 端到端颜色提取（手动串联 A→B→C→D）
+主管线 Python 使用 `cube_visualization` 环境；A/C 工作进程默认使用仓库 `.venv-video/bin/python`，也可通过 `--pose-python` 指定。资源部署见 [协作者指南](ONBOARDING.md)。
 
 ```bash
 conda activate cube_visualization
-python test/test_e2e_bitboard.py
+python run.py /path/to/video.MOV --camera-json /path/to/camera.json \
+  --start-seconds 3 --max-frames 600 --output-dir /path/to/new_output \
+  --skip-beam-search --skip-visualize --diagnostics
 ```
 
-处理 `test/label_color.MOV` 的 600 / 1500 / 2400 帧，输出诊断图到 `test/e2e_bitboard_frame*.jpg`。
+`camera.json` 的 `K` 是显示方向原图的 3×3 相机矩阵，畸变系数须为零（输入已校正）。应明确提供与测试视频匹配的内参。
 
-### 2. Pipeline 集成复现（通过 PerceptionPipeline）
+输出包括 `diagnostics/f*_diag.jpg` 与 JSON、`pose_results.jsonl`、帧耗时及统计；只有通过姿态与后续颜色质量检查的帧写入 `f*_data.pkl` 和 `frame_index.txt`。使用新的输出目录；完整选项见 `python run.py --help`。
+
+## 入口与归档
+
+生产 A 的 Python 入口为：
+
+```python
+from core.module_a_detection import KeypointDetector
+```
+
+旧的三类 YOLO `keydetection.pt` 检测器已移至 `test/module_a_detection/history/detector_yolo.py`，只供历史实验显式导入。主管线删除 `--kp-model`、`--batch-size` 及旧批处理函数；传入这些旧参数会明确报错。
+
+`core/` 按 `pipeline`、A/B/C/D、`temporal` 和 `shared` 分组。`test/` 保存回归、集成诊断及历史实验；模型文件在 `models/` 下，不提交到 Git。
+
+固定 A→B→C→D 顺序、54 面片编号及颜色 UNKNOWN=7 保持不变。可靠帧判定规则和 600 帧验收见 [姿态更新说明](doc/top16_mainline_update.md)。
+
+## 回归检查
 
 ```bash
-conda activate cube_visualization
-python test/test_pipeline_benchmark.py
+python -m unittest discover -s test/pipeline/structure -v
+python -m extensions.video_top16.verify
 ```
-
-组装 `YOLODetector` → `YOLCubeSegmenter` → `PnPGeometrySolver` → `BitboardSynthesizer`，
-输出诊断图到 `test/pipeline_benchmark_frame*.jpg`。
-
-**验证：** 两套脚本对同一帧输出的 bitboard 值完全一致，证明管线集成无损。
-
-### 3. 姿态精化诊断
-
-```bash
-conda activate cube_visualization
-python test/test_pose_refinement.py
-```
-
-输出 YOLO 检测 → mask → Hough 线段 → 模型边投影的 4 面板诊断图。
-
-## 核心设计取舍
-
-- **Mask 修正：** `core.utils.refine_cube_mask` 在 YOLO-seg 原始 mask 上做维纳降噪 + 局部方差膨胀，角点自适应 ring_radius（当角点全在 mask 内时不膨胀），平衡包全与防手指污染。
-- **PnP 精化：** 先用 Halton-Shoemake 采样 200 组候选姿态，RANSAC 筛选 top-12，再对每组做 LM 硬对应精化（Hungarian 1-to-1 匹配替代 NN soft-matching）。
-- **颜色自适应：** Stage 1 单 facelet k-means k=2 无 palette 预过滤；Stage 2 跨 facelet k=6 聚类 + 6×9 Hungarian 全局分配，适应色温偏移。
-- **24 重对称：** PnP 纯几何解存在 24-fold 歧义，通过可见中心颜色匹配标准布局推断 body-frame → physical-face 映射，**不旋转姿态**，只做颜色重排列。
-
-## 开发规范
-
-- 所有模块必须继承 `core/interfaces.py` 中定义的抽象基类。
-- 模块间数据通过 `FrameObservation` 总线传递，使用副作用模式直接修改对象字段。
-- 类型注解遵循 PEP 8，关键逻辑附中文 Docstring。

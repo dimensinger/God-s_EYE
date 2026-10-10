@@ -1,22 +1,16 @@
-"""Frozen YOLO decode with per-shape OpenVINO CPU requests for LO experiments."""
+"""D50定位器：按输入形状缓存OpenVINO请求，保持部署预处理与解码。"""
 from pathlib import Path
-import importlib.util
 import os
-import sys
 import time
 
 for _key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ[_key] = '1'
-WORK = Path(__file__).resolve().parents[1]
-ROOT = WORK.parent
 
 import cv2
 import numpy as np
 import openvino as ov
 cv2.setNumThreads(1)
-_spec = importlib.util.spec_from_file_location('lo_frozen_decode', WORK / 'src/frozen_helpers.py')
-E = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(E)
+from . import preprocessing as E
 
 
 def preprocess(image, size=320, rect=False, stride=32):

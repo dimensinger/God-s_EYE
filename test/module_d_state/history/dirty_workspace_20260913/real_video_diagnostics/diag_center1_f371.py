@@ -11,7 +11,7 @@ import numpy as np
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
 from core.shared import VideoReader, camera_matrix
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.shared.cube_model import FACELET_TO_FACE
 from core.module_d_state.bitboard_synthesizer import _kmeans2

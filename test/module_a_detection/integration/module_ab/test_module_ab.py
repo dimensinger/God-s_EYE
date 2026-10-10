@@ -1,4 +1,4 @@
-"""可视化 Module A (YOLODetector) + Module B (YOLOCubeSegmenter) 副作用结果。
+"""可视化 Module A (KeypointDetector) + Module B (YOLOCubeSegmenter) 副作用结果。
 
 流程:
     1. 选 4 张 batch/015 内的图,覆盖不同遮挡程度。
@@ -24,7 +24,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.pipeline.observation import FrameObservation
-from core.module_a_detection.detector_yolo import YOLODetector
+from core.module_a_detection import KeypointDetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 
 
@@ -32,7 +32,6 @@ from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 BATCH_DIR = Path(
     "/Users/tcy/Documents/God_s_EyE/Rubiks_RealDatalabel_Pipeline/02_workspace/batch/015"
 )
-KP_MODEL = PROJECT_ROOT / "models/keypoint_detection/keydetection.pt"
 SEG_MODEL = PROJECT_ROOT / "models/segmentation/seg_best.pt"
 OUT_DIR = Path(__file__).resolve().parent
 
@@ -126,7 +125,7 @@ def main() -> None:
     if not imgs:
         raise FileNotFoundError(f"未在 {BATCH_DIR} 找到 .jpg 文件")
 
-    detector = YOLODetector(str(KP_MODEL), conf_threshold=0.25)
+    detector = KeypointDetector()
     segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.25)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

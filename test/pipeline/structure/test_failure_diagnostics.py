@@ -1,6 +1,4 @@
 """失败帧诊断覆盖与中间结果保存回归。"""
-from concurrent.futures import Future
-from concurrent.futures.process import BrokenProcessPool
 import json
 from pathlib import Path
 import sys
@@ -13,10 +11,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-import run
+from core.pipeline.preprocess import process_video, process_observation
 from core.pipeline.diagnostics import FrameDiagnostic
 from core.pipeline.observation import FrameObservation
-from core.module_c_pose import geometry_pnp_color as pose_module
 from core.module_d_state import bitboard_synthesizer as state_module
 
 
@@ -24,9 +21,8 @@ class FakeModel:
     def __init__(self, callback):
         self.callback = callback
 
-    def process_batch(self, observations):
-        for obs in observations:
-            self.callback(obs)
+    def process(self, obs, raw_labels=None):
+        self.callback(obs)
 
 
 class FailureDiagnosticTests(unittest.TestCase):
@@ -55,10 +51,24 @@ class FailureDiagnosticTests(unittest.TestCase):
         obs.cube_mask = np.ones(self.image.shape[:2], dtype=np.uint8) * 255
 
     def batch(self, detector, segmenter, count=2):
-        import logging
-        return run._process_batch(list(range(count)), 'unused', self.out,
-            detector, segmenter, self.K, 'unused', [], self.diag,
-            logging.getLogger('test'), {i: self.image for i in range(count)})
+        image = self.image
+        class Reader:
+            position = 0
+            def get(self, prop): return 60. if prop == 5 else count
+            def read(self):
+                if self.position == count: return False, None
+                self.position += 1
+                return True, image.copy()
+            def release(self): pass
+        class Backend:
+            last_record = last_frame_id = None
+        with patch('core.module_a_detection.KeypointDetector', return_value=detector), \
+             patch('core.pipeline.preprocess.BitboardSynthesizer'):
+            process_video('unused', self.out, 'unused', 'unused', self.K,
+                          diagnostics=True, reader_factory=lambda _: Reader(),
+                          detector_backend=Backend(), segmenter=segmenter)
+        summary = json.loads((self.out/'timing_summary.json').read_text())
+        return dict(ab_fail=summary['processed_frames']-summary['reliable_frames'])
 
     def test_no_cube_preserves_raw_keypoints_and_every_frame(self):
         def detect(obs):
@@ -109,8 +119,6 @@ class FailureDiagnosticTests(unittest.TestCase):
         obs = FrameObservation(5, self.image, self.image[:, :, 0])
         self.detect(obs); self.segment(obs)
         obs.corners_2d = obs.corners_2d[:corners]
-        args = (5, self.image, obs.centers_2d, obs.corners_2d, obs.cube_bbox,
-                obs.cube_mask, self.K, 'unused', 80)
         def process(solver, current):
             sol=(solve or (lambda *a,**k:self.solution()))()
             for name in ('rvec','tvec','axis','theta1_deg','theta2_deg'):
@@ -122,7 +130,17 @@ class FailureDiagnosticTests(unittest.TestCase):
              patch.object(state_module.BitboardSynthesizer, '__init__', return_value=None), \
              patch.object(state_module.BitboardSynthesizer, 'process', side_effect=synth or self.colors), \
              patch('core.pipeline.preprocess.corner_rms', return_value=rms):
-            result=run._process_cd(args,self.out,self.diag)
+            context = FrameDiagnostic(obs)
+            ok = False
+            try:
+                ok = process_observation(context, Top16GeometrySolver(self.K),
+                                         state_module.BitboardSynthesizer(self.K),
+                                         self.K, self.out, self.diag)
+            except Exception as error:
+                context.exception(error)
+            finally:
+                context.emit(self.K, self.diag)
+            result = (obs.frame_id, ok, context.timings)
         return result,self.record(5)
 
     def test_pose_failure_records_solver_details(self):
@@ -190,78 +208,16 @@ class FailureDiagnosticTests(unittest.TestCase):
         self.assertEqual(len(calls),1)
         self.assertFalse(any('retry' in a['label'] for a in data['attempts']))
 
-    def test_worker_crash_uses_last_checkpoint_and_keeps_other_frames(self):
-        class Pool:
-            def __init__(self, **kwargs):
-                pass
-            def __enter__(self):
-                return self
-            def __exit__(self, *args):
-                return False
-            def submit(self, fn, args, out, diag):
-                obs = FrameObservation(args[0], args[1], args[1][:, :, 0],
-                                       centers_2d=args[2], corners_2d=args[3])
-                context = FrameDiagnostic(obs, stage='D')
-                context.restore(diag)
-                context.obs.rvec = np.array([[.2], [.3], [.1]])
-                context.obs.tvec = np.array([[0.], [0.], [12.]])
-                context.enter('D', diag)
-                f = Future()
-                f.set_exception(BrokenProcessPool('worker terminated'))
-                return f
-        with patch('concurrent.futures.ProcessPoolExecutor', Pool):
-            result = self.batch(FakeModel(self.detect), FakeModel(lambda obs: None))
-        self.assertEqual(result['cd_fail'], 2)
-        for fid in range(2):
-            data = self.record(fid)
-            self.assertEqual(data['stage'], 'D')
-            self.assertIsNotNone(data['observation']['rvec'])
-            self.assertTrue(any(e['status'] == 'fallback' for e in data['events']))
-
-    def test_pool_initialization_failure_has_diagnostic_for_each_frame(self):
-        with patch('concurrent.futures.ProcessPoolExecutor', side_effect=OSError('pool unavailable')):
-            result = self.batch(FakeModel(self.detect), FakeModel(self.segment))
-        self.assertEqual(result['cd_fail'], 2)
-        for fid in range(2):
-            self.assertEqual(self.record(fid)['stage'], 'worker_dispatch')
-            self.assertIn('pool unavailable', self.record(fid)['reason'])
-
     def test_detector_without_cube_retains_raw_points(self):
-        from core.module_a_detection.detector_yolo import YOLODetector
-        class Array:
-            def __init__(self, value):
-                self.value = np.asarray(value)
-            def cpu(self):
-                return self
-            def numpy(self):
-                return self.value
-        class Boxes:
-            xyxy = Array([[10, 10, 20, 20], [30, 30, 40, 40]])
-            xywh = Array([[15, 15, 10, 10], [35, 35, 10, 10]])
-            cls = Array([1, 2])
-            conf = Array([.8, .9])
-            def __len__(self):
-                return 2
-        class Result:
-            boxes = Boxes()
-        detector = object.__new__(YOLODetector)
+        from core.module_a_detection.detector import apply_detection
         obs = FrameObservation(0, self.image, self.image[:, :, 0])
-        detector.process_batch([obs], raw_labels=[Result()])
+        apply_detection(obs, dict(locator_box_xyxy=None, points=[
+            dict(kind='center', xy_full=[15,15], confidence=.8),
+            dict(kind='vertex', xy_full=[35,35], confidence=.9)]))
         self.assertIsNone(obs.cube_bbox)
-        np.testing.assert_array_equal(obs.raw_centers_2d, [[15, 15]])
-        np.testing.assert_array_equal(obs.raw_corners_2d, [[35, 35]])
-        self.assertEqual(obs.raw_detections.shape, (2, 6))
-
-    def test_cache_also_has_complete_diagnostic(self):
-        import pickle
-        for fid in range(2):
-            saved = self.solution()
-            saved['colors_array'] = [7] * 54
-            (self.out / f'f{fid}_data.pkl').write_bytes(pickle.dumps(saved))
-        result = self.batch(FakeModel(self.detect), FakeModel(self.segment))
-        self.assertEqual(result['cached'], 2)
-        for fid in range(2):
-            self.assertEqual(self.record(fid)['status'], 'cached')
+        np.testing.assert_array_equal(obs.raw_centers_2d, [[15,15]])
+        np.testing.assert_array_equal(obs.raw_corners_2d, [[35,35]])
+        self.assertEqual(obs.raw_detections.shape, (2,6))
 
     def test_render_exception_falls_back_to_original(self):
         obs = FrameObservation(7, self.image, self.image[:, :, 0])

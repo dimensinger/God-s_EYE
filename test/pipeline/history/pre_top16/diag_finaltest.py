@@ -1,3 +1,4 @@
+# 历史诊断：旧检测器/旧姿态流程，仅用于复现实验。当前主管线统一使用run.py。
 """finaltest.MOV 前三帧诊断: 原图 + 关键点标注 + 展开图.
 
 用法:
@@ -15,7 +16,7 @@ import numpy as np
 
 np.random.seed(42)
 
-PERCEPTION_ROOT = Path(__file__).resolve().parents[3]
+PERCEPTION_ROOT = Path(__file__).resolve().parents[4]
 PROJECT_ROOT = PERCEPTION_ROOT
 sys.path.insert(0, str(PERCEPTION_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -23,7 +24,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from core.pipeline.observation import FrameObservation
 from core.shared import refine_cube_mask, camera_matrix
 from core.shared.cube_model import model_edges_3d, FACELET_TO_FACE, FACE_NORMALS, CENTERS_3D
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_d_state.bitboard_synthesizer import (
     BitboardSynthesizer,

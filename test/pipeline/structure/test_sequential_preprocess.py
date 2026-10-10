@@ -34,7 +34,7 @@ class SequentialPreprocessTests(unittest.TestCase):
             context.status='passed';context.stage='save'
             return True
         with tempfile.TemporaryDirectory() as tmp:
-            with patch('extensions.video_top16.adapter.VideoTop16Detector',Detector), \
+            with patch('core.module_a_detection.KeypointDetector',Detector), \
                  patch('core.pipeline.preprocess.BitboardSynthesizer'), \
                  patch('core.pipeline.preprocess.process_observation',side_effect=cd):
                 ok=process_video('video',Path(tmp),'seg','stats',np.eye(3),

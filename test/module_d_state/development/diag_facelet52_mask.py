@@ -7,7 +7,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.pipeline.observation import FrameObservation
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_c_pose.geometry_pnp import solve_pose_v1, line_angle_bucket
 from core.shared import (camera_matrix, refine_cube_mask, facelet_positions_with_morphology,

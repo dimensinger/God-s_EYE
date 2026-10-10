@@ -90,7 +90,8 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
                   diagnostics=False, max_frames=0, start_seconds=0., pose_python=None,
                   reader_factory=None, detector_backend=None, segmenter=None):
     """逐帧实际推理；新视觉模型与姿态工作进程常驻，模型资源只加载一次。"""
-    from extensions.video_top16.adapter import Backend, VideoTop16Detector
+    from core.shared.inference_backend import InferenceBackend
+    from core.module_a_detection import KeypointDetector
     from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
     from core.shared.video_reader import VideoReader
     if max_frames < 0 or start_seconds < 0:
@@ -115,11 +116,11 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
         def request(self, *args, **kwargs): raise self.error
         def close(self): pass
     try:
-        backend = detector_backend or Backend(python_executable=pose_python)
+        backend = detector_backend or InferenceBackend(python_executable=pose_python)
     except Exception as error:
         initialization_errors['A/C'] = str(error)
         backend = Unavailable(error)
-    detector = VideoTop16Detector(backend)
+    detector = KeypointDetector(backend=backend)
     solver = Top16GeometrySolver(K, backend=backend)
     try:
         try:
@@ -159,7 +160,7 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
                     context.enter('A', diag_dir)
                     t = time.perf_counter(); detector.process(obs); context.timings['detector'] = time.perf_counter()-t
                     if obs.cube_bbox is None or min(obs.cube_bbox[2:]) < 10:
-                        context.status, context.reason = 'rejected', 'no_cube_bbox'
+                        context.status, context.reason = 'rejected', ('no_cube_bbox' if obs.cube_bbox is None else 'cube_bbox_too_small')
                         context.record('A','rejected',context.reason)
                     else:
                         context.record('A', 'completed'); context.enter('B', diag_dir)

@@ -31,7 +31,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.pipeline.observation import FrameObservation
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 
 try:

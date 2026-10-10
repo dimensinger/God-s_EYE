@@ -1,3 +1,4 @@
+"""中心点与角点热图/偏移解码，部署阈值保持0.25。"""
 import cv2
 import numpy as np
 

@@ -10,7 +10,7 @@ C不再依赖Hough、掩码膨胀、有色中心PnP或颜色驱动的姿态重�
 
 A→B→C→D顺序不变；C拒绝的帧不进入D，但保存Top1诊断。正式数据总线新增 `pose_candidates`、`pose_reliability`、`source_frame_id`、`source_timestamp_s`。`PnPGeometrySolver`兼容名称现在直接指向`Top16GeometrySolver`；时序模块的重新感知入口也使用同一C。旧求解函数保留作历史实验，没有生产调用。
 
-冻结算法内部有另一个同名core包，故在常驻独立Python工作进程中加载，避免污染主管线包。主管线本次逐帧运行，不启用独立实验入口的AFE选帧或定位插值。`--kp-model`、`--batch-size`仅保留旧调用兼容，默认新A忽略这两个参数。
+冻结算法内部有另一个同名core包，故在常驻独立Python工作进程中加载，避免污染主管线包。主管线本次逐帧运行，不启用独立实验入口的AFE选帧或定位插值。新A的实现位于`core/module_a_detection/runtime/`，生产入口为`KeypointDetector`。已删除`--kp-model`、`--batch-size`及旧批处理入口，旧YOLO检测器只在`test/module_a_detection/history/`。
 
 ## 可靠帧规则
 
@@ -115,3 +115,21 @@ pose_runtime、verify及worker；逐项确认差异是已验收的资源配置�
 远程旧冻结路径的11个模型/库/动态库资源文件不重新引入生产源码树，实际部署资源继续统一存放
 在models/video_top16；合并新增的局部.gitignore保留缓存规则并去掉模型跟踪例外。
 本次正式合并不改变A/B/C/D算法、阈值或已验收的运行时代码；600帧验收结果仍适用。
+
+## 检测模块归位与入口清理（2026-10-10）
+
+新A公开入口为`core.module_a_detection.KeypointDetector`；定位、裁剪、关键点解码和坐标恢复移至
+`core/module_a_detection/runtime/`。共享工作进程和资源路径配置移至`core/shared/`。
+冻结姿态算法仍在隔离工作进程运行，extension前端仅保留加载桥接，避免同名core冲突。
+
+旧YOLO检测器归档到`test/module_a_detection/history/`，旧集成视频脚本归档到
+`test/pipeline/history/pre_top16/`，旧姿态精化图脚本归档到`test/module_c_pose/history/pre_top16/`。
+Module A/B集成诊断改用新A；其他历史实验显式导入归档YOLO检测器。
+run.py删除旧批处理/单帧私有入口以及不生效的--kp-model、--batch-size选项。
+生产B和D的实现与默认配置不变，姿态解算与可靠性算法不变。
+
+验证：43项主管线回归与2项adapter契约检查通过；两份固定姿态回放在1e-4容差内一致。
+使用相同视频、内参、源帧180–187实际运行8帧，关键点、全部Top16、可靠性判定及6个通过帧的
+颜色/姿态输出与600帧验收对应记录完全一致。8张诊断图位于
+`../top16_test_runs/IMG_1912_3-14s_20261008/core_detection_refactor_smoke/diagnostics/`。
+该目录的refactor_comparison.json保存对比结果；本次未重新运行600帧。

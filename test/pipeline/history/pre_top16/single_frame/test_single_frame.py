@@ -1,3 +1,4 @@
+# 历史诊断：旧检测器/旧姿态流程，仅用于复现实验。当前主管线统一使用run.py。
 """单帧姿态解算诊断: 左(视频+关键点+线框) + 右(展开图 RAW/ALIGNED).
 
 用法:
@@ -21,13 +22,13 @@ try:
 except ImportError:
     pass
 
-_REPO = Path(__file__).resolve().parents[4]
+_REPO = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(_REPO))
 
 from core.pipeline.observation import FrameObservation
 from core.shared import refine_cube_mask, camera_matrix
 from core.shared.cube_model import model_edges_3d, visible_faces
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_d_state.bitboard_synthesizer import BitboardSynthesizer
 from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware

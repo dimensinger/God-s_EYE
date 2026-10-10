@@ -21,8 +21,7 @@
 图片展示原帧、已有检测/掩码/位姿/颜色及停止阶段；未获得的字段显示 N/A。
 JSON 保存阶段记录、异常堆栈、重算快照和可用中间数据。
 
-读取图像后先保存基础诊断，之后逐阶段写入快照。C/D 子进程异常退出时，
-主进程恢复最后一次已写入的快照并生成兜底图；无法获得原图时使用明确标记的占位图。
+读取图像后先保存基础诊断，之后逐阶段写入快照；逐帧运行保留失败时可用的中间结果。
 单个绘图组件异常不会阻止其他内容输出；完整绘图失败时退回原帧与状态，
 图片或记录写入失败则明确报错。进程被外部强制终止时只能保留已落盘的信息。
 
@@ -42,3 +41,12 @@ D的Lab采样、聚类/Hungarian、红橙复核保持原实现，颜色不再回
 被C拒绝的帧保留Top1用于诊断，不能只根据rvec非空判断可靠。
 源帧号/时间保存在source_frame_id/source_timestamp_s。完整规则与复现命令见
 [更新说明](../doc/top16_mainline_update.md)。
+
+## 生产检测入口
+
+`module_a_detection.KeypointDetector` 是唯一生产A入口，不接受旧YOLO权重参数。
+`runtime/` 保存定位模型推理、ROI预处理、关键点解码与原图坐标恢复。
+A/C共享`shared/inference_backend.py`，资源配置位于`shared/model_resources.py`。
+`extensions/video_top16/frontend.py`只通过独立包名加载上述代码，避免冻结姿态包的core命名冲突。
+旧YOLO检测器已归档到`test/module_a_detection/history/`。
+`run.py`已移除旧批处理路径和`--kp-model`、`--batch-size`；B与D实现未改动。

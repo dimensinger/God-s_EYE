@@ -34,7 +34,7 @@ from core.temporal.engine.cube_state import CubeStateEngine
 from core.pipeline.observation import FrameObservation
 from core.shared import refine_cube_mask, camera_matrix
 from core.shared.cube_model import model_edges_3d
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_d_state.bitboard_synthesizer import (
     BitboardSynthesizer, _CENTER_IDX_TO_FACE,

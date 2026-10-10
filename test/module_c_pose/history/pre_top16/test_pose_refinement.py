@@ -1,3 +1,4 @@
+# 历史诊断：旧检测器/旧姿态流程，仅用于复现实验。当前主管线统一使用run.py。
 """测试硬对应 LM 精化: 用 label_color.MOV 第一帧跑端到端并输出诊断图.
 
 运行:
@@ -13,11 +14,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.pipeline.observation import FrameObservation
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_c_pose.geometry_pnp import solve_pose_v1
 from core.shared import (

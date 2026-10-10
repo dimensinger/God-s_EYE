@@ -26,7 +26,7 @@ from core.shared import (
     project_facelet_polygon, visible_faces, camera_matrix,
 )
 from core.shared.cube_model import FACELET_TO_FACE
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware
 from core.module_d_state.bitboard_synthesizer import BitboardSynthesizer

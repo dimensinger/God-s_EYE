@@ -1,3 +1,4 @@
+"""历史YOLO检测器，仅用于旧实验；生产检测器为core.module_a_detection.KeypointDetector。"""
 """YOLO 魔方检测模块
 
 基于 Ultralytics YOLO 三类目标检测器实现 BaseDetector 接口。
@@ -10,8 +11,8 @@ from typing import Any, List, Optional
 import numpy as np
 from ultralytics import YOLO
 
-from ..pipeline.interfaces import BaseDetector
-from ..pipeline.observation import FrameObservation
+from core.pipeline.interfaces import BaseDetector
+from core.pipeline.observation import FrameObservation
 
 
 class YOLODetector(BaseDetector):

@@ -1,3 +1,4 @@
+# 历史诊断：旧检测器/旧姿态流程，仅用于复现实验。当前主管线统一使用run.py。
 """finaltest.MOV 束搜索 — step1: 集成 RedOrangeClassifier 后的完整测试.
 
 用法:
@@ -21,7 +22,7 @@ try:
 except ImportError:
     pass
 
-PERCEPTION_ROOT = Path(__file__).resolve().parents[4]
+PERCEPTION_ROOT = Path(__file__).resolve().parents[5]
 PROJECT_ROOT = PERCEPTION_ROOT
 sys.path.insert(0, str(PERCEPTION_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -35,7 +36,7 @@ from core.temporal.engine.cube_state import CubeStateEngine
 from core.pipeline.observation import FrameObservation
 from core.shared import refine_cube_mask, camera_matrix
 from core.shared.cube_model import model_edges_3d
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_d_state.bitboard_synthesizer import (
     BitboardSynthesizer, _CENTER_IDX_TO_FACE,

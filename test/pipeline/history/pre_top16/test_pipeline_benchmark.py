@@ -1,3 +1,4 @@
+# 历史诊断：旧检测器/旧姿态流程，仅用于复现实验。当前主管线统一使用run.py。
 """Pipeline benchmark: 用 PerceptionPipeline 串联 A→B→C→D,
 复现 test_e2e_bitboard.py 的结果，验证管线集成一致性。
 
@@ -11,12 +12,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from core.pipeline.observation import FrameObservation
 from core.pipeline.orchestrator import PerceptionPipeline
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_c_pose.geometry_solver import PnPGeometrySolver
 from core.module_d_state.bitboard_synthesizer import BitboardSynthesizer, COLOR_NAMES

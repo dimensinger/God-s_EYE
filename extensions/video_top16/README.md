@@ -37,11 +37,12 @@ Windows x64/Python3.10为已验证环境。灰度转换默认调用包内FFmpeg�
 ## 接入仓库现有A→B→C→D
 
 ```python
-from extensions.video_top16.adapter import Backend, VideoTop16Detector, VideoTop16GeometrySolver
+from core.shared.inference_backend import InferenceBackend
+from core.module_a_detection import KeypointDetector
 from core.pipeline.orchestrator import PerceptionPipeline
 
-with Backend(python_executable="path/to/video-env/python") as backend:
-    detector = VideoTop16Detector(backend)
+with InferenceBackend(python_executable="path/to/video-env/python") as backend:
+    detector = KeypointDetector(backend=backend)
     from core.module_c_pose.top16_solver import Top16GeometrySolver
     solver = Top16GeometrySolver(K, backend=backend)
     pipeline = PerceptionPipeline(detector, existing_segmenter, solver, existing_synthesizer)

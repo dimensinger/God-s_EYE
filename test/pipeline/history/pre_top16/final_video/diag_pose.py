@@ -1,3 +1,4 @@
+# 历史诊断：旧检测器/旧姿态流程，仅用于复现实验。当前主管线统一使用run.py。
 """位姿解算诊断: 逐步骤日志 + 增强可视化.
 
 对 finaltest.MOV 的指定帧运行 A→B→C 管线, 用 verbose 模式打印全量位姿日志,
@@ -15,7 +16,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-_PROJECT_ROOT = Path(__file__).resolve().parents[4]
+_PROJECT_ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(_PROJECT_ROOT))
 
 from scipy.optimize import linear_sum_assignment
@@ -32,7 +33,7 @@ from core.shared.cube_model import (
     facelet_positions_with_morphology,
     facelet_outward_normals_with_morphology,
 )
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_c_pose.geometry_pnp import line_angle_bucket
 from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware, CORNER_ADJACENT_FACES

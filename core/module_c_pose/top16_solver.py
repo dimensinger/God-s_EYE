@@ -4,7 +4,8 @@ import numpy as np
 
 from core.pipeline.interfaces import BaseGeometrySolver
 from core.shared.cube_model import AXIS_MAP
-from extensions.video_top16.adapter import Backend, apply_pose
+from core.shared.inference_backend import InferenceBackend
+from .pose_output import apply_pose
 from .reliability import assess_pose
 
 
@@ -51,7 +52,7 @@ class Top16GeometrySolver(BaseGeometrySolver):
 
     def process(self, obs):
         if self.backend is None:
-            self.backend = Backend(python_executable=self.python_executable)
+            self.backend = InferenceBackend(python_executable=self.python_executable)
         record = (self.backend.last_record if self.backend.last_frame_id == obs.frame_id
                   and self.backend.last_record is not None else observation_record(obs))
         result = self.backend.request('pose', record=record, K=self.K.tolist(), diagnostics=True)

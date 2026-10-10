@@ -31,7 +31,7 @@ from core.shared.cube_model import (
     FACE_NORMALS,
     model_edges_3d,
 )
-from core.module_a_detection.detector_yolo import YOLODetector
+from test.module_a_detection.history.detector_yolo import YOLODetector
 from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
 from core.module_c_pose.geometry_pnp import line_angle_bucket
 from core.module_c_pose.geometry_pnp_color import (
