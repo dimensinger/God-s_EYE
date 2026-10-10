@@ -15,6 +15,7 @@ _FIELDS = (
     'cube_bbox', 'cube_confidence', 'raw_detections', 'raw_centers_2d',
     'raw_corners_2d', 'centers_2d', 'corners_2d', 'refined_corners',
     'rvec', 'tvec', 'axis', 'theta1_deg', 'theta2_deg', 'unreliable_layers',
+    'pose_candidates', 'pose_reliability',
     'colors_array', 'cube_state', 'sigma', 'facelet_lab', 'facelet_confidences',
     'facelet_vis_mask', 'facelet_mahal_dist', 'facelet_locked', 'facelet_r90_mask',
 )
@@ -269,6 +270,10 @@ def render(context, K):
              f'centers={len(obs.centers_2d) if obs.centers_2d is not None else 0} '
              f'corners={len(obs.corners_2d) if obs.corners_2d is not None else 0}; details in JSON',
              f'mask={"bbox_fallback" if fallback_mask else "available" if obs.cube_mask is not None else "N/A"} {metrics}']
+    if obs.pose_reliability is not None:
+        q = obs.pose_reliability
+        lines[4] = (f'pose cost={fmt(q.get("top1_cost"))} C={fmt(q.get("confusion"))} '
+                    f'groups={q.get("group_count")} pose_reliable={q.get("reliable")}')
     for i, line in enumerate(lines):
         cv2.putText(canvas, line[:160], (12, 25+i*30), cv2.FONT_HERSHEY_SIMPLEX, .55,
                     (80, 220, 80) if context.status == 'passed' else (0, 180, 255), 1)

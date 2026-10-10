@@ -29,3 +29,16 @@ JSON 保存阶段记录、异常堆栈、重算快照和可用中间数据。
 失败帧不进入 `frame_index.txt`，诊断输出不放宽质量门槛。
 `frame_timings.jsonl` 覆盖成功及失败的处理记录；`timing_summary.json` 包含失败原因统计、
 已读取帧的诊断覆盖数，以及诊断开销和 C/D 计算耗时。
+
+## 2026-10-10 生产姿态更新
+
+默认 `PnPGeometrySolver` 现为 `Top16GeometrySolver` 的兼容入口。
+A使用新定位/关键点模型；C用294912模板粗检索→4096候选→16候选→小模型修正/微调，
+以可限制层数、轴与视线夹角及近零形状例外分组。高cost或低cost竞争解释拒绝进入D。
+D的Lab采样、聚类/Hungarian、红橙复核保持原实现，颜色不再回头重算姿态。
+固定A→B→C→D顺序、54面片编号及UNKNOWN=7保持不变。
+
+`FrameObservation.pose_candidates` 保存完整Top16，`pose_reliability` 保存分组、cost和混淆指数。
+被C拒绝的帧保留Top1用于诊断，不能只根据rvec非空判断可靠。
+源帧号/时间保存在source_frame_id/source_timestamp_s。完整规则与复现命令见
+[更新说明](../doc/top16_mainline_update.md)。

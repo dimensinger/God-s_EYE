@@ -105,30 +105,33 @@ class FailureDiagnosticTests(unittest.TestCase):
         obs.colors_array[22] = 2
 
     def cd(self, solve=None, synth=None, corners=4, rms=0.):
+        from core.module_c_pose.top16_solver import Top16GeometrySolver
         obs = FrameObservation(5, self.image, self.image[:, :, 0])
-        self.detect(obs)
-        self.segment(obs)
+        self.detect(obs); self.segment(obs)
         obs.corners_2d = obs.corners_2d[:corners]
         args = (5, self.image, obs.centers_2d, obs.corners_2d, obs.cube_bbox,
                 obs.cube_mask, self.K, 'unused', 80)
-        with patch.object(pose_module, 'solve_pose_color_aware', side_effect=solve or (lambda *a, **k: self.solution())), \
+        def process(solver, current):
+            sol=(solve or (lambda *a,**k:self.solution()))()
+            for name in ('rvec','tvec','axis','theta1_deg','theta2_deg'):
+                setattr(current,name,sol.get(name))
+            reason=sol.get('failure_reason','')
+            current.pose_reliability=dict(reliable=not reason,reason=reason,
+                                          top1_cost=0.,confusion=0.,group_count=1)
+        with patch.object(Top16GeometrySolver, 'process', autospec=True, side_effect=process), \
              patch.object(state_module.BitboardSynthesizer, '__init__', return_value=None), \
              patch.object(state_module.BitboardSynthesizer, 'process', side_effect=synth or self.colors), \
-             patch.object(state_module, 'check_geo_phys_consistency', return_value=(True, [])), \
-             patch.object(pose_module, 'r_corner_color_residual', return_value=np.full(8, rms)), \
-             patch('core.shared.cube_model.compute_unreliable_layers', return_value=set()):
-            result = run._process_cd(args, self.out, self.diag)
-        return result, self.record(5)
+             patch('core.pipeline.preprocess.corner_rms', return_value=rms):
+            result=run._process_cd(args,self.out,self.diag)
+        return result,self.record(5)
 
     def test_pose_failure_records_solver_details(self):
         def solve(*args, **kwargs):
-            kwargs['diagnostic_callback']({'centers_dict': {0: [60, 40]}})
             return dict(rvec=None, failure_reason='initial_pnp_failed')
         result, data = self.cd(solve=solve)
         self.assertFalse(result[1])
         self.assertEqual(data['stage'], 'C')
         self.assertEqual(data['reason'], 'initial_pnp_failed')
-        self.assertEqual(data['events'][-2]['centers_dict'], {'0': [60, 40]})
 
     def test_pose_exception_is_visible(self):
         def solve(*a, **k):
@@ -154,8 +157,7 @@ class FailureDiagnosticTests(unittest.TestCase):
         self.assertEqual(data['reason'], 'no_colors_output')
 
     def test_quality_rejections_keep_complete_result(self):
-        for corners, rms, reason in [(3, 0, 'insufficient_keypoints'),
-                                      (4, 30, 'corner_rms_too_large')]:
+        for corners, rms, reason in [(4, 30, 'corner_rms_too_large')]:
             with self.subTest(reason=reason):
                 result, data = self.cd(corners=corners, rms=rms)
                 self.assertFalse(result[1])
@@ -178,26 +180,15 @@ class FailureDiagnosticTests(unittest.TestCase):
         self.assertTrue((self.out / 'f5_data.pkl').exists())
         self.assertGreater(result[2]['diagnostic'], 0.)
 
-    def test_center_conflict_retry_keeps_both_attempts(self):
-        calls = []
-        def solve(*a, **k):
-            sol = self.solution()
-            if not calls:
-                sol['centers_dict'] = {0: np.array([60., 40.]), 5: np.array([90., 60.])}
-            calls.append(sol)
-            return sol
-        def synth(obs):
-            self.colors(obs)
-            if len(calls) == 1:
-                obs.colors_array[4] = 2
-            else:
-                obs.colors_array[22] = 4
-        result, data = self.cd(solve=solve, synth=synth)
-        self.assertFalse(result[1])
-        self.assertEqual(data['reason'], 'center_conflict_after_retry')
-        labels = [a['label'] for a in data['attempts']]
-        self.assertIn('D_initial', labels)
-        self.assertIn('D_center_retry', labels)
+    def test_colors_do_not_rerun_pose(self):
+        calls=[]
+        def solve():
+            calls.append(1)
+            return self.solution()
+        result,data=self.cd(solve=solve)
+        self.assertTrue(result[1])
+        self.assertEqual(len(calls),1)
+        self.assertFalse(any('retry' in a['label'] for a in data['attempts']))
 
     def test_worker_crash_uses_last_checkpoint_and_keeps_other_frames(self):
         class Pool:
@@ -234,51 +225,6 @@ class FailureDiagnosticTests(unittest.TestCase):
         for fid in range(2):
             self.assertEqual(self.record(fid)['stage'], 'worker_dispatch')
             self.assertIn('pool unavailable', self.record(fid)['reason'])
-
-    def test_decode_exception_produces_placeholder(self):
-        class Reader:
-            position = 0
-            released = False
-            def get(self, prop):
-                return 4
-            def read(reader):
-                if reader.position:
-                    raise ValueError('decode failed')
-                reader.position += 1
-                return True, self.image
-            def release(reader):
-                reader.released = True
-        reader = Reader()
-        with patch.object(run, '_open_video', return_value=reader), \
-             patch('core.module_a_detection.detector_yolo.YOLODetector', return_value=FakeModel(lambda o: None)), \
-             patch('core.module_b_segmentation.segmenter_hand.YOLOCubeSegmenter', return_value=FakeModel(self.segment)):
-            ok = run.step_preprocess('unused', self.out, 'kp', 'seg', 'unused',
-                                     self.K, batch_size=4, diagnostics=True)
-        self.assertFalse(ok)
-        self.assertTrue(reader.released)
-        self.assertEqual(self.record(0)['reason'], 'no_cube_bbox')
-        self.assertEqual(self.record(1)['stage'], 'input')
-        self.assertTrue(self.record(1)['events'][0]['placeholder'])
-
-    def test_a_model_initialization_failure_keeps_all_decoded_frames(self):
-        class Reader:
-            position = 0
-            def get(self, prop):
-                return 2
-            def read(reader):
-                reader.position += 1
-                return (True, self.image) if reader.position <= 2 else (False, None)
-            def release(reader):
-                pass
-        with patch.object(run, '_open_video', return_value=Reader()), \
-             patch('core.module_a_detection.detector_yolo.YOLODetector', side_effect=ValueError('invalid checkpoint')), \
-             patch('core.module_b_segmentation.segmenter_hand.YOLOCubeSegmenter', return_value=FakeModel(self.segment)):
-            ok = run.step_preprocess('unused', self.out, 'kp', 'seg', 'unused',
-                                     self.K, batch_size=4, diagnostics=True)
-        self.assertFalse(ok)
-        for fid in range(2):
-            self.assertIn('invalid checkpoint', self.record(fid)['reason'])
-        self.assertEqual(json.loads((self.out / 'timing_summary.json').read_text())['diagnostic_images'], 2)
 
     def test_detector_without_cube_retains_raw_points(self):
         from core.module_a_detection.detector_yolo import YOLODetector

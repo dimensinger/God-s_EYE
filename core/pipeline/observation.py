@@ -68,3 +68,9 @@ class FrameObservation:
     facelet_locked: Optional[np.ndarray] = None    # shape (54,), bool, 是否被 Mahalanobis r90 锁定
     facelet_r90_mask: Optional[np.ndarray] = None  # shape (54,), uint8 bitmask, bit cid=落在颜色cid的r90内
     sigma: Optional[np.ndarray] = None              # (3, 3) body→physical 旋转矩阵 (Module D Stage2 输出)
+
+    # 新增字段追加在末尾，保留旧构造器的位置参数顺序。
+    source_frame_id: Optional[int] = None     # 原视频帧号，截取片段时与frame_id不同
+    source_timestamp_s: Optional[float] = None
+    pose_candidates: Optional[List[Dict]] = None           # C的完整Top16，保持原始cost排序
+    pose_reliability: Optional[Dict] = None                # C的cost、混淆指数、分组与拒绝原因

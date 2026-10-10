@@ -3,3 +3,6 @@ opencv-python>=4.8.0
 mediapipe>=0.10.0
 ultralytics>=8.0.0
 scipy>=1.11.0
+
+av>=14
+colour-science>=0.4.4,<0.5

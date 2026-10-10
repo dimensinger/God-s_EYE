@@ -206,3 +206,9 @@ models/
 test/**/*.jpg
 test/**/*.MOV
 test/**/output/
+
+# Top16 native/Numba runtime caches and default artifacts
+*.nbc
+*.nbi
+.venv-video/
+/output/

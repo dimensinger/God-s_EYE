@@ -63,6 +63,19 @@ class PipelineBoundaryTests(unittest.TestCase):
         )
         self.assertEqual(result.colors_array, [7] * 54)
 
+    def test_unreliable_pose_keeps_diagnostic_pose_and_skips_d(self):
+        class Rejected(_Geometry):
+            def process(self, obs):
+                super().process(obs)
+                obs.pose_reliability={'reliable':False,'reason':'pose_explanations_ambiguous'}
+        events=[]
+        pipeline=PerceptionPipeline(_Detector(events),_Segmenter(events),Rejected(events),_Synthesizer(events))
+        image=np.zeros((8,8,3),np.uint8)
+        obs=pipeline.process_frame(FrameObservation(0,image,image[:,:,0]))
+        self.assertEqual([x[0] for x in events],['A','B','C'])
+        self.assertIsNotNone(obs.rvec)
+        self.assertIsNone(obs.colors_array)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,15 @@
+{
+  "initial_damping": 0.01,
+  "damping_increase": 10.0,
+  "damping_decrease": 3.0,
+  "diagonal_floor": 1e-8,
+  "normalized_step_bound": 1.0,
+  "stop_step_norm": 1e-10,
+  "score_improvement": 1e-10,
+  "boundary_probe": true,
+  "boundary_probe_epsilon": 1e-6,
+  "boundary_probe_absolute_tolerance": 0.001,
+  "boundary_probe_relative_tolerance": 0.001,
+  "cache_geometry": false,
+  "version": "first_predeclared_batch_version"
+}

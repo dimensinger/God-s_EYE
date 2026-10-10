@@ -1,3 +1,5 @@
+> 2026-10-10：默认主管线已更新为新视觉模型＋Top16姿态解算与可靠帧门控，当前Module D保留。流程、环境及600帧验收见 [更新说明](doc/top16_mainline_update.md)。
+
 # Rubik's Cube Perception System
 
 工业级、抗遮挡的魔方视觉识别系统。

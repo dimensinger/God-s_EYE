@@ -258,169 +258,23 @@ def _process_batch(
 
 
 def step_preprocess(
-    video_path: str,
-    out_dir: Path,
-    kp_model: str,
-    seg_model: str,
-    mahal_params: str,
-    K: np.ndarray,
-    batch_size: int = 8,
-    device: str = "mps",
-    diagnostics: bool = False,
-    max_valid_frames: int = 0,
+    video_path: str, out_dir: Path, kp_model: str, seg_model: str,
+    mahal_params: str, K: np.ndarray, batch_size: int = 8, device: str = "mps",
+    diagnostics: bool = False, max_valid_frames: int = 0,
+    start_seconds: float = 0., pose_python: Optional[str] = None,
 ) -> bool:
-    """顺序读取全部帧, 批量 A/B 推理与多进程 C/D, 不做跳帧或掩码精修。
+    """主管线默认使用新视觉模型、Top16姿态和可靠帧筛选；D保持现有实现。
 
-    max_valid_frames: 处理帧数上限 (0=不限), 包含未通过筛选的帧。
-    所有通过筛选的帧均写入索引, 不再剔除相邻帧。
+    kp_model/batch_size保留调用兼容；新视觉模型来自models/video_top16。
+    max_valid_frames包含所有处理帧，start_seconds指定片段起点。
     """
-    from core.module_a_detection.detector_yolo import YOLODetector
-    from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
-
-    if batch_size <= 0 or max_valid_frames < 0:
-        raise ValueError("batch_size 必须为正数, max_valid_frames 不能为负数")
-    started = time.perf_counter()
-    logger = logging.getLogger("run.preprocess")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    diag_dir = out_dir / "diagnostics" if diagnostics else None
-    logger.info(f"关键点模型: {kp_model}")
-    logger.info(f"分割模型: {seg_model}")
-    logger.info("顺序逐帧读取; mask refine 和 12° 转角门槛已禁用")
-    class UnavailableModel:
-        def __init__(self, error):
-            self.error = error
-
-        def process_batch(self, observations):
-            raise self.error
-
-    initialization_errors = {}
-    try:
-        detector = YOLODetector(kp_model, conf_threshold=0.25, device=device)
-    except Exception as error:
-        logger.exception('A 模型初始化失败, 继续读取视频并输出失败诊断')
-        initialization_errors['A'] = f'{type(error).__name__}: {error}'
-        detector = UnavailableModel(error)
-    try:
-        segmenter = YOLOCubeSegmenter(seg_model, conf_threshold=0.1, device=device)
-    except Exception as error:
-        logger.exception('B 模型初始化失败, 继续读取视频并输出失败诊断')
-        initialization_errors['B'] = f'{type(error).__name__}: {error}'
-        segmenter = UnavailableModel(error)
-
-    all_reliable: List[int] = []
-    details: List[dict] = []
-    frame_details: List[dict] = []
-    totals = {'ok': 0, 'ab_fail': 0, 'cd_fail': 0, 'cached': 0}
-    stages = {'io': 0.0, 'detector': 0.0, 'segmenter': 0.0, 'cd_wall': 0.0, 'diagnostic_ab': 0.0}
-    def input_failure(fid, reason, error=None):
-        from core.pipeline.observation import FrameObservation
-        from core.pipeline.diagnostics import FrameDiagnostic
-        placeholder = np.zeros((360, 640, 3), dtype=np.uint8)
-        context = FrameDiagnostic(FrameObservation(fid, placeholder, placeholder[:, :, 0]),
-                                  stage='input', status='error', reason=reason)
-        context.record('input', 'error', reason, placeholder=True)
-        if error is not None:
-            context.exception(error)
-        context.emit(K, diag_dir)
-        frame_details.append(dict(frame_id=fid, status='error', stop_stage='input',
-                                  failure_reason=context.reason, is_reliable=False,
-                                  diagnostic=context.diagnostic_seconds, placeholder=True))
-
-    try:
-        cap = _open_video(video_path)
-    except Exception as error:
-        input_failure(0, 'video_open_failed', error)
-        raise
-    reported = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    logger.info(f"视频报告 {reported} 帧, batch_size={batch_size}")
-    frame_id = 0
-    reached_eof = False
-    try:
-        while not reached_eof:
-            frames = {}
-            t_io = time.perf_counter()
-            for _ in range(batch_size):
-                if max_valid_frames and frame_id >= max_valid_frames:
-                    break
-                try:
-                    ok, img = cap.read()
-                except Exception as error:
-                    input_failure(frame_id, 'decode_exception', error)
-                    reached_eof = True
-                    break
-                if not ok:
-                    if frame_id < reported:
-                        input_failure(frame_id, 'decode_stopped_before_reported_end')
-                    reached_eof = True
-                    break
-                frames[frame_id] = img
-                frame_id += 1
-            stages['io'] += time.perf_counter() - t_io
-            if not frames:
-                break
-            res = _process_batch(
-                list(frames), video_path, out_dir, detector, segmenter,
-                K, mahal_params, all_reliable, diag_dir, logger,
-                pre_read_frames=frames,
-            )
-            for key in totals:
-                totals[key] += res[key]
-            for key in ('detector', 'segmenter', 'cd_wall', 'diagnostic_ab'):
-                stages[key] += res['timing'].get(key, 0.0)
-            details.extend(res['cd_details'])
-            frame_details.extend(res.get('frame_details', res['cd_details']))
-            logger.info(f"顺序处理进度: {frame_id}/{reported} 帧")
-    finally:
-        cap.release()
-
-    reliable = sorted(set(all_reliable))
-    (out_dir / 'frame_index.txt').write_text(','.join(map(str, reliable)))
-    elapsed = time.perf_counter() - started
-    valid_details = [d for d in details if d['is_reliable']]
-
-    def averages(items):
-        return {
-            key: sum(d.get(key, 0.0) for d in items) / len(items) if items else None
-            for key in ('pose', 'bitboard', 'pkl_write', 'diagnostic', 'cd_total', 'algorithm_total')
-        }
-
-    summary = {
-        'video': str(Path(video_path).resolve()),
-        'kp_model': str(Path(kp_model).resolve()),
-        'seg_model': str(Path(seg_model).resolve()),
-        'camera_matrix': K.tolist(),
-        'initialization_errors': initialization_errors,
-        'sampling': 'sequential_all_frames', 'mask_refine': False,
-        'theta_limit_deg': None, 'batch_size': batch_size,
-        'reported_frames': reported, 'processed_frames': frame_id,
-        'reliable_frames': len(reliable), **totals,
-        'preprocess_total_seconds': elapsed,
-        'wall_seconds_per_processed_frame': elapsed / frame_id if frame_id else None,
-        'stage_wall_seconds': stages,
-        'diagnostic_images': sum((diag_dir / f'f{i}_diag.jpg').exists()
-                                 for i in range(frame_id)) if diag_dir else 0,
-        'failure_counts': {
-            reason: sum(d.get('failure_reason') == reason for d in frame_details)
-            for reason in sorted({d.get('failure_reason', '') for d in frame_details
-                                  if d.get('failure_reason')})
-        },
-        'cd_attempts': len(details),
-        'cd_mean_seconds_all_attempts': averages(details),
-        'cd_mean_seconds_reliable_frames': averages(valid_details),
-    }
-    (out_dir / 'timing_summary.json').write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
-    with (out_dir / 'frame_timings.jsonl').open('w') as handle:
-        for detail in sorted(frame_details, key=lambda d: d['frame_id']):
-            handle.write(json.dumps(detail, ensure_ascii=False) + "\n")
-    logger.info(f"预处理完成: 读取 {frame_id} 帧, 保存 {len(reliable)} 帧; "
-                f"A/B 失败={totals['ab_fail']}, C+D 失败={totals['cd_fail']}")
-    logger.info(f"预处理总耗时: {elapsed:.3f}s; 吞吐均值: "
-                f"{elapsed / frame_id if frame_id else 0:.3f}s/读取帧")
-    logger.info(f"阶段 wall-clock: {stages}")
-    logger.info(f"C+D 单帧均值 (所有尝试): {averages(details)}")
-    logger.info(f"C+D 单帧均值 (保存帧): {averages(valid_details)}")
-    return bool(reliable)
+    from core.pipeline.preprocess import process_video
+    if batch_size <= 0:
+        raise ValueError("batch_size必须为正数")
+    return process_video(video_path, out_dir, seg_model, mahal_params, K,
+                         device=device, diagnostics=diagnostics,
+                         max_frames=max_valid_frames, start_seconds=start_seconds,
+                         pose_python=pose_python, reader_factory=_open_video)
 
 
 def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
@@ -453,364 +307,15 @@ def _process_cd(args, out_dir: Path, diagnostics_dir: Optional[Path] = None):
 
 
 def _process_cd_impl(args, out_dir: Path, context, diagnostics_dir=None):
-    """Module C+D (子进程), 返回 (frame_id, is_reliable, timing_dict)."""
-    (fid, img_bgr, centers_2d, corners_2d, cube_bbox, cube_mask,
-     K_arr, color_stats_path, max_nfev) = args[:9]
-
-    from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware
+    """旧单帧入口适配新生产C/D；不再调用有色PnP或颜色驱动重算。"""
+    from core.module_c_pose.top16_solver import Top16GeometrySolver
     from core.module_d_state.bitboard_synthesizer import BitboardSynthesizer
-    from core.pipeline.observation import FrameObservation
-    import os
-    os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
-
-    timing = context.timings
-    obs = context.obs
-    detected_obs = obs
-
-    def reject(reason, **details):
-        context.status = 'rejected'
-        context.reason = reason
-        context.record(context.stage, 'rejected', reason, **details)
-        return fid, False, timing
-
-    def observe_pose(details):
-        context.record(context.stage, 'partial', **details)
-        context.checkpoint(diagnostics_dir)
-
-    context.enter('C', diagnostics_dir)
-    t0 = time.perf_counter()
-    try:
-        sol = solve_pose_color_aware(
-            centers_2d, corners_2d,
-            None, None,
-            cube_bbox, img_bgr, K_arr,
-            mahal_params_path=color_stats_path,
-            w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
-            parallel_axes=False,
-            cube_mask=cube_mask,
-            diagnostic_callback=observe_pose,
-        )
-    finally:
-        timing['pose'] = time.perf_counter() - t0
-    context.capture('C_initial', solution=sol)
-    if sol['rvec'] is None:
-        return reject(sol.get('failure_reason', 'pose_solve_failed'))
-    obs.centers_2d = centers_2d
-    obs.corners_2d = corners_2d
-    obs.cube_bbox = cube_bbox
-    obs.cube_mask = cube_mask
-    obs.rvec = sol['rvec']
-    obs.tvec = sol['tvec']
-    obs.axis = sol.get('axis', 'z')
-    obs.theta1_deg = sol['theta1_deg']
-    obs.theta2_deg = sol['theta2_deg']
-
-    from core.shared.cube_model import compute_unreliable_layers
-    obs.unreliable_layers = compute_unreliable_layers(
-        obs.axis, obs.rvec, obs.tvec, K_arr, obs.corners_2d,
-    )
-
-    context.record('C', 'completed')
-    context.enter('D', diagnostics_dir)
-    t0 = time.perf_counter()
-    synthesizer = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
-    try:
-        synthesizer.process(obs)
-    finally:
-        timing['bitboard'] = time.perf_counter() - t0
-    context.capture('D_initial')
-
-    if obs.colors_array is None:
-        return reject('no_colors_output')
-    context.record('D', 'completed')
-    context.enter('consistency', diagnostics_dir)
-
-    # ── C/D 中心颜色一致性检查 ──
-    from core.module_c_pose.geometry_pnp_color import (
-        _PHYS_ID_TO_CENTER_IDX, _PHYS_ID_TO_COLOR_ID, _COLOR_ID_TO_PHYSICAL,
-        _PHYS_ID_TO_FACE, _load_mahal_params, _mahal_distance,
-    )
-    centers_dict = sol.get('centers_dict', {})
-    center_details = sol.get('center_details', {})
-    if centers_dict:
-        new_centers_dict = {}
-        c_trusted = []
-        d_trusted = []
-        for phys_id, pt in centers_dict.items():
-            center_idx = _PHYS_ID_TO_CENTER_IDX[phys_id]
-            d_color = obs.colors_array[center_idx]
-            if d_color != 7:
-                d_phys_id = _COLOR_ID_TO_PHYSICAL[d_color]
-                if d_phys_id == phys_id:
-                    new_centers_dict[phys_id] = pt.copy()
-                else:
-                    detail = center_details.get(phys_id, {})
-                    if detail.get('in_r90', False):
-                        new_centers_dict[phys_id] = pt.copy()
-                        c_color = _PHYS_ID_TO_COLOR_ID[phys_id]
-                        obs.colors_array[center_idx] = c_color
-                        c_trusted.append(f"{_PHYS_ID_TO_FACE.get(phys_id, phys_id)}(C={c_color} r90)")
-                    else:
-                        new_centers_dict[d_phys_id] = pt.copy()
-                        d_trusted.append(f"{_PHYS_ID_TO_FACE.get(phys_id, phys_id)}(C={_PHYS_ID_TO_COLOR_ID[phys_id]}→D={d_color})")
-            else:
-                if phys_id not in new_centers_dict:
-                    new_centers_dict[phys_id] = pt.copy()
-        if c_trusted or d_trusted:
-            parts = []
-            if c_trusted:
-                parts.append(f"信C: {', '.join(c_trusted)}")
-            if d_trusted:
-                parts.append(f"信D: {', '.join(d_trusted)}")
-            print(f"  [C/D check] {' | '.join(parts)}")
-
-        # 检查是否有变化
-        mismatch = (set(new_centers_dict.keys()) != set(centers_dict.keys()) or
-                    any(not np.array_equal(new_centers_dict[k], centers_dict[k])
-                        for k in centers_dict if k in new_centers_dict))
-
-        if mismatch:
-            n_c = len(new_centers_dict)
-            if n_c >= 2:
-                t_retry = time.perf_counter()
-                context.capture('before_center_retry')
-                context.enter('C_center_retry', diagnostics_dir)
-                sol2 = solve_pose_color_aware(
-                    centers_2d, corners_2d,
-                    None, None,
-                    cube_bbox, img_bgr, K_arr,
-                    mahal_params_path=color_stats_path,
-                    w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
-                    parallel_axes=False,
-                    override_centers_dict=new_centers_dict,
-                    cube_mask=cube_mask,
-                    diagnostic_callback=observe_pose,
-                )
-                context.capture("C_center_retry", solution=sol2)
-                if sol2['rvec'] is not None:
-                    obs2 = FrameObservation(
-                        frame_id=fid, image_bgr=img_bgr,
-                        image_gray=cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY),
-                    )
-                    obs2.centers_2d = centers_2d
-                    obs2.corners_2d = corners_2d
-                    obs2.cube_bbox = cube_bbox
-                    obs2.cube_mask = cube_mask
-                    for name in ('raw_detections', 'raw_centers_2d', 'raw_corners_2d', 'cube_confidence'):
-                        setattr(obs2, name, getattr(detected_obs, name))
-                    obs2.rvec = sol2['rvec']
-                    obs2.tvec = sol2['tvec']
-                    obs2.axis = sol2.get('axis', 'z')
-                    obs2.theta1_deg = sol2['theta1_deg']
-                    obs2.theta2_deg = sol2['theta2_deg']
-                    from core.shared.cube_model import compute_unreliable_layers
-                    obs2.unreliable_layers = compute_unreliable_layers(
-                        obs2.axis, obs2.rvec, obs2.tvec, K_arr, obs2.corners_2d,
-                    )
-
-                    context.obs = obs2
-                    context.enter('D_center_retry', diagnostics_dir)
-                    synth2 = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
-                    synth2.process(obs2)
-                    context.capture("D_center_retry")
-                    context.enter("consistency", diagnostics_dir)
-
-                    # 第二次检查
-                    mismatch2 = False
-                    for phys_id, pt in new_centers_dict.items():
-                        center_idx = _PHYS_ID_TO_CENTER_IDX[phys_id]
-                        d2_color = obs2.colors_array[center_idx]
-                        expected = _PHYS_ID_TO_COLOR_ID[phys_id]
-                        if d2_color != 7 and d2_color != expected:
-                            mismatch2 = True
-                            break
-
-                    if not mismatch2:
-                        obs = obs2
-                        context.obs = obs
-                        sol = sol2
-                        timing['bitboard'] += time.perf_counter() - t_retry
-                        timing['retry'] = True
-                    else:
-                        c_str = ", ".join(
-                            f"{_PHYS_ID_TO_FACE.get(p,p)}:C{_PHYS_ID_TO_COLOR_ID.get(p,'?')}≠D{obs2.colors_array[_PHYS_ID_TO_CENTER_IDX[p]]}"
-                            for p in sorted(new_centers_dict.keys())
-                        )
-                        print(f"  [C/D retry] FAIL: 修正后仍不一致 {c_str}")
-                        return reject('center_conflict_after_retry', conflicts=c_str)
-                else:
-                    print(f"  [C/D retry] FAIL: 修正后位姿解算失败")
-                    return reject('center_retry_pose_failed')
-            else:
-                print(f"  [C/D retry] SKIP: 修正后仅 {n_c} 个中心")
-                # 继续用原结果，不阻塞
-
-    context.obs = obs
-    context.enter('consistency', diagnostics_dir)
-
-    # ── 非中心 R/O 面元 C/D 交叉验证 ──
-    R, O = 4, 5
-    _CENTER_IDX_SET = set(_PHYS_ID_TO_CENTER_IDX.values())
-    if obs.facelet_lab is not None:
-        x_mahal = _load_mahal_params(color_stats_path)
-        n_xval = 0
-        for i in range(54):
-            if obs.colors_array[i] not in (R, O):
-                continue
-            if i in _CENTER_IDX_SET:
-                continue
-            lab = obs.facelet_lab[i]
-            best_cid = None
-            best_dist = np.inf
-            for cid in range(6):
-                d = _mahal_distance(lab, x_mahal[cid]["center"], x_mahal[cid]["inv_cov"])
-                if d < best_dist:
-                    best_dist = d
-                    best_cid = cid
-            if best_cid is not None and best_cid != obs.colors_array[i]:
-                obs.colors_array[i] = 7
-                n_xval += 1
-        if n_xval > 0:
-            print(f"  [C/D xval] {n_xval} non-center R/O facelets → UNKNOWN (C disagrees with D)")
-
-    # ── 几何-物理面一致性检查 (sigma 验证 + 24-旋转重匹配) ──
-    from core.module_d_state.bitboard_synthesizer import (
-        check_geo_phys_consistency, find_correct_rotation_from_colors,
-        rebuild_centers_dict,
-    )
-    _is_consistent, _inconsistent = check_geo_phys_consistency(obs.colors_array)
-    if not _is_consistent:
-        context.record('consistency', 'warning', 'geo_phys_inconsistent', indices=_inconsistent)
-        _inc_str = ", ".join(
-            f"body[{i}]={obs.colors_array[i]}≠expected"
-            for i in _inconsistent
-        )
-        print(f"  [Geo-Phys] INCONSISTENT: {_inc_str}")
-        if obs.colors_array is not None:
-            _result = find_correct_rotation_from_colors(obs.colors_array)
-            if _result is not None:
-                _corrected_layout, _corrected_sigma = _result
-                # 用投影关系将 YOLO 中心点重新分配到正确物理 ID
-                _new_centers_dict = rebuild_centers_dict(
-                    centers_dict, _corrected_layout,
-                    obs.rvec, obs.tvec, K_arr,
-                )
-                if len(_new_centers_dict) >= 2:
-                    _t_retry = time.perf_counter()
-                    context.capture('before_geo_phys_retry')
-                    context.enter('C_geo_phys_retry', diagnostics_dir)
-                    _sol2 = solve_pose_color_aware(
-                        centers_2d, corners_2d,
-                        None, None,
-                        cube_bbox, img_bgr, K_arr,
-                        mahal_params_path=color_stats_path,
-                        w_center=1.0, w_corner=1.0, max_nfev=max_nfev,
-                        parallel_axes=False,
-                        override_centers_dict=_new_centers_dict,
-                        cube_mask=cube_mask,
-                        diagnostic_callback=observe_pose,
-                    )
-                    context.capture("C_geo_phys_retry", solution=_sol2)
-                    if _sol2['rvec'] is not None:
-                        _obs2 = FrameObservation(
-                            frame_id=fid, image_bgr=img_bgr,
-                            image_gray=cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY),
-                        )
-                        _obs2.centers_2d = centers_2d
-                        _obs2.corners_2d = corners_2d
-                        _obs2.cube_bbox = cube_bbox
-                        _obs2.cube_mask = cube_mask
-                        for name in ('raw_detections', 'raw_centers_2d', 'raw_corners_2d', 'cube_confidence'):
-                            setattr(_obs2, name, getattr(detected_obs, name))
-                        _obs2.rvec = _sol2['rvec']
-                        _obs2.tvec = _sol2['tvec']
-                        _obs2.axis = _sol2.get('axis', 'z')
-                        _obs2.theta1_deg = _sol2['theta1_deg']
-                        _obs2.theta2_deg = _sol2['theta2_deg']
-                        from core.shared.cube_model import compute_unreliable_layers
-                        _obs2.unreliable_layers = compute_unreliable_layers(
-                            _obs2.axis, _obs2.rvec, _obs2.tvec, K_arr, _obs2.corners_2d,
-                        )
-                        context.obs = _obs2
-                        context.enter('D_geo_phys_retry', diagnostics_dir)
-                        _synth2 = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
-                        try:
-                            _synth2.process(_obs2)
-                        except Exception as error:
-                            context.exception(error)
-                            context.capture('D_geo_phys_retry_error')
-                            _synth2 = None
-                        else:
-                            context.capture('D_geo_phys_retry')
-                        if _synth2 is not None and _obs2.colors_array is not None:
-                            _is_ok, _ = check_geo_phys_consistency(_obs2.colors_array)
-                            if _is_ok:
-                                obs = _obs2
-                                context.obs = obs
-                                sol = _sol2
-                                timing['bitboard'] += time.perf_counter() - _t_retry
-                                timing['geo_phys_retry'] = True
-                                print(f"  [Geo-Phys] 修正成功, "
-                                      f"sigma={_obs2.sigma.diagonal().round(2) if _obs2.sigma is not None else 'None'}")
-                            else:
-                                print(f"  [Geo-Phys] 修正后仍不一致, 放弃")
-                        else:
-                            print(f"  [Geo-Phys] 修正后 Module D 失败")
-                    else:
-                        print(f"  [Geo-Phys] 修正后位姿解算失败")
-                else:
-                    print(f"  [Geo-Phys] 修正后仅 {len(_new_centers_dict)} 个中心, 跳过")
-            else:
-                print(f"  [Geo-Phys] 24-旋转匹配无唯一解, 跳过修正")
-
-    context.obs = obs
-    context.status = 'pending'
-    context.enter('quality', diagnostics_dir)
-    context.capture('selected_result')
-    centers_n = len(centers_2d) if centers_2d is not None else 0
-    corners_n = len(corners_2d) if corners_2d is not None else 0
-    if centers_n < 2 or corners_n < 4:
-        return reject('insufficient_keypoints', centers=centers_n, corners=corners_n)
-
-    known_centers = sum(1 for i in [4, 13, 22, 31, 40, 49]
-                        if obs.colors_array[i] != 7)
-    if known_centers <= 1:
-        return reject('insufficient_known_centers', known_centers=known_centers)
-
-    # 保留角点残差检查, 允许非归位的层转角
-    from core.module_c_pose.geometry_pnp_color import r_corner_color_residual
-    VRMS_MAX = 25.0
-    rvr = r_corner_color_residual(
-        obs.rvec, obs.tvec, obs.axis,
-        obs.theta1_deg, obs.theta2_deg,
-        obs.corners_2d, K_arr, weight=1.0).reshape(-1, 2)
-    nz = rvr[np.any(rvr != 0, axis=1)]
-    vRMS = float(np.sqrt(np.mean(np.sum(nz ** 2, axis=1)))) if len(nz) else 0.0
-    context.record('quality', 'measured', corner_rms=vRMS, threshold=VRMS_MAX)
-    if vRMS >= VRMS_MAX:
-        return reject('corner_rms_too_large', corner_rms=vRMS, threshold=VRMS_MAX)
-
-    data = {
-        'frame_id': obs.frame_id,
-        'colors_array': list(obs.colors_array),
-        'rvec': obs.rvec.copy(),
-        'tvec': obs.tvec.copy(),
-        'centers_2d': obs.centers_2d.copy(),
-        'corners_2d': obs.corners_2d.copy(),
-        'axis': obs.axis,
-        'theta1_deg': obs.theta1_deg,
-        'theta2_deg': obs.theta2_deg,
-    }
-    context.enter('save', diagnostics_dir)
-    t0 = time.perf_counter()
-    with open(out_dir / f"f{obs.frame_id}_data.pkl", 'wb') as f:
-        pickle.dump(data, f)
-    timing['pkl_write'] = time.perf_counter() - t0
-
-    context.status = 'passed'
-    context.reason = ''
-    context.record('save', 'completed')
-    return (fid, True, timing)
+    from core.pipeline.preprocess import process_observation
+    K_arr, color_stats_path = args[6:8]
+    with Top16GeometrySolver(K_arr) as solver:
+        synth = BitboardSynthesizer(K_arr, color_stats_path=color_stats_path)
+        ok = process_observation(context, solver, synth, K_arr, out_dir, diagnostics_dir)
+    return context.obs.frame_id, ok, context.timings
 
 
 def _draw_pkl_diagnostic(frame_id: int, pkl_data: dict,
@@ -981,6 +486,10 @@ def step_visualize(
     current_moves: List[str] = []
     prev_moves: List[str] = []
     hit_count = 0
+    # 输出局部帧号与源视频帧号对齐，支持从非零秒开始的预处理。
+    source_offset = min((int(d.get('source_frame_id', f))-f for f,d in pkl_cache.items()), default=0)
+    if source_offset:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, source_offset)
     frame_idx = 0
 
     while True:
@@ -1178,11 +687,11 @@ def main():
     parser.add_argument("--s0-frame", type=int, default=None,
                         help="打乱状态帧号 (默认 121)")
     parser.add_argument("--batch-size", type=int, default=8,
-                        help="预处理批大小 (默认 8)")
+                        help="兼容旧参数；当前预处理逐帧运行")
     parser.add_argument("--table-dir", default=DEFAULT_TABLE_DIR,
                         help="C6/C3 表目录")
     parser.add_argument("--kp-model", default=DEFAULT_KP_MODEL,
-                        help="YOLO 关键点模型路径")
+                        help="兼容旧参数；当前使用models/video_top16的新视觉模型")
     parser.add_argument("--seg-model", default=DEFAULT_SEG_MODEL,
                         help="YOLO 分割模型路径")
     parser.add_argument("--mahal-params", default=DEFAULT_MAHAL_PARAMS,
@@ -1203,6 +712,9 @@ def main():
                         help="顺序读取的处理帧数上限 (0=不限制)")
     parser.add_argument("--diagnostics", action="store_true",
                         help="每帧输出诊断图 (视频+标注 | 展开图) 到 diagnostics/")
+    parser.add_argument("--camera-json", help="内参JSON（K与零畸变；替代焦距估计）")
+    parser.add_argument("--start-seconds", type=float, default=0., help="截取片段的起始秒数")
+    parser.add_argument("--pose-python", help="隔离Top16工作进程的Python（需安装其requirements）")
     args = parser.parse_args()
 
     video_path = Path(args.video)
@@ -1225,7 +737,7 @@ def main():
 
     # 打乱公式
     scramble_str = args.scramble
-    if scramble_str is None:
+    if scramble_str is None and not args.skip_beam_search:
         scramble_file = _ROOT.parent / "finaltest_scramble.md"
         if scramble_file.exists():
             scramble_str = Path(scramble_file).read_text().strip()
@@ -1242,7 +754,15 @@ def main():
 
     # ── 步骤 1: 预处理 ──
     try:
-        K = _video_K(str(video_path))
+        if args.camera_json:
+            camera_config = json.loads(Path(args.camera_json).read_text())
+            K = np.asarray(camera_config['K'], dtype=float)
+            if np.any(np.asarray(camera_config.get('distortion_coefficients', [0.]), float) != 0):
+                raise ValueError('Top16需要已矫正的视频和K，不能忽略非零畸变')
+        else:
+            K = _video_K(str(video_path))
+        if K.shape != (3,3) or not np.all(np.isfinite(K)) or K[0,0] <= 0 or K[1,1] <= 0:
+            raise ValueError('相机K必须是有限的3×3矩阵且焦距为正')
     except Exception as error:
         if args.diagnostics:
             from core.pipeline.observation import FrameObservation
@@ -1270,6 +790,8 @@ def main():
             device=args.device,
             diagnostics=args.diagnostics,
             max_valid_frames=args.max_frames,
+            start_seconds=args.start_seconds,
+            pose_python=args.pose_python,
         )
         if not ok:
             logger.error("预处理失败, 无可靠帧")

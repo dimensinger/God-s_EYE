@@ -19,7 +19,7 @@ class PerceptionPipeline:
 
     将各个独立的算法模块按数据依赖顺序编排为一个完整的处理管线。
     每一帧的图像流经以下阶段：
-        1. YOLO 检测 → 2. 手部遮罩分割 → 3. PnP 姿态解算 → 4. 颜色提取与位板合成
+        1. 关键点检测 → 2. 表面分割 → 3. Top16姿态与可靠性 → 4. 颜色提取与位板合成
 
     Attributes:
         detector: 魔方几何检测模块实例。
@@ -56,5 +56,7 @@ class PerceptionPipeline:
         self.detector.process(obs, raw_labels)
         self.hand_segmenter.process(obs)
         self.geometry_solver.process(obs)
+        if obs.pose_reliability is not None and not obs.pose_reliability['reliable']:
+            return obs
         self.synthesizer.process(obs)
         return obs

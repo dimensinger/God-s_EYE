@@ -20,9 +20,8 @@ import numpy as np
 from core.temporal.engine.cube_state import CubeStateEngine
 from core.pipeline.observation import FrameObservation
 from core.module_d_state.bitboard_synthesizer import COLOR_NAMES, UNKNOWN
-from core.shared import refine_cube_mask
-from core.module_c_pose.geometry_pnp import line_angle_bucket
-from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware
+from core.module_c_pose.top16_solver import Top16GeometrySolver
+from core.shared.video_reader import VideoReader
 from core.shared.cube_model import BASE_POSITIONS, FACE_NORMALS
 
 # ---------------------------------------------------------------------------
@@ -140,7 +139,7 @@ class StateSyncAgent:
     # ------------------------------------------------------------------
     def sample_first_frame(self, video_path: str) -> Optional[FrameObservation]:
         """截取视频首帧, 运行完整 Perception 管线, 返回 obs."""
-        cap = cv2.VideoCapture(str(video_path))
+        cap = VideoReader(str(video_path))
         if not cap.isOpened():
             cap.release()
             return None
@@ -176,48 +175,11 @@ class StateSyncAgent:
             else:
                 return obs
 
-        # Refine mask
-        obs.cube_mask = refine_cube_mask(
-            obs.image_bgr, obs.cube_mask, obs.cube_bbox,
-            corners_2d=obs.corners_2d,
-        )
-
-        # Hough line extraction
-        gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
-        masked_gray = np.where(obs.cube_mask > 0, gray, 0).astype(np.uint8)
-        edges = cv2.Canny(masked_gray, 40, 140)
-        inner = cv2.erode(obs.cube_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
-        edges[inner == 0] = 0
-        min_len = max(20, int(min(wb, hb) * 1.0 / 8))
-        lines = cv2.HoughLinesP(edges, rho=1, theta=np.pi / 180, threshold=25,
-                                minLineLength=min_len, maxLineGap=12)
-        if lines is None:
-            hsegs = np.empty((0, 4), dtype=np.int32)
-            hbuck = np.array([], dtype=np.int32)
-        else:
-            hsegs = lines.reshape(-1, 4)
-            hbuck = np.array([line_angle_bucket(s.astype(np.float64)) for s in hsegs],
-                             dtype=np.int32)
-
-        # Module C: Pose (颜色感知 solver)
-        sol = solve_pose_color_aware(
-            obs.centers_2d, obs.corners_2d,
-            hsegs.astype(np.float64) if len(hsegs) > 0 else None,
-            hbuck if len(hbuck) > 0 else None,
-            obs.cube_bbox,
-            obs.image_bgr, self.K,
-            mahal_params_path=self.mahal_params_path,
-            max_nfev=80,
-            cube_mask=obs.cube_mask,
-        )
-        if sol['rvec'] is None:
+        # Module C：统一使用新Top16解算与可靠性门控，不以颜色反向重算姿态。
+        with Top16GeometrySolver(self.K) as solver:
+            solver.process(obs)
+        if obs.rvec is None or not obs.pose_reliability['reliable']:
             return obs
-
-        obs.rvec = sol['rvec']
-        obs.tvec = sol['tvec']
-        obs.axis = sol.get('axis', 'z')
-        obs.theta1_deg = sol['theta1_deg']
-        obs.theta2_deg = sol['theta2_deg']
 
         # Module D: Color extraction
         self.synthesizer.process(obs)

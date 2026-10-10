@@ -8,9 +8,8 @@ import cv2
 import numpy as np
 
 from core.pipeline.observation import FrameObservation
-from core.shared import refine_cube_mask, compute_unreliable_layers
-from core.module_c_pose.geometry_pnp import line_angle_bucket
-from core.module_c_pose.geometry_pnp_color import solve_pose_color_aware
+from core.module_c_pose.top16_solver import Top16GeometrySolver
+from core.shared.video_reader import VideoReader
 from core.temporal.beam_core.beam_search import is_frame_reliable
 
 
@@ -27,6 +26,7 @@ class PipelineRunner:
         self.synthesizer = synthesizer
         self.K = K
         self.mahal_params_path = mahal_params_path
+        self.geometry_solver = Top16GeometrySolver(K)
         self._prev_rvec: Optional[np.ndarray] = None
         self._prev_tvec: Optional[np.ndarray] = None
         self._prev_solved_id: Optional[int] = None
@@ -46,7 +46,7 @@ class PipelineRunner:
             成功解析的 FrameObservation 列表.
             感知失败的帧被跳过.
         """
-        cap = cv2.VideoCapture(str(video_path))
+        cap = VideoReader(str(video_path))
         if not cap.isOpened():
             cap.release()
             return []
@@ -80,6 +80,7 @@ class PipelineRunner:
             raw_frame_id += 1
 
         cap.release()
+        self.geometry_solver.close()
         return observations
 
     def process_frames_adaptive(
@@ -114,7 +115,7 @@ class PipelineRunner:
         Returns:
             FrameObservation 列表 (可靠帧, 含 frame_id 携带原始帧索引).
         """
-        cap = cv2.VideoCapture(str(video_path))
+        cap = VideoReader(str(video_path))
         if not cap.isOpened():
             cap.release()
             return []
@@ -177,6 +178,7 @@ class PipelineRunner:
                     step += 1
 
         cap.release()
+        self.geometry_solver.close()
         return observations
 
     def _process_single_frame(self, frame_id: int,
@@ -206,64 +208,10 @@ class PipelineRunner:
             else:
                 return None
 
-        # Mask refine
-        obs.cube_mask = refine_cube_mask(
-            obs.image_bgr, obs.cube_mask, obs.cube_bbox,
-            corners_2d=obs.corners_2d,
-        )
-
-        # Hough lines
-        gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
-        masked_gray = np.where(obs.cube_mask > 0, gray, 0).astype(np.uint8)
-        edges = cv2.Canny(masked_gray, 40, 140)
-        inner = cv2.erode(obs.cube_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
-        edges[inner == 0] = 0
-        min_len = max(20, int(min(wb, hb) * 1.0 / 8))
-        lines = cv2.HoughLinesP(edges, rho=1, theta=np.pi / 180, threshold=25,
-                                minLineLength=min_len, maxLineGap=12)
-        if lines is None:
-            hsegs = np.empty((0, 4), dtype=np.int32)
-            hbuck = np.array([], dtype=np.int32)
-        else:
-            hsegs = lines.reshape(-1, 4)
-            hbuck = np.array([line_angle_bucket(s.astype(np.float64)) for s in hsegs],
-                             dtype=np.int32)
-
-        # Module C: Pose (颜色感知 + 帧间位姿传递)
-        gap = frame_id - self._prev_solved_id if self._prev_solved_id is not None else 999
-        _r0 = self._prev_rvec if gap <= 1 else None
-        _t0 = self._prev_tvec if gap <= 1 else None
-        sol = solve_pose_color_aware(
-            obs.centers_2d, obs.corners_2d,
-            hsegs.astype(np.float64) if len(hsegs) > 0 else None,
-            hbuck if len(hbuck) > 0 else None,
-            obs.cube_bbox,
-            obs.image_bgr, self.K,
-            mahal_params_path=self.mahal_params_path,
-            max_nfev=80,
-            rvec0=_r0,
-            tvec0=_t0,
-            cube_mask=obs.cube_mask,
-        )
-        if sol['rvec'] is None:
-            self._prev_rvec = None
-            self._prev_tvec = None
-            self._prev_solved_id = None
+        # Module C：每帧独立检索Top16，统一可靠性门控。
+        self.geometry_solver.process(obs)
+        if obs.rvec is None or not obs.pose_reliability['reliable']:
             return None
-
-        obs.rvec = sol['rvec']
-        obs.tvec = sol['tvec']
-        obs.axis = sol.get('axis', 'z')
-        obs.theta1_deg = sol['theta1_deg']
-        obs.theta2_deg = sol['theta2_deg']
-        obs.unreliable_layers = compute_unreliable_layers(
-            obs.axis, obs.rvec, obs.tvec, self.K,
-            obs.corners_2d,
-        )
-
-        self._prev_rvec = sol['rvec'].copy()
-        self._prev_tvec = sol['tvec'].copy()
-        self._prev_solved_id = frame_id
 
         # Module D: Color extraction
         self.synthesizer.process(obs)

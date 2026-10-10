@@ -5,6 +5,7 @@ from __future__ import annotations
 import av
 import cv2
 import numpy as np
+import itertools
 
 _HLG_TRC = 18  # ARIB STD-B67 (HLG)
 _BT2020_PRIMARIES = 9
@@ -34,6 +35,11 @@ class VideoReader:
         # 帧序号计数器 (顺序读取模式)
         self._next_frame_id = 0
         self._decoder = self._container.decode(self._stream)
+        first = next(self._decoder, None)
+        self._rotation = int(getattr(first, 'rotation', 0) or 0) if first is not None else 0
+        if first is not None: self._decoder = itertools.chain([first], self._decoder)
+        self.last_timestamp_s = None
+        self.last_pts = None
         self._total_frames = self._stream.frames if self._stream.frames > 0 else 0
         self._seek_target: int | None = None  # set() 暂存的目标帧号
 
@@ -63,7 +69,7 @@ class VideoReader:
         except StopIteration:
             return (False, None)
 
-        img_bgr = self._frame_to_bgr(frame)
+        img_bgr = self._display_frame(frame)
         self._next_frame_id += 1
         return (True, img_bgr)
 
@@ -73,9 +79,9 @@ class VideoReader:
         # CAP_PROP_FPS=5, FRAME_COUNT=7
         cc = self._stream.codec_context
         if prop == 3:    # FRAME_WIDTH
-            return float(cc.width)
+            return float(cc.height if abs(self._rotation)%180 == 90 else cc.width)
         if prop == 4:    # FRAME_HEIGHT
-            return float(cc.height)
+            return float(cc.width if abs(self._rotation)%180 == 90 else cc.height)
         if prop == 5:    # FPS
             return float(self._stream.guessed_rate)
         if prop == 7:    # FRAME_COUNT
@@ -100,6 +106,17 @@ class VideoReader:
         return self._container is not None and len(self._container.streams.video) > 0
 
     # ── 内部实现 ──────────────────────────────────────────────
+
+    def _display_frame(self, frame):
+        """读出的图像按视频display matrix定向；底层色彩转换保持原算法。"""
+        self.last_pts = frame.pts
+        self.last_timestamp_s = float(frame.time) if frame.time is not None else None
+        image = self._frame_to_bgr(frame)
+        rotation = int(getattr(frame, 'rotation', self._rotation) or 0) % 360
+        if rotation == 270: return cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
+        if rotation == 90: return cv2.rotate(image, cv2.ROTATE_90_COUNTERCLOCKWISE)
+        if rotation == 180: return cv2.rotate(image, cv2.ROTATE_180)
+        return image
 
     def _frame_to_bgr(self, frame: av.VideoFrame) -> np.ndarray:
         """将 av frame 转为 BGR numpy 数组, 必要时做 HLG→SDR 转换."""
@@ -151,7 +168,7 @@ class VideoReader:
                 continue
             estimated_idx = int(frame.pts * tb * fps + 0.5)
             if estimated_idx >= frame_position:
-                img_bgr = self._frame_to_bgr(frame)
+                img_bgr = self._display_frame(frame)
                 self._next_frame_id = frame_position + 1
                 return (True, img_bgr)
         return (False, None)
