@@ -30,3 +30,19 @@
 每类≥10贴纸、≥3帧；中心间距须大于两类P90半径之和；P90/P95下限为3。
 失败写 `calibration.json`；成功另写 `palette.json`、簇成员编号与六张原始贴纸检查图。
 这些门限为初始工程参数，不能替代人工准确率验证。
+
+## C5：启用与复用
+
+```sh
+python run.py /path/video.MOV --color-mode video-pool --output-dir output/pool_run --skip-beam-search --skip-visualize
+python run.py /path/video.MOV --color-mode video-pool --reuse-geometry output/pool_run/geometry_stage/geometry --output-dir output/pool_rerun --skip-beam-search --skip-visualize
+```
+
+`--color-calibration-frames 40 --color-seed 42 --color-cube-angle-tol 5` 为默认值。
+复用必须保持原来的 `--start-seconds` / `--max-frames`；旧最终PKL不是几何缓存。
+默认 `--color-mode legacy` 仍走旧逐帧主管线。显式复用缓存也可运行 legacy。
+视频色板有效时固定使用；失败整次回退，`timing_summary.json` 记录 requested/effective
+模式、原因和缓存路径。`color_predictions.jsonl` 保存所有缓存帧的预测与拒绝原因。
+新模式不运行旧马氏锁色、红橙翻转/少数派弃权或白色色度阈值。
+P90唯一命中锁色、P95门控和独立UNKNOWN槽位保证不强迫填色；每色最多9块。
+`facelet_mahal_dist`/`facelet_r90_mask` 在新模式为None，避免将欧氏统计误称马氏统计。

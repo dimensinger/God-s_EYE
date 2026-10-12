@@ -75,6 +75,8 @@ def step_preprocess(
     mahal_params: str, K: np.ndarray, device: str = "mps",
     diagnostics: bool = False, max_valid_frames: int = 0,
     start_seconds: float = 0., pose_python: Optional[str] = None,
+    color_mode: str = 'legacy', color_calibration_frames: int = 40,
+    color_seed: int = 42, color_cube_angle_tol: float = 5., reuse_geometry: Optional[str] = None,
 ) -> bool:
     """主管线默认使用新视觉模型、Top16姿态和可靠帧筛选；D保持现有实现。
 
@@ -85,7 +87,9 @@ def step_preprocess(
     return process_video(video_path, out_dir, seg_model, mahal_params, K,
                          device=device, diagnostics=diagnostics,
                          max_frames=max_valid_frames, start_seconds=start_seconds,
-                         pose_python=pose_python, reader_factory=_open_video)
+                         pose_python=pose_python, reader_factory=_open_video,
+                         color_mode=color_mode,color_calibration_frames=color_calibration_frames,
+                         color_seed=color_seed,color_cube_angle_tol=color_cube_angle_tol,reuse_geometry=reuse_geometry)
 
 
 # ── 步骤 2: 束搜索 ──────────────────────────────────────────
@@ -430,6 +434,11 @@ def main():
                         help="C6/C3 表目录")
     parser.add_argument("--seg-model", default=DEFAULT_SEG_MODEL,
                         help="YOLO 分割模型路径")
+    parser.add_argument('--color-mode', choices=['legacy','video-pool'], default='legacy')
+    parser.add_argument('--color-calibration-frames', type=int, default=40)
+    parser.add_argument('--color-seed', type=int, default=42)
+    parser.add_argument('--color-cube-angle-tol', type=float, default=5.)
+    parser.add_argument('--reuse-geometry', help='完整几何缓存目录；跳过A/B/C')
     parser.add_argument("--mahal-params", default=DEFAULT_MAHAL_PARAMS,
                         help="Mahalanobis 颜色参数路径")
     parser.add_argument("--device", default="mps",
@@ -526,6 +535,8 @@ def main():
             max_valid_frames=args.max_frames,
             start_seconds=args.start_seconds,
             pose_python=args.pose_python,
+            color_mode=args.color_mode,color_calibration_frames=args.color_calibration_frames,
+            color_seed=args.color_seed,color_cube_angle_tol=args.color_cube_angle_tol,reuse_geometry=args.reuse_geometry,
         )
         if not ok:
             logger.error("预处理失败, 无可靠帧")

@@ -99,8 +99,17 @@ def finish_observation(context, synthesizer, K, out_dir, diagnostics_dir=None):
 def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps',
                   diagnostics=False, max_frames=0, start_seconds=0., pose_python=None,
                   reader_factory=None, detector_backend=None, segmenter=None,
-                  geometry_only=False):
+                  geometry_only=False, color_mode='legacy', color_calibration_frames=40,
+                  color_seed=42, color_cube_angle_tol=5., reuse_geometry=None):
     """逐帧实际推理；新视觉模型与姿态工作进程常驻，模型资源只加载一次。"""
+    if color_mode not in ('legacy','video-pool'): raise ValueError('unknown color mode')
+    if not geometry_only and (color_mode == 'video-pool' or reuse_geometry is not None):
+        from .pooled_preprocess import process_pooled_video
+        return process_pooled_video(video_path,out_dir,seg_model,color_stats,K,
+            color_mode=color_mode,color_calibration_frames=color_calibration_frames,
+            color_seed=color_seed,color_cube_angle_tol=color_cube_angle_tol,reuse_geometry=reuse_geometry,
+            device=device,diagnostics=diagnostics,max_frames=max_frames,start_seconds=start_seconds,
+            pose_python=pose_python,reader_factory=reader_factory,detector_backend=detector_backend,segmenter=segmenter)
     from core.shared.inference_backend import InferenceBackend
     from core.module_a_detection import KeypointDetector
     from core.module_b_segmentation.segmenter_hand import YOLOCubeSegmenter
@@ -229,7 +238,7 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
         for row in details:f.write(json.dumps(serializable(row))+'\n')
     failures=Counter(r['failure_reason'] for r in details if r['failure_reason'])
     elapsed=time.perf_counter()-started
-    summary=dict(video=str(Path(video_path).resolve()),reported_frames=reported,
+    summary=dict(requested_color_mode='legacy',effective_color_mode='legacy',color_fallback_reason='',video=str(Path(video_path).resolve()),reported_frames=reported,
                  processed_frames=len(details),reliable_frames=len(reliable),
                  pose_reliable_frames=sum(r['pose_reliable'] for r in details),
                  source_start_frame=source_start,start_seconds=start_seconds,
