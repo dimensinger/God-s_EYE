@@ -34,6 +34,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -856,6 +857,87 @@ def build_bitboard(colors: List[int], theta1_deg: float, theta2_deg: float) -> D
 # Module D 实现
 # ---------------------------------------------------------------------------
 
+@dataclass
+class FaceletSamples:
+    """独立于分类器的逐贴纸采样结果，像素坐标为(row, col)。"""
+    lab: np.ndarray
+    raw_lab: np.ndarray
+    confidences: np.ndarray
+    valid: np.ndarray
+    pixels: list
+    polygons: list
+    cosines: np.ndarray
+    dominant_fraction: np.ndarray
+
+
+def sample_observation(obs, K, *, axis_default='z', mahal_stats=None):
+    """仅采样；不传统计参数时，置信度就是主色簇像素占比。"""
+    axis = obs.axis or axis_default
+    theta1, theta2 = obs.theta1_deg, obs.theta2_deg
+    rvec_in, tvec_in = obs.rvec, obs.tvec
+    image_bgr, cube_mask, cube_bbox = obs.image_bgr, obs.cube_mask, obs.cube_bbox
+    positions = facelet_positions_with_morphology(axis, theta1, theta2)
+    uv_axes = facelet_uv_axes_with_morphology(axis, theta1, theta2)
+    R_in, _ = cv2.Rodrigues(rvec_in)
+
+    facelet_normals = facelet_outward_normals_with_morphology(
+        axis, theta1, theta2)
+
+    # 向量化可见性检查: n_cam · (-p_cam/|p_cam|) > 0
+    n_cam_all = (R_in @ facelet_normals.T).T                     # (54, 3)
+    p_cam_all = (R_in @ positions.T).T + tvec_in.reshape(1, 3)   # (54, 3)
+    v_dir_all = -p_cam_all / np.linalg.norm(p_cam_all, axis=1, keepdims=True)
+    eff_nz_all = np.sum(n_cam_all * v_dir_all, axis=1)           # (54,)
+    vis_mask = eff_nz_all > 0
+
+    polys: List[Optional[np.ndarray]] = [None] * 54
+    for i in range(54):
+        if not vis_mask[i]:
+            continue
+        polys[i] = project_facelet_polygon(
+            positions[i], uv_axes[i, 0], uv_axes[i, 1],
+            rvec_in, tvec_in, K,
+        )
+
+    img_lab = get_lab_image(image_bgr)
+    flab = np.zeros((54, 3), dtype=np.float32)
+    confs = np.zeros(54, dtype=np.float32)
+    vmask = np.zeros(54, dtype=bool)
+    sample_px: List[Optional[np.ndarray]] = [None] * 54
+    raw_flab = np.zeros((54, 3), dtype=np.float32)
+
+    # 先发布采样缓冲区, 中途异常时也能诊断已经采到的面元。
+    obs.facelet_lab = flab
+    obs.facelet_confidences = confs
+    obs.facelet_vis_mask = vmask
+    obs.facelet_sample_pixels = sample_px
+
+    for i in range(54):
+        if not vis_mask[i] or polys[i] is None:
+            continue
+        color, conf, spx, raw_mean = sample_facelet_masked(
+            image_bgr, img_lab, polys[i], cube_mask,
+            mahal_stats=mahal_stats,
+            cube_bbox=cube_bbox,
+        )
+        if conf <= 0.01:
+            continue
+        flab[i] = color
+        confs[i] = conf
+        vmask[i] = True
+        sample_px[i] = spx
+        raw_flab[i] = raw_mean
+
+    fractions = confs.copy()
+    if mahal_stats is not None:
+        for i in np.flatnonzero(vmask):
+            best = min(mahal_stats.values(), key=lambda st: _mahal_distance(flab[i], st['center'], st['inv_cov']))
+            distance = _mahal_distance(flab[i], best['center'], best['inv_cov'])
+            fractions[i] /= _mahal_reliability(distance, best['radius_90'], best['radius_95'])
+    return FaceletSamples(flab, raw_flab, confs, vis_mask & vmask, sample_px,
+                          polys, eff_nz_all, fractions)
+
+
 class BitboardSynthesizer(BaseBitboardSynthesizer):
     """两阶段自适应采色 + 位板合成."""
 
@@ -1032,71 +1114,13 @@ class BitboardSynthesizer(BaseBitboardSynthesizer):
         positions = facelet_positions_with_morphology(axis, theta1, theta2)
         uv_axes = facelet_uv_axes_with_morphology(axis, theta1, theta2)
 
-        def _run_sampling(rvec_in: np.ndarray, tvec_in: np.ndarray):
-            """返回 (colors, facelets_lab, final_vis_mask, confidences, facelet_sample_pixels,
-                       learned_centers, cluster_to_color_id, sigma)."""
-            R_in, _ = cv2.Rodrigues(rvec_in)
-
-            facelet_normals = facelet_outward_normals_with_morphology(
-                axis, theta1, theta2)
-
-            # 向量化可见性检查: n_cam · (-p_cam/|p_cam|) > 0
-            n_cam_all = (R_in @ facelet_normals.T).T                     # (54, 3)
-            p_cam_all = (R_in @ positions.T).T + tvec_in.reshape(1, 3)   # (54, 3)
-            v_dir_all = -p_cam_all / np.linalg.norm(p_cam_all, axis=1, keepdims=True)
-            eff_nz_all = np.sum(n_cam_all * v_dir_all, axis=1)           # (54,)
-            vis_mask = eff_nz_all > 0
-
-            polys: List[Optional[np.ndarray]] = [None] * 54
-            for i in range(54):
-                if not vis_mask[i]:
-                    continue
-                polys[i] = project_facelet_polygon(
-                    positions[i], uv_axes[i, 0], uv_axes[i, 1],
-                    rvec_in, tvec_in, self.K,
-                )
-
-            img_lab = get_lab_image(image_bgr)
-            flab = np.zeros((54, 3), dtype=np.float32)
-            confs = np.zeros(54, dtype=np.float32)
-            vmask = np.zeros(54, dtype=bool)
-            sample_px: List[Optional[np.ndarray]] = [None] * 54
-            raw_flab = np.zeros((54, 3), dtype=np.float32)
-
-            # 先发布采样缓冲区, 中途异常时也能诊断已经采到的面元。
-            obs.facelet_lab = flab
-            obs.facelet_confidences = confs
-            obs.facelet_vis_mask = vmask
-            obs.facelet_sample_pixels = sample_px
-
-            for i in range(54):
-                if not vis_mask[i] or polys[i] is None:
-                    continue
-                color, conf, spx, raw_mean = sample_facelet_masked(
-                    image_bgr, img_lab, polys[i], cube_mask,
-                    mahal_stats=self.mahal_stats,
-                    cube_bbox=cube_bbox,
-                )
-                if conf <= 0.01:
-                    continue
-                flab[i] = color
-                confs[i] = conf
-                vmask[i] = True
-                sample_px[i] = spx
-                raw_flab[i] = raw_mean
-
-            final_vis = vis_mask & vmask
-            colors_out, learned, c2id, sigma_out = global_color_assignment(
-                flab, final_vis, confs, mahal_stats=self.mahal_stats,
-            )
-            return colors_out, flab, final_vis, confs, sample_px, learned, c2id, sigma_out, raw_flab
-
-        # ---- 只做一次采样: 原始 rvec 投影到图像，采样颜色 ----
-        (colors, facelets_lab, final_vis_mask, confidences,
-         facelet_sample_pixels, learned_centers, cluster_to_color_id, sigma,
-         raw_facelets_lab) = _run_sampling(
-            rvec, tvec
-        )
+        samples = sample_observation(obs, self.K, axis_default=self.axis,
+                                     mahal_stats=self.mahal_stats)
+        facelets_lab, raw_facelets_lab = samples.lab, samples.raw_lab
+        final_vis_mask, confidences = samples.valid, samples.confidences
+        facelet_sample_pixels = samples.pixels
+        colors, learned_centers, cluster_to_color_id, sigma = global_color_assignment(
+            facelets_lab, final_vis_mask, confidences, mahal_stats=self.mahal_stats)
 
         obs.colors_array = colors
         obs.sigma = sigma
