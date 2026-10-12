@@ -52,6 +52,16 @@ def process_observation(context, solver, synthesizer, K, out_dir, diagnostics_di
     if obs.pose_reliability is not None and not obs.pose_reliability['reliable']:
         return reject(obs.pose_reliability['reason'])
     context.record('C', 'completed')
+    return finish_observation(context, synthesizer, K, out_dir, diagnostics_dir)
+
+
+def finish_observation(context, synthesizer, K, out_dir, diagnostics_dir=None):
+    """只运行D、质量检查及保存，可直接消费已验证的几何缓存。"""
+    obs, timing = context.obs, context.timings
+    def reject(reason, **details):
+        context.status, context.reason = 'rejected', reason
+        context.record(context.stage, 'rejected', reason, **details)
+        return False
     context.enter('D', diagnostics_dir)
     started = time.perf_counter()
     try:
@@ -88,7 +98,8 @@ def process_observation(context, solver, synthesizer, K, out_dir, diagnostics_di
 
 def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps',
                   diagnostics=False, max_frames=0, start_seconds=0., pose_python=None,
-                  reader_factory=None, detector_backend=None, segmenter=None):
+                  reader_factory=None, detector_backend=None, segmenter=None,
+                  geometry_only=False):
     """逐帧实际推理；新视觉模型与姿态工作进程常驻，模型资源只加载一次。"""
     from core.shared.inference_backend import InferenceBackend
     from core.module_a_detection import KeypointDetector
@@ -102,6 +113,10 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
     out_dir.mkdir(parents=True, exist_ok=True)
     diag_dir = out_dir/'diagnostics' if diagnostics else None
     logger = logging.getLogger('run.preprocess')
+    cache_writer = None
+    if geometry_only:
+        from .geometry_cache import GeometryWriter
+        cache_writer = GeometryWriter(out_dir/'geometry', video_path, K, start_seconds, max_frames)
     started = time.perf_counter(); details = []; reliable = []; frames = []
     reader = (reader_factory or VideoReader)(video_path)
     reported = int(reader.get(cv2.CAP_PROP_FRAME_COUNT)); fps = reader.get(cv2.CAP_PROP_FPS)
@@ -128,7 +143,7 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
         except Exception as error:
             initialization_errors['B'] = str(error); segmenter = Unavailable(error)
         try:
-            synthesizer = BitboardSynthesizer(K, color_stats_path=color_stats)
+            synthesizer = None if geometry_only else BitboardSynthesizer(K, color_stats_path=color_stats)
         except Exception as error:
             initialization_errors['D'] = str(error); synthesizer = Unavailable(error)
         (out_dir/'camera.json').write_text(json.dumps(dict(K=np.asarray(K).tolist(), distortion_coefficients=[0.]*5),indent=2))
@@ -156,6 +171,7 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
                 context.record('input', 'completed', source_frame_id=obs.source_frame_id,
                                source_timestamp_s=obs.source_timestamp_s)
                 accepted = False
+                real_mask = False
                 try:
                     context.enter('A', diag_dir)
                     t = time.perf_counter(); detector.process(obs); context.timings['detector'] = time.perf_counter()-t
@@ -165,16 +181,29 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
                     else:
                         context.record('A', 'completed'); context.enter('B', diag_dir)
                         t = time.perf_counter(); segmenter.process(obs); context.timings['segmenter'] = time.perf_counter()-t
+                        real_mask = obs.cube_mask is not None
                         if obs.cube_mask is None:
                             x,y,w,h=obs.cube_bbox;obs.cube_mask=np.zeros(image.shape[:2],np.uint8)
                             obs.cube_mask[max(0,y):max(0,y+h),max(0,x):max(0,x+w)]=255
                             context.record('B','fallback','segmentation_missing; using bbox mask')
                         context.record('B', 'completed')
-                        accepted = process_observation(context, solver, synthesizer, K, out_dir, diag_dir)
+                        if geometry_only:
+                            context.enter('C', diag_dir)
+                            t = time.perf_counter()
+                            try: solver.process(obs)
+                            finally: context.timings['pose'] = time.perf_counter()-t
+                            accepted = bool(obs.rvec is not None and obs.tvec is not None and
+                                            (obs.pose_reliability or {}).get('reliable'))
+                            context.status = 'passed' if accepted else 'rejected'
+                            context.reason = '' if accepted else (obs.pose_reliability or {}).get('reason', 'no_pose')
+                            context.record('C', context.status, context.reason)
+                        else:
+                            accepted = process_observation(context, solver, synthesizer, K, out_dir, diag_dir)
                 except Exception as error:
                     context.exception(error); logger.exception('f%s pipeline error', fid)
                 finally:
                     context.emit(K, diag_dir)
+                    if cache_writer is not None: cache_writer.append(context, real_mask)
                 if accepted: reliable.append(fid)
                 frames.append(dict(frame=fid,source_frame=obs.source_frame_id,
                                    source_timestamp_s=obs.source_timestamp_s,
@@ -193,6 +222,7 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
     finally:
         reader.release()
         if detector_backend is None: backend.close()
+    if cache_writer is not None: cache_writer.finish()
     (out_dir/'frame_index.txt').write_text(','.join(map(str,reliable)))
     (out_dir/'frame_index.json').write_text(json.dumps(frames,indent=2))
     with (out_dir/'frame_timings.jsonl').open('w') as f:
