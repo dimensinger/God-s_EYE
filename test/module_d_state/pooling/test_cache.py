@@ -25,3 +25,10 @@ class CacheTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'camera'): GeometryCache(root/'cache',video,np.eye(3)*2)
             video.write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError,'fingerprint'): GeometryCache(root/'cache',video)
+    def test_empty_selection_never_opens_reader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);video=root/'v';video.write_bytes(b'fixture')
+            writer=GeometryWriter(root/'cache',video,np.eye(3));writer.finish()
+            cache=GeometryCache(root/'cache')
+            def forbidden(_):raise AssertionError('reader opened for empty selection')
+            self.assertEqual(list(cache.decode(video,forbidden,set())),[])

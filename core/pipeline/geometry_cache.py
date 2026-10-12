@@ -79,6 +79,8 @@ class GeometryCache:
 
     def decode(self, video, reader_factory, selected=None):
         """顺序解码，核对帧标识、时间戳、尺寸及像素摘要；不随机近似定位。"""
+        if selected is not None and not selected:
+            return
         records = iter(self.records())
         target = next(records, None)
         reader = reader_factory(video)

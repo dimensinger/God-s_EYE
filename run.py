@@ -78,7 +78,7 @@ def step_preprocess(
     color_mode: str = 'legacy', color_calibration_frames: int = 40,
     color_seed: int = 42, color_cube_angle_tol: float = 5., reuse_geometry: Optional[str] = None,
 ) -> bool:
-    """主管线默认使用新视觉模型、Top16姿态和可靠帧筛选；D保持现有实现。
+    """主管线使用Top16姿态；D默认旧模式，可显式启用视频池化。
 
     新视觉模型统一来自models/video_top16；不提供旧检测器选择入口。
     max_valid_frames包含所有处理帧，start_seconds指定片段起点。

@@ -46,7 +46,7 @@ class VideoPalette:
         model=cls(**{k:np.asarray(v) for k,v in data.items()});model.validate();return model
 
 
-def fit_palette(samples):
+def fit_palette(samples, *, validate=True):
     """参考色仅初始化与命名，不进行参考色回拉。"""
     if not samples:raise ValueError('empty_color_pool')
     data=np.asarray([s['lab'] for s in samples],float)
@@ -73,7 +73,7 @@ def fit_palette(samples):
             p90[i]=max(3.,float(np.percentile(distances[indices,i],90)))
             p95[i]=max(3.,float(np.percentile(distances[indices,i],95)))
     model=VideoPalette(ordered,p90,p95,counts,frames)
-    model.validate()
+    if validate:model.validate()
     return model,labels
 
 
@@ -100,12 +100,17 @@ def inspect_palette(model,samples,labels,directory,seed=42):
 def calibrate(samples,directory,seed=42):
     """质量失败可回退；文件读写等工程异常不伪装成标定失败。"""
     directory=Path(directory)
-    try:model,labels=fit_palette(samples)
+    try:model,labels=fit_palette(samples,validate=False)
     except ValueError as error:
         write_json(directory/'calibration.json',dict(valid=False,reason=str(error)))
         return None,str(error)
-    model.save(directory/'palette.json')
     inspect_palette(model,samples,labels,directory,seed)
-    write_json(directory/'calibration.json',dict(valid=True,reason='',counts=model.counts,
-                                                frame_counts=model.frame_counts,p90=model.p90,p95=model.p95))
+    reason=''
+    try:model.validate()
+    except ValueError as error:reason=str(error)
+    write_json(directory/'calibration.json',dict(valid=not bool(reason),reason=reason,counts=model.counts,
+                                                frame_counts=model.frame_counts,p90=model.p90,p95=model.p95,
+                                                centers=model.centers))
+    if reason:return None,reason
+    model.save(directory/'palette.json')
     return model,''

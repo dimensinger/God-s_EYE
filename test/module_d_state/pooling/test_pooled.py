@@ -83,3 +83,12 @@ class PooledTests(unittest.TestCase):
                 process_video(video,root/'out','seg',None,np.eye(3),color_mode='video-pool',
                               reader_factory=lambda _:Reader(),detector_backend=SimpleNamespace(),segmenter=Segmenter())
             self.assertEqual(counts,{'A':2,'B':2,'C':2})
+    def test_layout_with_unlocked_facelet(self):
+        model,_=fit_palette(six_color_samples());model.p95[:]=6.
+        lab=np.zeros((54,3));valid=np.zeros(54,bool)
+        for i,c in [(4,0),(22,2),(0,0)]:lab[i]=model.centers[c];valid[i]=True
+        lab[0]+=[0,4,0]
+        s=SimpleNamespace(lab=lab,valid=valid,dominant_fraction=np.ones(54))
+        colors,sigma,locked,_=assign_pooled(s,model)
+        self.assertIsNotNone(sigma);self.assertEqual(colors[0],0)
+        self.assertNotIn(0,locked)

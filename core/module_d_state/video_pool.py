@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import cv2
 import numpy as np
-from core.pipeline.geometry_cache import write_json
+from core.pipeline.geometry_cache import write_json, digest_file
 from core.pipeline.preprocess import corner_rms
 from .bitboard_synthesizer import sample_observation
 
@@ -46,7 +46,8 @@ def build_pool(cache, video, reader_factory, directory, *, count=40, seed=42, an
         reasons[str(fid)]=reason
         if not reason:candidates.append(fid)
     selected=stratified_sample(candidates,count,seed)
-    manifest=dict(requested=count,actual=len(selected),seed=seed,angle_tolerance=angle_tol,
+    manifest=dict(video_sha256=cache.manifest['video_sha256'],
+                  geometry_fingerprint=digest_file(cache.directory/'manifest.json'),requested=count,actual=len(selected),seed=seed,angle_tolerance=angle_tol,
                   selected_frames=selected,candidate_frames=candidates,reasons=reasons)
     write_json(directory/'selection.json',manifest)
     samples=[]

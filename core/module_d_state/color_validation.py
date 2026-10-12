@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import cv2
 import numpy as np
-from core.pipeline.geometry_cache import GeometryCache, write_json
+from core.pipeline.geometry_cache import GeometryCache, write_json, digest_file
 from core.shared.video_reader import VideoReader
 from .bitboard_synthesizer import sample_observation
 from .video_pool import stratified_sample
@@ -15,6 +15,9 @@ def prepare_validation(video,geometry,selection,output,count=20,seed=43):
     if (output/'validation.json').exists():raise FileExistsError('validation already exists; use annotate to resume')
     cache=GeometryCache(geometry,video)
     calibration=json.loads(Path(selection).read_text())
+    fingerprint=digest_file(cache.directory/'manifest.json')
+    if calibration.get('video_sha256')!=cache.manifest['video_sha256'] or calibration.get('geometry_fingerprint')!=fingerprint:
+        raise ValueError('selection belongs to a different geometry cache')
     excluded=set(calibration['selected_frames'])
     ids=[r['observation']['frame_id'] for r in cache.records()
          if r['status']=='passed' and (r['observation']['pose_reliability'] or {}).get('reliable')
@@ -33,7 +36,7 @@ def prepare_validation(video,geometry,selection,output,count=20,seed=43):
             if x+w<=0 or y+h<=0 or x>=obs.image_bgr.shape[1] or y>=obs.image_bgr.shape[0]:continue
             entries.append(dict(key=f'{obs.frame_id}:{i}',frame_id=obs.frame_id,facelet=i,
                                 image=image,polygon=poly.tolist()))
-    manifest=dict(version=1,video_sha256=cache.manifest['video_sha256'],geometry_cache=str(cache.directory.resolve()),
+    manifest=dict(version=1,geometry_fingerprint=fingerprint,video_sha256=cache.manifest['video_sha256'],geometry_cache=str(cache.directory.resolve()),
                   calibration_frames=sorted(excluded),selected_frames=selected,requested=count,actual=len(selected),
                   seed=seed,entries=entries)
     write_json(output/'validation.json',manifest)
@@ -74,7 +77,7 @@ def render_annotation(store,index):
     """原图编号+当前贴纸放大；只显示人工标签，不接受预测参数。"""
     entry=store.entries[index];image=cv2.imread(str(store.directory/entry['image']))
     if image is None:raise ValueError('missing validation image')
-    h,w=image.shape[:2];scale=min(1000/w,650/h)
+    h,w=image.shape[:2];scale=min(1000/w,620/h)
     overview=cv2.resize(image,(int(w*scale),int(h*scale)))
     canvas=np.full((800,1400,3),35,np.uint8)
     for e in store.entries:

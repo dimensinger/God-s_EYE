@@ -1,7 +1,8 @@
 """固定视频色板分类；保留几何过滤与既有位板接口。"""
 import numpy as np
 from scipy.optimize import linear_sum_assignment
-from core.shared import FACELET_TO_FACE, LAYER_FACELETS
+from core.shared import LAYER_FACELETS
+from core.pipeline.interfaces import BaseBitboardSynthesizer
 from .bitboard_synthesizer import (sample_observation, build_bitboard, ALL_ROTATIONS,
                                   _CENTER_IDX_TO_FACE, LAB_WEIGHTS, FACE_BIAS)
 
@@ -47,7 +48,7 @@ def assign_pooled(samples, model):
             for col,c in enumerate(slots):
                 if distances[i,c]>model.p95[c]:continue
                 value=(distances[i,c]/model.p95[c])**2/max(float(samples.dominant_fraction[i]),1e-5)
-                if layout is not None and layout[FACELET_TO_FACE[i]]==c:value*=FACE_BIAS
+                if layout is not None and layout[i // 9]==c:value*=FACE_BIAS
                 cost[row,col]=value
         rows,cols=linear_sum_assignment(cost)
         for row,col in zip(rows,cols):
@@ -55,7 +56,7 @@ def assign_pooled(samples, model):
     return colors.tolist(),sigma,locked,distances
 
 
-class PooledSynthesizer:
+class PooledSynthesizer(BaseBitboardSynthesizer):
     def __init__(self,K,model):
         model.validate();self.K=np.asarray(K,float);self.model=model
 

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 import cv2
 import numpy as np
-from core.pipeline.geometry_cache import write_json,GeometryWriter
+from core.pipeline.geometry_cache import write_json,GeometryWriter,digest_file
 from core.pipeline.diagnostics import FrameDiagnostic
 from core.pipeline.observation import FrameObservation
 from core.module_d_state.color_validation import AnnotationStore,render_annotation,prepare_validation
@@ -27,7 +27,7 @@ class ValidationTests(unittest.TestCase):
             for fid in range(3):
                 obs=FrameObservation(fid,image,image[:,:,0],source_frame_id=fid,rvec=np.zeros((3,1)),tvec=np.array([[0.],[0.],[10.]]),axis='z',theta1_deg=0.,theta2_deg=0.,pose_reliability={'reliable':True})
                 writer.append(FrameDiagnostic(obs,status='passed'),True)
-            writer.finish();write_json(root/'selection.json',dict(selected_frames=[1]))
+            writer.finish();write_json(root/'selection.json',dict(selected_frames=[1],video_sha256=digest_file(video),geometry_fingerprint=digest_file(root/'cache'/'manifest.json')))
             class Reader:
                 def read(self):return True,image.copy()
                 def release(self):pass

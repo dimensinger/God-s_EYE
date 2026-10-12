@@ -130,7 +130,14 @@ def process_video(video_path, out_dir, seg_model, color_stats, K, *, device='mps
     reader = (reader_factory or VideoReader)(video_path)
     reported = int(reader.get(cv2.CAP_PROP_FRAME_COUNT)); fps = reader.get(cv2.CAP_PROP_FPS)
     source_start = int(round(start_seconds*fps))
-    if source_start: reader.set(cv2.CAP_PROP_POS_FRAMES, source_start)
+    if source_start:
+        if geometry_only:
+            # 缓存帧号用实际顺序计数，避免VFR视频按PTS估计seek导致帧号漂移。
+            for _ in range(source_start):
+                ok, _image = reader.read()
+                if not ok: break
+        else:
+            reader.set(cv2.CAP_PROP_POS_FRAMES, source_start)
     initialization_errors = {}
     class Unavailable:
         last_record = last_frame_id = None
