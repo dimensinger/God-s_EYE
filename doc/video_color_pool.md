@@ -46,3 +46,16 @@ python run.py /path/video.MOV --color-mode video-pool --reuse-geometry output/po
 新模式不运行旧马氏锁色、红橙翻转/少数派弃权或白色色度阈值。
 P90唯一命中锁色、P95门控和独立UNKNOWN槽位保证不强迫填色；每色最多9块。
 `facelet_mahal_dist`/`facelet_r90_mask` 在新模式为None，避免将欧氏统计误称马氏统计。
+
+## C6：独立人工标注
+
+```sh
+python -m core.module_d_state.color_validation prepare --video /path/video.MOV --geometry output/pool_run/geometry_stage/geometry --selection output/pool_run/color_pool/selection.json --output output/color_validation
+python -m core.module_d_state.color_validation annotate output/color_validation
+```
+
+默认从未参与标定的可靠姿态帧分段抽20帧（种子43），不要求正方体。
+原图、贴纸编号与放大图不显示算法预测。`w/y/g/b/r/o` 六色、`u` 看不清、
+`e` 投影错误、`z` 撤销、`n/p` 翻页、`q` 保存退出。每次编辑自动保存，可续标。
+`labels.json` 是独立人工真值，不修改色板或预测；整个目录放在忽略的output中。
+这是人工里程碑M1，需要用户判断真实颜色，不能由算法自动代填。
