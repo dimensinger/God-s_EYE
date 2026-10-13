@@ -43,12 +43,15 @@ def _open_video(video_path: str):
 
 
 def _video_K(video_path: str) -> np.ndarray:
-    """从视频实际分辨率推算内参矩阵."""
+    """按视频分辨率估算内参；14mm取自finaltest.MOV的35mm等效焦距。
+
+    传感器高度24mm仍为既有近似，不等同于视频裁切后的实测标定。
+    """
     cap = _open_video(video_path)
     w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     cap.release()
-    return camera_matrix(w, h, focal_mm=13.0, sensor_h_mm=24.0)
+    return camera_matrix(w, h, focal_mm=14.0, sensor_h_mm=24.0)
 
 
 def setup_logging(log_dir: Path, name: str) -> logging.Logger:
@@ -77,8 +80,9 @@ def step_preprocess(
     start_seconds: float = 0., pose_python: Optional[str] = None,
     color_mode: str = 'legacy', color_calibration_frames: int = 40,
     color_seed: int = 42, color_cube_angle_tol: float = 5., reuse_geometry: Optional[str] = None,
+    color_model: Optional[str] = None,
 ) -> bool:
-    """主管线使用Top16姿态；D默认旧模式，可显式启用视频池化。
+    """主管线使用Top16姿态；D默认旧模式，可显式启用视频池化或CNN。
 
     新视觉模型统一来自models/video_top16；不提供旧检测器选择入口。
     max_valid_frames包含所有处理帧，start_seconds指定片段起点。
@@ -89,7 +93,7 @@ def step_preprocess(
                          max_frames=max_valid_frames, start_seconds=start_seconds,
                          pose_python=pose_python, reader_factory=_open_video,
                          color_mode=color_mode,color_calibration_frames=color_calibration_frames,
-                         color_seed=color_seed,color_cube_angle_tol=color_cube_angle_tol,reuse_geometry=reuse_geometry)
+                         color_seed=color_seed,color_cube_angle_tol=color_cube_angle_tol,reuse_geometry=reuse_geometry,color_model=color_model)
 
 
 # ── 步骤 2: 束搜索 ──────────────────────────────────────────
@@ -434,7 +438,8 @@ def main():
                         help="C6/C3 表目录")
     parser.add_argument("--seg-model", default=DEFAULT_SEG_MODEL,
                         help="YOLO 分割模型路径")
-    parser.add_argument('--color-mode', choices=['legacy','video-pool'], default='legacy')
+    parser.add_argument('--color-mode', choices=['legacy','video-pool','cnn'], default='legacy')
+    parser.add_argument('--color-model', help='CNN ONNX权重；默认 models/color/small_color_cnn.onnx')
     parser.add_argument('--color-calibration-frames', type=int, default=40)
     parser.add_argument('--color-seed', type=int, default=42)
     parser.add_argument('--color-cube-angle-tol', type=float, default=5.)
@@ -536,7 +541,7 @@ def main():
             start_seconds=args.start_seconds,
             pose_python=args.pose_python,
             color_mode=args.color_mode,color_calibration_frames=args.color_calibration_frames,
-            color_seed=args.color_seed,color_cube_angle_tol=args.color_cube_angle_tol,reuse_geometry=args.reuse_geometry,
+            color_seed=args.color_seed,color_cube_angle_tol=args.color_cube_angle_tol,reuse_geometry=args.reuse_geometry,color_model=args.color_model,
         )
         if not ok:
             logger.error("预处理失败, 无可靠帧")

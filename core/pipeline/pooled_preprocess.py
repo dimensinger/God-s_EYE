@@ -52,7 +52,7 @@ def replay_colors(cache,video,reader_factory,synthesizer,K,out_dir,diagnostics=F
 
 def process_pooled_video(video_path,out_dir,seg_model,color_stats,K,*,color_mode='video-pool',
                          color_calibration_frames=40,color_seed=42,color_cube_angle_tol=5.,
-                         reuse_geometry=None,reader_factory=None,**kwargs):
+                         reuse_geometry=None,reader_factory=None,color_model=None,**kwargs):
     from core.shared.video_reader import VideoReader
     reader_factory=reader_factory or VideoReader
     started=time.perf_counter();out_dir=Path(out_dir)
@@ -87,11 +87,15 @@ def process_pooled_video(video_path,out_dir,seg_model,color_stats,K,*,color_mode
             logger.warning('视频色板标定失败，整次回退旧D：%s',reason)
         else:
             logger.info('视频色板标定成功：%s帧，%s个贴纸样本',selection.get('actual'),len(samples))
-    synthesizer=PooledSynthesizer(K,model) if model is not None else BitboardSynthesizer(K,color_stats_path=color_stats)
+    if color_mode == 'cnn':
+        from core.module_d_state.cnn_synthesizer import CNNSynthesizer
+        synthesizer = CNNSynthesizer(K, color_model)
+    else:
+        synthesizer=PooledSynthesizer(K,model) if model is not None else BitboardSynthesizer(K,color_stats_path=color_stats)
     logger.info('阶段3/3：运行颜色模式 %s',effective)
     result=replay_colors(cache,video_path,reader_factory,synthesizer,K,out_dir,kwargs.get('diagnostics',False))
     result.update(video=str(Path(video_path).resolve()),requested_color_mode=color_mode,effective_color_mode=effective,
-                  color_fallback_reason=reason,geometry_cache=str(cache.directory.resolve()),
+                  color_fallback_reason=reason,color_model=getattr(synthesizer,'model_info',None) if color_mode=='cnn' else None,geometry_cache=str(cache.directory.resolve()),
                   geometry_reused=bool(reuse_geometry),camera_matrix=np.asarray(K).tolist(),
                   preprocess_total_seconds=time.perf_counter()-started,beam_search=False)
     write_json(out_dir/'timing_summary.json',result)
