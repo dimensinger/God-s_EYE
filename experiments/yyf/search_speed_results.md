@@ -42,12 +42,14 @@ equivalent to membership in 0..5. All other dtypes and observation arrays keep
 the original membership test; copying and errors are preserved. Thirty tests
 pass, including exhaustive 256-byte values in state/observation modes.
 
-A second coordinated single-task window ran heap-only, optimized x3, then
+A second coordinated window ran heap-only, optimized x3, then
 heap-only: 10.413401; 8.269185, 7.928421, 8.482060; 9.861448 seconds. Every run
 passes all 512 candidate fingerprints and independent rank-zero 54-cell replay.
 The final median is 8.269185 seconds, 2.126x faster (53.0% less time) than the
-17.578838-second original baseline. Against the average of the immediately
-bracketing heap-only runs, the validation fast path saves a further 18.4%.
+17.578838-second original baseline. The first heap-only run overlapped a peer
+0.706-second geometric check and is excluded from formal speed comparisons.
+Against the uncontaminated following heap-only run (9.861448 seconds),
+the validation fast path saves a further 16.1%.
 
 For the three final runs, sequential per-observation search-step p95 values
 are 49.350, 47.876 and 49.442 ms, n=263 in each run; all observations scored.
@@ -57,3 +59,8 @@ The whole-path and per-transition replay checks remain enabled.
 
 No additional parameter tuning was performed. Profiling, repeated benchmark
 results and source digests are included in the small incremental delivery.
+
+Timing correction: peer file timestamps put its brief computation at
+23:14:36.068–23:14:36.808 UTC, inside the first heap-only run. The final
+optimized three runs and the trailing heap-only run occurred afterwards.
+The original baseline and first heap benchmark window are unaffected.
