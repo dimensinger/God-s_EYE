@@ -1,0 +1,33 @@
+# Pure cached-search speedup
+
+The frozen a568e79 score-ranked search is the reference. Same 263 automatic
+observations, beam=512, max_depth=3, steps_per_move=5.0, action_cost=1.0 and fps=60.
+No image/model runtime is imported: an import gate forbids torch, onnxruntime,
+ultralytics, openvino, colour and av. This work does not restart the blocked
+frontend experiment.
+
+The cProfile run identified repeated `max(pool)` scans as the dominant Python
+cost: 225,688 max calls, 19.099 profiled seconds, approximately 116 million
+lambda/generator invocations. Profiled timings are diagnostic, not speed claims.
+
+Replacing only the pool's worst-rank maintenance with a bounded lazy heap leaves
+all rank, score, state deduplication and traversal rules unchanged. Six new tests
+include 96 brute-force-oracle comparisons, B512, ties, eviction/reentry and stale
+heap compaction; 22 relevant tests pass.
+
+An exclusive-window unprofiled baseline took 17.578838 seconds. The first two
+heap runs took 9.860703 and 10.837266 seconds. Every one of the 512 candidates,
+including complete paths, costs, states and per-observation traces, is identical
+to the frozen successful output. The score-rank-zero 87-quarter-turn path still
+independently restores all 54 stickers. A third repeat is recorded externally.
+
+The initial profile's JSON fingerprint check used integer action_cost=1 rather
+than the original float1.0, making JSON `0` vs `0.0` hashes differ despite numeric
+equality. The benchmark configuration was corrected to exactly match the source;
+the subsequent unprofiled baseline and heap runs all pass exact fingerprints.
+This harness correction does not alter any search data or scoring.
+
+Measurements exclude table loading, parsing the reference result and output
+serialization. Complete benchmarks, hashes and import lists are preserved in the
+experiment workspace. No endpoint reward, GT sequence or completion solver was
+added. No remote push.

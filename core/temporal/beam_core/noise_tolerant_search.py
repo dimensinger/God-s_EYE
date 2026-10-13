@@ -250,10 +250,16 @@ def _expand(beam, table, rows, target, config):
     Memory is bounded by chunk_rows x known-facelets plus B full states. Sorting
     a chunk and stopping at the current global worst rank does not discard a
     state that could enter the beam. Equal states retain their lowest-cost path.
+    A reverse-rank heap tracks the worst retained state without rescanning B
+    proposals on each insertion. Stale entries contain no full state and are
+    periodically compacted to keep heap metadata bounded by O(B).
     Paths/long traces are materialized only for final retained proposals.
     """
+    from heapq import heapify, heappop, heappush, heapreplace
+
     visible = np.flatnonzero(target != UNKNOWN)
     pool = {}
+    heap = []
     worst_rank = None
     evaluated = 0
     for predecessor, candidate in enumerate(beam):
@@ -280,10 +286,29 @@ def _expand(beam, table, rows, target, config):
                     continue
                 pool[key] = (rank, colors.copy(), predecessor, row,
                              int(mismatches[local]), float(losses[local]))
+                entry = ((-rank[0], -rank[1], -rank[2], -rank[3]), key, rank)
                 if len(pool) > config.beam_width:
-                    del pool[max(pool, key=lambda k: pool[k][0])]
+                    # The root is always live here, and rank < worst_rank.
+                    # This new distinct state therefore replaces that root.
+                    removed = heapreplace(heap, entry)
+                    del pool[removed[1]]
+                else:
+                    # A better path to an existing state invalidates its old
+                    # rank. Keep only the current proposal in the state pool.
+                    heappush(heap, entry)
+                while heap:
+                    current = pool.get(heap[0][1])
+                    if current is not None and current[0] == heap[0][2]:
+                        break
+                    heappop(heap)
+                if len(heap) > 2 * config.beam_width:
+                    # Duplicate improvements can bury stale ranks below a
+                    # live worst state. Rebuild only after O(B) such updates.
+                    heap = [((-p[0][0], -p[0][1], -p[0][2], -p[0][3]), k, p[0])
+                            for k, p in pool.items()]
+                    heapify(heap)
                 if len(pool) == config.beam_width:
-                    worst_rank = max(proposal[0] for proposal in pool.values())
+                    worst_rank = heap[0][2]
     return sorted(pool.values(), key=lambda p: p[0]), evaluated
 
 
