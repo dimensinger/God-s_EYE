@@ -376,7 +376,7 @@ def run_table_search(
                     else:
                         new_candidates_ro = bidirectional_expand(
                             candidates, target_ro,
-                            fwd_states_np, parents, depths, min(6, depth_limit),
+                            states, parents, depths, min(6, depth_limit),
                             bwd_states, bwd_parents, bwd_depths, min(3, depth_limit - 6))
                     ro_time = time.perf_counter() - t_ro
                     if new_candidates_ro:
