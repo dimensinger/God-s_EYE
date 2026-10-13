@@ -15,11 +15,13 @@ all rank, score, state deduplication and traversal rules unchanged. Six new test
 include 96 brute-force-oracle comparisons, B512, ties, eviction/reentry and stale
 heap compaction; 22 relevant tests pass.
 
-An exclusive-window unprofiled baseline took 17.578838 seconds. The first two
-heap runs took 9.860703 and 10.837266 seconds. Every one of the 512 candidates,
+An exclusive-window unprofiled baseline took 17.578838 seconds. Three
+heap runs took 9.860703, 10.837266 and 9.976651 seconds (median 9.976651;
+1.762x speedup, 43.2% less time against the one same-window baseline). Every one of the 512 candidates,
 including complete paths, costs, states and per-observation traces, is identical
 to the frozen successful output. The score-rank-zero 87-quarter-turn path still
-independently restores all 54 stickers. A third repeat is recorded externally.
+independently restores all 54 stickers. Only one unprofiled baseline was measured in this window; these are
+per-video run durations, not per-frame p95 estimates.
 
 The initial profile's JSON fingerprint check used integer action_cost=1 rather
 than the original float1.0, making JSON `0` vs `0.0` hashes differ despite numeric
@@ -31,3 +33,27 @@ Measurements exclude table loading, parsing the reference result and output
 serialization. Complete benchmarks, hashes and import lists are preserved in the
 experiment workspace. No endpoint reward, GT sequence or completion solver was
 added. No remote push.
+
+## Exact uint8 validation fast path
+
+The next hotspot was 134,151 calls to `_colors`, mostly validation of already
+uint8 replay states. For a correctly shaped unsigned-byte state, `max <= 5` is
+equivalent to membership in 0..5. All other dtypes and observation arrays keep
+the original membership test; copying and errors are preserved. Thirty tests
+pass, including exhaustive 256-byte values in state/observation modes.
+
+A second coordinated single-task window ran heap-only, optimized x3, then
+heap-only: 10.413401; 8.269185, 7.928421, 8.482060; 9.861448 seconds. Every run
+passes all 512 candidate fingerprints and independent rank-zero 54-cell replay.
+The final median is 8.269185 seconds, 2.126x faster (53.0% less time) than the
+17.578838-second original baseline. Against the average of the immediately
+bracketing heap-only runs, the validation fast path saves a further 18.4%.
+
+For the three final runs, sequential per-observation search-step p95 values
+are 49.350, 47.876 and 49.442 ms, n=263 in each run; all observations scored.
+These timings exclude cache iteration/alignment and final whole-path replay.
+They are not frontend-stage timings. Total search timings include these costs.
+The whole-path and per-transition replay checks remain enabled.
+
+No additional parameter tuning was performed. Profiling, repeated benchmark
+results and source digests are included in the small incremental delivery.

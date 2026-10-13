@@ -97,8 +97,14 @@ class Observation:
 
 def _colors(value, *, observation=False):
     array = np.asarray(value)
-    allowed = (0, 1, 2, 3, 4, 5, UNKNOWN) if observation else (0, 1, 2, 3, 4, 5)
-    if array.shape != (54,) or not np.all(np.isin(array, allowed)):
+    if array.shape == (54,) and array.dtype == np.uint8 and not observation:
+        # uint8 has no negative or fractional values; the maximum proves that
+        # every color is in 0..5 without constructing a membership mask.
+        valid = array.max() <= 5
+    else:
+        allowed = (0, 1, 2, 3, 4, 5, UNKNOWN) if observation else (0, 1, 2, 3, 4, 5)
+        valid = array.shape == (54,) and np.all(np.isin(array, allowed))
+    if not valid:
         raise ValueError('expected 54 colors in 0..5' + (' or UNKNOWN=7' if observation else ''))
     return array.astype(np.uint8, copy=True)
 
