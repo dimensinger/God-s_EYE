@@ -1,0 +1,29 @@
+{
+  "count": 294912,
+  "unique_states": 294912,
+  "complete": true,
+  "small_library": "D:\\Projects\\other\\GodsEye\\research_pose_v0421_20260927\\artifacts\\20260927_run001\\S4\\sobol32768",
+  "small_count": 32768,
+  "small_preserved_exactly": true,
+  "per_scale_counts": [
+    36864,
+    36864,
+    36864,
+    36864,
+    36864,
+    36864,
+    36864,
+    36864
+  ],
+  "distance_range": [
+    5,
+    20
+  ],
+  "reference_image": [
+    1280,
+    720
+  ],
+  "focal_px": 1920,
+  "full_depth_and_projection_check_count": 32,
+  "build_seconds": 216.759927600011
+}

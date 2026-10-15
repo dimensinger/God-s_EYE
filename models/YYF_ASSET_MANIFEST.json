@@ -1,0 +1,111 @@
+{
+  "code_commit": "db5d8b33f92b6e23fad4127bef03e3792a4c0c53",
+  "files": [
+    {
+      "path": "models/video_top16/weights/locator/detector.bin",
+      "bytes": 71740728,
+      "sha256": "9dd082fc7a90cfa705d924a5be73f241a15681fe9059c3b6b41275ccf3bfd258"
+    },
+    {
+      "path": "models/video_top16/weights/locator/detector.xml",
+      "bytes": 347926,
+      "sha256": "5f61867bb03ce8dae46d2e1df843b9ecc7dc68b4680cd7d3a8a104ade11eeac1"
+    },
+    {
+      "path": "models/video_top16/weights/keypoints/neck_mild_fp32.bin",
+      "bytes": 55094076,
+      "sha256": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+    },
+    {
+      "path": "models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+      "bytes": 211527,
+      "sha256": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a"
+    },
+    {
+      "path": "models/video_top16/library/xy.npy",
+      "bytes": 66060416,
+      "sha256": "f4cf6a18e7063c42a443ceb57543c4d3eaf9fdef89479c3821202247a888a15c"
+    },
+    {
+      "path": "models/video_top16/library/core.npy",
+      "bytes": 14155904,
+      "sha256": "e192a7e20b7c6a716b2ac86cbd3af014f233cb6e03e8d9df4cda21af0900862b"
+    },
+    {
+      "path": "models/video_top16/library/mask.npy",
+      "bytes": 4128896,
+      "sha256": "f09bad5e7e3dd5ae534c5d1ee78cbaa44cee8a1a72e7d350c6709117e3c8b3e8"
+    },
+    {
+      "path": "models/video_top16/library/manifest.json",
+      "bytes": 559,
+      "sha256": "5e757b5513f7944bc27b3c4a429897818c8ff590a31cc62a89426873df217da7"
+    },
+    {
+      "path": "models/video_top16/adjuster/best.pt",
+      "bytes": 250668,
+      "sha256": "89c0fc9140859e7fc11e710bd59aca954d68d68ffc9c3e3cf7321e8837e08ffb"
+    },
+    {
+      "path": "models/video_top16/asset_manifest.json",
+      "bytes": 1530,
+      "sha256": "5d37d476dd664665a549e7707ff3634d0366d0b721ee8718fc6b9a372882512c"
+    },
+    {
+      "path": "models/segmentation/seg_best_edition3.pt",
+      "bytes": 6078564,
+      "sha256": "ebdcebe62555f602829a77fac9e00748e112438f815ee94f0733e5974c8d43e7"
+    },
+    {
+      "path": "models/color/small_color_cnn.onnx",
+      "bytes": 33641,
+      "sha256": "ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3"
+    },
+    {
+      "path": "models/bfs_tables/bfs_states.npy",
+      "bytes": 319566728,
+      "sha256": "07a445aea7f7b49e9ea0f20a41a7a6a2dc2b0bcd6bc60af7b13e898b600c3f56"
+    },
+    {
+      "path": "models/bfs_tables/bfs_parents.npy",
+      "bytes": 47343328,
+      "sha256": "2c58ca4527cb406493217576bcb96563a97dc36f78b6db5c2dc43d5dd3d778c9"
+    },
+    {
+      "path": "models/bfs_tables/bfs_depth.npy",
+      "bytes": 11835928,
+      "sha256": "46685f9a8d12475147d626d153d7c18cc8c6e77497aa2f448ddb3bbb74d3ad81"
+    },
+    {
+      "path": "models/bfs_tables/bfs_index.pkl",
+      "bytes": 366840686,
+      "sha256": "d00fae2343f96b9f7ea703f4203e4b98dc2c88eb242e1493d37739e94372a985"
+    },
+    {
+      "path": "models/bfs_tables/bfs_c3_states.npy",
+      "bytes": 162020,
+      "sha256": "e2e5f6af8f7cbc2cb0ecae950361f6e5cb2a71c6ad7f9801c4b3c312dadca650"
+    },
+    {
+      "path": "models/bfs_tables/bfs_c3_parents.npy",
+      "bytes": 24112,
+      "sha256": "d3344282a05d43f05d3a11d3f6349a494dab43c5751bd807dc75cbe34345349f"
+    },
+    {
+      "path": "models/bfs_tables/bfs_c3_depth.npy",
+      "bytes": 6124,
+      "sha256": "16cb255f4ffa3bd4a499c7d8555626610cef6e8a5e01bffe8230d7cd163f4b35"
+    },
+    {
+      "path": "test_Vedio/yyf7.5.MOV",
+      "bytes": 14866242,
+      "sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc"
+    },
+    {
+      "path": "test_Vedio/yyf7.5复盘.jpg",
+      "bytes": 157750,
+      "sha256": "ad03c80857d4b293ea0f595497f086629a511f2fa305057c3605903d4f4c990d"
+    }
+  ],
+  "note": "Extract in repository root. Rebuild native cube_polish.so on cloud. Camera and S0 require cloud verification."
+}

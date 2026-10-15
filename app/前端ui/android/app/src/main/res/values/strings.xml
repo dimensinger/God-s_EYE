@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GodsEYE</string>
+    <string name="title_activity_main">GodsEYE</string>
+    <string name="package_name">com.godseye.demo</string>
+    <string name="custom_url_scheme">com.godseye.demo</string>
+</resources>

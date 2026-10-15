@@ -1,0 +1,20 @@
+{
+  "compiler": "D:\\God-s_EYE-frontend-packaging\\backend\\God-s_EYE\\.venv-video\\Lib\\site-packages\\ziglang\\zig.exe",
+  "compiler_version": "0.16.0",
+  "flags": [
+    "-std=c99",
+    "-O3",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-shared",
+    "-m64"
+  ],
+  "source_sha256": "2d6ad55addd35ad79e6e5c370ee453124641f4ab91530e924f0516c6d1d7e257",
+  "header_sha256": "cc07fe4f9accd21439c4dc400938656c51c73364f455fec2377e66ced1f78f2a",
+  "library_sha256": "c7b7aa7814e41fc92fbfcf0c8f52b5c83f87f806a8b099d044b73719fdbec102",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python_bits": 64
+}

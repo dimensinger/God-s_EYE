@@ -1,5 +1,7 @@
 # Rubik’s Cube Perception
 
+完整本地 App（前端、三个接口服务、Windows 运行资源及安装启动脚本）见 [app/README.md](app/README.md)。生产算法仍位于下述原目录。
+
 当前生产分支为 `development/current`。统一入口是 `run.py`，逐帧运行 A→B→C→D，再按需运行束搜索和视频可视化。
 
 | 模块 | 生产实现 | 输出 |

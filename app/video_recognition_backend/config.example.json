@@ -1,0 +1,13 @@
+{
+  "camera_json": null,
+  "device": "cpu",
+  "s0_frame": 0,
+  "start_seconds": 0,
+  "max_frames": 0,
+  "beam_width": 512,
+  "max_depth": 3,
+  "steps_per_move": 5,
+  "action_cost": 1,
+  "outlier_budget": 2,
+  "timeout_seconds": 3600
+}

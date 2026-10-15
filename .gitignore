@@ -212,3 +212,6 @@ test/**/output/
 *.nbi
 .venv-video/
 /output/
+
+# Integrated application validation/runtime logs
+.backend-runtime/

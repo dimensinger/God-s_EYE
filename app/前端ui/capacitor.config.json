@@ -1,0 +1,11 @@
+{
+  "appId": "com.godseye.demo",
+  "appName": "GodsEYE",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "cleartext": true
+  }
+}

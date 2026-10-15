@@ -1,0 +1,46 @@
+{
+  "native/cube_polish.build.json": {
+    "bytes": 754,
+    "sha256": "dc5b6f9c9c8356fd6258550242bedde27160fe10dce1a337bd2f198d96b415e2"
+  },
+  "native/cube_polish.so": {
+    "bytes": 33704,
+    "sha256": "e8e95bb3d7d53337e381febfd67440c24f5ebfb0c899237799b466a2389941f5"
+  },
+  "library/xy.npy": {
+    "bytes": 66060416,
+    "sha256": "f4cf6a18e7063c42a443ceb57543c4d3eaf9fdef89479c3821202247a888a15c"
+  },
+  "library/core.npy": {
+    "bytes": 14155904,
+    "sha256": "e192a7e20b7c6a716b2ac86cbd3af014f233cb6e03e8d9df4cda21af0900862b"
+  },
+  "library/mask.npy": {
+    "bytes": 4128896,
+    "sha256": "f09bad5e7e3dd5ae534c5d1ee78cbaa44cee8a1a72e7d350c6709117e3c8b3e8"
+  },
+  "library/manifest.json": {
+    "bytes": 559,
+    "sha256": "5e757b5513f7944bc27b3c4a429897818c8ff590a31cc62a89426873df217da7"
+  },
+  "adjuster/best.pt": {
+    "bytes": 250668,
+    "sha256": "89c0fc9140859e7fc11e710bd59aca954d68d68ffc9c3e3cf7321e8837e08ffb"
+  },
+  "weights/locator/detector.bin": {
+    "bytes": 71740728,
+    "sha256": "9dd082fc7a90cfa705d924a5be73f241a15681fe9059c3b6b41275ccf3bfd258"
+  },
+  "weights/locator/detector.xml": {
+    "bytes": 347926,
+    "sha256": "5f61867bb03ce8dae46d2e1df843b9ecc7dc68b4680cd7d3a8a104ade11eeac1"
+  },
+  "weights/keypoints/neck_mild_fp32.bin": {
+    "bytes": 55094076,
+    "sha256": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+  },
+  "weights/keypoints/neck_mild_fp32.xml": {
+    "bytes": 211527,
+    "sha256": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a"
+  }
+}
