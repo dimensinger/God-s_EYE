@@ -26,6 +26,7 @@ try {
     Invoke-Checked -Executable $posePython -Arguments @('-m', 'pip', 'install', '-r', (Join-Path $appRoot 'requirements-pose-lock.txt'))
     Set-Location (Join-Path $appRoot '前端ui')
     Invoke-Checked -Executable 'npm.cmd' -Arguments @('ci')
+    Invoke-Checked -Executable 'npm.cmd' -Arguments @('run', 'build')
     Set-Location $appRoot
     Invoke-Checked -Executable $mainPython -Arguments @('scripts/verify_resources.py')
 } finally { Pop-Location }

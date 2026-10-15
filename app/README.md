@@ -22,7 +22,7 @@ git lfs pull
 powershell -NoProfile -ExecutionPolicy Bypass -File .\app\scripts\setup_project.ps1 -Python "C:\path\to\Python312\python.exe"
 ```
 
-安装脚本建立两个独立环境，安装锁定依赖、前端依赖，然后校验模型：
+安装脚本建立两个独立环境，安装锁定依赖和前端依赖，执行生产构建，然后校验模型：
 
 - `app/.venv/`：网页接口、分割、颜色识别和主管线，NumPy 2.4。
 - `.venv-video/`：检测/姿态常驻进程，NumPy 1.26、OpenVINO、Numba。

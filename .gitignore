@@ -215,3 +215,7 @@ test/**/output/
 
 # Integrated application validation/runtime logs
 .backend-runtime/
+
+# Frontend JavaScript libraries are application source, not Python build output.
+!app/前端ui/src/lib/
+!app/前端ui/src/lib/**
