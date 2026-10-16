@@ -1,0 +1,26 @@
+{
+  "status": "VERIFIED_FULL_LIBRARY_STORAGE",
+  "query_status": "ACTIVE_CONVEX_HULL_DILATED5",
+  "N": 8695003,
+  "S": 3136935,
+  "grid": {
+    "h": 2.0,
+    "gx": 22,
+    "gy": 22,
+    "nx": 116,
+    "ny": 116,
+    "types": [
+      1,
+      2
+    ],
+    "radius": 5.0,
+    "support_model": "closed convexhull Minkowski-sum Euclidean disk radius5",
+    "postings": 655974129,
+    "coarse_rule": "fullhull bbox expanded5 plus onegridcell addressguard; covers dilatedinterior; exactdistance-to-hull<=5 required",
+    "encoding": "key=(type-1)*nx*ny+(floor(y/h)-gy)*nx+floor(x/h)-gx",
+    "outside_grid": "reject, never clamp",
+    "exact_rule": "insideclosedhull OR minimumEuclidean distance to boundarysegments<=5; point/segment degenerate; numericalroundoffonly"
+  },
+  "F": 317404,
+  "storage_validation_sha256": "2b47c656931bb3029fddf4658f67568774301b1cae47e698e07c81fb9accb3c2"
+}

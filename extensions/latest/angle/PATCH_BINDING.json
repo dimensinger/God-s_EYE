@@ -1,0 +1,17 @@
+[
+  {
+    "path": "fast_guard.py",
+    "original_sha256": "62a4510f7cc59dabd76f4e2a6898762ecd288dca1929616a69d1ba14ae77b73f",
+    "isolated_sha256": "269b303623e190aca893d9c9c49546fcf0de9b655b6299d66926c40e1be63a6c"
+  },
+  {
+    "path": "refine.py",
+    "original_sha256": "271d76db82039bda979f36d3c9b4f9bea965b98b6899ade3db4540fea929d96c",
+    "isolated_sha256": "6b852c49f9eeaa787ca8b26ee7f51e8ecae28b80e73368c16e31a6dff51dc2fd"
+  },
+  {
+    "path": "pose_speedup_20261013/refine_visible_rotation.py",
+    "original_sha256": "381e9b592f30d0d2c338aa2cae355fc003a3457f9007ba69594801b9b135a93d",
+    "isolated_sha256": "733343890d92acd4fbe86b599abe9a24caa2ecf7d0e3d0b13d68e25ac62a2485"
+  }
+]

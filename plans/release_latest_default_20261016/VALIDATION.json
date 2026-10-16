@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "source_frames": 527,
+  "accepted_frames": 225,
+  "raw_moves": 83,
+  "normalized_moves": 72,
+  "normalized_reference_equal": true,
+  "solved_facelets": 54,
+  "independent_replay_matches_returned_colors": true,
+  "reference_read_after_completed_inference": true,
+  "parity_with_accepted_four_thread_run": {
+    "same_acceptance": 527,
+    "exact_color_arrays": 527,
+    "exact_masks": 527,
+    "exact_effective_records": 527,
+    "exact_raw_records": 527
+  },
+  "process_wall_seconds": 360.09222637000494,
+  "loading_seconds": 7.488766500988277,
+  "inference_seconds": 335.4035488869995,
+  "search_seconds": 8.11253168899566,
+  "cold_copied_source_runtime": true,
+  "actual_threads": {
+    "torch_threads": 4,
+    "torch_interop_threads": 4,
+    "cv_threads": 4,
+    "segmentation_device": "cpu",
+    "affinity_core_count": 4
+  },
+  "source_hashes_preserved": true,
+  "notes": "Cold runtime timing includes fresh Numba compilation and portability resource checks; not a controlled speed comparison.",
+  "base_commit": "f3e4b03b38cdbb9f2f02badc4ff777280e16d31b",
+  "unit_tests_passed": 7,
+  "external_asset_files": 43,
+  "external_asset_bytes": 2343112446,
+  "frozen_source_files": 80
+}

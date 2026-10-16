@@ -1,0 +1,4 @@
+# Frozen source and policy pins are byte-verified. Do not normalize line endings.
+frozen_runtime/** -text whitespace=-blank-at-eof,cr-at-eol
+tools/pc_guard_pins.py -text whitespace=cr-at-eol
+tools/l192_runtime.py -text whitespace=cr-at-eol

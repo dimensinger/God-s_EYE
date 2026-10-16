@@ -1,0 +1,801 @@
+{
+  "schema_version": 1,
+  "asset_root_env": "GODSEYE_LATEST_ASSETS",
+  "default_asset_root": "extensions/latest/assets",
+  "placement": "Place each external file at <asset_root>/<files[].path>. Source/config files are shipped in Git. Copy the frozen_runtime source tree into a run-local runtime tree and overlay external frozen_runtime assets at the same relative paths; source files must be copied, not symlinked, because frozen imports resolve __file__.",
+  "files": [
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
+      "bytes": 20440,
+      "sha256": "6e7d334efcf78e9a9ea01c5f21d557f1e63d2fd61b3d5d0cff80ccbb793932be",
+      "kind": "native_linux_x86_64"
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.so",
+      "bytes": 36880,
+      "sha256": "8dfca3f1825265d135b8c79e2779c05f3934286697f473fa49616d88a4fef4c8",
+      "kind": "native_linux_x86_64"
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.so",
+      "bytes": 24848,
+      "sha256": "da5e29b2699b6eb4f62613aa910869e31105ab5038e30ba4f949c1a9da007b59",
+      "kind": "native_linux_x86_64"
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+      "bytes": 73648,
+      "sha256": "22b0942973bb4ea50a9b79f9327fd695a81e8272919a771759c4e81de09c2e96",
+      "kind": "native_linux_x86_64"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+      "bytes": 16777352,
+      "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+      "kind": "immutable_angular_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+      "bytes": 503789352,
+      "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+      "kind": "immutable_angular_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+      "bytes": 1688400,
+      "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+      "kind": "immutable_reference_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+      "bytes": 1688400,
+      "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+      "kind": "immutable_reference_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+      "bytes": 34780140,
+      "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+      "kind": "immutable_reference_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+      "bytes": 67531008,
+      "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+      "kind": "immutable_reference_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+      "bytes": 27012480,
+      "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+      "kind": "immutable_reference_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+      "bytes": 3376672,
+      "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+      "kind": "immutable_reference_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+      "bytes": 844264,
+      "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+      "kind": "immutable_reference_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/slot_rect.npy",
+      "bytes": 12547868,
+      "sha256": "4f7235cad6784fa14fe86e1038ad148bb4c0bba83ebeeac601b9fa98c743bb0b",
+      "kind": "immutable_scanline_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/tree_offsets.npy",
+      "bytes": 1048712,
+      "sha256": "63c6bc614c6af0b25bd08443c5600028ce6fe621cc36e2f7388697d2a2912aae",
+      "kind": "immutable_scanline_array"
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/tree_slots.npy",
+      "bytes": 202050552,
+      "sha256": "1a766a0c8bfa4abb3587630b1c79d99517b01437211efba313b8e8134a38b228",
+      "kind": "immutable_scanline_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+      "bytes": 150141923,
+      "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+      "kind": "immutable_alignment_index"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/near32/best.pt",
+      "bytes": 71741,
+      "sha256": "12262c77a4b5b28d2387997be81adea1cfc5faeea4bead8291359e22908ec218",
+      "kind": "pose_model_checkpoint"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/family_slot_offsets.npy",
+      "bytes": 2539368,
+      "sha256": "9435f2ba47352b5d72938e00e8957344700c04bf269c2aa51435b2f064f7abb1",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/cell_offsets.npy",
+      "bytes": 215432,
+      "sha256": "3f3430a505dea1dccf5519074965bef491fcb78eae82e6305f385fc0532a701b",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
+      "bytes": 31128,
+      "sha256": "002b0a40983c151d9bc8dd524914543f78a6294708c31cd0f23d0581a1167ee8",
+      "kind": "native_linux_x86_64"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_offsets.npy",
+      "bytes": 25095616,
+      "sha256": "eb020f38108e3740caf1e9178dbdc756921c1c525b1b6dcc4b2242c543b981fd",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_xy.npy",
+      "bytes": 339930416,
+      "sha256": "9fa3e5324c02e47460369701d92dd21d87e409656b7599d8f90dd98f044053a8",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_family.npy",
+      "bytes": 34780140,
+      "sha256": "78afef000886430c2b4a833f3f87bfe293adb53944469f8c737989cc1e6eff34",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_point_offsets.npy",
+      "bytes": 69560160,
+      "sha256": "324937fbe031ca1d084d161125b8ac5bcb99854ff6b8de984594a05c273209d6",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_typed_counts.npy",
+      "bytes": 17390134,
+      "sha256": "9542dea421939dff1f4e1bde8a674597b8e4eb6e44e0741070b63f23c79914c1",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_family.npy",
+      "bytes": 12547868,
+      "sha256": "9f3454a9ba6877ded04d3c13f341c8a854ceaf6e10c1dc19c0b2f45b7225f6c5",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+      "bytes": 5078592,
+      "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_types.npy",
+      "bytes": 3137063,
+      "sha256": "886bd5a6585531c7e6e3fec966bf85ba78019c0bf50f45e5ea7bdc43ef6c164f",
+      "kind": "immutable_pose_array"
+    },
+    {
+      "path": "models/segmentation/seg_best_edition3.pt",
+      "bytes": 6078564,
+      "sha256": "ebdcebe62555f602829a77fac9e00748e112438f815ee94f0733e5974c8d43e7",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/color/small_color_cnn.onnx",
+      "bytes": 33641,
+      "sha256": "ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/video_top16/native/cube_polish.so",
+      "bytes": 19640,
+      "sha256": "ac2dd62941969c0c0b3232438b1217c5f72a6dbf1c405470a6a6c97706669d52",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+      "bytes": 211527,
+      "sha256": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/video_top16/weights/keypoints/neck_mild_fp32.bin",
+      "bytes": 55094076,
+      "sha256": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/bfs_tables/bfs_c3_depth.npy",
+      "bytes": 6124,
+      "sha256": "16cb255f4ffa3bd4a499c7d8555626610cef6e8a5e01bffe8230d7cd163f4b35",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/bfs_tables/bfs_index.pkl",
+      "bytes": 366840686,
+      "sha256": "d00fae2343f96b9f7ea703f4203e4b98dc2c88eb242e1493d37739e94372a985",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/bfs_tables/bfs_c3_parents.npy",
+      "bytes": 24112,
+      "sha256": "d3344282a05d43f05d3a11d3f6349a494dab43c5751bd807dc75cbe34345349f",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/bfs_tables/bfs_parents.npy",
+      "bytes": 47343328,
+      "sha256": "2c58ca4527cb406493217576bcb96563a97dc36f78b6db5c2dc43d5dd3d778c9",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/bfs_tables/bfs_states.npy",
+      "bytes": 319566728,
+      "sha256": "07a445aea7f7b49e9ea0f20a41a7a6a2dc2b0bcd6bc60af7b13e898b600c3f56",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/bfs_tables/bfs_depth.npy",
+      "bytes": 11835928,
+      "sha256": "46685f9a8d12475147d626d153d7c18cc8c6e77497aa2f448ddb3bbb74d3ad81",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/bfs_tables/bfs_c3_states.npy",
+      "bytes": 162020,
+      "sha256": "e2e5f6af8f7cbc2cb0ecae950361f6e5cb2a71c6ad7f9801c4b3c312dadca650",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/locator/locator_fp32.xml",
+      "bytes": 70759,
+      "sha256": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+      "kind": "runtime_asset"
+    },
+    {
+      "path": "models/locator/locator_fp32.bin",
+      "bytes": 2014716,
+      "sha256": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+      "kind": "runtime_asset"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "frozen_runtime/diagnostics/failure_causes_20261013/compensation_full1024/adapter.py",
+      "bytes": 13118,
+      "sha256": "8a1556bb3572ebdbe04836196893d96b9a8902c5ed65f711671ad47a5053cd63",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/diagnostics/failure_causes_20261013/compensation_full1024/compensation_geometry.py",
+      "bytes": 1808,
+      "sha256": "2514b5da2a40a174d7940200fe9620d418f6caa007de532891867b1c1fa4a68b",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/angular_index.py",
+      "bytes": 7166,
+      "sha256": "e88ad88a93e56019a915e574cae52b1ce3e2c0b953efaf2a026349d7cecd9ed8",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/batched_direct_lift.py",
+      "bytes": 3070,
+      "sha256": "075547497dd91ad3e1b8c03dcf3a439bef11276ed24a4ae2ad08283e86954879",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/batched_rank_members.py",
+      "bytes": 2903,
+      "sha256": "14b55ec71109b576e7f17e1234c174ef5124379bf93c498dfdccfe9c76f6b6cf",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/batched_rescue_lift.py",
+      "bytes": 4694,
+      "sha256": "a6c2519c92c07fe08420390e47a86b4448750fefd8e00860385644d98962bd18",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/candidate_layer.py",
+      "bytes": 3391,
+      "sha256": "1b97fe0b9c6d4829c5fdeb10452cf9ac39a2ecc6b89373b84f65c5ea347d94fb",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/column_hypotheses.py",
+      "bytes": 1585,
+      "sha256": "942979afe7f192b1b56af38d8d8653f423cb50551f6e4f77e91abf7d019fc739",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/compact_lazy.py",
+      "bytes": 2591,
+      "sha256": "84eb49522549cd3d7e744a4b7df6763cd0dad0f5e361538ffabe6d4bb43349eb",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/compiled_query.py",
+      "bytes": 2628,
+      "sha256": "e791097c01bb8b59ac127b54a69723d2d5dfc9034c7634cd2761c481436cc47d",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/compiled_residuals.py",
+      "bytes": 885,
+      "sha256": "576be56edc8e3c60d108112912dd55bcd2dc14eeee33c26ebad52d69b35cb932",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/dummy_matching_v2.py",
+      "bytes": 8652,
+      "sha256": "29cc421d588ff91902998a58094bb612bffa61f474be47a459afde76a9c1f226",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/experiment.py",
+      "bytes": 15260,
+      "sha256": "9f261bcd58d5336dd567b38c4ef90b5ec761f76da3dd20f73ceece2008eabc0a",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_candidate_layer.py",
+      "bytes": 2944,
+      "sha256": "04c7143064100772cbe85a06795dd16029f1142661a7ac48ccf82cdabd199ff5",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare.cpp",
+      "bytes": 4472,
+      "sha256": "8de2ef734e22525ede3bce719371d3f33a037f3d995844e71dbf5ee738ef1b49",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare.py",
+      "bytes": 2388,
+      "sha256": "d0cfeb26ed3cd4d11a983f35561d5a7a07181b1da0ac0053fc080bb7055ebf80",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/legacy_experiment.py",
+      "bytes": 13584,
+      "sha256": "74484c82c0ca41d925ba6dc0f966c7b7e04ab29f946a18494c8479b0d51ac85f",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/lift_no_trace.py",
+      "bytes": 1441,
+      "sha256": "425109528bcee8869589715dfd4b0a3b018138fe345764d78e7f91efc83d81f4",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/native_candidate_layer.py",
+      "bytes": 4450,
+      "sha256": "df1013c1cad0285d65155ccb5cd17ceae827eebee40cfc98f384411a62312b1b",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/native_pool_heap.py",
+      "bytes": 3622,
+      "sha256": "61edaed22d3f7687c49a392f2f55425ece7ccc8cdbb53d8f3a63d717a7611479",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/native_two_stage_selection.py",
+      "bytes": 7135,
+      "sha256": "21a38ad7a39a38bca129b37ee41f1e7707f263174b39aa3ffdc86159a6ab1a7d",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/packed_candidate_layer.py",
+      "bytes": 8381,
+      "sha256": "00d13613216fc5078e4926be0c6d53633ea707046080d9818b6ef5cfaf0c64bd",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/packed_members.py",
+      "bytes": 6345,
+      "sha256": "501644178b17d636a2eef6b1fba5f3b624519553c95cb2e8d5c81f0390f369a1",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.cpp",
+      "bytes": 5321,
+      "sha256": "055f2cd0ec307fa47417ee47ffb22755da46f38a8b9f759f7e15ee3c0e7ca16e",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.cpp",
+      "bytes": 3052,
+      "sha256": "d35e0351b39cab42bc64bae4ff53628cb65b3261ebf5c558e6076b23799b1e77",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.cpp",
+      "bytes": 14987,
+      "sha256": "b9467e70bb106289eeb44f7db866e31e42e3d4778be3170828c60cbec8d6fca3",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/runtime_counters.py",
+      "bytes": 1689,
+      "sha256": "dd3ba4988582a82802d04e2c19f30d6f284a5429111830aadfd0fdce07c1e147",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/scanline_lookup.py",
+      "bytes": 3288,
+      "sha256": "b5d4a3392026fc846f4f855cdbf2b70f05307df8d84e18929866e044825714cd",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/metadata.json",
+      "bytes": 2802,
+      "sha256": "5b1af4aea756a1ae1c245e3083ad1c3010e4cb8c05f55966efc14819833baac0",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/MANIFEST.json",
+      "bytes": 2828,
+      "sha256": "f1dcac017ad0ed65c114217a42e3526787935d80d3a14ff27743aac9d6b7ab8d",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/final_observation_consistency_integrated_20261014/install.py",
+      "bytes": 3626,
+      "sha256": "a36038d5a71dff17166800092c80f4e187b59b20a32e6d8f1929d517aaa38c3c",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/final_observation_consistency_train128_20261014/consistency.py",
+      "bytes": 1849,
+      "sha256": "e5b744575ca59b24d56ae0e431925a9597e925310205b44f24187255deb01394",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/final_strict_groups_reuse_20261014/install_reuse.py",
+      "bytes": 2597,
+      "sha256": "ebb55eb4552eab7e9a599a454a00fe0ae2fc874aa4d365f644734787bb01b123",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/MANIFEST.json",
+      "bytes": 1192,
+      "sha256": "df1c7588107c5be22181afca94ffb9f8b28c3397a23a1d54c54c490aac582b10",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/zero_seed_two_dummy_20261014/install.py",
+      "bytes": 6085,
+      "sha256": "3b0d3374647581e8df82c16107a9044c787a58d799618458be0f7ba820f11401",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/zero_seed_two_dummy_20261014/pool_trial.py",
+      "bytes": 4574,
+      "sha256": "131d0c4a161714a4d0bbd289ddf0f00c1483b75e9017a8b82205ceb236c5c165",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/plans/family_seed_recovery_20261014/zero_seed_two_dummy_20261014/two_dummy.py",
+      "bytes": 1842,
+      "sha256": "fbb1870f09338e302ac50aec9a6218e3575c2fb178d1447e61c85f7cfc404444",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/compiled_backend.py",
+      "bytes": 5731,
+      "sha256": "49c3a00c963274c7c908b3f5ee86b5cc2648d900d4ad7dcfb3af1cc7c365ffe8",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/ray_kernel.py",
+      "bytes": 2019,
+      "sha256": "30390204a60c1979d571dc0cb868cf836c10af30447062134ceb5f096d1d819b",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/requirements.txt",
+      "bytes": 31,
+      "sha256": "a6e0f9cfec4ad6e827079ec42e2678040307326494682a952bc62c9a2a8ebee0",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/scalar_kernels.py",
+      "bytes": 665,
+      "sha256": "879e4b52cffc00a09426f509b068a2948759587389a6b0270a0e01d8c14a2765",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/pipeline_rescue.py",
+      "bytes": 3095,
+      "sha256": "8afcca42fcba4f086f936da435e5b77b2eae79531d25e51cb0d0b6e7133a034e",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/rescue.py",
+      "bytes": 9813,
+      "sha256": "224a5240ba19b705de3baf37b59b5dc048e3bfa56e3212fcf6db8574e411cd74",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/evaluation/retrieval_candidates.py",
+      "bytes": 12736,
+      "sha256": "a9f0f4e0e1c3eb52bf84577ec31a361d0417a263be387ac7c0efb3657cd47a14",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/fast_geometry_kernel.py",
+      "bytes": 5592,
+      "sha256": "a8771289a3df6d712ac680cb6af94c149791257295aa6cfab0ab0bcbecfb3b78",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/fast_guard.py",
+      "bytes": 2015,
+      "sha256": "62a4510f7cc59dabd76f4e2a6898762ecd288dca1929616a69d1ba14ae77b73f",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/model.py",
+      "bytes": 5164,
+      "sha256": "a3b9b90849e8951b206c3c846922ee36bb4035e8d9fadcdada25623c79bdf38a",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pipeline.py",
+      "bytes": 3395,
+      "sha256": "66dcb79ae2a43bd5e03bce5a8762f462c4974f7f1c828da49ae44295528bc5c3",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/batch_fit_primitives.py",
+      "bytes": 5624,
+      "sha256": "b29c6130d20bcadd27b8d4cf9e7e237736df5c781da11b163270653bfeb10b6c",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/fit_primitives.py",
+      "bytes": 9941,
+      "sha256": "0803abaec7e9a46f79c943dd1cb441887a5d6519193f22d9f4a985fb3321c213",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_batch_fit.py",
+      "bytes": 5753,
+      "sha256": "1bc485617d5f1f371716b936f0fa69e393fa00fdd31b395054a4dee419305d50",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_carry.py",
+      "bytes": 11054,
+      "sha256": "587007c69a7d38392e1599143a7df88fdd2fa3ebcf0ad0661e2493ccb8cea5db",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_fit.py",
+      "bytes": 6780,
+      "sha256": "b5a6640929c5fcf9df03d22c5cd421294b1f277d9df9d63438c68148ba45a9bd",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_linear.py",
+      "bytes": 10187,
+      "sha256": "5cfa2befae134bf63e76c6c35dc0752f0f21cbbc39aa7bd30877490a08cb6faf",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_optimized.py",
+      "bytes": 9272,
+      "sha256": "defb6aa65cb39068d6e273fd1be7f4eda38e5f3fb190f1759d580f390899e28f",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_proposal_arrays.py",
+      "bytes": 4381,
+      "sha256": "71cb30068cb814e2ea3619caa5afa2d3b7186b41b26894b49366bf6c7924a88c",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_shared.py",
+      "bytes": 5348,
+      "sha256": "dd1a56a45755192e7308a9f33b9d794397edc9fe4aa3943b3461156134afda1b",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_visible.py",
+      "bytes": 10193,
+      "sha256": "b31e9886dfcb663f0c0459549e6676fa5585107bd6674f3e6c66838f5d48c7ae",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_batch.py",
+      "bytes": 7958,
+      "sha256": "7655ee68e2a992eabd4cd7185d790184aa90acdcd45e2379f75148f63d509d8e",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_batch_geometry.py",
+      "bytes": 10141,
+      "sha256": "f61147432250ea551588fe877cdf6e4a7fac9c26d323d1fc7f9a00603fdb8ebe",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_combined_matching.py",
+      "bytes": 6976,
+      "sha256": "bb5ecd44421181f11972394dcca219d4da66fdce02eb1ca6e2c71d34cb0ccffd",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_exact.py",
+      "bytes": 8669,
+      "sha256": "02d401d5a8c215028a225a8a99f408ab4e4ee9bd433bf243dca61c356e631caf",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_matching.py",
+      "bytes": 8314,
+      "sha256": "068c0e20f6519c7260d4fc3e91262fa22cfa6484ae202e9f1a281fef95a87b24",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_visible_rotation.py",
+      "bytes": 10044,
+      "sha256": "381e9b592f30d0d2c338aa2cae355fc003a3457f9007ba69594801b9b135a93d",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_visible_trial.py",
+      "bytes": 11651,
+      "sha256": "e30f4ba2051ec6e217e405ae7e4aa9e56d315939d09c84480ea291e3e531535c",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/retrieval_carry.py",
+      "bytes": 7557,
+      "sha256": "00f798fe4221727cefea26fd7997b167ef4a1fcb24df639bca91e536e700e30a",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/shared_proposals.py",
+      "bytes": 11336,
+      "sha256": "892f120e705a3a479e7a67bdc759185df5194d659fcc166aa1d457ff7e302b27",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/visibility_exact.py",
+      "bytes": 4210,
+      "sha256": "55f0c2f3def154eae4fb0c61ae8d9f1666c70e4dbde5e9c3fe4012d49c5f6670",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/refine.py",
+      "bytes": 5003,
+      "sha256": "271d76db82039bda979f36d3c9b4f9bea965b98b6899ade3db4540fea929d96c",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/single_outlier_rescue_20261013/pipeline_outlier.py",
+      "bytes": 10155,
+      "sha256": "9843a104183e2933d641fab6bd0e585b33bb8efeaac4e1e8b9407336636f5c42",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/A/geometry_contract.py",
+      "bytes": 7501,
+      "sha256": "81a9271fe3b54603f3cbd364fa7236f09171914401ba23e0246115fd2631ffce",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/D/solver.py",
+      "bytes": 7864,
+      "sha256": "2e26598298d91a75f08a3b6c14ebcfa6a86497a5ae596a870fff7fd8d8482551",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/fast_dilated_lookup.py",
+      "bytes": 2672,
+      "sha256": "0df0b10984d492b0ff6aea14b86fced9f1fd6e14fea9cfba1e1193e2c70330d5",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/grid.json",
+      "bytes": 595,
+      "sha256": "43ad4d7fedd1bb642af7a48e601d6cc542bebae10d2c5eb168208633832f11cd",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/manifest.json",
+      "bytes": 883,
+      "sha256": "60bfffbae9678c6388ef0acefd51cbd92b589da0d6b25be15557ef8e56aafa5c",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.cpp",
+      "bytes": 5115,
+      "sha256": "c9ca4170d5bdc79b2e68c285a4a554aab3ce4c55a02b00589515b6bfe8230fa0",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/lookup.py",
+      "bytes": 11311,
+      "sha256": "bd57fb26b1c9faecc38b1635186da1de3c655672040320d6eed7130d0ede1d92",
+      "observed_module": true
+    },
+    {
+      "path": "frozen_runtime/project/cube_direct4/source/remote/artifacts/research_candidate_range_F_20261010/server_8190w_v1/source/compiled_core.py",
+      "bytes": 11608,
+      "sha256": "550183ad7a9e5341c89d992d1e0c8d78ec5515e6aa5e6d6eae64fa993ba742ef",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/cube_direct4/source/remote/artifacts/research_candidate_range_F_20261010/server_8190w_v1/source/core/utils/cube_model.py",
+      "bytes": 22817,
+      "sha256": "f8037075777705229a69547a4fb6fe9ddbb394ff92bd91e711d49bb2da30fdd3",
+      "observed_module": false
+    },
+    {
+      "path": "frozen_runtime/project/cube_direct4/source/remote/artifacts/research_candidate_range_F_20261010/server_8190w_v1/source/geometry_roi.py",
+      "bytes": 13055,
+      "sha256": "4655c5167ba19975f82a45e7cd5be9bbf42e21c352bf9917c28afbccb03defea",
+      "observed_module": false
+    }
+  ],
+  "total_external_bytes": 2343112446,
+  "source_total_bytes": 492469,
+  "source_identity": "Exact original source/config bytes; no algorithm or threshold changes.",
+  "omitted_assets": [
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/cell_slots.npy",
+      "reason": "Exact source-pinned deferred hull constructor omits this obsolete mmap before scanline installation."
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/parameters.npy",
+      "reason": "Replaced by exact packed fixed-reference assets."
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/support_xy.npy",
+      "reason": "Replaced by exact packed fixed-reference assets."
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/support_source_point.npy",
+      "reason": "Replaced by exact packed fixed-reference assets."
+    }
+  ],
+  "native_builds": [
+    {
+      "source": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.cpp",
+      "output": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.so",
+      "reference_platform": "Linux x86_64",
+      "reference_sha256": "da5e29b2699b6eb4f62613aa910869e31105ab5038e30ba4f949c1a9da007b59"
+    },
+    {
+      "source": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.cpp",
+      "output": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+      "reference_platform": "Linux x86_64",
+      "reference_sha256": "22b0942973bb4ea50a9b79f9327fd695a81e8272919a771759c4e81de09c2e96"
+    },
+    {
+      "source": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare.cpp",
+      "output": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
+      "reference_platform": "Linux x86_64",
+      "reference_sha256": "6e7d334efcf78e9a9ea01c5f21d557f1e63d2fd61b3d5d0cff80ccbb793932be"
+    },
+    {
+      "source": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.cpp",
+      "output": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.so",
+      "reference_platform": "Linux x86_64",
+      "reference_sha256": "8dfca3f1825265d135b8c79e2779c05f3934286697f473fa49616d88a4fef4c8"
+    },
+    {
+      "source": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.cpp",
+      "output": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
+      "reference_platform": "Linux x86_64",
+      "reference_sha256": "002b0a40983c151d9bc8dd524914543f78a6294708c31cd0f23d0581a1167ee8"
+    }
+  ]
+}

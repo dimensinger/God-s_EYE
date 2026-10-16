@@ -1,0 +1,53 @@
+# Latest accepted pipeline
+
+The recommended entry is `python run_latest.py`. This is the accepted complete pipeline, not a replay of saved observations. The legacy `run.py` remains unchanged for existing callers.
+
+## Supported configuration
+
+Linux x86_64, CPU, at least four available CPU cores, and displayed video frames of **1080×1920**. Other architectures, Windows/macOS and other image sizes are not validated by this release. The command rejects unsupported platforms and frame dimensions; it does not switch to the baseline. The accepted camera calibration is focal length 14 mm / sensor height 24 mm; pass your actual calibration explicitly when different. Results with different video/calibration are not the original acceptance test.
+
+Stages: L192 FP32 locator → neck_mild 320 keypoints → confidence50 effective observations → complete 8,695,003-member / 317,404-family frozen pose runtime in unwrapped mode → rank-one full5 physical acceptance → deferred 1280 segmentation with centered padding removed → existing CNN colors/angle contract → existing noise-tolerant beam search (width512/depth3). No final-state answer is used to rerank candidates.
+
+## Install environments
+
+The acceptance run uses separate Python 3.12 environments. Install the standalone latest-environment package lists below; the legacy environment requirements are not needed. Exact observed versions are recorded in `requirements-main.txt` and `requirements-pose.txt`; these are an environment record, not a claim that clean installation on every machine has been tested. PyTorch CPU wheels may require the official PyTorch CPU package index. Existing approved environments may be reused.
+
+```sh
+python3.12 -m venv .venv-latest-main
+python3.12 -m venv .venv-latest-pose
+.venv-latest-main/bin/python -m pip install -r extensions/latest/requirements-main.txt
+.venv-latest-pose/bin/python -m pip install -r extensions/latest/requirements-pose.txt
+```
+
+`threadpoolctl` 3.7.0 is also included unchanged, with its BSD license, because the accepted isolated main environment used this exact module.
+
+## Install external assets
+
+Model weights, complete candidate arrays, native shared libraries and BFS tables stay external. Obtain the existing accepted project assets from their authorized owner/package; this repository does not download or regenerate them. Place every file at `<asset-root>/<path>` according to `asset_manifest.json`. The manifest lists exact sizes and content checksums. About 2.34 GB is required. `frozen_runtime/...` paths preserve the original project layout; `models/...` contains frontend, segmentation, color, native diagnostics and search resources. Truncated candidate arrays are rejected.
+
+```sh
+.venv-latest-main/bin/python run_latest.py --assets /path/to/assets --check-assets
+```
+
+A missing or changed file stops execution before any model loads. Native libraries are the accepted Linux x86_64 binaries; associated pose C++ sources are supplied for inspection. Rebuilt binaries require separate numerical validation and an explicitly reviewed asset manifest change, not bypassing checks.
+
+## Run a new video
+
+```sh
+.venv-latest-main/bin/python run_latest.py /path/to/video.MOV \
+  --assets /path/to/assets \
+  --pose-python .venv-latest-pose/bin/python \
+  --scramble "YOUR INITIAL SCRAMBLE" --s0-frame 0 \
+  --focal-mm 14 --sensor-h-mm 24 \
+  --output output/my-latest-run
+```
+
+The initial scramble is mandatory and comes from the caller. No benchmark scramble or expected answer is embedded in defaults. Use a fresh output directory. The optional `--frame-manifest` verifies video bytes and every decoded timestamp when reproducing an exact test. `--check-only` checks host inputs/dependencies but does not establish successful pose inference.
+
+Outputs include `rank0_moves.txt`, `search_result.json`, per-frame data, timing summaries, source identity records and worker logs. A sibling `<output-name>.runtime-*` directory retains the exact resolved configuration, copied frozen source, external-asset links, caches and offline event log. It is created locally at runtime; no machine-specific symlinks are shipped in Git. These outputs can contain video-derived information and local paths; review them before sharing.
+
+The original bbox mask fallback for a genuine segmentation miss is retained and recorded. Missing model files or runtime failures never trigger an old-pipeline fallback. Python network audit checks and official runtime telemetry disable calls are retained; Python checks are not claimed to cover all native networking.
+
+## Dependency trace
+
+`cli.py` verifies assets and copies `frozen_runtime` → `tools/run_video_formal.py` uses existing `core` host modules → `tools/inference_backend.py` launches `tools/worker/worker.py` → `new_runtime.py` installs frozen family runtime, angle patches, full5 acceptance and complete assets. A separate diagnostics process uses the existing `extensions/video_top16` matching code. The host installs deferred segmentation and then calls the unchanged temporal search. `asset_manifest.json` records every frozen source file and required external asset. Frozen sources retain their original bytes, including mixed line endings, to preserve identity checks; `.gitattributes` disables automatic newline conversion for these files.

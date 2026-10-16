@@ -1,5 +1,20 @@
 # Rubik’s Cube Perception
 
+## 最新完整版本（推荐入口）
+
+默认分支现包含已验收完整流水线，推荐使用 `run_latest.py`：L192 定位、neck_mild320、完整 family 姿态、unwrapped/confidence50、Top1 full5、延后 seg1280 去除 padding、CNN 和 beam512/depth3。
+
+先按 [资源与安装说明](extensions/latest/README.md) 配置外部模型及完整数组，再运行：
+
+```sh
+python run_latest.py /path/to/video.MOV --assets /path/to/assets --pose-python /path/to/pose-env/bin/python --scramble "INITIAL SCRAMBLE" --output output/latest-run
+```
+
+本版本验证范围为 Linux x86_64 CPU、1080×1920 视频；Windows/macOS 尚未随本次发布验证。资源不齐会明确停止。旧 `run.py` 保留兼容，下面的原说明描述旧入口。
+
+## 旧入口说明
+
+
 当前生产分支为 `development/current`。统一入口是 `run.py`，逐帧运行 A→B→C→D，再按需运行束搜索和视频可视化。
 
 | 模块 | 生产实现 | 输出 |

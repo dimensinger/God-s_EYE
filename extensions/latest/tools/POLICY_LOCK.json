@@ -1,0 +1,12 @@
+{
+  "rule": {
+    "name": "top1_full5_physical_only",
+    "point_scope": "all_effective_query_points",
+    "epsilon_roi_px": 5,
+    "rank": 1,
+    "cost_or_ambiguity_rejection": false
+  },
+  "policy_source_files": {
+    "full5_policy.py": "8a6ebc8b3f9f6f79f5473e64cc425cf483c24d978c5776dd3f30ce8c11ce514c"
+  }
+}

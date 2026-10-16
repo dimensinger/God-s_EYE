@@ -1,0 +1,14 @@
+{
+  "beam_width": 512,
+  "max_depth": 3,
+  "steps_per_move": 5,
+  "outlier_budget": 2,
+  "outlier_cost": 0.25,
+  "mismatch_cost": 1.0,
+  "action_cost": 1.0,
+  "chunk_rows": 8192,
+  "ambiguity_margin": 0.25,
+  "min_known_for_tracking": 8,
+  "fps": 60,
+  "selection": "Keep score rank0; no reference/solved-state reranking"
+}
