@@ -23,7 +23,7 @@ python3.12 -m venv .venv-latest-pose
 
 ## Install external assets
 
-Model weights, complete candidate arrays, native shared libraries and BFS tables stay external. Obtain the existing accepted project assets from their authorized owner/package; this repository does not download or regenerate them. Place every file at `<asset-root>/<path>` according to `asset_manifest.json`. The manifest lists exact sizes and content checksums. About 2.34 GB is required. `frozen_runtime/...` paths preserve the original project layout; `models/...` contains frontend, segmentation, color, native diagnostics and search resources. Truncated candidate arrays are rejected.
+The 33 KB color model is bundled at repository path `models/color/small_color_cnn.onnx` and shared by `run.py` and `run_latest.py`. The latest entry verifies its checksum from `repository_files`; an older color model in the external asset package is not used. Other model weights, complete candidate arrays, native shared libraries and BFS tables stay external. Obtain the existing accepted project assets from their authorized owner/package; this repository does not download or regenerate them. Place every file at `<asset-root>/<path>` according to `asset_manifest.json`. The manifest lists exact sizes and content checksums. About 2.34 GB is required. `frozen_runtime/...` paths preserve the original project layout; `models/...` contains frontend, segmentation, native diagnostics and search resources. Truncated candidate arrays are rejected.
 
 ```sh
 .venv-latest-main/bin/python run_latest.py --assets /path/to/assets --check-assets

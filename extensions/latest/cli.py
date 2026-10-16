@@ -9,6 +9,8 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
+COLOR_MODEL = REPO_ROOT / 'models/color/small_color_cnn.onnx'
 
 
 def digest(path):
@@ -28,6 +30,10 @@ def validate_assets(root):
         path = root / item['path']
         if path.stat().st_size != item['bytes'] or digest(path) != item['sha256']:
             raise ValueError('Latest pipeline asset differs from accepted version: ' + item['path'])
+    for item in manifest.get('repository_files', []):
+        path = REPO_ROOT / item['path']
+        if not path.is_file() or path.stat().st_size != item['bytes'] or digest(path) != item['sha256']:
+            raise ValueError('Repository model differs from accepted version: ' + item['path'])
     for item in manifest.get('source_files', []):
         path = HERE / item['path']
         if not path.is_file() or path.stat().st_size != item['bytes'] or digest(path) != item['sha256']:
@@ -85,7 +91,7 @@ def main(argv=None):
         angle_grid_contract=True,layer_mode='unwrapped',segmentation_imgsz=1280,segmentation_deferred=True,
         mask_coordinate_policy='unletterbox_centered_nearest',generated_output=str(output/'generated'),
         video=str(a.video.resolve()),top16_assets=str(assets/'models/video_top16'),
-        seg_model=str(assets/'models/segmentation/seg_best_edition3.pt'),color_model=str(assets/'models/color/small_color_cnn.onnx'),
+        seg_model=str(assets/'models/segmentation/seg_best_edition3.pt'),color_model=str(COLOR_MODEL),
         table_dir=str(assets/'models/bfs_tables'),cube_polish=str(assets/'models/video_top16/native/cube_polish.so'),
         locator=str(assets/'models/locator/locator_fp32.xml'),keypoints=str(assets/'models/video_top16/weights/keypoints/neck_mild_fp32.xml'),
         search_config=str(HERE/'search_defaults.json'),pose_python=str(a.pose_python.absolute()),scramble=a.scramble,s0_frame=a.s0_frame,

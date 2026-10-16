@@ -2,7 +2,7 @@
   "schema_version": 1,
   "asset_root_env": "GODSEYE_LATEST_ASSETS",
   "default_asset_root": "extensions/latest/assets",
-  "placement": "Place each external file at <asset_root>/<files[].path>. Source/config files are shipped in Git. Copy the frozen_runtime source tree into a run-local runtime tree and overlay external frozen_runtime assets at the same relative paths; source files must be copied, not symlinked, because frozen imports resolve __file__.",
+  "placement": "Place each external file at <asset_root>/<files[].path>. Source/config files are shipped in Git. Copy the frozen_runtime source tree into a run-local runtime tree and overlay external frozen_runtime assets at the same relative paths; source files must be copied, not symlinked, because frozen imports resolve __file__. Repository files are resolved relative to the Git repository root, never the external asset root.",
   "files": [
     {
       "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
@@ -182,12 +182,6 @@
       "path": "models/segmentation/seg_best_edition3.pt",
       "bytes": 6078564,
       "sha256": "ebdcebe62555f602829a77fac9e00748e112438f815ee94f0733e5974c8d43e7",
-      "kind": "runtime_asset"
-    },
-    {
-      "path": "models/color/small_color_cnn.onnx",
-      "bytes": 33641,
-      "sha256": "ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3",
       "kind": "runtime_asset"
     },
     {
@@ -745,7 +739,7 @@
       "observed_module": false
     }
   ],
-  "total_external_bytes": 2343112446,
+  "total_external_bytes": 2343078805,
   "source_total_bytes": 492469,
   "source_identity": "Exact original source/config bytes; no algorithm or threshold changes.",
   "omitted_assets": [
@@ -796,6 +790,14 @@
       "output": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
       "reference_platform": "Linux x86_64",
       "reference_sha256": "002b0a40983c151d9bc8dd524914543f78a6294708c31cd0f23d0581a1167ee8"
+    }
+  ],
+  "repository_files": [
+    {
+      "path": "models/color/small_color_cnn.onnx",
+      "bytes": 33641,
+      "sha256": "e8acb7571fcdb345da80d80442e408451b5a207cc191c862b35f7763241f5756",
+      "kind": "bundled_color_model"
     }
   ]
 }

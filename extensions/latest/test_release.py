@@ -46,6 +46,40 @@ class ReleaseTests(unittest.TestCase):
             self.assertFalse(path.is_symlink(),str(path))
             self.assertNotIn(path.suffix,('.pt','.npy','.npz','.so','.MOV'))
 
+    def test_bundled_color_model_identity(self):
+        manifest = json.loads((cli.HERE/'asset_manifest.json').read_text())
+        self.assertNotIn('models/color/small_color_cnn.onnx', [x['path'] for x in manifest['files']])
+        rows = manifest['repository_files']
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(cli.COLOR_MODEL, cli.REPO_ROOT/rows[0]['path'])
+        self.assertEqual(cli.digest(cli.COLOR_MODEL), rows[0]['sha256'])
+        self.assertEqual(cli.COLOR_MODEL.stat().st_size, rows[0]['bytes'])
+        self.assertIn('color_model=str(COLOR_MODEL)', (cli.HERE/'cli.py').read_text())
+
+    def test_repository_model_validation_ignores_old_external_color(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            here = root/'repo/extensions/latest'
+            here.mkdir(parents=True)
+            model = root/'repo/models/color/small_color_cnn.onnx'
+            model.parent.mkdir(parents=True)
+            model.write_bytes(b'new-model')
+            old = root/'assets/models/color/small_color_cnn.onnx'
+            old.parent.mkdir(parents=True)
+            old.write_bytes(b'old-model')
+            manifest = dict(files=[], source_files=[], repository_files=[dict(
+                path='models/color/small_color_cnn.onnx', bytes=9,
+                sha256=hashlib.sha256(b'new-model').hexdigest())])
+            (here/'asset_manifest.json').write_text(json.dumps(manifest))
+            with patch.object(cli, 'HERE', here), patch.object(cli, 'REPO_ROOT', root/'repo'):
+                cli.validate_assets(root/'assets')
+                model.write_bytes(b'bad-model')
+                with self.assertRaisesRegex(ValueError, 'Repository model differs'):
+                    cli.validate_assets(root/'assets')
+                model.unlink()
+                with self.assertRaisesRegex(ValueError, 'Repository model differs'):
+                    cli.validate_assets(root/'assets')
+
     def test_policy_lock(self):
         lock=json.loads((cli.HERE/'tools/POLICY_LOCK.json').read_text())
         self.assertEqual(lock['rule']['epsilon_roi_px'],5)
