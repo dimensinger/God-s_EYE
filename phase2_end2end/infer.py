@@ -7,12 +7,14 @@ import cv2
 import numpy as np
 import torch
 from .data import letterbox,draw_net
-from .model import CubeNet
+from .architectures import MODELS
 
 def infer(a):
     torch.set_num_threads(4)
     ck=torch.load(a.checkpoint,map_location='cpu',weights_only=False)
-    model=CubeNet().eval();model.load_state_dict(ck['state_dict'])
+    if ck.get('input_variant')=='crop192' and not a.prepared_crop:
+        raise ValueError('该模型需要分割bbox加15%留白的裁剪输入；准备对应裁剪后传--prepared-crop，不能将其当纯整图模型')
+    model=MODELS[ck.get('arch','cnn')]().eval();model.load_state_dict(ck['state_dict'])
     source=cv2.imread(str(a.image))
     if source is None:raise ValueError('无法读取输入照片')
     def forward():
@@ -37,4 +39,6 @@ def infer(a):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--checkpoint',type=Path,required=True);p.add_argument('--image',type=Path,required=True)
-    p.add_argument('--output',type=Path,required=True);infer(p.parse_args())
+    p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--prepared-crop',action='store_true',help='显式确认输入为crop192训练约定的定位裁剪')
+    infer(p.parse_args())

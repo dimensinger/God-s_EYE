@@ -87,3 +87,5 @@
 ```
 
 首轮实测数字与限制见 [RESULTS.md](RESULTS.md)。
+
+第二轮已完成混合视频帧、时间尾段、三种网络架构及两种输入放大对照，共18次训练。方法与复现见 [ABLATION_PROTOCOL.md](ABLATION_PROTOCOL.md)，实测结果见 [ABLATION_RESULTS.md](ABLATION_RESULTS.md)。新架构可通过同一个`infer.py`加载；裁剪模型需显式确认已准备定位裁剪。
