@@ -25,6 +25,7 @@ from core.temporal.beam_core.beam_search import (
 )
 from core.temporal.beam_core.table_store import load_table, reconstruct_path
 from core.temporal.beam_core.bidirectional_search import bidirectional_expand
+from core.temporal.beam_core.observation_alignment import align_body_colors
 from core.shared import FACELET_TO_FACE
 
 # 19 动作集 (12 面 + 6 中层 + None)
@@ -141,42 +142,28 @@ def load_observation(pkl_dir: Path, frame_id: int, *, ignore_ro: bool = False):
         obs = pickle.load(f)
     colors = obs['colors_array']
 
-    # 用户修正版 PKL 已经是对齐过的, 无需再次对齐
+    # Existing manually corrected files are already in engine coordinates.
+    # Reproducible automatic runs must use an input directory without them.
     if is_user or obs.get('user_modified'):
-        aligned = list(colors)
+        target = np.asarray(colors, dtype=np.uint8).copy()
     else:
-        aligned = swap_d_rows(align_observed_to_standard(colors))
+        target, _, alignment = align_body_colors(
+            colors, cached_sigma=obs.get('sigma'))
+        if alignment['status'] != 'ok':
+            logger.warning("f%s alignment rejected: %s (file=%s)",
+                           frame_id, alignment, pkl_path)
+        else:
+            logger.debug("f%s alignment: %s", frame_id, alignment)
 
+    # Apply color ablation only after center-derived orientation is established.
+    # Dropping red/orange centers must not alter the coordinate transformation.
     if ignore_ro:
-        aligned = [UNKNOWN if c in (4, 5) else c for c in aligned]
+        target[np.isin(target, (4, 5))] = UNKNOWN
 
-    geo_to_std: Dict[str, str] = {}
-    for center_idx, geo_face in GEO_FACE_OF_CENTER.items():
-        oc = aligned[center_idx]
-        if oc == UNKNOWN:
-            continue
-        std_face = VIRT_COLOR_TO_FACE.get(oc)
-        if std_face is not None:
-            geo_to_std[geo_face] = std_face
-
-    rvec = obs.get('rvec')
-    if rvec is not None:
-        rvec_ = rvec.reshape(3, 1).astype(np.float64)
-        geo_visible = compute_visible_facelets(rvec_)
-    else:
-        geo_visible = [i for i, c in enumerate(aligned) if c != UNKNOWN]
-    target = np.array(aligned, dtype=np.uint8)
-
-    visible = []
-    for vi in geo_visible:
-        geo_face = FACELET_TO_FACE[vi]
-        local_i = vi - GEO_FACE_START[geo_face]
-        std_face = geo_to_std.get(geo_face)
-        if std_face is not None:
-            visible.append(GEO_FACE_START[std_face] + local_i)
-    if not visible:
-        visible = [i for i, c in enumerate(target) if c != UNKNOWN]
-
+    # D has already determined which stickers were observed. Use exactly the
+    # same permuted known-color mask for table search and bidirectional search;
+    # do not apply a second static-pose face mask in another coordinate frame.
+    visible = np.flatnonzero(target != UNKNOWN).tolist()
     return target, visible
 
 
@@ -389,7 +376,7 @@ def run_table_search(
                     else:
                         new_candidates_ro = bidirectional_expand(
                             candidates, target_ro,
-                            fwd_states_np, parents, depths, min(6, depth_limit),
+                            states, parents, depths, min(6, depth_limit),
                             bwd_states, bwd_parents, bwd_depths, min(3, depth_limit - 6))
                     ro_time = time.perf_counter() - t_ro
                     if new_candidates_ro:

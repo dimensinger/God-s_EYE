@@ -192,7 +192,9 @@ data/*
 !data/.gitkeep
 
 # Project specific: model weights
-models/
+models/*
+!models/color/
+models/color/*
 *.pt
 *.onnx
 *.engine
@@ -212,3 +214,6 @@ test/**/output/
 *.nbi
 .venv-video/
 /output/
+
+# Bundled shared color model used by both run.py and run_latest.py
+!models/color/small_color_cnn.onnx
