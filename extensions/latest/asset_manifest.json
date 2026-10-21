@@ -737,6 +737,16 @@
       "bytes": 13055,
       "sha256": "4655c5167ba19975f82a45e7cd5be9bbf42e21c352bf9917c28afbccb03defea",
       "observed_module": false
+    },
+    {
+      "path": "macos.py",
+      "bytes": 2068,
+      "sha256": "2dc6862054a5402de10869a7406610f3f69ead7654cc71a47b2dcdde31a78fca"
+    },
+    {
+      "path": "tools/host_runtime.py",
+      "bytes": 880,
+      "sha256": "35bca1545d2c50e3b5bca062ce4a523d27dba000dbe40c84e8a0da1de266673e"
     }
   ],
   "total_external_bytes": 2343078805,

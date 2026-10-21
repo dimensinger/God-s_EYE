@@ -4,7 +4,7 @@ The recommended entry is `python run_latest.py`. This is the accepted complete p
 
 ## Supported configuration
 
-Linux x86_64, CPU, at least four available CPU cores, and displayed video frames of **1080×1920**. Other architectures, Windows/macOS and other image sizes are not validated by this release. The command rejects unsupported platforms and frame dimensions; it does not switch to the baseline. The accepted camera calibration is focal length 14 mm / sensor height 24 mm; pass your actual calibration explicitly when different. Results with different video/calibration are not the original acceptance test.
+The original acceptance host is Linux x86_64, CPU, at least four available CPU cores, with displayed video frames of **1080×1920**. A macOS ARM64 CPU port is also available; its correctness and timing must be reported separately from Linux (see the Mac section below). Other architectures and image sizes are rejected; there is no baseline fallback. The accepted camera calibration is focal length 14 mm / sensor height 24 mm; pass your actual calibration explicitly when different. Results with different video/calibration are not the original acceptance test.
 
 Stages: L192 FP32 locator → neck_mild 320 keypoints → confidence50 effective observations → complete 8,695,003-member / 317,404-family frozen pose runtime in unwrapped mode → rank-one full5 physical acceptance → deferred 1280 segmentation with centered padding removed → existing CNN colors/angle contract → existing noise-tolerant beam search (width512/depth3). No final-state answer is used to rerank candidates.
 
@@ -47,6 +47,24 @@ The initial scramble is mandatory and comes from the caller. No benchmark scramb
 Outputs include `rank0_moves.txt`, `search_result.json`, per-frame data, timing summaries, source identity records and worker logs. A sibling `<output-name>.runtime-*` directory retains the exact resolved configuration, copied frozen source, external-asset links, caches and offline event log. It is created locally at runtime; no machine-specific symlinks are shipped in Git. These outputs can contain video-derived information and local paths; review them before sharing.
 
 The original bbox mask fallback for a genuine segmentation miss is retained and recorded. Missing model files or runtime failures never trigger an old-pipeline fallback. Python network audit checks and official runtime telemetry disable calls are retained; Python checks are not claimed to cover all native networking.
+
+## Mac ARM64 local run
+
+Use Python 3.11 and Xcode command-line tools in a separate environment:
+
+```sh
+python3.11 -m venv .venv-latest-mac
+.venv-latest-mac/bin/python -m pip install -r extensions/latest/requirements-macos.txt
+.venv-latest-mac/bin/python scripts/benchmark_latest_macos.py \
+  --assets output/latest_original_assets_20261021 \
+  --output output/yyf_macos_new_benchmark --runs 3
+```
+
+The asset directory must contain the original 42 verified files from both supplied packages. On Mac the launcher first verifies these originals, then builds six Mach-O libraries into the fresh runtime directory from checked-in sources, without changing any original binary or array. `macos_build.json` records compiler, flags, source and output hashes. Compilation disables fast-math and floating-point contraction. The existing native polish comparison passed eight cases; full Linux/Mac numerical parity is not claimed.
+
+Mac has no Linux CPU-affinity binding. The metadata records null affinity, requested library thread limits and actual thread counts. OpenCV's GCD build can report the host CPU count despite a four-thread request. This is not a controlled four-core comparison against Linux. Host shared-memory access is needed by OpenMP; a restrictive execution sandbox may reject initialization.
+
+The benchmark runs full fresh-process inference and search serially. It records elapsed time even when replay fails to solve; `status=FAIL` and `correct=false` distinguish accuracy failure from successful execution. The reference is used only after inference for comparison, never to select a candidate. Output caches are new per run; these timings include cold JIT/native construction and are not a persistent-service steady-state benchmark. See `test/latest_integration/MAC_BENCHMARK_PLAN.md` and the dated results for limitations.
 
 ## Dependency trace
 

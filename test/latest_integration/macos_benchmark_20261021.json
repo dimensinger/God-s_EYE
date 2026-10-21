@@ -1,0 +1,493 @@
+{
+  "platform": "macOS-26.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.11.15 | packaged by conda-forge | (main, Mar  5 2026, 16:59:26) [Clang 19.1.7 ]",
+  "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+  "git_commit": "7a3a3fd0ea27a41823140579acb89df8e6b5c2cd",
+  "timing_scope": "fresh process, fresh copied source and JIT cache, includes validation/build; OS file cache uncontrolled",
+  "runs": [
+    {
+      "exit_code": 0,
+      "wall_seconds": 748.5306886250037,
+      "output": "output/yyf_macos_benchmark_20261021/run_1",
+      "fps": 0.7040459502977234,
+      "verification": {
+        "solved_facelets": 48,
+        "replay_matches_returned_colors": true,
+        "normalized_reference_equal": false,
+        "raw_moves": 75
+      },
+      "frames": 527,
+      "accepted_frames": 208,
+      "stages": {
+        "decode": {
+          "count": 527,
+          "total_seconds": 354.13789202831686,
+          "p50_ms": 716.1596659570932,
+          "p95_ms": 1065.8031080965884,
+          "p99_ms": 1519.996189088561,
+          "executed_count": 527
+        },
+        "frame_selection": {
+          "count": 527,
+          "total_seconds": 0.0004239966510795057,
+          "p50_ms": 0.0006660120561718941,
+          "p95_ms": 0.0012919772416353226,
+          "p99_ms": 0.001531067537143827,
+          "executed_count": 527
+        },
+        "locator": {
+          "count": 527,
+          "total_seconds": 9.631076622521505,
+          "p50_ms": 12.552500003948808,
+          "p95_ms": 33.40150457224804,
+          "p99_ms": 195.9130721900147,
+          "executed_count": 527
+        },
+        "roi": {
+          "count": 527,
+          "total_seconds": 0.46309654403012246,
+          "p50_ms": 0.7872090209275484,
+          "p95_ms": 1.5729501144960523,
+          "p99_ms": 3.666313417488715,
+          "executed_count": 527
+        },
+        "keypoints": {
+          "count": 527,
+          "total_seconds": 55.39083553728415,
+          "p50_ms": 86.90374996513128,
+          "p95_ms": 231.4469213830307,
+          "p99_ms": 541.6922427038663,
+          "executed_count": 527
+        },
+        "observation_selection": {
+          "count": 527,
+          "total_seconds": 0.5247819664073177,
+          "p50_ms": 0.9927920182235539,
+          "p95_ms": 1.62876708782278,
+          "p99_ms": 1.918449072400108,
+          "executed_count": 527
+        },
+        "raw_reliability_audit": {
+          "count": 527,
+          "total_seconds": 0.0061856722459197044,
+          "p50_ms": 0.008709030225872993,
+          "p95_ms": 0.02857494400814174,
+          "p99_ms": 0.04372841794975102,
+          "executed_count": 527
+        },
+        "detector": {
+          "count": 527,
+          "total_seconds": 73.54225137329195,
+          "p50_ms": 116.27333401702344,
+          "p95_ms": 301.48875002632843,
+          "p99_ms": 627.0625724981077,
+          "executed_count": 527
+        },
+        "segmenter": {
+          "count": 527,
+          "total_seconds": 161.77631562046008,
+          "p50_ms": 219.10770802060142,
+          "p95_ms": 936.0021835949736,
+          "p99_ms": 1448.667461574078,
+          "executed_count": 308
+        },
+        "pose": {
+          "count": 527,
+          "total_seconds": 85.55201063660206,
+          "p50_ms": 116.4462500018999,
+          "p95_ms": 348.7780249270145,
+          "p99_ms": 886.9282507838234,
+          "executed_count": 490
+        },
+        "bitboard": {
+          "count": 527,
+          "total_seconds": 4.796680627914611,
+          "p50_ms": 7.87304196273908,
+          "p95_ms": 25.0149953935761,
+          "p99_ms": 30.253729488467805,
+          "executed_count": 308
+        },
+        "quality": {
+          "count": 527,
+          "total_seconds": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "p99_ms": 0.0,
+          "executed_count": 0
+        },
+        "pkl_write": {
+          "count": 527,
+          "total_seconds": 0.42703429935500026,
+          "p50_ms": 0.0,
+          "p95_ms": 2.8339248907286674,
+          "p99_ms": 5.358724982943387,
+          "executed_count": 208
+        },
+        "frame_total": {
+          "count": 527,
+          "total_seconds": 682.6586225388455,
+          "p50_ms": 1139.9112090002745,
+          "p95_ms": 2364.1141169937328,
+          "p99_ms": 2909.5230510854162,
+          "executed_count": 527
+        },
+        "search_per_accepted_observation": {
+          "count": 208,
+          "total_seconds": 9.032218328211457,
+          "p50_ms": 22.816771001089364,
+          "p95_ms": 123.33018353965569,
+          "p99_ms": 394.07304482068866
+        },
+        "search_per_source_frame": {
+          "count": 527,
+          "total_seconds": 9.032218328211457,
+          "p50_ms": 0.0,
+          "p95_ms": 43.3968876430299,
+          "p99_ms": 366.7900429037401
+        }
+      },
+      "loading_seconds": 8.492950708023272,
+      "inference_seconds": 691.7651621659752,
+      "search_seconds": 9.36388475005515,
+      "correct": false
+    },
+    {
+      "exit_code": 0,
+      "wall_seconds": 358.938496415969,
+      "output": "output/yyf_macos_benchmark_20261021/run_2",
+      "fps": 1.4682181077319352,
+      "verification": {
+        "solved_facelets": 48,
+        "replay_matches_returned_colors": true,
+        "normalized_reference_equal": false,
+        "raw_moves": 75
+      },
+      "frames": 527,
+      "accepted_frames": 208,
+      "stages": {
+        "decode": {
+          "count": 527,
+          "total_seconds": 142.66854858177248,
+          "p50_ms": 252.71654198877513,
+          "p95_ms": 345.35639192908997,
+          "p99_ms": 450.4270571144299,
+          "executed_count": 527
+        },
+        "frame_selection": {
+          "count": 527,
+          "total_seconds": 0.00021979794837534428,
+          "p50_ms": 0.00033294782042503357,
+          "p95_ms": 0.0005286885425448413,
+          "p99_ms": 0.0006973254494369033,
+          "executed_count": 527
+        },
+        "locator": {
+          "count": 527,
+          "total_seconds": 2.9931727867224254,
+          "p50_ms": 4.445417027454823,
+          "p95_ms": 8.93844539532438,
+          "p99_ms": 35.54171816562308,
+          "executed_count": 527
+        },
+        "roi": {
+          "count": 527,
+          "total_seconds": 0.23452645540237427,
+          "p50_ms": 0.31470798421651125,
+          "p95_ms": 0.5126624251715839,
+          "p99_ms": 0.9171160124242314,
+          "executed_count": 527
+        },
+        "keypoints": {
+          "count": 527,
+          "total_seconds": 18.14792008389486,
+          "p50_ms": 32.65283297514543,
+          "p95_ms": 51.0270087106619,
+          "p99_ms": 118.9078492380213,
+          "executed_count": 527
+        },
+        "observation_selection": {
+          "count": 527,
+          "total_seconds": 0.21234711341094226,
+          "p50_ms": 0.41870801942422986,
+          "p95_ms": 0.5772625096142292,
+          "p99_ms": 0.7729216024745257,
+          "executed_count": 527
+        },
+        "raw_reliability_audit": {
+          "count": 527,
+          "total_seconds": 0.0027870473568327725,
+          "p50_ms": 0.004957953933626413,
+          "p95_ms": 0.008350092684850095,
+          "p99_ms": 0.014871448511257771,
+          "executed_count": 527
+        },
+        "detector": {
+          "count": 527,
+          "total_seconds": 24.754310567397624,
+          "p50_ms": 43.426165997516364,
+          "p95_ms": 76.59448298509231,
+          "p99_ms": 160.34915125113912,
+          "executed_count": 527
+        },
+        "segmenter": {
+          "count": 527,
+          "total_seconds": 66.2656539711752,
+          "p50_ms": 180.66587502835318,
+          "p95_ms": 283.0932955665048,
+          "p99_ms": 374.5391094882512,
+          "executed_count": 308
+        },
+        "pose": {
+          "count": 527,
+          "total_seconds": 37.153929293795954,
+          "p50_ms": 53.715125017333776,
+          "p95_ms": 106.22027131030336,
+          "p99_ms": 213.60283715999697,
+          "executed_count": 490
+        },
+        "bitboard": {
+          "count": 527,
+          "total_seconds": 2.164158992120065,
+          "p50_ms": 4.619040992110968,
+          "p95_ms": 9.415233082836494,
+          "p99_ms": 12.149562517879536,
+          "executed_count": 308
+        },
+        "quality": {
+          "count": 527,
+          "total_seconds": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "p99_ms": 0.0,
+          "executed_count": 0
+        },
+        "pkl_write": {
+          "count": 527,
+          "total_seconds": 0.16655120346695185,
+          "p50_ms": 0.0,
+          "p95_ms": 0.9537331003230065,
+          "p99_ms": 1.4192374807316812,
+          "executed_count": 208
+        },
+        "frame_total": {
+          "count": 527,
+          "total_seconds": 274.10101762623526,
+          "p50_ms": 539.9326249607839,
+          "p95_ms": 761.3181543885729,
+          "p99_ms": 1347.439535519807,
+          "executed_count": 527
+        },
+        "search_per_accepted_observation": {
+          "count": 208,
+          "total_seconds": 6.318804458074737,
+          "p50_ms": 17.032250500051305,
+          "p95_ms": 80.8844754676101,
+          "p99_ms": 279.5696415635757
+        },
+        "search_per_source_frame": {
+          "count": 527,
+          "total_seconds": 6.318804458074737,
+          "p50_ms": 0.0,
+          "p95_ms": 30.852479400346052,
+          "p99_ms": 262.1589298523032
+        }
+      },
+      "loading_seconds": 14.82680454198271,
+      "inference_seconds": 277.22544066701084,
+      "search_seconds": 6.596255332988221,
+      "correct": false
+    },
+    {
+      "exit_code": 0,
+      "wall_seconds": 306.78050620900467,
+      "output": "output/yyf_macos_benchmark_20261021/run_3",
+      "fps": 1.717840571137735,
+      "verification": {
+        "solved_facelets": 48,
+        "replay_matches_returned_colors": true,
+        "normalized_reference_equal": false,
+        "raw_moves": 75
+      },
+      "frames": 527,
+      "accepted_frames": 208,
+      "stages": {
+        "decode": {
+          "count": 527,
+          "total_seconds": 137.04241004184587,
+          "p50_ms": 251.700124994386,
+          "p95_ms": 320.6716419081203,
+          "p99_ms": 401.0245337348898,
+          "executed_count": 527
+        },
+        "frame_selection": {
+          "count": 527,
+          "total_seconds": 0.00016546976985409856,
+          "p50_ms": 0.00033294782042503357,
+          "p95_ms": 0.000500003807246685,
+          "p99_ms": 0.0006250187288969755,
+          "executed_count": 527
+        },
+        "locator": {
+          "count": 527,
+          "total_seconds": 2.4723925367579795,
+          "p50_ms": 4.413417016621679,
+          "p95_ms": 5.947075027506797,
+          "p99_ms": 9.38531250692904,
+          "executed_count": 527
+        },
+        "roi": {
+          "count": 527,
+          "total_seconds": 0.15378637047251686,
+          "p50_ms": 0.2945419983007014,
+          "p95_ms": 0.43171251891180873,
+          "p99_ms": 0.5027237441390754,
+          "executed_count": 527
+        },
+        "keypoints": {
+          "count": 527,
+          "total_seconds": 16.80383019853616,
+          "p50_ms": 32.46291703544557,
+          "p95_ms": 37.006833066698164,
+          "p99_ms": 66.94579747854746,
+          "executed_count": 527
+        },
+        "observation_selection": {
+          "count": 527,
+          "total_seconds": 0.21310784108936787,
+          "p50_ms": 0.4182080156169832,
+          "p95_ms": 0.5578251671977341,
+          "p99_ms": 0.6887428264599299,
+          "executed_count": 527
+        },
+        "raw_reliability_audit": {
+          "count": 527,
+          "total_seconds": 0.002646088192705065,
+          "p50_ms": 0.005125009920448065,
+          "p95_ms": 0.008529383921995757,
+          "p99_ms": 0.01802609069272876,
+          "executed_count": 527
+        },
+        "detector": {
+          "count": 527,
+          "total_seconds": 22.625722234486602,
+          "p50_ms": 43.260500009637326,
+          "p95_ms": 49.32213770225644,
+          "p99_ms": 90.20311250700627,
+          "executed_count": 527
+        },
+        "segmenter": {
+          "count": 527,
+          "total_seconds": 61.094893539266195,
+          "p50_ms": 179.05475001316518,
+          "p95_ms": 228.91914171632376,
+          "p99_ms": 309.9989441025538,
+          "executed_count": 308
+        },
+        "pose": {
+          "count": 527,
+          "total_seconds": 31.451941962586716,
+          "p50_ms": 51.23712500790134,
+          "p95_ms": 102.90246238000687,
+          "p99_ms": 174.04506683000366,
+          "executed_count": 490
+        },
+        "bitboard": {
+          "count": 527,
+          "total_seconds": 2.084017838991713,
+          "p50_ms": 4.500041017308831,
+          "p95_ms": 8.712466014549134,
+          "p99_ms": 10.290007664589218,
+          "executed_count": 308
+        },
+        "quality": {
+          "count": 527,
+          "total_seconds": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "p99_ms": 0.0,
+          "executed_count": 0
+        },
+        "pkl_write": {
+          "count": 527,
+          "total_seconds": 0.1791934177163057,
+          "p50_ms": 0.0,
+          "p95_ms": 1.0587541211862117,
+          "p99_ms": 1.4810385624878109,
+          "executed_count": 208
+        },
+        "frame_total": {
+          "count": 527,
+          "total_seconds": 255.37817616545362,
+          "p50_ms": 538.1858749897219,
+          "p95_ms": 669.2512000154238,
+          "p99_ms": 814.0452341130007,
+          "executed_count": 527
+        },
+        "search_per_accepted_observation": {
+          "count": 208,
+          "total_seconds": 6.589420868083835,
+          "p50_ms": 17.256354010896757,
+          "p95_ms": 86.82759208895726,
+          "p99_ms": 280.3068658179837
+        },
+        "search_per_source_frame": {
+          "count": 527,
+          "total_seconds": 6.589420868083835,
+          "p50_ms": 0.0,
+          "p95_ms": 34.952742111636326,
+          "p99_ms": 264.42110857809894
+        }
+      },
+      "loading_seconds": 5.855219458986539,
+      "inference_seconds": 258.99189187498996,
+      "search_seconds": 6.887291916995309,
+      "correct": false
+    }
+  ],
+  "status": "FAIL",
+  "median_wall_seconds": 358.938496415969,
+  "repeatability": {
+    "rank0_candidates_identical": false,
+    "frame_index.txt": {
+      "sha256": [
+        "acc73e03d7a14fe583cb9a6736bb163e40816be27a72c62cece2ddda19a023fb",
+        "acc73e03d7a14fe583cb9a6736bb163e40816be27a72c62cece2ddda19a023fb",
+        "acc73e03d7a14fe583cb9a6736bb163e40816be27a72c62cece2ddda19a023fb"
+      ],
+      "identical": true
+    },
+    "rank0_moves.txt": {
+      "sha256": [
+        "34ae5fbbae85f51ec9b1872dc93b753cd1d8ce0edb42b1a2394ea3c3ce34a244",
+        "34ae5fbbae85f51ec9b1872dc93b753cd1d8ce0edb42b1a2394ea3c3ce34a244",
+        "34ae5fbbae85f51ec9b1872dc93b753cd1d8ce0edb42b1a2394ea3c3ce34a244"
+      ],
+      "identical": true
+    },
+    "rank0_path_identical": true,
+    "rank0_colors_identical": true,
+    "candidate_difference": "trace.source contains run-specific paths"
+  },
+  "hardware": {
+    "model": "Apple M2 Pro",
+    "cores": 12,
+    "memory_gib": 16
+  },
+  "limitations": [
+    "Concurrent user applications; uncontrolled OS file cache and CPU load",
+    "No matched-version Linux parity run",
+    "Peak RSS not measured",
+    "Only fresh-process/fresh-JIT-cache mode measured",
+    "git_commit is pre-port HEAD; source hashes below identify uncommitted port used for these runs"
+  ],
+  "port_source_sha256": {
+    "extensions/latest/macos.py": "2dc6862054a5402de10869a7406610f3f69ead7654cc71a47b2dcdde31a78fca",
+    "extensions/latest/tools/host_runtime.py": "35bca1545d2c50e3b5bca062ce4a523d27dba000dbe40c84e8a0da1de266673e",
+    "extensions/latest/cli.py": "97605d99df1b839a5127e25247a3846b99ad8e9c03b3738372e3737c15a45467",
+    "extensions/latest/tools/run_video_formal.py": "3de905dfd1614c069a19a5b485418f90985ae4cc448203916eb6eb06e31999e6",
+    "extensions/latest/tools/worker/worker.py": "6bd1694ad2db6aa3047d875d94fd598a52d3e2204ff6b2d8977174891e45edcb",
+    "scripts/benchmark_latest_macos.py": "a0d2f64ff16aeeb8b84ac3d5a1bf6fd43547aa774ed579b6307e598008d1ed83",
+    "extensions/latest/asset_manifest.json": "436b1aaa2db5fcf3cc5eaebd1db966e3d6150e363543e5795ddcb40fa0d66a50"
+  }
+}

@@ -15,8 +15,7 @@ def serve():
     from full_frozen_asset_guard108 import validate
     clean_asset_identity=validate(config)
     (Path(config['generated_output']).parent/'worker_full_frozen_asset_identity.json').write_text(json.dumps(clean_asset_identity,indent=2),encoding='utf-8')
-    if config.get('runtime_platform')!='linux_original_native':
-        raise RuntimeError('Windows component construction and numerical validation not complete')
+    from host_runtime import configure_host
     if config.get('layer_mode') not in ('clip','unwrapped') or config['layer_mode']!=os.environ.get('YYF_LAYER_MODE'):
         raise ValueError('Pose/color layer mode mismatch')
     query_policy=config.get('query_policy','none')
@@ -39,7 +38,7 @@ def serve():
                         import numpy as np,cv2,openvino as ov,torch,numba,psutil,hashlib
                         from threadpoolctl import threadpool_limits
                         threadpool_limits(limits=4);cv2.setNumThreads(4);torch.set_num_threads(4);torch.set_num_interop_threads(4);numba.set_num_threads(4)
-                        if len(psutil.Process().cpu_affinity())!=4:raise RuntimeError('Four CPU affinity required')
+                        affinity = configure_host(config, psutil.Process())
                         reference=TOOLS
                         sys.path.insert(0,str(reference))
                         import l192_runtime as F
@@ -117,7 +116,7 @@ def serve():
                         result=dict(initialized=True,frontend_threads=4,numba_threads=numba.get_num_threads(),torch_threads=torch.get_num_threads(),torch_interop_threads=torch.get_num_interop_threads(),cv_threads=cv2.getNumThreads(),threadpools=__import__('threadpoolctl').threadpool_info(),keypoint_threads=front.point_model.get_property('INFERENCE_NUM_THREADS'),
                             locator_threads=front.loc_model.get_property('INFERENCE_NUM_THREADS'),
                             frontend_identity=front.identity,
-                            affinity=psutil.Process().cpu_affinity(),installation=installation,unverified_video_integration=False)
+                            affinity=affinity,installation=installation,unverified_video_integration=False)
                     elif command=='saved_record':
                         from query_policy import select_query
                         from reassess_effective_observations import effective_record_from_mapping

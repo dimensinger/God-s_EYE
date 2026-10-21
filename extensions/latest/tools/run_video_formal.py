@@ -32,8 +32,7 @@ def main():
     os.environ['YYF_LAYER_MODE']=new_paths['layer_mode']
     from full_frozen_asset_guard108 import validate
     clean_asset_identity=validate(new_paths)
-    if not args.check_only and new_paths.get('runtime_platform')!='linux_original_native':
-        raise RuntimeError('Windows components must be constructed and numerically validated before use')
+    from host_runtime import configure_host
     for key in ('source_root','prior_runtime','packed','angular','shared','generated_output','native_scanline','dependency_patch'):
         if key not in new_paths:raise ValueError('Missing explicit new runtime path: '+key)
     os.environ['GODSEYE_NEW_PATHS_JSON']=str(args.new_paths.resolve())
@@ -64,8 +63,7 @@ def main():
                      NUMBA_CACHE_DIR=str(Path(new_paths['cache_dir'])/'numba'))
     import psutil
     process = psutil.Process()
-    if args.cpu not in process.cpu_affinity(): raise ValueError('Requested CPU unavailable')
-    process.cpu_affinity(sorted(process.cpu_affinity())[:4]); assert len(process.cpu_affinity())==4
+    affinity = configure_host(new_paths, process, bind=True)
     import cv2
     import numpy as np
     import torch
@@ -102,7 +100,7 @@ def main():
     cv2.setNumThreads(4); torch.set_num_threads(4)
     check = dict(required_files=[str(p) for p in required], video_sha256=hashlib.sha256(video.read_bytes()).hexdigest(),
                  frontend_files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (locator,locator.with_suffix('.bin'),keypoints,keypoints.with_suffix('.bin'))},
-                 source_frames=len(ids) if ids else None, afe=False, segmentation_deferred_after_full5=True, mask_coordinate_policy='unletterbox_centered_nearest', segmentation_imgsz=args.seg_imgsz, ORT_DISABLE_TELEMETRY=os.environ['ORT_DISABLE_TELEMETRY'], cpu_affinity=process.cpu_affinity(), gc_enabled=gc.isenabled(),
+                 source_frames=len(ids) if ids else None, afe=False, segmentation_deferred_after_full5=True, mask_coordinate_policy='unletterbox_centered_nearest', segmentation_imgsz=args.seg_imgsz, ORT_DISABLE_TELEMETRY=os.environ['ORT_DISABLE_TELEMETRY'], cpu_affinity=affinity, gc_enabled=gc.isenabled(),
                  cv_threads=cv2.getNumThreads(), torch_threads=torch.get_num_threads(),
                  torch_interop_threads=torch.get_num_interop_threads(), threadpools=threadpool_info(),
                  gpu_used=False, cpu_name=os.environ.get('PROCESSOR_IDENTIFIER'), python=sys.version)
@@ -155,7 +153,7 @@ def main():
         K = camera_matrix(1080,1920,focal_mm=new_paths['focal_mm'],sensor_h_mm=new_paths['sensor_h_mm'])
         backend = InferenceBackend(python_executable=new_paths['pose_python'])
         worker_info = backend.request('initialize')
-        if worker_info['keypoint_threads'] != 4 or worker_info['locator_threads'] != 4 or len(worker_info['affinity']) != 4:
+        if worker_info['keypoint_threads'] != 4 or worker_info['locator_threads'] != 4 or worker_info['affinity'] != affinity:
             raise RuntimeError('Worker thread setting mismatch')
         detector = KeypointDetector(backend=backend); solver = Top16GeometrySolver(K, backend=backend)
         from ultralytics import utils as _yolo_utils
@@ -290,7 +288,7 @@ def main():
         summary['empty_outputs']={k:sum(bool(r[k]) for r in rows) for k in ('empty_locator','empty_keypoints','empty_pose')}
         summary['pose_not_executed']=sum(not r['pose_executed'] for r in rows)
         summary['actual_runtime_at_end']=dict(torch_threads=torch.get_num_threads(),torch_interop_threads=torch.get_num_interop_threads(),
-            cv_threads=cv2.getNumThreads(),cpu_affinity=process.cpu_affinity(),threadpools=threadpool_info())
+            cv_threads=cv2.getNumThreads(),cpu_affinity=affinity,threadpools=threadpool_info())
         if 'segmenter' in locals():
             predictor=getattr(segmenter._model,'predictor',None)
             summary['actual_runtime_at_end']['segmentation_device']=str(getattr(predictor,'device','not_initialized'))

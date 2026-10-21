@@ -55,7 +55,8 @@ def main(argv=None):
     p.add_argument('--check-assets', action='store_true', help='Verify complete asset bytes and exit, without loading models')
     p.add_argument('--check-only', action='store_true', help='Validate host dependencies and inputs; does not prove model inference')
     a = p.parse_args(argv)
-    if sys.platform != 'linux' or __import__('platform').machine() not in ('x86_64', 'AMD64'): p.error('Latest native runtime is validated on Linux x86_64 only; no automatic fallback')
+    mac = sys.platform == 'darwin' and __import__('platform').machine() == 'arm64'
+    if not mac and (sys.platform != 'linux' or __import__('platform').machine() not in ('x86_64', 'AMD64')): p.error('Supported hosts: Linux x86_64 or macOS ARM64; no automatic fallback')
     if not a.check_assets:
         if a.video is None or a.output is None or a.scramble is None:
             p.error('video, --output and --scramble are required')
@@ -70,6 +71,10 @@ def main(argv=None):
     output = a.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=output.name+'.runtime-', dir=output.parent))
+    native = {}
+    if mac:
+        from extensions.latest.macos import build_native
+        native = build_native(HERE, work, manifest)
     merged = work/'frozen_runtime'
     shutil.copytree(HERE/'frozen_runtime', merged, ignore=shutil.ignore_patterns('__pycache__'))
     for item in manifest['files']:
@@ -78,9 +83,9 @@ def main(argv=None):
         destination = merged / Path(*path.parts[1:])
         destination.parent.mkdir(parents=True,exist_ok=True)
         if destination.exists(): raise ValueError('Asset would overwrite source: '+str(path))
-        destination.symlink_to(assets/path)
+        destination.symlink_to(native.get(str(path), assets/path))
     families = merged/'plans/family_seed_recovery_20261014'
-    config = dict(runtime_platform='linux_original_native',source_root=str(merged),prior_runtime=str(merged),
+    config = dict(runtime_platform='macos_arm64_native' if mac else 'linux_original_native',source_root=str(merged),prior_runtime=str(merged),
         packed=str(families/'compact_reference_asset_20261014/assets_v1'),
         angular=str(families/'angular_grid_v2_union_20261014'),
         shared=str(families/'scanline_interval_disk_v1_20261014'),
@@ -92,18 +97,20 @@ def main(argv=None):
         mask_coordinate_policy='unletterbox_centered_nearest',generated_output=str(output/'generated'),
         video=str(a.video.resolve()),top16_assets=str(assets/'models/video_top16'),
         seg_model=str(assets/'models/segmentation/seg_best_edition3.pt'),color_model=str(COLOR_MODEL),
-        table_dir=str(assets/'models/bfs_tables'),cube_polish=str(assets/'models/video_top16/native/cube_polish.so'),
+        table_dir=str(assets/'models/bfs_tables'),cube_polish=str(native.get('models/video_top16/native/cube_polish.so', assets/'models/video_top16/native/cube_polish.so')),
         locator=str(assets/'models/locator/locator_fp32.xml'),keypoints=str(assets/'models/video_top16/weights/keypoints/neck_mild_fp32.xml'),
         search_config=str(HERE/'search_defaults.json'),pose_python=str(a.pose_python.absolute()),scramble=a.scramble,s0_frame=a.s0_frame,
         focal_mm=a.focal_mm,sensor_h_mm=a.sensor_h_mm,cache_dir=str(work/'cache'),
         frame_manifest=str(a.frame_manifest.resolve()) if a.frame_manifest else None)
     cfg = work/'config.json'; cfg.write_text(json.dumps(config,indent=2))
     (work/'cache').mkdir()
+    for name in ('yolo', 'matplotlib', 'numba'):
+        (work/'cache'/name).mkdir()
     os.environ.update(ORT_DISABLE_TELEMETRY='1',YYF_LAYER_MODE='unwrapped',YYF_OFFLINE_ENFORCE='1',
         YYF_OFFLINE_LOG=str(work/'offline_events.jsonl'),GODSEYE_OFFLINE_BOOTSTRAP=str(HERE/'offline/bootstrap.py'),
         YOLO_OFFLINE='true',YOLO_AUTOINSTALL='false',PYTHONDONTWRITEBYTECODE='1',
         YOLO_CONFIG_DIR=str(work/'cache/yolo'),MPLCONFIGDIR=str(work/'cache/matplotlib'))
     args=[sys.executable,'-u','-S',str(HERE/'offline/bootstrap.py'),str(HERE/'tools/run_video_formal.py'),
-          '--new-paths',str(cfg),'--output',str(output),'--cpu',str(min(os.sched_getaffinity(0))),'--seg-imgsz','1280']
+          '--new-paths',str(cfg),'--output',str(output),'--cpu',str(0 if mac else min(os.sched_getaffinity(0))),'--seg-imgsz','1280']
     if a.check_only: args.append('--check-only')
     os.execv(sys.executable,args)
