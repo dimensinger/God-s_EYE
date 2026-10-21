@@ -806,7 +806,7 @@
     {
       "path": "models/color/small_color_cnn.onnx",
       "bytes": 33641,
-      "sha256": "e8acb7571fcdb345da80d80442e408451b5a207cc191c862b35f7763241f5756",
+      "sha256": "ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3",
       "kind": "bundled_color_model"
     }
   ]

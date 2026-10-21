@@ -1,6 +1,6 @@
 # Latest accepted pipeline
 
-The recommended entry is `python run_latest.py`. This is the accepted complete pipeline, not a replay of saved observations. The legacy `run.py` remains unchanged for existing callers.
+The single production implementation is `extensions/latest/cli.py`, exposed by `python run.py` and its identical alias `python run_latest.py`. Historical Top16 and statistical-color entry behavior is no longer selected by these commands; Git history preserves it.
 
 ## Supported configuration
 
@@ -23,7 +23,7 @@ python3.12 -m venv .venv-latest-pose
 
 ## Install external assets
 
-The 33 KB color model is bundled at repository path `models/color/small_color_cnn.onnx` and shared by `run.py` and `run_latest.py`. The latest entry verifies its checksum from `repository_files`; an older color model in the external asset package is not used. Other model weights, complete candidate arrays, native shared libraries and BFS tables stay external. Obtain the existing accepted project assets from their authorized owner/package; this repository does not download or regenerate them. Place every file at `<asset-root>/<path>` according to `asset_manifest.json`. The manifest lists exact sizes and content checksums. About 2.34 GB is required. `frozen_runtime/...` paths preserve the original project layout; `models/...` contains frontend, segmentation, native diagnostics and search resources. Truncated candidate arrays are rejected.
+The 33 KB color model is bundled at `models/color/small_color_cnn.onnx`, pinned to the Linux acceptance SHA256 `ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3`. The subsequent retrained model remains recoverable from commit 663328e; it is not the accepted default. Both entry names verify the bundled model against `repository_files`; external color copies are not selected. Other model weights, complete candidate arrays, native shared libraries and BFS tables stay external. Obtain the existing accepted project assets from their authorized owner/package; this repository does not download or regenerate them. Place every file at `<asset-root>/<path>` according to `asset_manifest.json`. The manifest lists exact sizes and content checksums. About 2.34 GB is required. `frozen_runtime/...` paths preserve the original project layout; `models/...` contains frontend, segmentation, native diagnostics and search resources. Truncated candidate arrays are rejected.
 
 ```sh
 .venv-latest-main/bin/python run_latest.py --assets /path/to/assets --check-assets
@@ -50,15 +50,20 @@ The original bbox mask fallback for a genuine segmentation miss is retained and 
 
 ## Mac ARM64 local run
 
-Use Python 3.11 and Xcode command-line tools in a separate environment:
+Use Python 3.12 and Xcode command-line tools with **separate** main and pose environments. Their NumPy versions intentionally differ, as in Linux acceptance:
 
 ```sh
-python3.11 -m venv .venv-latest-mac
-.venv-latest-mac/bin/python -m pip install -r extensions/latest/requirements-macos.txt
-.venv-latest-mac/bin/python scripts/benchmark_latest_macos.py \
+python3.12 -m venv .venv-latest-mac-main
+python3.12 -m venv .venv-latest-mac-pose
+.venv-latest-mac-main/bin/python -m pip install -r extensions/latest/requirements-macos-main.txt
+.venv-latest-mac-pose/bin/python -m pip install -r extensions/latest/requirements-macos-pose.txt
+.venv-latest-mac-main/bin/python scripts/benchmark_latest_macos.py \
   --assets output/latest_original_assets_20261021 \
+  --pose-python .venv-latest-mac-pose/bin/python \
   --output output/yyf_macos_new_benchmark --runs 3
 ```
+
+The 2026-10-21 complete Mac run passed: 527 source frames, 225 accepted observations, 83 raw moves and 54/54 solved, with the unchanged beam512/depth3 configuration. Restoring the color model alone was insufficient; matching main/pose dependency versions was necessary in this comparison. See `test/latest_integration/LINUX_MAC_PARITY_20261021.md`. This supersedes the earlier Python3.11 single-environment 48/54 result, which remains documented rather than relabeled.
 
 The asset directory must contain the original 42 verified files from both supplied packages. On Mac the launcher first verifies these originals, then builds six Mach-O libraries into the fresh runtime directory from checked-in sources, without changing any original binary or array. `macos_build.json` records compiler, flags, source and output hashes. Compilation disables fast-math and floating-point contraction. The existing native polish comparison passed eight cases; full Linux/Mac numerical parity is not claimed.
 

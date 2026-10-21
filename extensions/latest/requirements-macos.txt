@@ -1,15 +1,2 @@
-# macOS ARM64 / Python 3.11：本地完整视频运行所用版本。
-# 完整依赖锁定见 test/latest_integration/macos_environment_20261021.txt。
-numpy==1.26.4
-opencv-python==4.10.0.84
-torch==2.5.1
-torchvision==0.20.1
-scipy==1.15.3
-av==16.0.1
-onnxruntime==1.20.1
-openvino==2025.4.0
-numba==0.61.2
-psutil==7.2.2
-threadpoolctl==3.6.0
-colour-science==0.4.6
-ultralytics==8.4.67
+# 主环境；姿态环境需另装 requirements-macos-pose.txt。
+-r requirements-macos-main.txt

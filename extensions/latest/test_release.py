@@ -18,6 +18,16 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn('--scramble',result.stdout)
 
+    def test_production_entry_names_share_one_implementation(self):
+        root = cli.REPO_ROOT
+        for name in ('run.py', 'run_latest.py'):
+            module = ast.parse((root/name).read_text())
+            imports = [n for n in module.body if isinstance(n, ast.ImportFrom)]
+            self.assertEqual([(n.module, [a.name for a in n.names]) for n in imports],
+                             [('extensions.latest.cli', ['main'])])
+        row = json.loads((cli.HERE/'asset_manifest.json').read_text())['repository_files'][0]
+        self.assertEqual(row['sha256'], 'ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3')
+
     def test_missing_assets_stops(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaisesRegex(FileNotFoundError,'No baseline fallback'):

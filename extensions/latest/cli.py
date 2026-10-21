@@ -41,14 +41,24 @@ def validate_assets(root):
     return manifest
 
 
+def default_pose_python():
+    """优先显式解释器，再选择当前平台的隔离姿态环境。"""
+    configured = os.environ.get('GODSEYE_POSE_PYTHON')
+    if configured:
+        return Path(configured)
+    name = '.venv-latest-mac-pose' if sys.platform == 'darwin' else '.venv-latest-pose'
+    local = REPO_ROOT / name / 'bin/python'
+    return local if local.is_file() else Path(sys.executable)
+
+
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Accepted Linux CPU latest pipeline: L192, full family pose, full5, deferred seg1280, CNN and beam512/depth3. Requires portrait 1080x1920 video.')
+    p = argparse.ArgumentParser(description='统一入口 / Accepted Linux CPU latest pipeline: L192, full family pose, full5, deferred seg1280, CNN and beam512/depth3. Requires portrait 1080x1920 video.')
     p.add_argument('video', type=Path, nargs='?')
     p.add_argument('--assets', type=Path, default=Path(os.environ.get('GODSEYE_LATEST_ASSETS', HERE/'assets')))
-    p.add_argument('--output', type=Path)
+    p.add_argument('--output', '--output-dir', dest='output', type=Path)
     p.add_argument('--scramble', help='Initial cube scramble; required for video processing')
     p.add_argument('--s0-frame', type=int, default=0)
-    p.add_argument('--pose-python', type=Path, default=Path(os.environ.get('GODSEYE_POSE_PYTHON', sys.executable)))
+    p.add_argument('--pose-python', type=Path, default=default_pose_python())
     p.add_argument('--focal-mm', type=float, default=14.0)
     p.add_argument('--sensor-h-mm', type=float, default=24.0)
     p.add_argument('--frame-manifest', type=Path, help='Optional exact frame/PTS manifest for reproducibility')

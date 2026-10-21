@@ -46,6 +46,8 @@ def main():
     p.add_argument('--assets', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--runs', type=int, default=3)
+    p.add_argument('--pose-python', type=Path, default=Path(sys.executable),
+                   help='独立姿态环境解释器；默认与主进程相同')
     p.add_argument('--input', type=Path, default=ROOT/'test/latest_integration/yyf7_5_input.json')
     args = p.parse_args()
     if args.runs < 1:
@@ -56,15 +58,15 @@ def main():
         raise ValueError('Video identity changed')
     args.output.mkdir(parents=True, exist_ok=False)
     report = dict(platform=platform.platform(), machine=platform.machine(),
-        python=sys.version, video_sha256=source['video_sha256'],
+        python=sys.version, pose_python=str(args.pose_python.absolute()), video_sha256=source['video_sha256'],
         git_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         timing_scope='fresh process, fresh copied source and JIT cache, includes validation/build; OS file cache uncontrolled',
         runs=[])
     subprocess.run([sys.executable, '-m', 'pip', 'freeze'], stdout=(args.output/'environment.txt').open('w'), check=True)
     for i in range(args.runs):
         dest = args.output/f'run_{i+1}'
-        command = [sys.executable, str(ROOT/'run_latest.py'), str(video), '--assets', str(args.assets.resolve()),
-            '--pose-python', sys.executable, '--scramble', source['scramble'], '--s0-frame', '0',
+        command = [sys.executable, str(ROOT/'run.py'), str(video), '--assets', str(args.assets.resolve()),
+            '--pose-python', str(args.pose_python.absolute()), '--scramble', source['scramble'], '--s0-frame', '0',
             '--focal-mm', '14', '--sensor-h-mm', '24', '--output', str(dest.resolve())]
         start = time.perf_counter()
         with (args.output/f'run_{i+1}.log').open('w') as log:

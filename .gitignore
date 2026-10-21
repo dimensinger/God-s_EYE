@@ -220,3 +220,6 @@ test/**/output/
 
 # Isolated Mac pipeline environment
 .venv-latest-mac/
+
+.venv-latest-mac-main/
+.venv-latest-mac-pose/

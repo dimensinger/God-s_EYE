@@ -1,0 +1,947 @@
+{
+  "status": "PASS",
+  "linux_reference_commit": "0c895577",
+  "reference_validation": {
+    "status": "PASS",
+    "source_frames": 527,
+    "accepted_frames": 225,
+    "raw_moves": 83,
+    "normalized_moves": 72,
+    "normalized_reference_equal": true,
+    "solved_facelets": 54,
+    "independent_replay_matches_returned_colors": true,
+    "reference_read_after_completed_inference": true,
+    "parity_with_accepted_four_thread_run": {
+      "same_acceptance": 527,
+      "exact_color_arrays": 527,
+      "exact_masks": 527,
+      "exact_effective_records": 527,
+      "exact_raw_records": 527
+    },
+    "process_wall_seconds": 360.09222637000494,
+    "loading_seconds": 7.488766500988277,
+    "inference_seconds": 335.4035488869995,
+    "search_seconds": 8.11253168899566,
+    "cold_copied_source_runtime": true,
+    "actual_threads": {
+      "torch_threads": 4,
+      "torch_interop_threads": 4,
+      "cv_threads": 4,
+      "segmentation_device": "cpu",
+      "affinity_core_count": 4
+    },
+    "source_hashes_preserved": true,
+    "notes": "Cold runtime timing includes fresh Numba compilation and portability resource checks; not a controlled speed comparison.",
+    "base_commit": "f3e4b03b38cdbb9f2f02badc4ff777280e16d31b",
+    "unit_tests_passed": 7,
+    "external_asset_files": 43,
+    "external_asset_bytes": 2343112446,
+    "frozen_source_files": 80
+  },
+  "runs": [
+    {
+      "platform": "macOS-26.5-arm64-arm-64bit",
+      "machine": "arm64",
+      "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+      "pose_python": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-pose/bin/python",
+      "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+      "git_commit": "6c6cb80c0c18454cd3ba7df2c6e4a45d05df3dbd",
+      "timing_scope": "fresh process, fresh copied source and JIT cache, includes validation/build; OS file cache uncontrolled",
+      "runs": [
+        {
+          "exit_code": 0,
+          "wall_seconds": 573.0490018750424,
+          "output": "output/yyf_macos_linux_environment_20261021/run_1",
+          "fps": 0.9196421218353613,
+          "verification": {
+            "solved_facelets": 54,
+            "replay_matches_returned_colors": true,
+            "normalized_reference_equal": true,
+            "raw_moves": 83
+          },
+          "frames": 527,
+          "accepted_frames": 225,
+          "stages": {
+            "decode": {
+              "count": 527,
+              "total_seconds": 152.18703566904878,
+              "p50_ms": 267.9573329514824,
+              "p95_ms": 281.25319551327266,
+              "p99_ms": 961.0190289316246,
+              "executed_count": 527
+            },
+            "frame_selection": {
+              "count": 527,
+              "total_seconds": 0.00015603163046762347,
+              "p50_ms": 0.0002500019036233425,
+              "p95_ms": 0.00045803608372807503,
+              "p99_ms": 0.0006250187288969755,
+              "executed_count": 527
+            },
+            "locator": {
+              "count": 527,
+              "total_seconds": 4.213134959281888,
+              "p50_ms": 4.117832984775305,
+              "p95_ms": 4.462412581779062,
+              "p99_ms": 148.2905201718677,
+              "executed_count": 527
+            },
+            "roi": {
+              "count": 527,
+              "total_seconds": 0.15194987464929,
+              "p50_ms": 0.27495797257870436,
+              "p95_ms": 0.37780831335112447,
+              "p99_ms": 0.7830064080189918,
+              "executed_count": 527
+            },
+            "keypoints": {
+              "count": 527,
+              "total_seconds": 24.59532079764176,
+              "p50_ms": 30.76175000751391,
+              "p95_ms": 31.677678792038936,
+              "p99_ms": 647.9954885412009,
+              "executed_count": 527
+            },
+            "observation_selection": {
+              "count": 527,
+              "total_seconds": 0.27566556714009494,
+              "p50_ms": 0.46145799569785595,
+              "p95_ms": 0.5970579106360674,
+              "p99_ms": 0.6724018522072586,
+              "executed_count": 527
+            },
+            "raw_reliability_audit": {
+              "count": 527,
+              "total_seconds": 0.0025934528093785048,
+              "p50_ms": 0.005291018169373274,
+              "p95_ms": 0.008083699503913522,
+              "p99_ms": 0.010415565920993687,
+              "executed_count": 527
+            },
+            "detector": {
+              "count": 527,
+              "total_seconds": 32.513454544357955,
+              "p50_ms": 40.918625018093735,
+              "p95_ms": 42.518104281043634,
+              "p99_ms": 870.5484681623062,
+              "executed_count": 527
+            },
+            "segmenter": {
+              "count": 527,
+              "total_seconds": 63.45199205115205,
+              "p50_ms": 150.41241701692343,
+              "p95_ms": 171.64391229161993,
+              "p99_ms": 1581.5818695118653,
+              "executed_count": 318
+            },
+            "pose": {
+              "count": 527,
+              "total_seconds": 36.431334329245146,
+              "p50_ms": 52.11504100589082,
+              "p95_ms": 116.49087502737528,
+              "p99_ms": 536.4160889154304,
+              "executed_count": 489
+            },
+            "bitboard": {
+              "count": 527,
+              "total_seconds": 1.6022656715358607,
+              "p50_ms": 3.5083339898847044,
+              "p95_ms": 6.044258107431233,
+              "p99_ms": 6.571599998278544,
+              "executed_count": 318
+            },
+            "quality": {
+              "count": 527,
+              "total_seconds": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0,
+              "p99_ms": 0.0,
+              "executed_count": 0
+            },
+            "pkl_write": {
+              "count": 527,
+              "total_seconds": 0.20332016714382917,
+              "p50_ms": 0.0,
+              "p95_ms": 1.0662668559234587,
+              "p99_ms": 1.4820399833843119,
+              "executed_count": 225
+            },
+            "frame_total": {
+              "count": 527,
+              "total_seconds": 287.3256781284581,
+              "p50_ms": 521.585457958281,
+              "p95_ms": 1327.3903499008156,
+              "p99_ms": 1962.6307045645083,
+              "executed_count": 527
+            },
+            "search_per_accepted_observation": {
+              "count": 225,
+              "total_seconds": 6.670362500415649,
+              "p50_ms": 16.479959012940526,
+              "p95_ms": 126.68885897146536,
+              "p99_ms": 215.31754689523947
+            },
+            "search_per_source_frame": {
+              "count": 527,
+              "total_seconds": 6.670362500415649,
+              "p50_ms": 0.0,
+              "p95_ms": 31.097883317852382,
+              "p99_ms": 193.48487123614177
+            }
+          },
+          "loading_seconds": 103.1363206669921,
+          "inference_seconds": 291.30282979097683,
+          "search_seconds": 6.95086674997583,
+          "correct": true
+        }
+      ],
+      "status": "PASS",
+      "median_wall_seconds": 573.0490018750424
+    },
+    {
+      "platform": "macOS-26.5-arm64-arm-64bit",
+      "machine": "arm64",
+      "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+      "pose_python": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-pose/bin/python",
+      "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+      "git_commit": "6c6cb80c0c18454cd3ba7df2c6e4a45d05df3dbd",
+      "timing_scope": "fresh process, fresh copied source and JIT cache, includes validation/build; OS file cache uncontrolled",
+      "runs": [
+        {
+          "exit_code": 0,
+          "wall_seconds": 332.39655149995815,
+          "output": "output/yyf_main_acceptance_20261021/run_1",
+          "fps": 1.585455678230965,
+          "verification": {
+            "solved_facelets": 54,
+            "replay_matches_returned_colors": true,
+            "normalized_reference_equal": true,
+            "raw_moves": 83
+          },
+          "frames": 527,
+          "accepted_frames": 225,
+          "stages": {
+            "decode": {
+              "count": 527,
+              "total_seconds": 154.30380912148394,
+              "p50_ms": 267.3107919981703,
+              "p95_ms": 279.61450432194397,
+              "p99_ms": 1084.360373029486,
+              "executed_count": 527
+            },
+            "frame_selection": {
+              "count": 527,
+              "total_seconds": 0.00016333296662196517,
+              "p50_ms": 0.00029103830456733704,
+              "p95_ms": 0.000459025613963604,
+              "p99_ms": 0.0006973685231059793,
+              "executed_count": 527
+            },
+            "locator": {
+              "count": 527,
+              "total_seconds": 3.827807536057662,
+              "p50_ms": 4.10700001521036,
+              "p95_ms": 4.346871271263808,
+              "p99_ms": 96.26687058829721,
+              "executed_count": 527
+            },
+            "roi": {
+              "count": 527,
+              "total_seconds": 0.15449999156408012,
+              "p50_ms": 0.282666995190084,
+              "p95_ms": 0.3864543919917196,
+              "p99_ms": 1.1635735770687463,
+              "executed_count": 527
+            },
+            "keypoints": {
+              "count": 527,
+              "total_seconds": 22.305570668017026,
+              "p50_ms": 30.749791010748595,
+              "p95_ms": 31.5446661261376,
+              "p99_ms": 584.2594165808989,
+              "executed_count": 527
+            },
+            "observation_selection": {
+              "count": 527,
+              "total_seconds": 0.2781976640690118,
+              "p50_ms": 0.46083302004262805,
+              "p95_ms": 0.5971166887320578,
+              "p99_ms": 0.6649260979611427,
+              "executed_count": 527
+            },
+            "raw_reliability_audit": {
+              "count": 527,
+              "total_seconds": 0.002478158858139068,
+              "p50_ms": 0.005208014044910669,
+              "p95_ms": 0.007737393025308847,
+              "p99_ms": 0.008853399194777014,
+              "executed_count": 527
+            },
+            "detector": {
+              "count": 527,
+              "total_seconds": 29.79356442473363,
+              "p50_ms": 40.83533299854025,
+              "p95_ms": 42.86452499800361,
+              "p99_ms": 736.4699750125878,
+              "executed_count": 527
+            },
+            "segmenter": {
+              "count": 527,
+              "total_seconds": 59.57111074560089,
+              "p50_ms": 152.19925000565127,
+              "p95_ms": 171.53995790868066,
+              "p99_ms": 922.8952898422747,
+              "executed_count": 318
+            },
+            "pose": {
+              "count": 527,
+              "total_seconds": 35.91169824672397,
+              "p50_ms": 50.36916700191796,
+              "p95_ms": 109.26364992046729,
+              "p99_ms": 787.3745165893343,
+              "executed_count": 489
+            },
+            "bitboard": {
+              "count": 527,
+              "total_seconds": 1.5352364546852186,
+              "p50_ms": 3.5052919993177056,
+              "p95_ms": 6.273495592176914,
+              "p99_ms": 7.022412330843508,
+              "executed_count": 318
+            },
+            "quality": {
+              "count": 527,
+              "total_seconds": 0.0,
+              "p50_ms": 0.0,
+              "p95_ms": 0.0,
+              "p99_ms": 0.0,
+              "executed_count": 0
+            },
+            "pkl_write": {
+              "count": 527,
+              "total_seconds": 0.17981208208948374,
+              "p50_ms": 0.0,
+              "p95_ms": 0.992937374394387,
+              "p99_ms": 1.3685164391063156,
+              "executed_count": 225
+            },
+            "frame_total": {
+              "count": 527,
+              "total_seconds": 282.1917240561452,
+              "p50_ms": 519.4322079769336,
+              "p95_ms": 1272.431353520368,
+              "p99_ms": 2021.9980895856868,
+              "executed_count": 527
+            },
+            "search_per_accepted_observation": {
+              "count": 225,
+              "total_seconds": 6.729797493841033,
+              "p50_ms": 16.622707946226,
+              "p95_ms": 99.0437249885872,
+              "p99_ms": 223.3024699776433
+            },
+            "search_per_source_frame": {
+              "count": 527,
+              "total_seconds": 6.729797493841033,
+              "p50_ms": 0.0,
+              "p95_ms": 29.252149997046217,
+              "p99_ms": 209.2406306695194
+            }
+          },
+          "loading_seconds": 23.450620333023835,
+          "inference_seconds": 286.12669495801674,
+          "search_seconds": 7.049852416967042,
+          "correct": true
+        }
+      ],
+      "status": "PASS",
+      "median_wall_seconds": 332.39655149995815
+    }
+  ],
+  "repeatability": {
+    "accepted": 527,
+    "failure_reason": 527,
+    "color_array_snapshot": 527,
+    "segmentation_mask": 527,
+    "raw_records": 527,
+    "rank0_path_equal": true,
+    "rank0_score_equal": true
+  },
+  "source_audit": {
+    "source_files": [
+      {
+        "path": "frozen_runtime/diagnostics/failure_causes_20261013/compensation_full1024/adapter.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/diagnostics/failure_causes_20261013/compensation_full1024/compensation_geometry.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/angular_index.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/batched_direct_lift.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/batched_rank_members.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/batched_rescue_lift.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/candidate_layer.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/column_hypotheses.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/compact_lazy.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/compiled_query.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/compiled_residuals.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/dummy_matching_v2.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/experiment.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_candidate_layer.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare.cpp",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/legacy_experiment.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/lift_no_trace.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/native_candidate_layer.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/native_pool_heap.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/native_two_stage_selection.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/packed_candidate_layer.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/packed_members.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.cpp",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.cpp",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.cpp",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/runtime_counters.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/scanline_lookup.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/metadata.json",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/MANIFEST.json",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/final_observation_consistency_integrated_20261014/install.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/final_observation_consistency_train128_20261014/consistency.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/final_strict_groups_reuse_20261014/install_reuse.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/MANIFEST.json",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/zero_seed_two_dummy_20261014/install.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/zero_seed_two_dummy_20261014/pool_trial.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/zero_seed_two_dummy_20261014/two_dummy.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/compiled_backend.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/ray_kernel.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/requirements.txt",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/joint_partition_v1/continuation/H/scalar_kernels.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/pipeline_rescue.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/rescue.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/evaluation/retrieval_candidates.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/fast_geometry_kernel.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/fast_guard.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/model.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pipeline.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/batch_fit_primitives.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/fit_primitives.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_batch_fit.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_carry.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_fit.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_linear.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_optimized.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_proposal_arrays.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_shared.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/pipeline_visible.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_batch.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_batch_geometry.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_combined_matching.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_exact.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_matching.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_visible_rotation.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/refine_visible_trial.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/retrieval_carry.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/shared_proposals.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/pose_speedup_20261013/visibility_exact.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/refine.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/single_outlier_rescue_20261013/pipeline_outlier.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/A/geometry_contract.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/D/solver.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/fast_dilated_lookup.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/grid.json",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/manifest.json",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.cpp",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/lookup.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/cube_direct4/source/remote/artifacts/research_candidate_range_F_20261010/server_8190w_v1/source/compiled_core.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/cube_direct4/source/remote/artifacts/research_candidate_range_F_20261010/server_8190w_v1/source/core/utils/cube_model.py",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/cube_direct4/source/remote/artifacts/research_candidate_range_F_20261010/server_8190w_v1/source/geometry_roi.py",
+        "matched": true
+      }
+    ],
+    "files": [
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.so",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.so",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/slot_rect.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/tree_offsets.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/tree_slots.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/learned_refinement_20261012/near32/best.pt",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/family_slot_offsets.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/cell_offsets.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_offsets.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_xy.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_family.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_point_offsets.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_typed_counts.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_family.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+        "matched": true
+      },
+      {
+        "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_types.npy",
+        "matched": true
+      },
+      {
+        "path": "models/segmentation/seg_best_edition3.pt",
+        "matched": true
+      },
+      {
+        "path": "models/color/small_color_cnn.onnx",
+        "matched": true
+      },
+      {
+        "path": "models/video_top16/native/cube_polish.so",
+        "matched": true
+      },
+      {
+        "path": "models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+        "matched": true
+      },
+      {
+        "path": "models/video_top16/weights/keypoints/neck_mild_fp32.bin",
+        "matched": true
+      },
+      {
+        "path": "models/bfs_tables/bfs_c3_depth.npy",
+        "matched": true
+      },
+      {
+        "path": "models/bfs_tables/bfs_index.pkl",
+        "matched": true
+      },
+      {
+        "path": "models/bfs_tables/bfs_c3_parents.npy",
+        "matched": true
+      },
+      {
+        "path": "models/bfs_tables/bfs_parents.npy",
+        "matched": true
+      },
+      {
+        "path": "models/bfs_tables/bfs_states.npy",
+        "matched": true
+      },
+      {
+        "path": "models/bfs_tables/bfs_depth.npy",
+        "matched": true
+      },
+      {
+        "path": "models/bfs_tables/bfs_c3_states.npy",
+        "matched": true
+      },
+      {
+        "path": "models/locator/locator_fp32.xml",
+        "matched": true
+      },
+      {
+        "path": "models/locator/locator_fp32.bin",
+        "matched": true
+      }
+    ],
+    "core_diff_against_linux_acceptance": "",
+    "search_defaults_sha256": "a5ff0afff82f4e54f08d54c994b0b70cb886bb553992dcd01f3becf15bd65dce"
+  },
+  "decode_comparison": [
+    {
+      "frame": 0,
+      "raw": {
+        "max_abs": 24,
+        "mean_abs": 1.2809910300925926,
+        "different_channel_fraction": 0.6506206597222223
+      },
+      "bgr": {
+        "max_abs": 48,
+        "mean_abs": 1.976570859053498,
+        "different_channel_fraction": 0.7414420974794239
+      }
+    },
+    {
+      "frame": 429,
+      "raw": {
+        "max_abs": 26,
+        "mean_abs": 1.2784746334876542,
+        "different_channel_fraction": 0.6513731352880658
+      },
+      "bgr": {
+        "max_abs": 70,
+        "mean_abs": 2.103666891718107,
+        "different_channel_fraction": 0.7389588155864197
+      }
+    },
+    {
+      "frame": 446,
+      "raw": {
+        "max_abs": 24,
+        "mean_abs": 1.2139101080246915,
+        "different_channel_fraction": 0.6355521797839506
+      },
+      "bgr": {
+        "max_abs": 55,
+        "mean_abs": 1.9836516203703705,
+        "different_channel_fraction": 0.7267925347222223
+      }
+    }
+  ],
+  "same_rgb_conversion_comparison": [
+    {
+      "frame": 0,
+      "max_abs": 0,
+      "mean_abs": 0.0,
+      "different_channel_fraction": 0.0
+    },
+    {
+      "frame": 429,
+      "max_abs": 0,
+      "mean_abs": 0.0,
+      "different_channel_fraction": 0.0
+    },
+    {
+      "frame": 446,
+      "max_abs": 0,
+      "mean_abs": 0.0,
+      "different_channel_fraction": 0.0
+    }
+  ],
+  "tested_source_sha256": {
+    "run.py": "cfc70d982d4c0ba4aa98df87ab250715a3bce4372215fe260783af995e6a6cb2",
+    "run_latest.py": "4472e5ed8c564d2947c43f9533a036bbbf7209d58f6fc546252b1af305980a74",
+    "extensions/latest/cli.py": "ef3ee3b2d76bf1437b8089dae72a2baff708a774bca02aeca15a036fd3ea59d9",
+    "extensions/latest/asset_manifest.json": "d5efa450c297a39210c7dc675b071a3cb235cd9fe0e0a851f76d42dcbf10fcf9",
+    "extensions/latest/search_defaults.json": "a5ff0afff82f4e54f08d54c994b0b70cb886bb553992dcd01f3becf15bd65dce",
+    "extensions/latest/requirements-macos-main.txt": "ac87a3992463b9f998f4a9f6dbdbd706742e11b4c05c3a29ec6ed35fcb41bcc6",
+    "extensions/latest/requirements-macos-pose.txt": "1ab206955dfa01305ac22b232c9acbfd479ac9c9715fdd2562b818c4adbeb232",
+    "models/color/small_color_cnn.onnx": "ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3"
+  },
+  "limitations": [
+    "No original Linux per-frame output comparison",
+    "Fresh-process timing under uncontrolled host load and OS file cache",
+    "Package versions matched; Mac ARM64 binaries differ from Linux x86_64",
+    "Reference moves used only after completed inference and search"
+  ]
+}
