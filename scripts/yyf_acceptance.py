@@ -45,6 +45,8 @@ def main():
         (a.baseline/'expected.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
         for name,path in [('input.json',ROOT/'test/latest_integration/yyf7_5_input.json'),('search.json',ROOT/'extensions/latest/search_defaults.json'),('assets.json',ROOT/'extensions/latest/asset_manifest.json'),('main-requirements.txt',ROOT/'extensions/latest/requirements-macos-main.txt'),('pose-requirements.txt',ROOT/'extensions/latest/requirements-macos-pose.txt')]:shutil.copyfile(path,a.baseline/name)
     else:
+        for name,digest in json.loads((a.baseline/'seal.json').read_text()).items():
+            if hashlib.sha256((a.baseline/name).read_bytes()).hexdigest()!=digest:raise ValueError('Frozen baseline modified: '+name)
         compare(json.loads((a.baseline/'expected.json').read_text()),snapshot(a.run))
         hashes=a.baseline/'bgr.json'
         if hashes.exists(): compare(json.loads(hashes.read_text()),[r['bgr_sha256'] for r in readlines(a.run/'frame_timings.jsonl')])

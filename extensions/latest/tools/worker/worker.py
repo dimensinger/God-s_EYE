@@ -1,7 +1,8 @@
 """Accepted Linux CPU pose worker; native assets are pinned and validated."""
 import os
+THREADS=int(os.environ.get('GODSEYE_THREADS','4'))
 for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMBA_NUM_THREADS'):
-    os.environ[key]='4'
+    os.environ[key]=str(THREADS)
 import sys,json,time,contextlib,traceback,subprocess,copy
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4]
@@ -37,7 +38,7 @@ def serve():
                     if front is None:
                         import numpy as np,cv2,openvino as ov,torch,numba,psutil,hashlib
                         from threadpoolctl import threadpool_limits
-                        threadpool_limits(limits=4);cv2.setNumThreads(4);torch.set_num_threads(4);torch.set_num_interop_threads(4);numba.set_num_threads(4)
+                        threadpool_limits(limits=THREADS);cv2.setNumThreads(THREADS);torch.set_num_threads(THREADS);torch.set_num_interop_threads(THREADS);numba.set_num_threads(THREADS)
                         affinity = configure_host(config, psutil.Process())
                         reference=TOOLS
                         sys.path.insert(0,str(reference))
@@ -48,8 +49,8 @@ def serve():
                                 core=ov.Core()
                                 locator=Path(config['locator'])
                                 keypoints=Path(config['keypoints'])
-                                self.loc_model,self.loc=F.compile_graph(core,locator,4)
-                                self.point_model,self.point=F.compile_graph(core,keypoints,4)
+                                self.loc_model,self.loc=F.compile_graph(core,locator,THREADS)
+                                self.point_model,self.point=F.compile_graph(core,keypoints,THREADS)
                                 self.identity=dict(files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (locator,locator.with_suffix('.bin'),keypoints,keypoints.with_suffix('.bin'))},
                                     locator_input_shape=str(self.loc_model.input(0).partial_shape),keypoint_input_shape=str(self.point_model.input(0).partial_shape),
                                     actual_locator_input=[1,3,192,192],actual_keypoint_input=[1,3,320,320])
@@ -109,11 +110,11 @@ def serve():
                         diagnostics=subprocess.Popen([sys.executable,'-u','-S',os.environ['GODSEYE_OFFLINE_BOOTSTRAP'],str(TOOLS/'diagnostics_worker.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=sys.stderr,text=True,encoding='utf-8',bufsize=1)
                     # Frozen imports reset environment limits; restore before cold JIT compilation.
                     for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMBA_NUM_THREADS'):
-                        os.environ[key]='4'
+                        os.environ[key]=str(THREADS)
                     # Reapply after third-party model initialization resets Torch to one.
-                    threadpool_limits(limits=4);torch.set_num_threads(4);numba.set_num_threads(4);cv2.setNumThreads(4)
+                    threadpool_limits(limits=THREADS);torch.set_num_threads(THREADS);numba.set_num_threads(THREADS);cv2.setNumThreads(THREADS)
                     if command=='initialize':
-                        result=dict(initialized=True,frontend_threads=4,numba_threads=numba.get_num_threads(),torch_threads=torch.get_num_threads(),torch_interop_threads=torch.get_num_interop_threads(),cv_threads=cv2.getNumThreads(),threadpools=__import__('threadpoolctl').threadpool_info(),keypoint_threads=front.point_model.get_property('INFERENCE_NUM_THREADS'),
+                        result=dict(initialized=True,frontend_threads=THREADS,numba_threads=numba.get_num_threads(),torch_threads=torch.get_num_threads(),torch_interop_threads=torch.get_num_interop_threads(),cv_threads=cv2.getNumThreads(),threadpools=__import__('threadpoolctl').threadpool_info(),keypoint_threads=front.point_model.get_property('INFERENCE_NUM_THREADS'),
                             locator_threads=front.loc_model.get_property('INFERENCE_NUM_THREADS'),
                             frontend_identity=front.identity,
                             affinity=affinity,installation=installation,unverified_video_integration=False)
@@ -127,7 +128,7 @@ def serve():
                             rois=[dict(low=raw_record['roi_xyxy'][:2],high=raw_record['roi_xyxy'][2:],points=copy.deepcopy(effective_record['points']))])
                         result=dict(record=effective_record,effective_record=effective_record,raw_record=raw_record,effective_observation_policy=effective_policy)
                     elif command=='detect':
-                        image=np.load(request['image_npy'],allow_pickle=False)
+                        image=np.load(request['image_npy'],mmap_mode='r',allow_pickle=False)
                         record,live,timing=front.detect(image,request.get('frame_key','0'))
                         from query_policy import select_query
                         from reassess_effective_observations import effective_record_from_mapping

@@ -42,7 +42,9 @@ class InferenceBackend:
             self.last_result=answer['result'];return self.last_result
     def detect(self,obs):
         # Single producer: image transfer is lossless, one fixed temporary file.
-        path=Path(self._temp.name)/'frame.npy';np.save(path,obs.image_bgr,allow_pickle=False)
+        path=getattr(obs,'shared_frame_path',None)
+        if path is None:
+            path=Path(self._temp.name)/'frame.npy';np.save(path,obs.image_bgr,allow_pickle=False)
         result=self.request('detect',image_npy=str(path),frame_key=str(obs.frame_id))
         self.last_record=result['record'];self.last_frame_id=obs.frame_id;return result
     def close(self):
