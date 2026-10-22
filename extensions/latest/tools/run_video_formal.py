@@ -252,6 +252,7 @@ def main():
                     pose_executed='pose' in context.timings,
                     empty_pose='pose' in context.timings and not bool(obs.pose_candidates), pose_candidates=len(obs.pose_candidates or []),
                     pose_reliability=obs.pose_reliability,color_array_snapshot=None if obs.colors_array is None else np.asarray(obs.colors_array).tolist(),segmentation_actual_tensor_shape=getattr(segmenter,'_actual_tensor_shape',None) if 'segmenter' in context.timings else None,segmentation_mask=None if obs.cube_mask is None else dict(shape=list(obs.cube_mask.shape),sha256=hashlib.sha256(obs.cube_mask.tobytes()).hexdigest(),nonzero=int(np.count_nonzero(obs.cube_mask))),**context.timings)
+                row['bgr_sha256']=hashlib.sha256(image.tobytes()).hexdigest()
                 row['frame_total']=time.perf_counter()-started
                 if fid == 0: row['frame_total'] += first_raw_decode_seconds
                 rows.append(row)

@@ -1,0 +1,13 @@
+{
+  "expected.json": "9c6ab62b4b9ff38c4f72c8ae868a7b915d2295665169e8a5412508daa52c6f62",
+  "search.json": "a5ff0afff82f4e54f08d54c994b0b70cb886bb553992dcd01f3becf15bd65dce",
+  "input.json": "c5c9a53a55f025fc9ed36baafd4e15fb4ab3561d739b14157ea21ae910840eb9",
+  "benchmark.json": "304af73c76fe4d4e901eae10909733292909d89577ba9105fcaef7c244c89390",
+  "pose-requirements.txt": "1ab206955dfa01305ac22b232c9acbfd479ac9c9715fdd2562b818c4adbeb232",
+  "native-build.json": "c1639bf8582701cee5cae2e29cdead60c793e61c26c832ca517c47476186cab7",
+  "bgr.json": "422e32c009b04b883e5a4c70a3306c3f0f87d81f9e6dcde87503e778b03fde7b",
+  "manifest.json": "5b08843666688eeedc61c187db09a590c76ab6715600864f78cfadd278760dcb",
+  "environment.txt": "3547248885f6d2e465d70e81f55e079a815e37437f0373b2d2bec06fd26e164b",
+  "assets.json": "d5efa450c297a39210c7dc675b071a3cb235cd9fe0e0a851f76d42dcbf10fcf9",
+  "main-requirements.txt": "ac87a3992463b9f998f4a9f6dbdbd706742e11b4c05c3a29ec6ed35fcb41bcc6"
+}

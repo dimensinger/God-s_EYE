@@ -1,0 +1,159 @@
+{
+  "platform": "macOS-26.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+  "pose_python": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-pose/bin/python",
+  "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+  "git_commit": "6c6cb80c0c18454cd3ba7df2c6e4a45d05df3dbd",
+  "timing_scope": "fresh process, fresh copied source and JIT cache, includes validation/build; OS file cache uncontrolled",
+  "runs": [
+    {
+      "exit_code": 0,
+      "wall_seconds": 332.39655149995815,
+      "output": "output/yyf_main_acceptance_20261021/run_1",
+      "fps": 1.585455678230965,
+      "verification": {
+        "solved_facelets": 54,
+        "replay_matches_returned_colors": true,
+        "normalized_reference_equal": true,
+        "raw_moves": 83
+      },
+      "frames": 527,
+      "accepted_frames": 225,
+      "stages": {
+        "decode": {
+          "count": 527,
+          "total_seconds": 154.30380912148394,
+          "p50_ms": 267.3107919981703,
+          "p95_ms": 279.61450432194397,
+          "p99_ms": 1084.360373029486,
+          "executed_count": 527
+        },
+        "frame_selection": {
+          "count": 527,
+          "total_seconds": 0.00016333296662196517,
+          "p50_ms": 0.00029103830456733704,
+          "p95_ms": 0.000459025613963604,
+          "p99_ms": 0.0006973685231059793,
+          "executed_count": 527
+        },
+        "locator": {
+          "count": 527,
+          "total_seconds": 3.827807536057662,
+          "p50_ms": 4.10700001521036,
+          "p95_ms": 4.346871271263808,
+          "p99_ms": 96.26687058829721,
+          "executed_count": 527
+        },
+        "roi": {
+          "count": 527,
+          "total_seconds": 0.15449999156408012,
+          "p50_ms": 0.282666995190084,
+          "p95_ms": 0.3864543919917196,
+          "p99_ms": 1.1635735770687463,
+          "executed_count": 527
+        },
+        "keypoints": {
+          "count": 527,
+          "total_seconds": 22.305570668017026,
+          "p50_ms": 30.749791010748595,
+          "p95_ms": 31.5446661261376,
+          "p99_ms": 584.2594165808989,
+          "executed_count": 527
+        },
+        "observation_selection": {
+          "count": 527,
+          "total_seconds": 0.2781976640690118,
+          "p50_ms": 0.46083302004262805,
+          "p95_ms": 0.5971166887320578,
+          "p99_ms": 0.6649260979611427,
+          "executed_count": 527
+        },
+        "raw_reliability_audit": {
+          "count": 527,
+          "total_seconds": 0.002478158858139068,
+          "p50_ms": 0.005208014044910669,
+          "p95_ms": 0.007737393025308847,
+          "p99_ms": 0.008853399194777014,
+          "executed_count": 527
+        },
+        "detector": {
+          "count": 527,
+          "total_seconds": 29.79356442473363,
+          "p50_ms": 40.83533299854025,
+          "p95_ms": 42.86452499800361,
+          "p99_ms": 736.4699750125878,
+          "executed_count": 527
+        },
+        "segmenter": {
+          "count": 527,
+          "total_seconds": 59.57111074560089,
+          "p50_ms": 152.19925000565127,
+          "p95_ms": 171.53995790868066,
+          "p99_ms": 922.8952898422747,
+          "executed_count": 318
+        },
+        "pose": {
+          "count": 527,
+          "total_seconds": 35.91169824672397,
+          "p50_ms": 50.36916700191796,
+          "p95_ms": 109.26364992046729,
+          "p99_ms": 787.3745165893343,
+          "executed_count": 489
+        },
+        "bitboard": {
+          "count": 527,
+          "total_seconds": 1.5352364546852186,
+          "p50_ms": 3.5052919993177056,
+          "p95_ms": 6.273495592176914,
+          "p99_ms": 7.022412330843508,
+          "executed_count": 318
+        },
+        "quality": {
+          "count": 527,
+          "total_seconds": 0.0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "p99_ms": 0.0,
+          "executed_count": 0
+        },
+        "pkl_write": {
+          "count": 527,
+          "total_seconds": 0.17981208208948374,
+          "p50_ms": 0.0,
+          "p95_ms": 0.992937374394387,
+          "p99_ms": 1.3685164391063156,
+          "executed_count": 225
+        },
+        "frame_total": {
+          "count": 527,
+          "total_seconds": 282.1917240561452,
+          "p50_ms": 519.4322079769336,
+          "p95_ms": 1272.431353520368,
+          "p99_ms": 2021.9980895856868,
+          "executed_count": 527
+        },
+        "search_per_accepted_observation": {
+          "count": 225,
+          "total_seconds": 6.729797493841033,
+          "p50_ms": 16.622707946226,
+          "p95_ms": 99.0437249885872,
+          "p99_ms": 223.3024699776433
+        },
+        "search_per_source_frame": {
+          "count": 527,
+          "total_seconds": 6.729797493841033,
+          "p50_ms": 0.0,
+          "p95_ms": 29.252149997046217,
+          "p99_ms": 209.2406306695194
+        }
+      },
+      "loading_seconds": 23.450620333023835,
+      "inference_seconds": 286.12669495801674,
+      "search_seconds": 7.049852416967042,
+      "correct": true
+    }
+  ],
+  "status": "PASS",
+  "median_wall_seconds": 332.39655149995815
+}
