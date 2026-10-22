@@ -1,0 +1,40 @@
+[
+  {
+    "name": "img2251",
+    "probe": {
+      "codec_name": "h264",
+      "width": 1600,
+      "height": 900,
+      "r_frame_rate": "30/1",
+      "duration": "38.600000",
+      "nb_read_frames": "1158"
+    },
+    "source_frames": 918,
+    "all_hashes_verified": true,
+    "decoded_without_errors": true,
+    "file_bytes": 8547352,
+    "video": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/showcase_20261022/img2251/IMG_2251_解算介绍.mp4",
+    "source_sha256": "df9724c3d70d3ffd7fca08304b1e9a4b45755511b612d30f1b13c0b203d7dbeb",
+    "run": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/img2251_test_20261022/fresh_blue_guard_cost2",
+    "sha256": "41899a95c112658a700a152f267d51ba1b53344611e91096c39764b30cd4209c"
+  },
+  {
+    "name": "yyf75",
+    "probe": {
+      "codec_name": "h264",
+      "width": 1600,
+      "height": 900,
+      "r_frame_rate": "30/1",
+      "duration": "25.566667",
+      "nb_read_frames": "767"
+    },
+    "source_frames": 527,
+    "all_hashes_verified": true,
+    "decoded_without_errors": true,
+    "file_bytes": 5942535,
+    "video": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/showcase_20261022/yyf75/yyf7.5_解算介绍.mp4",
+    "source_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+    "run": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/yyf_color_recovery_regression_20261022/experimental/run",
+    "sha256": "1f57ee45165461d1a9c0602453fe35727583ecf47b79666440d6762ebe2b1618"
+  }
+]
