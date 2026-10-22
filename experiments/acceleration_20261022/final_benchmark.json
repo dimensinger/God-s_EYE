@@ -1,0 +1,3241 @@
+{
+  "platform": "macOS-26.5-arm64-arm-64bit",
+  "logical_cpus": 12,
+  "physical_cpus": 12,
+  "memory_bytes": 17179869184,
+  "git_commit": "eaa240f276c42390b9af791ba23a6a90ccd87e20",
+  "scope": "Fresh command, includes validation/build/load; OS file cache uncontrolled; aggregate process RSS may double count shared pages",
+  "runs": [
+    {
+      "load_average_start": [
+        4.51171875,
+        5.86376953125,
+        7.13525390625
+      ],
+      "load_average_end": [
+        6.6044921875,
+        6.62939453125,
+        6.92529296875
+      ],
+      "execution": "serial",
+      "conversion": "reference",
+      "threads": 4,
+      "capacity": 8,
+      "output": "output/acceleration_final_benchmark/run_1_serial_reference_t4_q8",
+      "exit_code": 0,
+      "wall_seconds": 433.9079715000116,
+      "peak_aggregate_rss": 3092267008,
+      "peak_rss_by_pid": {
+        "31207": 1674313728,
+        "31210": 2048000,
+        "31212": 17416192,
+        "31213": 94732288,
+        "31216": 36601856,
+        "31217": 17432576,
+        "31218": 109641728,
+        "31220": 17432576,
+        "31221": 96632832,
+        "31225": 17514496,
+        "31226": 146751488,
+        "31228": 17448960,
+        "31229": 118767616,
+        "31232": 15204352,
+        "31253": 22773760,
+        "31254": 137904128,
+        "31263": 1265778688,
+        "31264": 12877824,
+        "31265": 34390016,
+        "31266": 314818560
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_1_serial_reference_t4_q8.runtime-hugezatk/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.5927620410220698,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 32.25448099995265,
+        "eof_decode_seconds": 0.0032045000116340816,
+        "video_inference_wall_seconds": 367.36686204199214,
+        "search_seconds": 8.899194416007958,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 211.17428934172494,
+            "p50_ms": 379.97904198709875,
+            "p95_ms": 462.937941821292,
+            "p99_ms": 996.387330495054,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 0.00021816435037180781,
+            "p50_ms": 0.0004159519448876381,
+            "p95_ms": 0.000625033862888813,
+            "p99_ms": 0.0007500057108700275,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 4.127603376284242,
+            "p50_ms": 6.061708030756563,
+            "p95_ms": 6.572941422928125,
+            "p99_ms": 72.44112156447956,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.23194096388760954,
+            "p50_ms": 0.4405410145409405,
+            "p95_ms": 0.6203499389812349,
+            "p99_ms": 0.8660580567084255,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 24.17939866677625,
+            "p50_ms": 42.903708992525935,
+            "p95_ms": 45.86062878370284,
+            "p99_ms": 342.72902648779706,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.3302994595724158,
+            "p50_ms": 0.6693339673802257,
+            "p95_ms": 0.8762374869547783,
+            "p99_ms": 0.9490678750444206,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.0035934303305111825,
+            "p50_ms": 0.006999995093792677,
+            "p95_ms": 0.010833010310307145,
+            "p99_ms": 0.014392982702702286,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 35.717086236400064,
+            "p50_ms": 61.896667000837624,
+            "p95_ms": 67.4479704000987,
+            "p99_ms": 485.74316236306913,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 65.34152400278253,
+            "p50_ms": 179.43387501873076,
+            "p95_ms": 214.92309998138805,
+            "p99_ms": 525.1403193525041,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 43.6538012943347,
+            "p50_ms": 71.23775000218302,
+            "p95_ms": 135.1446537009906,
+            "p99_ms": 227.704305002699,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.2646874195197597,
+            "p50_ms": 5.264583043754101,
+            "p95_ms": 9.658366214716807,
+            "p99_ms": 11.469647957710551,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.22821848292369395,
+            "p50_ms": 0.0,
+            "p95_ms": 1.291387609671801,
+            "p99_ms": 1.6682025254704065,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 361.87198470236035,
+            "p50_ms": 714.2373329843394,
+            "p95_ms": 1130.3879956249145,
+            "p99_ms": 1410.8116475341376,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.423072539677378,
+            "p50_ms": 24.679124995600432,
+            "p95_ms": 82.35932480310997,
+            "p99_ms": 327.01009313343087
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.423072539677378,
+            "p50_ms": 0.0,
+            "p95_ms": 42.6086583174765,
+            "p99_ms": 275.3285628312736
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 419.82586820801953
+      },
+      "input_fps": 1.2145432548246833
+    },
+    {
+      "load_average_start": [
+        6.5556640625,
+        6.61865234375,
+        6.91943359375
+      ],
+      "load_average_end": [
+        8.4541015625,
+        7.99072265625,
+        7.4453125
+      ],
+      "execution": "pipeline",
+      "conversion": "reference",
+      "threads": 4,
+      "capacity": 4,
+      "output": "output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4",
+      "exit_code": 0,
+      "wall_seconds": 286.53844129201025,
+      "peak_aggregate_rss": 3335208960,
+      "peak_rss_by_pid": {
+        "31470": 1360691200,
+        "31475": 6242304,
+        "31477": 17399808,
+        "31478": 93339648,
+        "31479": 14499840,
+        "31480": 17416192,
+        "31481": 114458624,
+        "31483": 17465344,
+        "31484": 115359744,
+        "31487": 17481728,
+        "31488": 149372928,
+        "31501": 17498112,
+        "31502": 116326400,
+        "31503": 9945088,
+        "31504": 17465344,
+        "31505": 18579456,
+        "31522": 622592,
+        "31524": 32948224,
+        "31525": 142163968,
+        "31534": 1233387520,
+        "31535": 12976128,
+        "31536": 35028992,
+        "31540": 326795264,
+        "31541": 780517376
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_2_pipeline_reference_t4_q4.runtime-rrr31sej/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.5658712500007823,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 31.665619333041832,
+        "eof_decode_seconds": 0.0,
+        "video_inference_wall_seconds": 219.34077791700838,
+        "search_seconds": 9.210846084053628,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 214.58318082161713,
+            "p50_ms": 393.72041600290686,
+            "p95_ms": 504.752187419217,
+            "p99_ms": 729.3098313931841,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 0.00010446651140227914,
+            "p50_ms": 0.00020797597244381905,
+            "p95_ms": 0.0003336986992508173,
+            "p99_ms": 0.00044732354581356087,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 5.460833661141805,
+            "p50_ms": 6.403209001291543,
+            "p95_ms": 18.409616308053952,
+            "p99_ms": 78.19884000462514,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.26188302400987595,
+            "p50_ms": 0.47795800492167473,
+            "p95_ms": 0.7894162379670888,
+            "p99_ms": 1.2424542580265563,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 27.653464370639995,
+            "p50_ms": 44.37562497332692,
+            "p95_ms": 116.51648298138751,
+            "p99_ms": 150.0008362729568,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.3333188391989097,
+            "p50_ms": 0.6695829797536135,
+            "p95_ms": 0.884941080585122,
+            "p99_ms": 0.9484220808371903,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.00437015580246225,
+            "p50_ms": 0.008207978680729866,
+            "p95_ms": 0.014312315033748742,
+            "p99_ms": 0.022681435802951462,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 37.21057393064257,
+            "p50_ms": 57.823500013910234,
+            "p95_ms": 145.03364639240314,
+            "p99_ms": 298.23102248599787,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 80.33094024844468,
+            "p50_ms": 215.64020798541605,
+            "p95_ms": 284.1955293959472,
+            "p99_ms": 627.6099699886984,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 45.88410921464674,
+            "p50_ms": 73.54479201603681,
+            "p95_ms": 143.6314836901147,
+            "p99_ms": 406.11276156269014,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.6250045803026296,
+            "p50_ms": 5.636165966279805,
+            "p95_ms": 11.07240437995642,
+            "p99_ms": 16.17768246098422,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.33829229057300836,
+            "p50_ms": 0.0,
+            "p95_ms": 1.6399044368881732,
+            "p99_ms": 7.6513748406432605,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 213.54607427521842,
+            "p50_ms": 373.14383301418275,
+            "p95_ms": 756.6197126987389,
+            "p99_ms": 1195.2864881744615,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.759435289306566,
+            "p50_ms": 25.085875007789582,
+            "p95_ms": 118.34600802976604,
+            "p99_ms": 327.08617502124974
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.759435289306566,
+            "p50_ms": 0.0,
+            "p95_ms": 39.605958218453424,
+            "p99_ms": 285.03363000345416
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "pipeline_queues": {
+          "decoded_peak": 4,
+          "ready_peak": 4,
+          "decode_queue_block_seconds": 3.5003746533184312,
+          "pose_queue_block_seconds": 1.2896623311680742,
+          "consumer_wait_seconds": 126.56808420520974,
+          "decoder_credit_wait_seconds": 0.8529823818826117,
+          "pose_input_wait_seconds": 130.84020025166683,
+          "decoder_runtime": {
+            "decoder_threads": 4,
+            "cv_threads": 12,
+            "threadpools": []
+          }
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 271.52189558401005
+      },
+      "input_fps": 1.8391947608276975
+    },
+    {
+      "load_average_start": [
+        8.4541015625,
+        7.99072265625,
+        7.4453125
+      ],
+      "load_average_end": [
+        14.18896484375,
+        10.51416015625,
+        8.572265625
+      ],
+      "execution": "pipeline",
+      "conversion": "lut",
+      "threads": 4,
+      "capacity": 4,
+      "output": "output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4",
+      "exit_code": 0,
+      "wall_seconds": 232.48159991699504,
+      "peak_aggregate_rss": 3165421568,
+      "peak_rss_by_pid": {
+        "31733": 1310162944,
+        "31737": 3588096,
+        "31739": 17399808,
+        "31740": 98402304,
+        "31745": 17432576,
+        "31746": 108904448,
+        "31748": 28114944,
+        "31749": 17399808,
+        "31750": 110903296,
+        "31752": 17416192,
+        "31753": 145440768,
+        "31755": 17432576,
+        "31756": 116441088,
+        "31757": 1949696,
+        "31758": 17432576,
+        "31759": 52903936,
+        "31778": 23740416,
+        "31779": 141361152,
+        "31793": 1108656128,
+        "31794": 13139968,
+        "31795": 35405824,
+        "31808": 323387392,
+        "31809": 729088000
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_3_pipeline_lut_t4_q4.runtime-rwp8y3tt/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.7102427500067279,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 31.72258779197,
+        "eof_decode_seconds": 0.0,
+        "video_inference_wall_seconds": 168.03507433400955,
+        "search_seconds": 9.263834166980814,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 162.60916896763956,
+            "p50_ms": 295.8761669578962,
+            "p95_ms": 397.24570010439436,
+            "p99_ms": 637.5920469989072,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 9.455427061766386e-05,
+            "p50_ms": 0.000166997779160738,
+            "p95_ms": 0.000292027834802866,
+            "p99_ms": 0.000333995558321476,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 7.729841873340774,
+            "p50_ms": 13.246582995634526,
+            "p95_ms": 24.62433747714385,
+            "p99_ms": 31.812325909268115,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.2971503701992333,
+            "p50_ms": 0.5075840163044631,
+            "p95_ms": 0.9525042842142284,
+            "p99_ms": 2.0998843316920124,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 48.75500462541822,
+            "p50_ms": 95.81612498732284,
+            "p95_ms": 136.1249374167528,
+            "p99_ms": 209.709499404999,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.35080115718301386,
+            "p50_ms": 0.6878750282339752,
+            "p95_ms": 0.9546331944875419,
+            "p99_ms": 1.3305746729020047,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.004513174993917346,
+            "p50_ms": 0.007959024515002966,
+            "p95_ms": 0.018220633501186953,
+            "p99_ms": 0.034276234218850746,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 60.929685904993676,
+            "p50_ms": 117.5994579680264,
+            "p95_ms": 167.27119167335331,
+            "p99_ms": 376.5174243273228,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 89.96918387530604,
+            "p50_ms": 246.0940420278348,
+            "p95_ms": 317.282903578598,
+            "p99_ms": 671.7075043160004,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 48.24994838255225,
+            "p50_ms": 80.57637501042336,
+            "p95_ms": 149.28500422975046,
+            "p99_ms": 304.48179692146425,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.652996836171951,
+            "p50_ms": 5.973666964564472,
+            "p95_ms": 11.482562287710603,
+            "p99_ms": 15.107476559933275,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.27917478210292757,
+            "p50_ms": 0.0,
+            "p95_ms": 1.614496106049046,
+            "p99_ms": 4.455440836027267,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 162.0906274598674,
+            "p50_ms": 282.6681250007823,
+            "p95_ms": 666.0382708418182,
+            "p99_ms": 829.109635432251,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.82458978012437,
+            "p50_ms": 24.578332959208637,
+            "p95_ms": 53.55836662929504,
+            "p99_ms": 313.18787873024104
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.82458978012437,
+            "p50_ms": 0.0,
+            "p95_ms": 40.18332489649764,
+            "p99_ms": 277.8073229675649
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "pipeline_queues": {
+          "decoded_peak": 4,
+          "ready_peak": 4,
+          "decode_queue_block_seconds": 8.326192966022063,
+          "pose_queue_block_seconds": 1.5394453409826383,
+          "consumer_wait_seconds": 65.64948287041625,
+          "decoder_credit_wait_seconds": 2.163226503354963,
+          "pose_input_wait_seconds": 52.79435470950557,
+          "decoder_runtime": {
+            "decoder_threads": 4,
+            "cv_threads": 12,
+            "threadpools": []
+          }
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 220.2590232079965
+      },
+      "input_fps": 2.26684606518606
+    },
+    {
+      "load_average_start": [
+        13.453125,
+        10.42236328125,
+        8.55126953125
+      ],
+      "load_average_end": [
+        11.63623046875,
+        10.5830078125,
+        9.08642578125
+      ],
+      "execution": "pipeline",
+      "conversion": "reference",
+      "threads": 4,
+      "capacity": 4,
+      "output": "output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4",
+      "exit_code": 0,
+      "wall_seconds": 291.3366860829992,
+      "peak_aggregate_rss": 3144122368,
+      "peak_rss_by_pid": {
+        "31926": 1346420736,
+        "31933": 17416192,
+        "31934": 88948736,
+        "31935": 5046272,
+        "31936": 17383424,
+        "31937": 119881728,
+        "31939": 17465344,
+        "31940": 93880320,
+        "31941": 7094272,
+        "31942": 17432576,
+        "31943": 143147008,
+        "31945": 17399808,
+        "31946": 127188992,
+        "31948": 17432576,
+        "31949": 47104000,
+        "31978": 294912,
+        "31979": 23920640,
+        "31980": 146571264,
+        "32022": 1116848128,
+        "32023": 12910592,
+        "32024": 34668544,
+        "32028": 317685760,
+        "32029": 750387200
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_4_pipeline_reference_t4_q4.runtime-gx05g_5n/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.5708287080051377,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 31.800183250044938,
+        "eof_decode_seconds": 0.0,
+        "video_inference_wall_seconds": 222.0939009160502,
+        "search_seconds": 9.296582332986873,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 217.83314303250518,
+            "p50_ms": 395.8917499985546,
+            "p95_ms": 539.6217287168837,
+            "p99_ms": 727.8132254921366,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 0.00010291568469256163,
+            "p50_ms": 0.00020797597244381905,
+            "p95_ms": 0.00033300602808594704,
+            "p99_ms": 0.0003750319592654705,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 5.607545043458231,
+            "p50_ms": 6.441083969548345,
+            "p95_ms": 18.326454394264143,
+            "p99_ms": 100.7146030792503,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.2610456313705072,
+            "p50_ms": 0.4672080394811928,
+            "p95_ms": 0.806579313939437,
+            "p99_ms": 1.5688514104112987,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 26.857707502727862,
+            "p50_ms": 44.97187497327104,
+            "p95_ms": 98.12040818505919,
+            "p99_ms": 130.29715933254926,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.33312587259570137,
+            "p50_ms": 0.6738340016454458,
+            "p95_ms": 0.9174668870400637,
+            "p99_ms": 1.0714031860698017,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.005577914882451296,
+            "p50_ms": 0.008292030543088913,
+            "p95_ms": 0.01657523680478334,
+            "p99_ms": 0.033982173772528775,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 37.02825363050215,
+            "p50_ms": 59.894584002904594,
+            "p95_ms": 131.9757501827553,
+            "p99_ms": 252.32708014315008,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 81.81407708796905,
+            "p50_ms": 217.62750000925735,
+            "p95_ms": 291.3092624978162,
+            "p99_ms": 631.8211085931403,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 47.54480229486944,
+            "p50_ms": 75.01933304592967,
+            "p95_ms": 142.05152869690207,
+            "p99_ms": 361.38374968315566,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.6633484125486575,
+            "p50_ms": 5.829749978147447,
+            "p95_ms": 12.45811230619438,
+            "p99_ms": 17.122860928066075,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.3655542116612196,
+            "p50_ms": 0.0,
+            "p95_ms": 1.965300156734883,
+            "p99_ms": 6.184880535583946,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 215.85351695329882,
+            "p50_ms": 377.21458298619837,
+            "p95_ms": 744.7715249843894,
+            "p99_ms": 1079.142132845009,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.819561672687996,
+            "p50_ms": 25.357083010021597,
+            "p95_ms": 97.98308318713589,
+            "p99_ms": 332.9158730688503
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.819561672687996,
+            "p50_ms": 0.0,
+            "p95_ms": 41.21834977413528,
+            "p99_ms": 294.559228590224
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "pipeline_queues": {
+          "decoded_peak": 4,
+          "ready_peak": 4,
+          "decode_queue_block_seconds": 2.999920080474112,
+          "pose_queue_block_seconds": 1.4194148503011093,
+          "consumer_wait_seconds": 127.46748425328406,
+          "decoder_credit_wait_seconds": 1.0137224638601765,
+          "pose_input_wait_seconds": 131.67998131137574,
+          "decoder_runtime": {
+            "decoder_threads": 4,
+            "cv_threads": 12,
+            "threadpools": []
+          }
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 275.5220229999977
+      },
+      "input_fps": 1.808903667730546
+    },
+    {
+      "load_average_start": [
+        11.63623046875,
+        10.5830078125,
+        9.08642578125
+      ],
+      "load_average_end": [
+        11.0986328125,
+        10.9970703125,
+        9.59375
+      ],
+      "execution": "pipeline",
+      "conversion": "lut",
+      "threads": 4,
+      "capacity": 4,
+      "output": "output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4",
+      "exit_code": 0,
+      "wall_seconds": 237.85336095903767,
+      "peak_aggregate_rss": 2982461440,
+      "peak_rss_by_pid": {
+        "32271": 1273626624,
+        "32275": 13221888,
+        "32277": 17465344,
+        "32278": 89817088,
+        "32279": 2850816,
+        "32283": 17448960,
+        "32284": 109576192,
+        "32291": 17481728,
+        "32292": 101335040,
+        "32294": 17514496,
+        "32295": 150192128,
+        "32300": 17399808,
+        "32301": 127746048,
+        "32303": 17416192,
+        "32304": 47644672,
+        "32319": 14237696,
+        "32320": 16613376,
+        "32321": 137117696,
+        "32330": 1257291776,
+        "32331": 12926976,
+        "32332": 34684928,
+        "32339": 324354048,
+        "32340": 687849472
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_5_pipeline_lut_t4_q4.runtime-h3z9qynh/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.6017205829848535,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 32.09601195901632,
+        "eof_decode_seconds": 0.0,
+        "video_inference_wall_seconds": 172.79969029099448,
+        "search_seconds": 9.239875916042365,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 167.28159352682997,
+            "p50_ms": 305.5565830436535,
+            "p95_ms": 385.4998126102146,
+            "p99_ms": 653.7753915356008,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 9.743205737322569e-05,
+            "p50_ms": 0.000166997779160738,
+            "p95_ms": 0.000332988565787673,
+            "p99_ms": 0.00045797787606716156,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 8.898380580474623,
+            "p50_ms": 14.208666980266571,
+            "p95_ms": 25.471908098552372,
+            "p99_ms": 46.980007498059486,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.3489053917583078,
+            "p50_ms": 0.5329580162651837,
+            "p95_ms": 1.0613123304210603,
+            "p99_ms": 1.573274687398225,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 53.230870246654376,
+            "p50_ms": 99.78033299557865,
+            "p95_ms": 151.1552213865798,
+            "p99_ms": 265.63578659668576,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.3435310918139294,
+            "p50_ms": 0.6822079885751009,
+            "p95_ms": 0.9310792083851992,
+            "p99_ms": 1.0887728200759739,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.004666415916290134,
+            "p50_ms": 0.008000002708286047,
+            "p95_ms": 0.01846251543611288,
+            "p99_ms": 0.0313463853672147,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 66.57447736640461,
+            "p50_ms": 124.16108301840723,
+            "p95_ms": 183.09880439192057,
+            "p99_ms": 469.9897476530171,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 94.1781056598993,
+            "p50_ms": 254.0747500024736,
+            "p95_ms": 327.36900378367864,
+            "p99_ms": 673.6131624889096,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 52.16120642662281,
+            "p50_ms": 82.49050000449643,
+            "p95_ms": 161.69399999780578,
+            "p99_ms": 450.931287645364,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.6173864966258407,
+            "p50_ms": 5.824499996379018,
+            "p95_ms": 11.536870774580166,
+            "p99_ms": 16.80532559170388,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.33085347298765555,
+            "p50_ms": 0.0,
+            "p95_ms": 1.9674625829793506,
+            "p99_ms": 5.002945418236779,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 166.54566342406906,
+            "p50_ms": 290.5227500014007,
+            "p95_ms": 680.5676124291494,
+            "p99_ms": 1029.1955444402993,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.806033132364973,
+            "p50_ms": 25.416624965146184,
+            "p95_ms": 51.37503362493589,
+            "p99_ms": 325.33587799174705
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.806033132364973,
+            "p50_ms": 0.0,
+            "p95_ms": 38.84182069450616,
+            "p99_ms": 275.23018326610355
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "pipeline_queues": {
+          "decoded_peak": 4,
+          "ready_peak": 4,
+          "decode_queue_block_seconds": 9.462026579014491,
+          "pose_queue_block_seconds": 1.2179343246971257,
+          "consumer_wait_seconds": 65.78677974856691,
+          "decoder_credit_wait_seconds": 2.3611603322206065,
+          "pose_input_wait_seconds": 48.79799712158274,
+          "decoder_runtime": {
+            "decoder_threads": 4,
+            "cv_threads": 12,
+            "threadpools": []
+          }
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 225.73658487503417
+      },
+      "input_fps": 2.2156508441802436
+    },
+    {
+      "load_average_start": [
+        11.0986328125,
+        10.9970703125,
+        9.59375
+      ],
+      "load_average_end": [
+        6.755859375,
+        7.64453125,
+        8.37109375
+      ],
+      "execution": "serial",
+      "conversion": "reference",
+      "threads": 4,
+      "capacity": 8,
+      "output": "output/acceleration_final_benchmark/run_6_serial_reference_t4_q8",
+      "exit_code": 0,
+      "wall_seconds": 438.0525999169913,
+      "peak_aggregate_rss": 2974220288,
+      "peak_rss_by_pid": {
+        "32504": 1657372672,
+        "32508": 3489792,
+        "32510": 17694720,
+        "32511": 94814208,
+        "32512": 14336000,
+        "32515": 17416192,
+        "32516": 109772800,
+        "32523": 17465344,
+        "32524": 89079808,
+        "32526": 17432576,
+        "32527": 140509184,
+        "32529": 17432576,
+        "32530": 120635392,
+        "32532": 17432576,
+        "32533": 57884672,
+        "32550": 22888448,
+        "32551": 137674752,
+        "32559": 1131167744,
+        "32560": 12959744,
+        "32561": 35225600,
+        "32569": 314392576
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_6_serial_reference_t4_q8.runtime-s5_ie1ev/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.5618282909854315,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 31.642672916990705,
+        "eof_decode_seconds": 0.013752707978710532,
+        "video_inference_wall_seconds": 372.38469145901036,
+        "search_seconds": 8.317690083000343,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 214.30387061770307,
+            "p50_ms": 375.2335839672014,
+            "p95_ms": 512.4207046115771,
+            "p99_ms": 1099.4797760713845,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 0.00024571677204221487,
+            "p50_ms": 0.00045797787606716156,
+            "p95_ms": 0.0007090275175869465,
+            "p99_ms": 0.0009170034900307655,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 4.345559882232919,
+            "p50_ms": 6.039416999556124,
+            "p95_ms": 6.54404210508801,
+            "p99_ms": 78.50442874478183,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.2299767843214795,
+            "p50_ms": 0.44716603588312864,
+            "p95_ms": 0.6253580097109079,
+            "p99_ms": 0.7744071597699078,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 24.58480915374821,
+            "p50_ms": 42.62320802081376,
+            "p95_ms": 45.56184638640843,
+            "p99_ms": 140.84097592392942,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.32607783656567335,
+            "p50_ms": 0.665250001475215,
+            "p95_ms": 0.8487836981657892,
+            "p99_ms": 0.9352740948088468,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.0033464061561971903,
+            "p50_ms": 0.006792019121348858,
+            "p95_ms": 0.010779383592307568,
+            "p99_ms": 0.012289833975955846,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 37.07599569216836,
+            "p50_ms": 61.594792001415044,
+            "p95_ms": 66.3691375113558,
+            "p99_ms": 444.3630023545126,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 61.49010778852971,
+            "p50_ms": 176.92404199624434,
+            "p95_ms": 205.1953713118564,
+            "p99_ms": 276.0152048664169,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 46.91011254355544,
+            "p50_ms": 70.79895894275978,
+            "p95_ms": 135.55451259599067,
+            "p99_ms": 438.69155654683965,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.625221711525228,
+            "p50_ms": 4.928583977743983,
+            "p95_ms": 9.179257892537862,
+            "p99_ms": 10.911620507249609,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.32664641604060307,
+            "p50_ms": 0.0,
+            "p95_ms": 1.5036126365885139,
+            "p99_ms": 2.073674255516381,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 366.29711928305915,
+            "p50_ms": 706.0273330425844,
+            "p95_ms": 1184.1418499825513,
+            "p99_ms": 1736.3666689035017,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 7.9281699530547485,
+            "p50_ms": 23.31745799165219,
+            "p95_ms": 51.14808301441371,
+            "p99_ms": 303.68689868831996
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 7.9281699530547485,
+            "p50_ms": 0.0,
+            "p95_ms": 40.20929189864546,
+            "p99_ms": 266.112142967759
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 423.87043125001946
+      },
+      "input_fps": 1.203051871167672
+    },
+    {
+      "load_average_start": [
+        6.6953125,
+        7.6171875,
+        8.35693359375
+      ],
+      "load_average_end": [
+        8.06201171875,
+        8.1474609375,
+        8.37548828125
+      ],
+      "execution": "pipeline",
+      "conversion": "lut",
+      "threads": 4,
+      "capacity": 4,
+      "output": "output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4",
+      "exit_code": 0,
+      "wall_seconds": 238.90064325003186,
+      "peak_aggregate_rss": 3552706560,
+      "peak_rss_by_pid": {
+        "32792": 1469677568,
+        "32796": 4210688,
+        "32798": 17399808,
+        "32799": 104022016,
+        "32801": 17416192,
+        "32802": 109969408,
+        "32804": 17399808,
+        "32805": 110166016,
+        "32807": 17416192,
+        "32808": 143376384,
+        "32810": 17399808,
+        "32811": 119029760,
+        "32812": 36077568,
+        "32813": 17498112,
+        "32836": 25362432,
+        "32837": 141377536,
+        "32839": 1325203456,
+        "32840": 12238848,
+        "32841": 32915456,
+        "32858": 315834368,
+        "32859": 804552704
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_7_pipeline_lut_t4_q4.runtime-ywafpz3u/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.5737902920227498,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 32.99304354202468,
+        "eof_decode_seconds": 0.0,
+        "video_inference_wall_seconds": 174.04922129196348,
+        "search_seconds": 9.332780457974877,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 168.45642329880502,
+            "p50_ms": 282.3162919958122,
+            "p95_ms": 312.9580038308631,
+            "p99_ms": 1372.186503735138,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 8.655269630253315e-05,
+            "p50_ms": 0.00016600824892520905,
+            "p95_ms": 0.0002919696271419525,
+            "p99_ms": 0.000333995558321476,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 7.9516700060339645,
+            "p50_ms": 11.46266603609547,
+            "p95_ms": 18.005079281283543,
+            "p99_ms": 154.35773841687552,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.4203122958424501,
+            "p50_ms": 0.4651250201277435,
+            "p95_ms": 0.7316124916542321,
+            "p99_ms": 1.0657448519486934,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 47.77881570922909,
+            "p50_ms": 86.69887500582263,
+            "p95_ms": 111.16263301810248,
+            "p99_ms": 830.7169089303355,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.48700165696209297,
+            "p50_ms": 0.669625005684793,
+            "p95_ms": 0.9460999746806918,
+            "p99_ms": 1.218643770553172,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.0036220307229086757,
+            "p50_ms": 0.0071249669417738914,
+            "p95_ms": 0.010903680231422186,
+            "p99_ms": 0.01901797368191183,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 60.43016825139057,
+            "p50_ms": 106.06520902365446,
+            "p95_ms": 137.70197939011265,
+            "p99_ms": 1081.988495506812,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 86.12435592047404,
+            "p50_ms": 223.70824997778982,
+            "p95_ms": 259.58158744033426,
+            "p99_ms": 1291.5124714048582,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 46.73698545928346,
+            "p50_ms": 74.01758298510686,
+            "p95_ms": 138.266112410929,
+            "p99_ms": 518.7914378300809,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.9889978310093284,
+            "p50_ms": 4.9845000030472875,
+            "p95_ms": 9.236233012052251,
+            "p99_ms": 11.969597175484523,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.23098007997032255,
+            "p50_ms": 0.0,
+            "p95_ms": 1.2789380853064356,
+            "p99_ms": 1.6190442221704873,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 168.45287899766117,
+            "p50_ms": 262.9194170003757,
+            "p95_ms": 661.2117918732109,
+            "p99_ms": 1672.8299479896668,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.931830455723684,
+            "p50_ms": 23.473333043511957,
+            "p95_ms": 90.48853337299076,
+            "p99_ms": 315.60423681279644
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.931830455723684,
+            "p50_ms": 0.0,
+            "p95_ms": 59.81333378003909,
+            "p99_ms": 264.6668640850115
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "pipeline_queues": {
+          "decoded_peak": 4,
+          "ready_peak": 4,
+          "decode_queue_block_seconds": 7.016441321116872,
+          "pose_queue_block_seconds": 1.472808298363816,
+          "consumer_wait_seconds": 75.77196023706347,
+          "decoder_credit_wait_seconds": 1.5071154136094265,
+          "pose_input_wait_seconds": 61.14368203753838,
+          "decoder_runtime": {
+            "decoder_threads": 4,
+            "cv_threads": 12,
+            "threadpools": []
+          }
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 227.12775495799724
+      },
+      "input_fps": 2.2059379699888257
+    },
+    {
+      "load_average_start": [
+        7.736328125,
+        8.078125,
+        8.349609375
+      ],
+      "load_average_end": [
+        17.720703125,
+        13.05517578125,
+        10.50146484375
+      ],
+      "execution": "serial",
+      "conversion": "reference",
+      "threads": 4,
+      "capacity": 8,
+      "output": "output/acceleration_final_benchmark/run_8_serial_reference_t4_q8",
+      "exit_code": 0,
+      "wall_seconds": 490.97534729196923,
+      "peak_aggregate_rss": 3266314240,
+      "peak_rss_by_pid": {
+        "33002": 1833025536,
+        "33006": 16826368,
+        "33008": 17416192,
+        "33009": 98729984,
+        "33011": 17416192,
+        "33012": 113655808,
+        "33014": 17416192,
+        "33015": 85590016,
+        "33018": 17432576,
+        "33019": 149438464,
+        "33022": 17399808,
+        "33023": 116424704,
+        "33048": 6504448,
+        "33049": 27672576,
+        "33050": 141623296,
+        "33052": 1336475648,
+        "33057": 12451840,
+        "33058": 34308096,
+        "33065": 319471616
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_8_serial_reference_t4_q8.runtime-v86ur68b/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.5873704999685287,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 33.3768960419693,
+        "eof_decode_seconds": 0.0004610419855453074,
+        "video_inference_wall_seconds": 421.71271791600157,
+        "search_seconds": 9.290806166012771,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 219.1209626388154,
+            "p50_ms": 376.79345899960026,
+            "p95_ms": 672.4666086724027,
+            "p99_ms": 1318.7825354433155,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 0.00030925776809453964,
+            "p50_ms": 0.000541971530765295,
+            "p95_ms": 0.00104197533801198,
+            "p99_ms": 0.001416750019416213,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 6.125241462432314,
+            "p50_ms": 6.5007919911295176,
+            "p95_ms": 27.64240000396959,
+            "p99_ms": 157.970240613213,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.3002881087595597,
+            "p50_ms": 0.45866600703448057,
+            "p95_ms": 0.6397161865606903,
+            "p99_ms": 2.007131412392482,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 43.06519983231556,
+            "p50_ms": 44.70058297738433,
+            "p95_ms": 119.00833359686584,
+            "p99_ms": 1040.6756790925285,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.4004159993492067,
+            "p50_ms": 0.6617920007556677,
+            "p95_ms": 0.8505750040058045,
+            "p99_ms": 2.3090368369594367,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.0030376279610209167,
+            "p50_ms": 0.006208021659404039,
+            "p95_ms": 0.008959014667198062,
+            "p99_ms": 0.009895175462588668,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 58.47497060516616,
+            "p50_ms": 65.82662503933534,
+            "p95_ms": 194.6770161739548,
+            "p99_ms": 1312.834995138692,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 73.41615657525836,
+            "p50_ms": 153.22245802963153,
+            "p95_ms": 178.68104551453143,
+            "p99_ms": 1958.5356440802589,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 59.10278342367383,
+            "p50_ms": 69.97549999505281,
+            "p95_ms": 383.0860332061999,
+            "p99_ms": 1117.2825590963475,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.081989375350531,
+            "p50_ms": 4.5103750308044255,
+            "p95_ms": 7.911621278617531,
+            "p99_ms": 10.653728188481198,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.2381065133959055,
+            "p50_ms": 0.0,
+            "p95_ms": 1.4264170138631016,
+            "p99_ms": 2.02751290635206,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 416.26366888789926,
+            "p50_ms": 680.0309589598328,
+            "p95_ms": 2609.7251918108664,
+            "p99_ms": 3004.538342837477,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.893294250359759,
+            "p50_ms": 23.146916006226093,
+            "p95_ms": 96.46647501504042,
+            "p99_ms": 302.978030098602
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.893294250359759,
+            "p50_ms": 0.0,
+            "p95_ms": 60.118016187334405,
+            "p99_ms": 266.7994509253187
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 477.8831159999827
+      },
+      "input_fps": 1.073373648812978
+    },
+    {
+      "load_average_start": [
+        16.62158203125,
+        12.90478515625,
+        10.462890625
+      ],
+      "load_average_end": [
+        22.9130859375,
+        18.49560546875,
+        13.77099609375
+      ],
+      "execution": "pipeline",
+      "conversion": "reference",
+      "threads": 4,
+      "capacity": 4,
+      "output": "output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4",
+      "exit_code": 0,
+      "wall_seconds": 319.5131640000036,
+      "peak_aggregate_rss": 3580493824,
+      "peak_rss_by_pid": {
+        "33219": 1335099392,
+        "33224": 16416768,
+        "33226": 17465344,
+        "33227": 104169472,
+        "33229": 17399808,
+        "33230": 122355712,
+        "33232": 17465344,
+        "33233": 110968832,
+        "33236": 17448960,
+        "33237": 148013056,
+        "33241": 17432576,
+        "33242": 116719616,
+        "33244": 17432576,
+        "33245": 50561024,
+        "33259": 22773760,
+        "33260": 136953856,
+        "33279": 1296547840,
+        "33280": 12451840,
+        "33281": 34095104,
+        "33284": 314703872,
+        "33285": 869416960
+      },
+      "correct": true,
+      "timing": {
+        "status": "completed",
+        "version": "full_frozen_assets_noafe_deferred_segmentation_fresh",
+        "checks": {
+          "required_files": [
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/segmentation/seg_best_edition3.pt",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/models/color/small_color_cnn.onnx",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/extensions/latest/search_defaults.json",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/macos_native/models/video_top16/native/cube_polish.so",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin"
+          ],
+          "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+          "frontend_files": {
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.xml": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/locator/locator_fp32.bin": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.xml": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+            "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021/models/video_top16/weights/keypoints/neck_mild_fp32.bin": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+          },
+          "source_frames": null,
+          "afe": false,
+          "segmentation_deferred_after_full5": true,
+          "mask_coordinate_policy": "unletterbox_centered_nearest",
+          "segmentation_imgsz": 1280,
+          "ORT_DISABLE_TELEMETRY": "1",
+          "cpu_affinity": null,
+          "gc_enabled": true,
+          "cv_threads": 12,
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "gpu_used": false,
+          "cpu_name": null,
+          "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 17:06:14) [Clang 19.1.7 ]",
+          "full_frozen_asset_identity": {
+            "status": "PASS",
+            "assets": [
+              {
+                "asset": "packed/family_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+                "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+                "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+                "bytes": 1688400,
+                "match": true
+              },
+              {
+                "asset": "packed/global_to_local.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+                "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+                "bytes": 34780140,
+                "match": true
+              },
+              {
+                "asset": "packed/points.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+                "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+                "bytes": 67531008,
+                "match": true
+              },
+              {
+                "asset": "packed/raw_parameters.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+                "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+                "bytes": 27012480,
+                "match": true
+              },
+              {
+                "asset": "packed/representative_ids.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+                "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+                "bytes": 3376672,
+                "match": true
+              },
+              {
+                "asset": "packed/typed_counts.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+                "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+                "bytes": 844264,
+                "match": true
+              },
+              {
+                "asset": "angular/records.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+                "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+                "bytes": 503789352,
+                "match": true
+              },
+              {
+                "asset": "angular/offsets.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+                "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+                "bytes": 16777352,
+                "match": true
+              },
+              {
+                "asset": "legacy/triangle_index.npz",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+                "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+                "bytes": 150141923,
+                "match": true
+              },
+              {
+                "asset": "slot_reference_members.npy",
+                "path": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/acceleration_final_benchmark/run_9_pipeline_reference_t4_q4.runtime-f3c3hrom/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+                "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+                "bytes": 5078592,
+                "match": true
+              }
+            ],
+            "elapsed_seconds": 0.5999736659578048,
+            "pin_source_sha256": "4ea8113dfcb047448549ed17551018f07a4d3e095f4d4d94f659174ec9bf4cf3",
+            "pin_provenance": "clean_full_frozen108 verified original-array receipt transcription; PC receipt files unavailable on this executor",
+            "manifest_self_attestation_used": false,
+            "no_models_initialized": true
+          }
+        },
+        "prior_observation_reuse": false,
+        "candidate_selection": "score_rank0",
+        "endpoint_evaluated": false,
+        "query_policy": "confidence50",
+        "joint_seed_selection": false,
+        "budget_audit": "fast",
+        "effective_observation_selection_stage": "detect_once",
+        "raw_complete_native_audit": true,
+        "angle_grid_contract": true,
+        "loading_seconds": 34.709131542011164,
+        "eof_decode_seconds": 0.0,
+        "video_inference_wall_seconds": 248.5959180839709,
+        "search_seconds": 8.847470332984813,
+        "source_frames": 527,
+        "selected_frames": 527,
+        "accepted_frames": 225,
+        "stages": {
+          "decode": {
+            "count": 527,
+            "total_seconds": 242.72765079612145,
+            "p50_ms": 369.6941250236705,
+            "p95_ms": 1174.3782623845618,
+            "p99_ms": 1954.0168779541273,
+            "executed_count": 527
+          },
+          "frame_selection": {
+            "count": 527,
+            "total_seconds": 0.00011087162420153618,
+            "p50_ms": 0.000166997779160738,
+            "p95_ms": 0.00029098009690642357,
+            "p99_ms": 0.0003750319592654705,
+            "executed_count": 527
+          },
+          "locator": {
+            "count": 527,
+            "total_seconds": 6.086551918822806,
+            "p50_ms": 6.1174589791335166,
+            "p95_ms": 17.438896518433463,
+            "p99_ms": 117.28787451051176,
+            "executed_count": 527
+          },
+          "roi": {
+            "count": 527,
+            "total_seconds": 0.2620547124533914,
+            "p50_ms": 0.43745897710323334,
+            "p95_ms": 0.7136043161153792,
+            "p99_ms": 1.5711320412810907,
+            "executed_count": 527
+          },
+          "keypoints": {
+            "count": 527,
+            "total_seconds": 42.3332527972525,
+            "p50_ms": 42.44362498866394,
+            "p95_ms": 98.22329188464208,
+            "p99_ms": 1246.4649744180497,
+            "executed_count": 527
+          },
+          "observation_selection": {
+            "count": 527,
+            "total_seconds": 0.3819568846956827,
+            "p50_ms": 0.6677079945802689,
+            "p95_ms": 0.9070463886018841,
+            "p99_ms": 3.5021812317427403,
+            "executed_count": 527
+          },
+          "raw_reliability_audit": {
+            "count": 527,
+            "total_seconds": 0.004173632187303156,
+            "p50_ms": 0.007333990652114153,
+            "p95_ms": 0.011625001206994057,
+            "p99_ms": 0.01888374099507928,
+            "executed_count": 527
+          },
+          "detector": {
+            "count": 527,
+            "total_seconds": 52.88568379718345,
+            "p50_ms": 55.18487497465685,
+            "p95_ms": 130.68412129650815,
+            "p99_ms": 1411.7993175133597,
+            "executed_count": 527
+          },
+          "segmenter": {
+            "count": 527,
+            "total_seconds": 91.15595082863001,
+            "p50_ms": 196.31204201141372,
+            "p95_ms": 241.59762870986015,
+            "p99_ms": 2575.0140660721813,
+            "executed_count": 318
+          },
+          "pose": {
+            "count": 527,
+            "total_seconds": 54.15594661934301,
+            "p50_ms": 69.58675000350922,
+            "p95_ms": 174.12220797850748,
+            "p99_ms": 1161.8196624959821,
+            "executed_count": 489
+          },
+          "bitboard": {
+            "count": 527,
+            "total_seconds": 2.382093172054738,
+            "p50_ms": 4.873625002801418,
+            "p95_ms": 9.511345601640642,
+            "p99_ms": 14.555300003848972,
+            "executed_count": 318
+          },
+          "quality": {
+            "count": 527,
+            "total_seconds": 0.0,
+            "p50_ms": 0.0,
+            "p95_ms": 0.0,
+            "p99_ms": 0.0,
+            "executed_count": 0
+          },
+          "pkl_write": {
+            "count": 527,
+            "total_seconds": 0.27322033984819427,
+            "p50_ms": 0.0,
+            "p95_ms": 1.3679670053534208,
+            "p99_ms": 4.746262654662134,
+            "executed_count": 225
+          },
+          "frame_total": {
+            "count": 527,
+            "total_seconds": 243.1420206160401,
+            "p50_ms": 352.4267500033602,
+            "p95_ms": 1006.773708888793,
+            "p99_ms": 2864.9617723026317,
+            "executed_count": 527
+          },
+          "search_per_accepted_observation": {
+            "count": 225,
+            "total_seconds": 8.40943017223617,
+            "p50_ms": 25.12187499087304,
+            "p95_ms": 51.5313081908971,
+            "p99_ms": 317.5924320286138
+          },
+          "search_per_source_frame": {
+            "count": 527,
+            "total_seconds": 8.40943017223617,
+            "p50_ms": 0.0,
+            "p95_ms": 39.895329519640626,
+            "p99_ms": 278.3767569263003
+          }
+        },
+        "empty_outputs": {
+          "empty_locator": 38,
+          "empty_keypoints": 38,
+          "empty_pose": 82
+        },
+        "pose_not_executed": 38,
+        "actual_runtime_at_end": {
+          "torch_threads": 4,
+          "torch_interop_threads": 4,
+          "cv_threads": 12,
+          "cpu_affinity": null,
+          "threadpools": [
+            {
+              "user_api": "openmp",
+              "internal_api": "openmp",
+              "num_threads": 4,
+              "prefix": "libomp",
+              "filepath": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/lib/python3.12/site-packages/torch/lib/libomp.dylib",
+              "version": null
+            }
+          ],
+          "segmentation_device": "cpu"
+        },
+        "pipeline_queues": {
+          "decoded_peak": 4,
+          "ready_peak": 4,
+          "decode_queue_block_seconds": 4.735889780160505,
+          "pose_queue_block_seconds": 1.3866653701406904,
+          "consumer_wait_seconds": 146.12651050131535,
+          "decoder_credit_wait_seconds": 2.8683148658601567,
+          "pose_input_wait_seconds": 135.85335187253077,
+          "decoder_runtime": {
+            "decoder_threads": 4,
+            "cv_threads": 12,
+            "threadpools": []
+          }
+        },
+        "gc_enabled_at_end": true,
+        "process_wall_seconds_before_summary_persistence": 302.9982410839875
+      },
+      "input_fps": 1.6493843114394937
+    }
+  ]
+}

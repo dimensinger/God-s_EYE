@@ -1,0 +1,252 @@
+{
+  "status": "PASS",
+  "archive": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/data/baselines/yyf7_5_20261022",
+  "files": [
+    {
+      "path": "assets/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
+      "sha256": "6e7d334efcf78e9a9ea01c5f21d557f1e63d2fd61b3d5d0cff80ccbb793932be",
+      "bytes": 20440
+    },
+    {
+      "path": "assets/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.so",
+      "sha256": "8dfca3f1825265d135b8c79e2779c05f3934286697f473fa49616d88a4fef4c8",
+      "bytes": 36880
+    },
+    {
+      "path": "assets/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.so",
+      "sha256": "da5e29b2699b6eb4f62613aa910869e31105ab5038e30ba4f949c1a9da007b59",
+      "bytes": 24848
+    },
+    {
+      "path": "assets/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+      "sha256": "22b0942973bb4ea50a9b79f9327fd695a81e8272919a771759c4e81de09c2e96",
+      "bytes": 73648
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/offsets.npy",
+      "sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+      "bytes": 16777352
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
+      "sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+      "bytes": 503789352
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
+      "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f",
+      "bytes": 1688400
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_ids.npy",
+      "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa",
+      "bytes": 1688400
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
+      "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64",
+      "bytes": 34780140
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
+      "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7",
+      "bytes": 67531008
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/raw_parameters.npy",
+      "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281",
+      "bytes": 27012480
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/representative_ids.npy",
+      "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9",
+      "bytes": 3376672
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/typed_counts.npy",
+      "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba",
+      "bytes": 844264
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/slot_rect.npy",
+      "sha256": "4f7235cad6784fa14fe86e1038ad148bb4c0bba83ebeeac601b9fa98c743bb0b",
+      "bytes": 12547868
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/tree_offsets.npy",
+      "sha256": "63c6bc614c6af0b25bd08443c5600028ce6fe621cc36e2f7388697d2a2912aae",
+      "bytes": 1048712
+    },
+    {
+      "path": "assets/frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014/tree_slots.npy",
+      "sha256": "1a766a0c8bfa4abb3587630b1c79d99517b01437211efba313b8e8134a38b228",
+      "bytes": 202050552
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+      "sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+      "bytes": 150141923
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/learned_refinement_20261012/near32/best.pt",
+      "sha256": "12262c77a4b5b28d2387997be81adea1cfc5faeea4bead8291359e22908ec218",
+      "bytes": 71741
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/family_slot_offsets.npy",
+      "sha256": "9435f2ba47352b5d72938e00e8957344700c04bf269c2aa51435b2f064f7abb1",
+      "bytes": 2539368
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/cell_offsets.npy",
+      "sha256": "3f3430a505dea1dccf5519074965bef491fcb78eae82e6305f385fc0532a701b",
+      "bytes": 215432
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
+      "sha256": "002b0a40983c151d9bc8dd524914543f78a6294708c31cd0f23d0581a1167ee8",
+      "bytes": 31128
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_offsets.npy",
+      "sha256": "eb020f38108e3740caf1e9178dbdc756921c1c525b1b6dcc4b2242c543b981fd",
+      "bytes": 25095616
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_xy.npy",
+      "sha256": "9fa3e5324c02e47460369701d92dd21d87e409656b7599d8f90dd98f044053a8",
+      "bytes": 339930416
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_family.npy",
+      "sha256": "78afef000886430c2b4a833f3f87bfe293adb53944469f8c737989cc1e6eff34",
+      "bytes": 34780140
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_point_offsets.npy",
+      "sha256": "324937fbe031ca1d084d161125b8ac5bcb99854ff6b8de984594a05c273209d6",
+      "bytes": 69560160
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_typed_counts.npy",
+      "sha256": "9542dea421939dff1f4e1bde8a674597b8e4eb6e44e0741070b63f23c79914c1",
+      "bytes": 17390134
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_family.npy",
+      "sha256": "9f3454a9ba6877ded04d3c13f341c8a854ceaf6e10c1dc19c0b2f45b7225f6c5",
+      "bytes": 12547868
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_reference_members.npy",
+      "sha256": "baee182c00540bf96ff021033d448df6dce7c378560adf633e1c489644b254af",
+      "bytes": 5078592
+    },
+    {
+      "path": "assets/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/slot_types.npy",
+      "sha256": "886bd5a6585531c7e6e3fec966bf85ba78019c0bf50f45e5ea7bdc43ef6c164f",
+      "bytes": 3137063
+    },
+    {
+      "path": "assets/models/segmentation/seg_best_edition3.pt",
+      "sha256": "ebdcebe62555f602829a77fac9e00748e112438f815ee94f0733e5974c8d43e7",
+      "bytes": 6078564
+    },
+    {
+      "path": "assets/models/video_top16/native/cube_polish.so",
+      "sha256": "ac2dd62941969c0c0b3232438b1217c5f72a6dbf1c405470a6a6c97706669d52",
+      "bytes": 19640
+    },
+    {
+      "path": "assets/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+      "sha256": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a",
+      "bytes": 211527
+    },
+    {
+      "path": "assets/models/video_top16/weights/keypoints/neck_mild_fp32.bin",
+      "sha256": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a",
+      "bytes": 55094076
+    },
+    {
+      "path": "assets/models/bfs_tables/bfs_c3_depth.npy",
+      "sha256": "16cb255f4ffa3bd4a499c7d8555626610cef6e8a5e01bffe8230d7cd163f4b35",
+      "bytes": 6124
+    },
+    {
+      "path": "assets/models/bfs_tables/bfs_index.pkl",
+      "sha256": "d00fae2343f96b9f7ea703f4203e4b98dc2c88eb242e1493d37739e94372a985",
+      "bytes": 366840686
+    },
+    {
+      "path": "assets/models/bfs_tables/bfs_c3_parents.npy",
+      "sha256": "d3344282a05d43f05d3a11d3f6349a494dab43c5751bd807dc75cbe34345349f",
+      "bytes": 24112
+    },
+    {
+      "path": "assets/models/bfs_tables/bfs_parents.npy",
+      "sha256": "2c58ca4527cb406493217576bcb96563a97dc36f78b6db5c2dc43d5dd3d778c9",
+      "bytes": 47343328
+    },
+    {
+      "path": "assets/models/bfs_tables/bfs_states.npy",
+      "sha256": "07a445aea7f7b49e9ea0f20a41a7a6a2dc2b0bcd6bc60af7b13e898b600c3f56",
+      "bytes": 319566728
+    },
+    {
+      "path": "assets/models/bfs_tables/bfs_depth.npy",
+      "sha256": "46685f9a8d12475147d626d153d7c18cc8c6e77497aa2f448ddb3bbb74d3ad81",
+      "bytes": 11835928
+    },
+    {
+      "path": "assets/models/bfs_tables/bfs_c3_states.npy",
+      "sha256": "e2e5f6af8f7cbc2cb0ecae950361f6e5cb2a71c6ad7f9801c4b3c312dadca650",
+      "bytes": 162020
+    },
+    {
+      "path": "assets/models/locator/locator_fp32.xml",
+      "sha256": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510",
+      "bytes": 70759
+    },
+    {
+      "path": "assets/models/locator/locator_fp32.bin",
+      "sha256": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7",
+      "bytes": 2014716
+    },
+    {
+      "path": "assets/models/color/small_color_cnn.onnx",
+      "sha256": "ac63e9fc86bd0e4e8b262c224315e03a49ca48b0bb104aff5a49ce79dc11f2f3",
+      "bytes": 33641
+    },
+    {
+      "path": "macos_native/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
+      "sha256": "afb44c840cd37673647e906d887a591889a40de1a61cc9b049152d2e5c14fca1",
+      "bytes": 51432
+    },
+    {
+      "path": "macos_native/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.so",
+      "sha256": "9ac976197fcefb40b8c8cbec00138952ed337a8c9ac357f7b0d185c2d1cb78f8",
+      "bytes": 73344
+    },
+    {
+      "path": "macos_native/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.so",
+      "sha256": "30ca138cbb6fac9ccd8ac22682fdef3bee8c11d9bb31f8c7653dcce508ec9c73",
+      "bytes": 35880
+    },
+    {
+      "path": "macos_native/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+      "sha256": "48b90f14711613995f87f4caa11b743f69ac3c2b457dc826b9f994c70ed921c3",
+      "bytes": 76000
+    },
+    {
+      "path": "macos_native/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
+      "sha256": "bd92ab0c2c893d671412e4d0b99544472a550e73e8b47057b519f8a70e97733d",
+      "bytes": 55496
+    },
+    {
+      "path": "macos_native/models/video_top16/native/cube_polish.so",
+      "sha256": "a3e08aeeb0af96e73cecda5b9a5269a4b716eaac7974020692b7e42c9589e08b",
+      "bytes": 33664
+    }
+  ],
+  "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc"
+}

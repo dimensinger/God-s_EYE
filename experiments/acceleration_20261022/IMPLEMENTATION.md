@@ -3,7 +3,7 @@
 ## 黄金基准
 
 - 生产代码：`1f22544`；历史运行记录HEAD为`6c6cb80`，当时工作树随后提交为`c6ba72b`。
-- 原运行：`output/yyf_main_acceptance_20261021/run_1`；只读逻辑归档：`data/baselines/yyf7_5_20261022`，包含输入MOV。权重保留原资产目录，由冻结manifest核验。
+- 原运行：`output/yyf_main_acceptance_20261021/run_1`；只读逻辑归档：`data/baselines/yyf7_5_20261022`，包含输入MOV。权重与外部资产另行独立复制到归档assets目录，原资产目录保持原样；由冻结manifest核验。
 - Git 中保存 `test/latest_integration/yyf_frozen`，含输入、参数、依赖、原生编译收据、完整离散结果/姿态候选、像素哈希及文件封印。
 - 串行复验：`output/acceleration_serial_freeze_retry/run_1`，527帧、225接纳、83原始动作、54/54重放，完整严格比较通过。新测436.34秒；历史332.40秒仅作历史参考，性能结论必须使用本轮交替测量。
 - 首次受限执行在OpenVINO初始化出现internal error，退出1，未进入视频推理；不计入性能样本。放开本地原生运行权限后完整运行通过。
@@ -31,3 +31,9 @@
 `--color-conversion reference|lut` 默认reference。仅将RGB24通道的HLG逆曲线替换为256项表；构表精确保留float32除255输入舍入。色域矩阵、软裁切、BT709输出曲线、uint8量化和方向保持原调用。256级通道穷举通过；完整视频逐像素测试使用同一解码帧运行两条路径，并同时匹配黄金BGR哈希。
 
 HLG完整像素验收：`hlg_pixel_verification.json`，527帧全部逐像素一致，且reference路径与冻结BGR哈希全部匹配。此微基准用于正确性，不作为端到端提速结论。下一步采用固定代码，轮换serial/reference、pipeline/reference、pipeline/lut顺序，各三次完整运行。
+
+## 最终验收与资源归档
+
+固定eaa240f代码完成九次交替完整运行，全部严格通过。中位数：serial/reference 438.05s，pipeline/reference 291.34s，pipeline/lut 237.85s；详见FINAL_REPORT.md与final_benchmark.json。最后两次负载较高，慢样本全部保留。
+
+计时结束后，独立归档49个资源文件（包括6个Mac原生库），逐个对照冻结哈希验证，原始视频归档也验证通过。见archive_receipt.json；资源位于data/baselines/yyf7_5_20261022/assets与macos_native，不进入Git。默认仍为serial/reference，推荐本视频显式使用pipeline/lut、4线程4槽，暂不合并main或切换全局默认。
