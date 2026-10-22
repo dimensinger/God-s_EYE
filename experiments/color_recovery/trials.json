@@ -1,0 +1,105 @@
+{
+  "color_recovery_search": {
+    "masked_cnn_ro": {
+      "observations": 261,
+      "moves": 117,
+      "solved_facelets": 20,
+      "early_moves": 0,
+      "seconds": 27.23299145803321
+    },
+    "hsv_ro": {
+      "observations": 260,
+      "moves": 78,
+      "solved_facelets": 30,
+      "early_moves": 0,
+      "seconds": 26.71367387502687
+    },
+    "hsv_hard": {
+      "observations": 260,
+      "moves": 96,
+      "solved_facelets": 32,
+      "early_moves": 4,
+      "seconds": 10.588492667011451
+    },
+    "blue_guard_ro": {
+      "observations": 264,
+      "moves": 91,
+      "solved_facelets": 27,
+      "early_moves": 0,
+      "seconds": 26.34625366597902
+    }
+  },
+  "color_recovery_search_all": {
+    "hsv_ro": {
+      "observations": 687,
+      "moves": 89,
+      "solved_facelets": 54,
+      "early_moves": 4,
+      "seconds": 58.03778825001791
+    },
+    "hsv_hard": {
+      "observations": 281,
+      "moves": 102,
+      "solved_facelets": 29,
+      "early_moves": 6,
+      "seconds": 10.638825666974299
+    },
+    "blue_guard_ro": {
+      "observations": 689,
+      "moves": 89,
+      "solved_facelets": 54,
+      "early_moves": 2,
+      "seconds": 58.755210250034
+    }
+  },
+  "color_recovery_action_prior": {
+    "2.0": {
+      "solved_facelets": 54,
+      "raw_moves": 81,
+      "early_moves": [
+        {
+          "frame": 112,
+          "moves": [
+            "D"
+          ]
+        },
+        {
+          "frame": 113,
+          "moves": [
+            "D'"
+          ]
+        }
+      ]
+    },
+    "3.0": {
+      "solved_facelets": 54,
+      "raw_moves": 79,
+      "early_moves": [
+        {
+          "frame": 112,
+          "moves": [
+            "D"
+          ]
+        },
+        {
+          "frame": 113,
+          "moves": [
+            "D'"
+          ]
+        }
+      ]
+    }
+  },
+  "color_recovery_blue_prior": {
+    "2.0": {
+      "solved_facelets": 54,
+      "raw_moves": 79,
+      "early_moves": []
+    },
+    "3.0": {
+      "solved_facelets": 54,
+      "raw_moves": 77,
+      "early_moves": []
+    }
+  }
+}

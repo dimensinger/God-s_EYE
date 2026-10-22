@@ -100,6 +100,12 @@ def main():
     from core.pipeline.diagnostics import FrameDiagnostic, serializable
     from core.pipeline.preprocess import process_observation
     from core.temporal.beam_core.noise_tolerant_search import NoiseSearchConfig, run_noise_tolerant_search, load_transition_tables
+    if new_paths.get('experimental_color'):
+        from extensions.latest.experimental_color import StatisticalSynthesizer,install_quality,run_ambiguous_search
+        install_quality()
+        strategy=new_paths['experimental_color']
+        CNNSynthesizer=lambda K,path: StatisticalSynthesizer(K,path,strategy)
+        run_noise_tolerant_search=run_ambiguous_search
     cv2.setNumThreads(threads); torch.set_num_threads(threads)
     check = dict(required_files=[str(p) for p in required], video_sha256=hashlib.sha256(video.read_bytes()).hexdigest(),
                  frontend_files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (locator,locator.with_suffix('.bin'),keypoints,keypoints.with_suffix('.bin'))},
@@ -120,7 +126,7 @@ def main():
         (args.output/name).write_text(json.dumps(serializable(value), indent=2, default=str)+'\n',encoding='utf-8')
     save('private_runtime_paths.json',new_paths)
     rows = []; accepted_ids = []; search_rows = []; reader = None; backend = None; scheduled = None; live_backend = None
-    summary = dict(status='starting', version='full_frozen_assets_noafe_deferred_segmentation_fresh', checks=check,
+    summary = dict(experimental_color=new_paths.get('experimental_color'),experimental_action_cost=new_paths.get('experimental_action_cost'),status='starting', version='full_frozen_assets_noafe_deferred_segmentation_fresh', checks=check,
                    prior_observation_reuse=False, candidate_selection='score_rank0', endpoint_evaluated=False,
                    query_policy=new_paths.get('query_policy','none'),joint_seed_selection=new_paths.get('joint_seed_selection',False),budget_audit=new_paths.get('budget_audit','profile'),effective_observation_selection_stage='detect_once',raw_complete_native_audit=True)
     summary['angle_grid_contract']=bool(new_paths.get('angle_grid_contract',False))
@@ -179,6 +185,7 @@ def main():
             synthesizer=AngleGridSynthesizer(synthesizer)
         config_data = json.loads(config_path.read_text(encoding='utf-8'))
         config_data.update(initial_scramble=new_paths['scramble'],s0_frame_id=new_paths['s0_frame'])
+        if new_paths.get('experimental_color'):config_data['action_cost']=float(new_paths.get('experimental_action_cost',1.))
         config = NoiseSearchConfig(**{k:v for k,v in config_data.items() if k in {f.name for f in fields(NoiseSearchConfig)}})
         tables = load_transition_tables(table_dir)
         summary['loading_seconds'] = time.perf_counter()-load_started
