@@ -1,0 +1,60 @@
+{
+  "command": [
+    "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-main/bin/python",
+    "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/run.py",
+    "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/test_Vedio/yyf7.5.MOV",
+    "--assets",
+    "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/latest_original_assets_20261021",
+    "--pose-python",
+    "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/.venv-latest-mac-pose/bin/python",
+    "--output",
+    "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/yyf_color_recovery_regression_20261022/experimental/run",
+    "--scramble",
+    "U L D F U' L2 U L' B' D2 R' D L2 U2 R2 L2 D B2 U D'",
+    "--s0-frame",
+    "0",
+    "--focal-mm",
+    "14",
+    "--sensor-h-mm",
+    "24",
+    "--execution",
+    "pipeline",
+    "--queue-capacity",
+    "4",
+    "--threads",
+    "4",
+    "--color-conversion",
+    "lut",
+    "--experimental-color",
+    "blue-guard-ro",
+    "--experimental-action-cost",
+    "2"
+  ],
+  "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+  "git_commit": "bee9986b006a1225c78d1468a006681178688d87",
+  "exit_code": 0,
+  "wall_seconds": 195.02773633401375,
+  "verification": {
+    "solved_facelets": 54,
+    "replay_matches_returned_colors": true,
+    "normalized_reference_equal": true,
+    "raw_moves": 79
+  },
+  "decoded_frames": 527,
+  "accepted_frames": 296,
+  "frame_identity_matches": true,
+  "bgr_hashes_match": true,
+  "raw_path_matches_frozen": false,
+  "timing": {
+    "loading_seconds": 23.12916354101617,
+    "video_inference_wall_seconds": 131.10636437498033,
+    "search_seconds": 20.125550083990674
+  },
+  "normalized_move_count": 72,
+  "baseline": {
+    "accepted_frames": 225,
+    "raw_moves": 83,
+    "solved_facelets": 54
+  },
+  "run_directory": "/Users/tcy/Documents/God_s_EyE/rubiks-cube-perception/output/yyf_color_recovery_regression_20261022/experimental/run"
+}
