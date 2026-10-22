@@ -21,3 +21,13 @@
 ## 第一阶段完整验收
 
 `output/acceleration_pipeline_validation/run_1_pipeline_reference_t4_q8`：严格比较及所有527帧BGR哈希通过，225接纳、83动作、54/54；单次287.69秒，进程树RSS采样峰值2.77GiB（共享页可能重复计数）。与本轮串行单次436.34秒相比约1.52倍，仅作初验，最终需交替重复测量。
+
+## 配置筛选
+
+六组均全视频严格通过：t1/q4=285.50s，t1/q8=289.26s，t2/q4=283.58s，t2/q8=290.42s，t4/q4=282.80s，t4/q8=283.99s。差异小，不能证明某线程数显著更优。按预定“单次筛选最快”规则选择t4/q4，再进行独立交替重复测量。筛选期间补充了队列计时元数据；最终性能批次须使用已提交的固定代码。详见`grid_results.json`，本批不作为最终重复benchmark。
+
+## HLG 查表
+
+`--color-conversion reference|lut` 默认reference。仅将RGB24通道的HLG逆曲线替换为256项表；构表精确保留float32除255输入舍入。色域矩阵、软裁切、BT709输出曲线、uint8量化和方向保持原调用。256级通道穷举通过；完整视频逐像素测试使用同一解码帧运行两条路径，并同时匹配黄金BGR哈希。
+
+HLG完整像素验收：`hlg_pixel_verification.json`，527帧全部逐像素一致，且reference路径与冻结BGR哈希全部匹配。此微基准用于正确性，不作为端到端提速结论。下一步采用固定代码，轮换serial/reference、pipeline/reference、pipeline/lut顺序，各三次完整运行。

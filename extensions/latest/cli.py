@@ -67,6 +67,7 @@ def main(argv=None):
     p.add_argument('--execution', choices=['serial','pipeline'], default='serial')
     p.add_argument('--queue-capacity', type=int, choices=[4,8], default=8)
     p.add_argument('--threads', type=int, choices=[1,2,4], default=4)
+    p.add_argument('--color-conversion',choices=['reference','lut'],default='reference')
     a = p.parse_args(argv)
     mac = sys.platform == 'darwin' and __import__('platform').machine() == 'arm64'
     if not mac and (sys.platform != 'linux' or __import__('platform').machine() not in ('x86_64', 'AMD64')): p.error('Supported hosts: Linux x86_64 or macOS ARM64; no automatic fallback')
@@ -98,7 +99,7 @@ def main(argv=None):
         if destination.exists(): raise ValueError('Asset would overwrite source: '+str(path))
         destination.symlink_to(native.get(str(path), assets/path))
     families = merged/'plans/family_seed_recovery_20261014'
-    config = dict(execution=a.execution,queue_capacity=a.queue_capacity,threads=a.threads,runtime_platform='macos_arm64_native' if mac else 'linux_original_native',source_root=str(merged),prior_runtime=str(merged),
+    config = dict(color_conversion=a.color_conversion,execution=a.execution,queue_capacity=a.queue_capacity,threads=a.threads,runtime_platform='macos_arm64_native' if mac else 'linux_original_native',source_root=str(merged),prior_runtime=str(merged),
         packed=str(families/'compact_reference_asset_20261014/assets_v1'),
         angular=str(families/'angular_grid_v2_union_20261014'),
         shared=str(families/'scanline_interval_disk_v1_20261014'),

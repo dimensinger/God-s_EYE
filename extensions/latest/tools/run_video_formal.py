@@ -54,6 +54,7 @@ def main():
     ids = [r['source_frame_id'] for r in manifest['frames']] if manifest else None
     threads=int(new_paths.get('threads',4))
     os.environ['GODSEYE_THREADS']=str(threads)
+    os.environ['GODSEYE_COLOR_CONVERSION']=new_paths.get('color_conversion','reference')
     for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMBA_NUM_THREADS',
                 'VECLIB_MAXIMUM_THREADS','NUMEXPR_NUM_THREADS'):
         os.environ[key] = str(threads)
@@ -146,7 +147,7 @@ def main():
             return TimedContainer(container)
         av.open = single_thread_open
         try:
-            reader = VideoReader(str(video))
+            reader = VideoReader(str(video),color_conversion=new_paths.get('color_conversion','reference'))
         finally:
             av.open = original_av_open
         # Constructor decoded first raw frame; include it in initialization, not discarded.
@@ -196,7 +197,7 @@ def main():
             def prepare(packet,image,path):
                 fid=packet['frame_id']
                 obs=FrameObservation(fid,image,cv2.cvtColor(image,cv2.COLOR_BGR2GRAY),source_frame_id=fid,source_timestamp_s=packet['timestamp'])
-                obs.shared_frame_path=path
+                live_backend.shared_frame_path=path
                 tick=time.perf_counter();detector.process(obs);dtime=time.perf_counter()-tick
                 detected=live_backend.last_result
                 ptime=None;result=None

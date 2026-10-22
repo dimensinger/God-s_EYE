@@ -19,7 +19,11 @@ class VideoReader:
     - SDR 视频 → 标准 YUV→BGR 解码, 等价于 cv2.VideoCapture
     """
 
-    def __init__(self, video_path: str):
+    def __init__(self, video_path: str, *, color_conversion: str = "reference"):
+        if color_conversion not in ("reference", "lut"):
+            raise ValueError("Unknown color conversion")
+        self.color_conversion = color_conversion
+        self._hlg_lut = None
         self._path = video_path
         self._container = av.open(video_path)
         self._stream = self._container.streams.video[0]
@@ -47,6 +51,10 @@ class VideoReader:
             import colour
             self._cs_2020 = colour.models.RGB_COLOURSPACE_BT2020
             self._cs_709 = colour.models.RGB_COLOURSPACE_BT709
+            if color_conversion == "lut":
+                # 原路径先以float32除255，再由colour执行逆曲线；保留完全相同的输入舍入。
+                values = np.arange(256, dtype=np.uint8).astype(np.float32) / 255.0
+                self._hlg_lut = colour.models.oetf_inverse_BT2100_HLG(values)
 
     # ── cv2 兼容 API ──────────────────────────────────────────
 
@@ -127,10 +135,12 @@ class VideoReader:
 
         # YUV(10-bit, BT.2020, HLG) → RGB (BT.2020, HLG 曲线)
         rgb_2020 = frame.to_ndarray(format="rgb24")
-        rgb_2020_f = rgb_2020.astype(np.float32) / 255.0
-
-        # BT.2100 HLG EOTF → 显示线性光
-        linear_display = colour.models.oetf_inverse_BT2100_HLG(rgb_2020_f)
+        # BT.2100 HLG EOTF → 显示线性光；查表只替换通道独立的逆曲线。
+        if self._hlg_lut is None:
+            rgb_2020_f = rgb_2020.astype(np.float32) / 255.0
+            linear_display = colour.models.oetf_inverse_BT2100_HLG(rgb_2020_f)
+        else:
+            linear_display = self._hlg_lut[rgb_2020]
 
         # BT.2020 → BT.709 色域转换
         linear_709 = colour.RGB_to_RGB(linear_display, self._cs_2020, self._cs_709)

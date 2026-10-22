@@ -27,6 +27,7 @@ class InferenceBackend:
         self._process=subprocess.Popen(command,
             cwd=HERE,env=worker_environment(),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self._stderr,text=True,encoding='utf8',bufsize=1)
         self.last_record=None;self.last_frame_id=None;self.last_result=None
+        self.shared_frame_path=None
     def request(self,command,**kwargs):
         with self._lock:
             request=dict(command=command,minimum_distance=self.minimum_distance,**kwargs)
@@ -42,7 +43,7 @@ class InferenceBackend:
             self.last_result=answer['result'];return self.last_result
     def detect(self,obs):
         # Single producer: image transfer is lossless, one fixed temporary file.
-        path=getattr(obs,'shared_frame_path',None)
+        path=self.shared_frame_path
         if path is None:
             path=Path(self._temp.name)/'frame.npy';np.save(path,obs.image_bgr,allow_pickle=False)
         result=self.request('detect',image_npy=str(path),frame_key=str(obs.frame_id))
