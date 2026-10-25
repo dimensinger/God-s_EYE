@@ -1,5 +1,7 @@
 # Rubik’s Cube Perception
 
+本分支新增 [v3 本地迭代存档与运行说明](versions/v3/README.md) 和 [相对上次拉取的完整变更表](versions/v3/CHANGES_FROM_UPSTREAM.md)。冻结 v3 与后续 v3r2 实验分别保存；下面的说明对应原上游通用入口。
+
 ## 唯一生产管线
 
 `main` 使用已在 Linux 验收、并在 Mac ARM64 对齐验证的完整视频管线：

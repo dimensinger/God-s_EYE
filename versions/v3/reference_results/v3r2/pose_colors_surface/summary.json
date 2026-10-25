@@ -1,0 +1,14 @@
+{
+  "accepted": 676,
+  "seconds": 128.02175652200003,
+  "diagnostics_seconds": 34.25291684699641,
+  "color_seconds": 67.0271885389866,
+  "segmentation_seconds": 0.0,
+  "additional_masks": 0,
+  "original_K": false,
+  "camera_source": "rigid_calibration_profile",
+  "color_augmentation": "none",
+  "surface_visibility": "three oriented opaque layer boxes",
+  "complete_available_masks": true,
+  "fixed_layer_uncertainty_propagated": true
+}

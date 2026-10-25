@@ -1,0 +1,23 @@
+{
+  "version": "GE-20261024-STABLE-8L-v3",
+  "stages": {
+    "prepare_cache": {
+      "seconds": 61.33653725499971,
+      "exit_code": 0
+    },
+    "calibrate_detect": {
+      "seconds": 220.43094105400087,
+      "exit_code": 0
+    },
+    "fit_camera": {
+      "seconds": 30.911372389000462,
+      "exit_code": 0
+    },
+    "launch_full": {
+      "seconds": 1826.7074324880014,
+      "exit_code": 0
+    }
+  },
+  "wall_seconds": 2139.4155342410013,
+  "complete": true
+}

@@ -1,0 +1,16 @@
+{
+  "beam_width": 1024,
+  "max_depth": 5,
+  "steps_per_move": 4.878528572833678,
+  "outlier_budget": 2,
+  "outlier_cost": 0.25,
+  "mismatch_cost": 1.0,
+  "action_cost": 1.0,
+  "chunk_rows": 8192,
+  "ambiguity_margin": 0.25,
+  "min_known_for_tracking": 8,
+  "fps": 58.542342874004135,
+  "selection": "Keep score rank0; no reference/solved-state reranking",
+  "seconds_per_move": 0.08333333333333333,
+  "time_basis": "source_pts_seconds"
+}

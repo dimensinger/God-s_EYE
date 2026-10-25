@@ -1,0 +1,485 @@
+{
+  "label": "8p88",
+  "video": "9e2a1b8662b9c7c70b2a1fb96abfcc36_raw.mp4",
+  "scramble": "L' U2 F2 D2 R2 B2 R2 F2 D' R2 B2 U2 L' B U L R2 D2 R' U'",
+  "solved_facelets": 54,
+  "solved": true,
+  "first_solved_frame": 599,
+  "moves": 74,
+  "score": 312.0,
+  "replay_verified": true,
+  "frames": 676,
+  "header_frames": 685,
+  "image_size": [
+    1080,
+    1920
+  ],
+  "fps": 59.00933237616655,
+  "pts_span_seconds": 11.258333333333333,
+  "accepted_frames": 386,
+  "single_center_frames": 23,
+  "maximum_gap": {
+    "from_frame": 284,
+    "to_frame": 304,
+    "seconds": 0.3333333333333339
+  },
+  "rejections": {
+    "not_top1_full5_physical": 153,
+    "center_color_layout_invalid": 70,
+    "too_few_points_for_search": 55,
+    "insufficient_known_centers": 11,
+    "no_cube_bbox_or_too_small": 1
+  },
+  "camera": {
+    "version": "GE-20261024-STABLE-8L-v3",
+    "K": [
+      [
+        2653.003888830879,
+        0.0,
+        540.0
+      ],
+      [
+        0.0,
+        2653.003888830879,
+        960.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "image_size": [
+      1080,
+      1920
+    ],
+    "estimated": [
+      "shared focal length fx=fy"
+    ],
+    "assumed": {
+      "principal_point": [
+        540.0,
+        960.0
+      ],
+      "distortion": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "square_pixels": true
+    },
+    "frames": [
+      0,
+      7,
+      15,
+      21,
+      22,
+      30,
+      37,
+      42,
+      45,
+      52,
+      60,
+      63,
+      67,
+      75,
+      82,
+      84,
+      105,
+      147,
+      168,
+      232,
+      274,
+      358,
+      379,
+      421,
+      485,
+      590,
+      653,
+      675
+    ],
+    "point_counts": [
+      9,
+      9,
+      9,
+      8,
+      8,
+      9,
+      9,
+      9,
+      9,
+      9,
+      8,
+      9,
+      8,
+      7,
+      7,
+      7,
+      8,
+      8,
+      7,
+      8,
+      6,
+      8,
+      7,
+      6,
+      6,
+      6,
+      7,
+      7
+    ],
+    "excluded_views": [
+      [
+        90,
+        "turn_in_progress"
+      ],
+      [
+        97,
+        "turn_in_progress"
+      ],
+      [
+        112,
+        "turn_in_progress"
+      ],
+      [
+        120,
+        "turn_in_progress"
+      ],
+      [
+        126,
+        "turn_in_progress"
+      ],
+      [
+        189,
+        "no_pose"
+      ],
+      [
+        210,
+        "turn_in_progress"
+      ],
+      [
+        253,
+        "turn_in_progress"
+      ],
+      [
+        295,
+        "turn_in_progress"
+      ],
+      [
+        316,
+        "no_pose"
+      ],
+      [
+        337,
+        "no_pose"
+      ],
+      [
+        400,
+        "turn_in_progress"
+      ],
+      [
+        442,
+        "turn_in_progress"
+      ],
+      [
+        464,
+        "turn_in_progress"
+      ],
+      [
+        506,
+        "turn_in_progress"
+      ],
+      [
+        527,
+        "turn_in_progress"
+      ],
+      [
+        548,
+        "turn_in_progress"
+      ],
+      [
+        569,
+        "turn_in_progress"
+      ],
+      [
+        611,
+        "turn_in_progress"
+      ],
+      [
+        632,
+        "turn_in_progress"
+      ]
+    ],
+    "rms_pixels": 0.8886503842006935,
+    "multistart_focals": [
+      2650.803987357891,
+      2650.8301274632045,
+      2650.832148714503
+    ],
+    "full_fit_focal": 2650.832148714503,
+    "block_delete_focals": [
+      2653.003888830879,
+      2467.100110349445,
+      2806.7733942436703,
+      2428.770604325072,
+      2895.128413511081
+    ],
+    "block_validation": [
+      {
+        "held_out_frames": [
+          0,
+          7,
+          15,
+          21,
+          22,
+          30
+        ],
+        "focal_px": 2653.003888830879,
+        "rms_pixels": 0.723654838570317
+      },
+      {
+        "held_out_frames": [
+          37,
+          42,
+          45,
+          52,
+          60,
+          63
+        ],
+        "focal_px": 2467.100110349445,
+        "rms_pixels": 0.6336812429362667
+      },
+      {
+        "held_out_frames": [
+          67,
+          75,
+          82,
+          84,
+          105,
+          147
+        ],
+        "focal_px": 2806.7733942436703,
+        "rms_pixels": 0.8654007233016847
+      },
+      {
+        "held_out_frames": [
+          168,
+          232,
+          274,
+          358,
+          379
+        ],
+        "focal_px": 2428.770604325072,
+        "rms_pixels": 1.0857015755672423
+      },
+      {
+        "held_out_frames": [
+          421,
+          485,
+          590,
+          653,
+          675
+        ],
+        "focal_px": 2895.128413511081,
+        "rms_pixels": 1.2469773180397137
+      }
+    ],
+    "selection": "Median of five temporal block-deletion geometric focal estimates; equal total view weight; no color or search outcome input",
+    "sensitivity_percentile10_90": [
+      2444.102406734821,
+      2859.786405804117
+    ],
+    "relative_sensitivity": 0.15668427808165727,
+    "stability_warning": true,
+    "interval_is_confidence_interval": false,
+    "fit_seconds": 6.424798603999079,
+    "geometric_only": true,
+    "near_fit_bound": false,
+    "multistart_spread_pixels": 0.028161356612145028,
+    "calibration_seconds": 98.02837489800004
+  },
+  "timings_seconds": {
+    "inventory": 0,
+    "predecode_process": 46.03986204299872,
+    "decode_conversion_cache": 34.35445331700248,
+    "calibration_detect": 98.03347686100096,
+    "calibration_fit_process": 19.844245756001328,
+    "numerical_fit": 6.424798603999079,
+    "initialization_warmup_cleanup": 129.65566876499724,
+    "model_loading": 44.34178102099759,
+    "explicit_warmup": 34.540456544000335,
+    "other_initialization_cleanup": 50.77343119999932,
+    "frame_processing": 368.0001030700005,
+    "search": 71.34774023800128,
+    "pure_processing": 439.34784330800176,
+    "pipeline_process": 569.003512072999,
+    "whole_workflow": 734.0707677669998,
+    "workflow_plus_inventory": 734.0707677669998,
+    "prior_inventory_seconds": 3.2114614060010354
+  },
+  "stages": {
+    "decode": {
+      "count": 676,
+      "total_seconds": 3.888348195971048,
+      "p50_ms": 3.7450560012075584,
+      "p95_ms": 13.389436501711316,
+      "p99_ms": 30.724115251359763,
+      "executed_count": 676
+    },
+    "frame_selection": {
+      "count": 676,
+      "total_seconds": 0.00017723297423799522,
+      "p50_ms": 0.00024299879441969097,
+      "p95_ms": 0.0004529983925749548,
+      "p99_ms": 0.0005342490112525411,
+      "executed_count": 676
+    },
+    "locator": {
+      "count": 676,
+      "total_seconds": 44.429566602000705,
+      "p50_ms": 16.348619499694905,
+      "p95_ms": 347.35983025075257,
+      "p99_ms": 416.9450697490902,
+      "executed_count": 676
+    },
+    "roi": {
+      "count": 676,
+      "total_seconds": 1.9339059249723505,
+      "p50_ms": 2.204132000770187,
+      "p95_ms": 7.841956251468218,
+      "p99_ms": 10.755800998595078,
+      "executed_count": 676
+    },
+    "keypoints": {
+      "count": 676,
+      "total_seconds": 78.11036395603878,
+      "p50_ms": 121.36055400151236,
+      "p95_ms": 152.9401575007796,
+      "p99_ms": 168.90660824901715,
+      "executed_count": 676
+    },
+    "observation_selection": {
+      "count": 676,
+      "total_seconds": 0.623942365986295,
+      "p50_ms": 0.789538999015349,
+      "p95_ms": 1.5487832506551058,
+      "p99_ms": 2.74249374797364,
+      "executed_count": 676
+    },
+    "raw_reliability_audit": {
+      "count": 676,
+      "total_seconds": 0.010176488020078978,
+      "p50_ms": 0.013994500477565452,
+      "p95_ms": 0.025773000743356533,
+      "p99_ms": 0.03123299939034041,
+      "executed_count": 676
+    },
+    "detector": {
+      "count": 676,
+      "total_seconds": 131.06713755296732,
+      "p50_ms": 159.3357974998071,
+      "p95_ms": 455.24276475043735,
+      "p99_ms": 554.8917702508334,
+      "executed_count": 676
+    },
+    "segmenter": {
+      "count": 676,
+      "total_seconds": 259.70406235804694,
+      "p50_ms": 430.7578289990488,
+      "p95_ms": 843.3557017488056,
+      "p99_ms": 1071.2339125011567,
+      "executed_count": 522
+    },
+    "pose": {
+      "count": 676,
+      "total_seconds": 194.40142500800357,
+      "p50_ms": 295.1285999988613,
+      "p95_ms": 434.959027998957,
+      "p99_ms": 515.0408702493223,
+      "executed_count": 675
+    },
+    "bitboard": {
+      "count": 676,
+      "total_seconds": 50.39311281003029,
+      "p50_ms": 18.55719999912253,
+      "p95_ms": 315.653541748361,
+      "p99_ms": 399.03924049849593,
+      "executed_count": 522
+    },
+    "quality": {
+      "count": 676,
+      "total_seconds": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "p99_ms": 0.0,
+      "executed_count": 0
+    },
+    "pkl_write": {
+      "count": 676,
+      "total_seconds": 12.97513821305256,
+      "p50_ms": 24.45983849793265,
+      "p95_ms": 53.45650599883811,
+      "p99_ms": 66.22971200067695,
+      "executed_count": 386
+    },
+    "frame_total": {
+      "count": 676,
+      "total_seconds": 356.9411862329616,
+      "p50_ms": 574.9284299999999,
+      "p95_ms": 1049.553873250261,
+      "p99_ms": 1444.6226692498385,
+      "executed_count": 676
+    },
+    "search_per_accepted_observation": {
+      "count": 386,
+      "total_seconds": 69.10208319001686,
+      "p50_ms": 103.37356550007826,
+      "p95_ms": 215.89296375077538,
+      "p99_ms": 398.82494425255464
+    },
+    "search_per_source_frame": {
+      "count": 676,
+      "total_seconds": 69.10208319001686,
+      "p50_ms": 89.51137850090163,
+      "p95_ms": 196.69063600031222,
+      "p99_ms": 288.3430990013949
+    }
+  },
+  "pipeline_queues": {
+    "decoded_peak": 4,
+    "ready_peak": 4,
+    "decode_queue_block_seconds": 360.5237892080222,
+    "pose_queue_block_seconds": 38.70992003207357,
+    "consumer_wait_seconds": 22.031156507007836,
+    "decoder_credit_wait_seconds": 356.8250521619739,
+    "pose_input_wait_seconds": 1.2479101269709645,
+    "decoder_runtime": {
+      "predecoded": true,
+      "video_decode_calls": 0
+    }
+  },
+  "depth5_frames": [
+    196,
+    304
+  ],
+  "depth5_search_seconds": 19.57198132600024,
+  "depth_capped_frames": [],
+  "all_pixels_and_pts_verified": true,
+  "v2_models_and_v3_algorithm_verified": true,
+  "algorithm_version": "GE-20261024-STABLE-8L-v3",
+  "maximum_retained_candidates": 4096,
+  "expanded_beam_frames": 383,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "verification_seconds": 5.545271547001903
+}

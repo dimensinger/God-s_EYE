@@ -1,0 +1,264 @@
+{
+  "version": "GE-20261024-STABLE-8L-v3",
+  "K": [
+    [
+      2451.6974228520126,
+      0.0,
+      540.0
+    ],
+    [
+      0.0,
+      2451.6974228520126,
+      960.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "image_size": [
+    1080,
+    1920
+  ],
+  "estimated": [
+    "shared focal length fx=fy"
+  ],
+  "assumed": {
+    "principal_point": [
+      540.0,
+      960.0
+    ],
+    "distortion": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "square_pixels": true
+  },
+  "frames": [
+    0,
+    7,
+    15,
+    22,
+    30,
+    37,
+    45,
+    52,
+    60,
+    67,
+    75,
+    82,
+    90,
+    97,
+    105,
+    112,
+    120,
+    121,
+    272,
+    514,
+    665,
+    907
+  ],
+  "point_counts": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    9,
+    9,
+    7,
+    7,
+    9,
+    8,
+    8,
+    9,
+    8,
+    7,
+    8,
+    7,
+    8,
+    6,
+    8
+  ],
+  "excluded_views": [
+    [
+      181,
+      "turn_in_progress"
+    ],
+    [
+      211,
+      "insufficient_3d_constraints"
+    ],
+    [
+      242,
+      "no_pose"
+    ],
+    [
+      302,
+      "turn_in_progress"
+    ],
+    [
+      332,
+      "turn_in_progress"
+    ],
+    [
+      363,
+      "turn_in_progress"
+    ],
+    [
+      393,
+      "no_pose"
+    ],
+    [
+      423,
+      "turn_in_progress"
+    ],
+    [
+      453,
+      "turn_in_progress"
+    ],
+    [
+      484,
+      "turn_in_progress"
+    ],
+    [
+      544,
+      "no_pose"
+    ],
+    [
+      574,
+      "turn_in_progress"
+    ],
+    [
+      605,
+      "no_pose"
+    ],
+    [
+      635,
+      "no_pose"
+    ],
+    [
+      695,
+      "turn_in_progress"
+    ],
+    [
+      726,
+      "turn_in_progress"
+    ],
+    [
+      756,
+      "turn_in_progress"
+    ],
+    [
+      786,
+      "turn_in_progress"
+    ],
+    [
+      816,
+      "turn_in_progress"
+    ],
+    [
+      847,
+      "turn_in_progress"
+    ],
+    [
+      877,
+      "turn_in_progress"
+    ],
+    [
+      937,
+      "no_pose"
+    ],
+    [
+      968,
+      "no_pose"
+    ]
+  ],
+  "rms_pixels": 1.0948677417269608,
+  "multistart_focals": [
+    2466.2879861909532,
+    2466.2885439986103,
+    2466.2801900278378
+  ],
+  "full_fit_focal": 2466.2885439986103,
+  "block_delete_focals": [
+    2721.770887834942,
+    2526.6793162135205,
+    2451.6974228520126,
+    2367.3272972663985,
+    2353.8507383032597
+  ],
+  "block_validation": [
+    {
+      "held_out_frames": [
+        0,
+        7,
+        15,
+        22,
+        30
+      ],
+      "focal_px": 2721.770887834942,
+      "rms_pixels": 1.0816703345974266
+    },
+    {
+      "held_out_frames": [
+        37,
+        45,
+        52,
+        60,
+        67
+      ],
+      "focal_px": 2526.6793162135205,
+      "rms_pixels": 0.8789471819107944
+    },
+    {
+      "held_out_frames": [
+        75,
+        82,
+        90,
+        97
+      ],
+      "focal_px": 2451.6974228520126,
+      "rms_pixels": 0.8001076233357447
+    },
+    {
+      "held_out_frames": [
+        105,
+        112,
+        120,
+        121
+      ],
+      "focal_px": 2367.3272972663985,
+      "rms_pixels": 0.9164661371199132
+    },
+    {
+      "held_out_frames": [
+        272,
+        514,
+        665,
+        907
+      ],
+      "focal_px": 2353.8507383032597,
+      "rms_pixels": 1.7253076051908103
+    }
+  ],
+  "selection": "Median of five temporal block-deletion geometric focal estimates; equal total view weight; no color or search outcome input",
+  "sensitivity_percentile10_90": [
+    2359.2413618885153,
+    2643.7342591863735
+  ],
+  "relative_sensitivity": 0.11603915501404456,
+  "stability_warning": true,
+  "interval_is_confidence_interval": false,
+  "fit_seconds": 11.958422375999362,
+  "geometric_only": true,
+  "near_fit_bound": false,
+  "multistart_spread_pixels": 0.008353970772532193,
+  "calibration_seconds": 225.5939831100004
+}

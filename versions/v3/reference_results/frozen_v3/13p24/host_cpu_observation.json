@@ -1,0 +1,27 @@
+{
+  "reported_frequency_mhz": 1496,
+  "recorded_at": "2026-10-24T15:20:37.1013266+08:00",
+  "cpu_busy_percent": [
+    94,
+    76,
+    82,
+    76,
+    100,
+    100,
+    82,
+    88
+  ],
+  "reported_percent_processor_performance": 52,
+  "note": "Single observation during 13p24 processing; no comparable frequency sample recorded for earlier videos; no power settings changed",
+  "source": "Immediately preceding Win32_PerfFormattedData_Counters_ProcessorInformation query",
+  "performance_logical_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ]
+}

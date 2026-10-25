@@ -1,0 +1,610 @@
+--- upstream/core/module_a_detection/detector.py
++++ local/core/module_a_detection/detector.py
+@@ -5,6 +5,7 @@
+ 
+ def apply_detection(obs,record):
+     """将xyxy定位框写为xywh；关键点保持原图像素坐标。"""
++    obs.context_color_roi_xyxy=record.get('roi_xyxy')
+     box=record.get('locator_box_xyxy')
+     obs.cube_bbox=None if box is None else tuple(int(v) for v in (box[0],box[1],box[2]-box[0],box[3]-box[1]))
+     obs.cube_confidence=record.get('locator_confidence')
+--- upstream/core/module_d_state/cnn_synthesizer.py
++++ local/core/module_d_state/cnn_synthesizer.py
+@@ -10,9 +10,12 @@
+                                    build_bitboard, find_correct_rotation_from_colors)
+ from .cnn_runtime import ColorCNNRuntime, prepare_patch
+ 
++AREA_FRAC_OF_BBOX = .005
++# Disabled for inference; retained only to reproduce previous diagnostic results.
++REQUIRE_CENTER_IN_MASK = False
+ 
+ def crop_facelet(image, cube_mask, polygon, cube_bbox):
+-    """保留面积/中心门控，裁剪方式与训练集一致；返回色块、mask、原图像素。"""
++    """按区域有效面积检查；返回色块、mask、原图像素。"""
+     if cube_mask is None or not np.isfinite(polygon).all():
+         return None
+     h, w = image.shape[:2]
+@@ -31,7 +34,7 @@
+     if cube_bbox is not None and area < AREA_FRAC_OF_BBOX * cube_bbox[2] * cube_bbox[3]:
+         return None
+     cx, cy = np.mean(polygon, axis=0).astype(int)
+-    if not (0 <= cx < w and 0 <= cy < h and cube_mask[cy, cx] > 0):
++    if REQUIRE_CENTER_IN_MASK and not (0 <= cx < w and 0 <= cy < h and cube_mask[cy, cx] > 0):
+         return None
+     # 腐蚀仅做几何支持检查；网络mask保持训练时未腐蚀的形状。
+     if cv2.countNonZero(cv2.erode(valid, np.ones((3, 3), np.uint8))) < MIN_POLYGON_PIXELS:
+--- upstream/core/shared/video_reader.py
++++ local/core/shared/video_reader.py
+@@ -40,7 +40,7 @@
+         self._next_frame_id = 0
+         self._decoder = self._container.decode(self._stream)
+         first = next(self._decoder, None)
+-        self._rotation = int(getattr(first, 'rotation', 0) or 0) if first is not None else 0
++        self._rotation = ((int(getattr(first, 'rotation', 0) or 0) if first is not None else 0) ) % 360
+         if first is not None: self._decoder = itertools.chain([first], self._decoder)
+         self.last_timestamp_s = None
+         self.last_pts = None
+@@ -120,7 +120,7 @@
+         self.last_pts = frame.pts
+         self.last_timestamp_s = float(frame.time) if frame.time is not None else None
+         image = self._frame_to_bgr(frame)
+-        rotation = int(getattr(frame, 'rotation', self._rotation) or 0) % 360
++        rotation = (int(getattr(frame, 'rotation', 0) or 0) ) % 360
+         if rotation == 270: return cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)
+         if rotation == 90: return cv2.rotate(image, cv2.ROTATE_90_COUNTERCLOCKWISE)
+         if rotation == 180: return cv2.rotate(image, cv2.ROTATE_180)
+--- upstream/extensions/latest/asset_manifest.json
++++ local/extensions/latest/asset_manifest.json
+@@ -6,26 +6,26 @@
+   "files": [
+     {
+       "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
+-      "bytes": 20440,
+-      "sha256": "6e7d334efcf78e9a9ea01c5f21d557f1e63d2fd61b3d5d0cff80ccbb793932be",
++      "bytes": 21384,
++      "sha256": "24ab5bd9fcf80bba41ddd4b7dc9cce4c92c0dde1bade3663106e85a5466d7cc2",
+       "kind": "native_linux_x86_64"
+     },
+     {
+       "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.so",
+-      "bytes": 36880,
+-      "sha256": "8dfca3f1825265d135b8c79e2779c05f3934286697f473fa49616d88a4fef4c8",
++      "bytes": 36992,
++      "sha256": "7e7f04c6aa560a1d4620dbe5b59602ce94b94591da66881226b8cb3117dcae33",
+       "kind": "native_linux_x86_64"
+     },
+     {
+       "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.so",
+-      "bytes": 24848,
+-      "sha256": "da5e29b2699b6eb4f62613aa910869e31105ab5038e30ba4f949c1a9da007b59",
++      "bytes": 26120,
++      "sha256": "d5ebaf000ead8ef47f304e5efe165c324446fe5467fde75d9e7a1d58c1feda13",
+       "kind": "native_linux_x86_64"
+     },
+     {
+       "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+-      "bytes": 73648,
+-      "sha256": "22b0942973bb4ea50a9b79f9327fd695a81e8272919a771759c4e81de09c2e96",
++      "bytes": 82304,
++      "sha256": "8d68245cd5af90d17db957b844e1bce6177f8b92aee161f68c99cddc467a6eca",
+       "kind": "native_linux_x86_64"
+     },
+     {
+@@ -126,8 +126,8 @@
+     },
+     {
+       "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
+-      "bytes": 31128,
+-      "sha256": "002b0a40983c151d9bc8dd524914543f78a6294708c31cd0f23d0581a1167ee8",
++      "bytes": 32320,
++      "sha256": "a029dcef6227a7cbcd92d39854e788f29bab338d85930d636554a3afc010c22a",
+       "kind": "native_linux_x86_64"
+     },
+     {
+@@ -186,8 +186,8 @@
+     },
+     {
+       "path": "models/video_top16/native/cube_polish.so",
+-      "bytes": 19640,
+-      "sha256": "ac2dd62941969c0c0b3232438b1217c5f72a6dbf1c405470a6a6c97706669d52",
++      "bytes": 20536,
++      "sha256": "738bc13730bf7d7ffe037572966caf3aed65f0a020c30a968f70a8eda66479cd",
+       "kind": "runtime_asset"
+     },
+     {
+--- upstream/extensions/latest/cli.py
++++ local/extensions/latest/cli.py
+@@ -10,7 +10,7 @@
+ 
+ HERE = Path(__file__).resolve().parent
+ REPO_ROOT = HERE.parents[1]
+-COLOR_MODEL = REPO_ROOT / 'models/color/small_color_cnn.onnx'
++COLOR_MODEL = REPO_ROOT.parent / 'GodsEye_B_seed42/best.pt'
+ 
+ 
+ def digest(path):
+@@ -70,6 +70,7 @@
+     p.add_argument('--color-conversion',choices=['reference','lut'],default='reference')
+     p.add_argument('--experimental-color',choices=['hsv-ro','blue-guard-ro'],help='Experimental color and multi-orientation observation pipeline')
+     p.add_argument('--experimental-action-cost',type=float,default=1.,help='Only applied with --experimental-color')
++    p.add_argument('--locator-recovery', action='store_true')
+     a = p.parse_args(argv)
+     mac = sys.platform == 'darwin' and __import__('platform').machine() == 'arm64'
+     if not mac and (sys.platform != 'linux' or __import__('platform').machine() not in ('x86_64', 'AMD64')): p.error('Supported hosts: Linux x86_64 or macOS ARM64; no automatic fallback')
+@@ -101,7 +102,7 @@
+         if destination.exists(): raise ValueError('Asset would overwrite source: '+str(path))
+         destination.symlink_to(native.get(str(path), assets/path))
+     families = merged/'plans/family_seed_recovery_20261014'
+-    config = dict(experimental_color=a.experimental_color,experimental_action_cost=a.experimental_action_cost,color_conversion=a.color_conversion,execution=a.execution,queue_capacity=a.queue_capacity,threads=a.threads,runtime_platform='macos_arm64_native' if mac else 'linux_original_native',source_root=str(merged),prior_runtime=str(merged),
++    config = dict(locator_recovery=a.locator_recovery,experimental_color=a.experimental_color,experimental_action_cost=a.experimental_action_cost,color_conversion=a.color_conversion,execution=a.execution,queue_capacity=a.queue_capacity,threads=a.threads,runtime_platform='macos_arm64_native' if mac else 'linux_original_native',source_root=str(merged),prior_runtime=str(merged),
+         packed=str(families/'compact_reference_asset_20261014/assets_v1'),
+         angular=str(families/'angular_grid_v2_union_20261014'),
+         shared=str(families/'scanline_interval_disk_v1_20261014'),
+--- upstream/extensions/latest/context_a.py
++++ local/extensions/latest/context_a.py
+@@ -0,0 +1,45 @@
++"""Delivered local-only A model, with the same geometry and native crop rules."""
++from pathlib import Path
++import hashlib
++import numpy as np
++import torch
++from .context_b import _module, make_synthesizer as make_shared_synthesizer
++
++REFERENCE = Path(__file__).resolve().parents[3] / 'models/color_A_35k_seed42'
++DEFAULT_CHECKPOINT = REFERENCE / 'color_A_seed42_best.pt'
++EXPECTED_SHA256 = '07066ba9670060aa7cd9df54150fff88ab92e617bc176ef9c2662a05be13cb49'
++
++class LocalPredictor:
++    def __init__(self, checkpoint=DEFAULT_CHECKPOINT, *, expected_sha256=EXPECTED_SHA256):
++        path = Path(checkpoint)
++        digest = hashlib.sha256(path.read_bytes()).hexdigest()
++        if digest != expected_sha256:
++            raise ValueError('Unexpected delivered A checkpoint')
++        models = _module('_delivered_a_models', REFERENCE / 'context_models.py')
++        self.preprocess = _module('_delivered_a_preprocess', REFERENCE / 'inference_preprocess.py')
++        ck = torch.load(path, map_location='cpu', weights_only=True)
++        if ck['variant'] != 'A' or ck['seed'] != 42 or ck.get('classes', models.CLASSES) != models.CLASSES:
++            raise ValueError('A model metadata mismatch')
++        self.model = models.ContextColorNet('A').eval()
++        self.model.load_state_dict(ck['state_dict'], strict=True)
++        self.last_probabilities = None
++        self.last_patches = None
++        self.info = dict(variant='A', checkpoint=str(path), sha256=digest,
++                         classes=models.CLASSES, provider='torch_cpu',
++                         global_context=False, preprocessing='delivered local_tensor')
++
++    def predict(self, patches):
++        x = np.ascontiguousarray(patches, dtype=np.float32)
++        if x.ndim != 4 or x.shape[1:] != (4, 64, 64):
++            raise ValueError('Expected local RGB+mask tensor N x 4 x 64 x 64')
++        with torch.inference_mode():
++            probabilities = self.model(torch.from_numpy(x)).softmax(1).numpy()
++        if probabilities.shape != (len(x), 7) or not np.isfinite(probabilities).all():
++            raise ValueError('Invalid A probabilities')
++        self.last_patches = x.copy()
++        self.last_probabilities = probabilities.copy()
++        self._pending_observation = None
++        return probabilities
++
++def make_synthesizer(K, checkpoint=DEFAULT_CHECKPOINT, *, expected_sha256=EXPECTED_SHA256):
++    return make_shared_synthesizer(K, predictor=LocalPredictor(checkpoint, expected_sha256=expected_sha256))
+--- upstream/extensions/latest/context_b.py
++++ local/extensions/latest/context_b.py
+@@ -0,0 +1,139 @@
++"""Isolated context-B experiment adapter; does not modify repository files.
++
++Geometry/gates are unchanged. B local RGB is region-mask-cleared BEFORE max128
++resize, following its training contract. Global RGB uses exact current detector-padded record ROI.
++This is a color-MODULE comparison, not an ONNX weight-only substitution.
++Global training ROI policies are mixed; this uses the existing current detector ROI.
++"""
++from pathlib import Path
++import hashlib
++import importlib.util
++import inspect
++import textwrap
++import cv2
++import numpy as np
++import torch
++
++WORKSPACE = Path(__file__).resolve().parents[3].parent / 'diagnosis_20261023'
++DEFAULT_CHECKPOINT = WORKSPACE / 'GodsEye_B_seed42/best.pt'
++EXPECTED_SHA256 = 'cd984f15c3740563c6b4173fc1568a62b4e5e78c90b22a1b7b2e4532eea260ac'
++REFERENCE = WORKSPACE / 'GodsEye_B_seed42'
++
++def _module(name, path):
++    spec = importlib.util.spec_from_file_location(name, path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++class ContextPredictor:
++    def __init__(self, checkpoint=DEFAULT_CHECKPOINT, audit_callback=None):
++        path = Path(checkpoint)
++        digest = hashlib.sha256(path.read_bytes()).hexdigest()
++        if digest != EXPECTED_SHA256:
++            raise ValueError('Candidate differs from preselected video_balanced_seed42')
++        models = _module('_color_ab_context_models', REFERENCE / 'context_models.py')
++        self.preprocess = _module('_color_ab_inference_preprocess', REFERENCE / 'inference_preprocess.py')
++        ck = torch.load(path, map_location='cpu', weights_only=True)
++        if ck.get('variant', 'B') != 'B':
++            raise ValueError('Expected context model B')
++        if ck.get('classes', models.CLASSES) != models.CLASSES:
++            raise ValueError('Class order mismatch')
++        self.model = models.ContextColorNet('B').eval()
++        self.model.load_state_dict(ck['state_dict'], strict=True)
++        self.audit_callback = audit_callback
++        self.global_rgb = None
++        self.last_probabilities = None
++        self.info = dict(sha256=digest, candidate='video_balanced_seed42',
++            preselection='first preregistered seed, before target-video inference',
++            classes=models.CLASSES, provider='torch_cpu', variant='B',
++            local_preprocess='reference local_tensor: native region-mask-clear then max128 then letterbox64',
++            global_preprocess='reference global_tensor; exact supplied current detector record roi_xyxy clipped; RGB96 letterbox',
++            local_training_boundary='B clears RGB outside polygon-intersection-region mask; baseline clears only cube segmentation. Thus this is module plus required preprocessing, not weight-only A/B.',
++            no_uncertain_threshold_tuning=True)
++
++    def set_observation(self, obs):
++        if obs.cube_bbox is None:
++            raise ValueError('Context B requires the shared detector bbox')
++        ih, iw = obs.image_bgr.shape[:2]
++        supplied = getattr(obs, 'context_color_roi_xyxy', None)
++        if supplied is None or len(supplied) != 4:
++            raise ValueError('Set obs.context_color_roi_xyxy from exact detector record roi_xyxy')
++        x0, y0, x1, y1 = map(int, supplied)
++        roi = [max(0,x0), max(0,y0), min(iw,x1), min(ih,y1)]
++        if roi[2] <= roi[0] or roi[3] <= roi[1]:
++            raise ValueError('Empty global context bbox')
++        self.global_rgb, _ = self.preprocess.global_tensor(obs.image_bgr[:, :, ::-1], roi)
++        self.frame_audit = dict(frame_id=getattr(obs, 'frame_id', None),
++                               global_roi_xyxy=roi,
++                               global_tensor_sha256=hashlib.sha256(self.global_rgb.tobytes()).hexdigest())
++
++    def predict(self, patches):
++        pending = getattr(self, '_pending_observation', None)
++        if pending is not None:
++            self.set_observation(pending)
++            self._pending_observation = None
++        if self.global_rgb is None:
++            raise RuntimeError('set_observation must precede prediction')
++        x = np.ascontiguousarray(patches, dtype=np.float32)
++        if x.ndim != 4 or x.shape[1:] != (4, 64, 64):
++            raise ValueError('Context B local tensor contract mismatch')
++        if not len(x):
++            return np.empty((0, 7), dtype=np.float32)
++        with torch.inference_mode():
++            logits = self.model(torch.from_numpy(x),
++                torch.from_numpy(self.global_rgb[None].copy()),
++                torch.zeros(len(x), dtype=torch.long),
++                torch.zeros((len(x), 4), dtype=torch.float32))
++            probabilities = logits.softmax(1).numpy()
++        if probabilities.shape != (len(x), 7) or not np.isfinite(probabilities).all():
++            raise ValueError('Invalid context B output')
++        if self.audit_callback:
++            self.audit_callback(dict(self.frame_audit, patches=len(x),
++                local_tensor_sha256=hashlib.sha256(x.tobytes()).hexdigest(),
++                probabilities_sha256=hashlib.sha256(probabilities.tobytes()).hexdigest()))
++        self.last_probabilities = probabilities.copy()
++        return probabilities
++
++
++def make_synthesizer(K, checkpoint=DEFAULT_CHECKPOINT, audit_callback=None, *, predictor=None):
++    """Call after inserting the unchanged repository root on sys.path.
++    Wrap the result with the existing AngleGridSynthesizer exactly as baseline.
++    All geometry, gate, capacity/center rules, sigma and bitboard stay inherited.
++    """
++    import core.module_d_state.cnn_synthesizer as original
++    predictor = predictor if predictor is not None else ContextPredictor(checkpoint, audit_callback)
++    def native_crop_with_identical_gates(image, cube_mask, polygon, cube_bbox):
++        gate = original.crop_facelet(image, cube_mask, polygon, cube_bbox)
++        if gate is None:
++            return None
++        ih, iw = image.shape[:2]
++        poly = np.int32(polygon)
++        x, y, w, h = cv2.boundingRect(poly)
++        x0, y0, x1, y1 = max(0,x), max(0,y), min(iw,x+w), min(ih,y+h)
++        seg = cube_mask[y0:y1,x0:x1]
++        pm = np.zeros(seg.shape, np.uint8)
++        cv2.fillPoly(pm, [poly-[x0,y0]], 255)
++        valid = cv2.bitwise_and(pm, seg)
++        # Native pixels, BEFORE resize. B preprocessing masks then resizes.
++        return image[y0:y1,x0:x1], valid, gate[2]
++    def b_prepare_patch(bgr, mask):
++        return predictor.preprocess.local_tensor(bgr[:,:,::-1], mask)
++    # Execute an exact copy of the production process body with only two local
++    # preprocessing bindings changed. Original module globals remain untouched.
++    namespace = dict(vars(original))
++    namespace.update(crop_facelet=native_crop_with_identical_gates,
++                     prepare_patch=b_prepare_patch)
++    process_source = textwrap.dedent(inspect.getsource(original.CNNSynthesizer.process))
++    exec(compile(process_source, '<isolated-context-B-process>', 'exec'), namespace)
++    process_body = namespace['process']
++    predictor.info['production_process_source_sha256'] = hashlib.sha256(process_source.encode()).hexdigest()
++    class ContextSynthesizer(original.CNNSynthesizer):
++        def process(self, obs):
++            # Preserve original early returns and no-patch paths. Global context
++            # is required only if original process actually invokes prediction.
++            self.predictor._pending_observation = obs
++            return process_body(self, obs)
++    result = ContextSynthesizer(K, predictor=predictor)
++    result._native_crop_with_identical_gates = native_crop_with_identical_gates
++    result._b_prepare_patch = b_prepare_patch
++    return result
+--- upstream/extensions/latest/tools/l192_runtime.py
++++ local/extensions/latest/tools/l192_runtime.py
+@@ -37,7 +37,7 @@
+ def compile_graph(core, xml: Path, threads: int):
+     import openvino as ov
+     compiled = core.compile_model(str(xml), "CPU", {
+-        "PERFORMANCE_HINT": "LATENCY", "NUM_STREAMS": 1,
++        "PERFORMANCE_HINT": "LATENCY", "NUM_STREAMS": 1, "ENABLE_HYPER_THREADING": True,
+         "INFERENCE_NUM_THREADS": threads, "INFERENCE_PRECISION_HINT": "f32"})
+     if compiled.get_property("INFERENCE_PRECISION_HINT") != ov.Type.f32:
+         raise RuntimeError("OpenVINO did not honor FP32")
+--- upstream/extensions/latest/tools/locator_recovery.py
++++ local/extensions/latest/tools/locator_recovery.py
+@@ -0,0 +1,45 @@
++"""Recover missing locator boxes by right-angle inference, in original coordinates.
++
++No pixels are synthesized or rescaled beyond the existing locator preprocessing.
++The accepted original detection is retained. Alternative views are only tried
++when the original locator returns no box. The same 0.45 threshold is used.
++"""
++import time
++import numpy as np
++import l192_runtime as F
++
++def inverse_boxes(boxes,turns,height,width):
++    boxes=np.asarray(boxes,float).reshape(-1,4)
++    if not len(boxes):return boxes
++    corners=np.stack([boxes[:,[0,1]],boxes[:,[2,1]],boxes[:,[2,3]],boxes[:,[0,3]]],1)
++    x,y=corners[...,0].copy(),corners[...,1].copy()
++    if turns==1:corners[...,0],corners[...,1]=width-y,x
++    elif turns==2:corners[...,0],corners[...,1]=width-x,height-y
++    elif turns==3:corners[...,0],corners[...,1]=y,height-x
++    return np.concatenate([corners.min(1),corners.max(1)],1)
++
++def detect_boxes(request,image):
++    h,w=image.shape[:2];views=[]
++    side=min(h,w)
++    crops=[(0,0,w,h)]
++    crops += [(x,y,side,side) for y in sorted({0,(h-side)//2,h-side})
++              for x in sorted({0,(w-side)//2,w-side}) if (side,side)!=(w,h)]
++    for x0,y0,cw,ch,turns in [(x,y,cw,ch,t) for x,y,cw,ch in crops for t in range(4)]:
++        crop=image[y0:y0+ch,x0:x0+cw]
++        frame=np.ascontiguousarray(np.rot90(crop,turns))
++        tensor,transform=F.letterbox(frame,192)
++        request.infer({0:tensor},share_inputs=True)
++        outputs=[request.get_output_tensor(i).data.copy() for i in range(3)]
++        boxes,scores,_=F.decode_l192_locator(outputs,192,.45,.50)
++        boxes=F.restore_boxes(boxes,transform,frame.shape[:2])
++        boxes=inverse_boxes(boxes,turns,ch,cw)
++        boxes+=np.array([x0,y0,x0,y0])
++        views.append(dict(turns=turns,crop_xywh=[x0,y0,cw,ch],peak=float(F.sigmoid(outputs[0]).max()),boxes=boxes.tolist(),scores=scores.tolist()))
++        if (x0,y0,cw,ch,turns)==(0,0,w,h,0) and len(boxes):
++            return boxes,scores,dict(recovered=False,views=views)
++    boxes=np.asarray([b for v in views for b in v['boxes']],float).reshape(-1,4)
++    scores=np.asarray([s for v in views for s in v['scores']],float)
++    if len(boxes):
++        keep,_=F.nms_classwise(boxes,scores,np.zeros(len(scores),int),.5,32)
++        boxes,scores=boxes[keep],scores[keep]
++    return boxes,scores,dict(recovered=bool(len(boxes)),views=views)
+--- upstream/extensions/latest/tools/new_runtime.py
++++ local/extensions/latest/tools/new_runtime.py
+@@ -80,7 +80,11 @@
+     root = Path(__file__).resolve().parents[3]
+     sys.path.insert(0,str(Path(__file__).parent))
+     from geometry_bridge import bridge_matrix, K0
+-    if record['image_size'] != [1080,1920]: raise ValueError('Unexpected display orientation')
++    # The geometry bridge already consumes the actual native image extent.
++    # Landscape videos need no raster resizing or aspect-ratio conversion.
++    image_size = np.asarray(record['image_size'], dtype=float)
++    if image_size.shape != (2,) or not np.isfinite(image_size).all() or np.any(image_size <= 0):
++        raise ValueError('Invalid native image dimensions')
+     if not record['rois']: return None
+     roi = record['rois'][0]
+     low, high = np.asarray(roi['low'],float), np.asarray(roi['high'],float)
+--- upstream/extensions/latest/tools/pipeline_decode.py
++++ local/extensions/latest/tools/pipeline_decode.py
+@@ -24,7 +24,7 @@
+         slot=int(line);start=time.perf_counter();ok,image=reader.read()
+         if not ok:
+             print(json.dumps(dict(eof=True)),flush=True);break
+-        if image.shape!=(1920,1080,3):raise ValueError('Unexpected image shape')
++        if image.shape!=tuple(json.loads(os.environ['GODSEYE_FRAME_SHAPE'])):raise ValueError('Unexpected image shape')
+         target=np.load(slots/f'{slot}.npy',mmap_mode='r+',allow_pickle=False);target[:]=image
+         print(json.dumps(dict(slot=slot,frame_id=fid,pts=reader.last_pts,timestamp=reader.last_timestamp_s,decode=time.perf_counter()-start,credit_wait=credit_wait,runtime=runtime if fid==0 else None)),flush=True)
+         del target;fid+=1
+--- upstream/extensions/latest/tools/pipeline_scheduler.py
++++ local/extensions/latest/tools/pipeline_scheduler.py
+@@ -12,7 +12,7 @@
+         self.temp=tempfile.TemporaryDirectory(prefix='godseye_frames_')
+         self.slots=Path(self.temp.name)
+         for i in range(2*capacity+3):
+-            a=np.lib.format.open_memmap(self.slots/f'{i}.npy',mode='w+',dtype=np.uint8,shape=(1920,1080,3));del a
++            a=np.lib.format.open_memmap(self.slots/f'{i}.npy',mode='w+',dtype=np.uint8,shape=tuple(json.loads(os.environ['GODSEYE_FRAME_SHAPE'])));del a
+         self.log=open(self.slots/'decode.log','w+')
+         self.child=subprocess.Popen([sys.executable,'-u','-S',os.environ['GODSEYE_OFFLINE_BOOTSTRAP'],str(Path(__file__).with_name('pipeline_decode.py')),str(video),str(self.slots)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.log,text=True,bufsize=1)
+         for i in range(2*capacity+3):self.child.stdin.write(str(i)+'\n')
+--- upstream/extensions/latest/tools/robust_corrections.py
++++ local/extensions/latest/tools/robust_corrections.py
+@@ -0,0 +1,44 @@
++"""Same diagnosed mask/color/search corrections, applied inline for timing."""
++import cv2,numpy as np
++from dataclasses import replace
++from mask_coordinates import unletterbox_binary
++
++def fix_segmentation(segmenter):
++    original=segmenter.process
++    def process(obs):
++        original(obs)
++        if obs.cube_mask is not None:return
++        view=cv2.rotate(obs.image_bgr,cv2.ROTATE_90_COUNTERCLOCKWISE)
++        result=segmenter._model(view,conf=.1,verbose=False,imgsz=1280,device='cpu')[0]
++        obs.cube_mask=np.zeros(obs.image_bgr.shape[:2],np.uint8)
++        if result.masks is not None:
++            index=int(result.boxes.conf.cpu().numpy().argmax())
++            m=unletterbox_binary(result.masks.data[index].cpu().numpy().astype(np.uint8),view.shape[:2])*255
++            obs.cube_mask=cv2.rotate(m,cv2.ROTATE_90_CLOCKWISE)
++    segmenter.process=process
++
++def fix_colors(base):
++    from core.module_d_state.cnn_synthesizer import physical_colors
++    from core.module_d_state.bitboard_synthesizer import find_correct_rotation_from_colors,build_bitboard
++    original=base.process
++    def process(obs):
++        original(obs)
++        if obs.colors_array is None:return
++        colors=np.asarray(obs.colors_array).copy();colors[obs.facelet_confidences<.7]=7;obs.colors_array=colors.tolist()
++        match=find_correct_rotation_from_colors(obs.colors_array);obs.sigma=None if match is None else match[1]
++        obs.cube_state=build_bitboard(physical_colors(obs.colors_array,obs.sigma),obs.theta1_deg,obs.theta2_deg)
++    base.process=process
++    return base
++
++def install_search_weighting(rows):
++    import core.temporal.beam_core.noise_tolerant_search as ns
++    weights={r['frame_id']:min(1.,max(0.,(r['effective_observation_point_count']-4)/2)) for r in rows}
++    load,expand=ns.load_observation,ns._expand
++    current=[0,1.]
++    def weighted_load(directory,frame):
++        target,visible=load(directory,frame);current[:]=[frame,weights[frame]]
++        if weights[frame]==0:target[:]=7;visible=[]
++        return target,visible
++    def weighted_expand(beam,table,indices,target,cfg):
++        return expand(beam,table,indices,target,replace(cfg,outlier_cost=cfg.outlier_cost*current[1],mismatch_cost=cfg.mismatch_cost*current[1]))
++    ns.load_observation=weighted_load;ns._expand=weighted_expand
+--- upstream/extensions/latest/tools/run_video_formal.py
++++ local/extensions/latest/tools/run_video_formal.py
+@@ -96,6 +96,8 @@
+         color_source = color_source.replace(before,after,1)
+     exec(compile(color_source,str(color_runtime.__file__),'exec'),color_runtime.__dict__)
+     color_synthesizer.ColorCNNRuntime = color_runtime.ColorCNNRuntime
++    from extensions.latest.context_b import make_synthesizer
++    CNNSynthesizer = make_synthesizer
+     from core.pipeline.observation import FrameObservation
+     from core.pipeline.diagnostics import FrameDiagnostic, serializable
+     from core.pipeline.preprocess import process_observation
+@@ -159,7 +161,9 @@
+         # Constructor decoded first raw frame; include it in initialization, not discarded.
+         if reader._stream.codec_context.thread_count != threads: raise RuntimeError('Decoder threads not four')
+         first_raw_decode_seconds = raw_decode_times[0]
+-        K = camera_matrix(1080,1920,focal_mm=new_paths['focal_mm'],sensor_h_mm=new_paths['sensor_h_mm'])
++        width, height = int(reader.get(3)), int(reader.get(4))
++        K = np.asarray(new_paths['camera_K'], dtype=float)
++        os.environ['GODSEYE_FRAME_SHAPE'] = json.dumps([height,width,3])
+         backend = InferenceBackend(python_executable=new_paths['pose_python'])
+         worker_info = backend.request('initialize')
+         if worker_info['keypoint_threads'] != threads or worker_info['locator_threads'] != threads or worker_info['affinity'] != affinity:
+@@ -171,11 +175,13 @@
+         segmenter = YOLOCubeSegmenter(str(seg_model), conf_threshold=.1, device='cpu', imgsz=args.seg_imgsz)
+         # Original constructor ignores its device argument; explicitly fix its existing runtime option.
+         segmenter._model.to('cpu'); segmenter._model.overrides['device']='cpu'
++        from robust_corrections import fix_segmentation, fix_colors, install_search_weighting
++        fix_segmentation(segmenter)
+         process_observation=install_deferred(segmenter)
+         def segmentation_shape_hook(module,inputs):
+             segmenter._actual_tensor_shape=list(inputs[0].shape)
+         segmenter._model.model.register_forward_pre_hook(segmentation_shape_hook)
+-        synthesizer = CNNSynthesizer(K, str(color_model))
++        synthesizer = fix_colors(CNNSynthesizer(K, str(color_model)))
+         if new_paths.get('angle_grid_contract',False):
+             if new_paths.get('layer_mode')=='unwrapped':
+                 sys.path.insert(0,str(TOOLS.parent/'angle/isolated_source'))
+@@ -186,12 +192,14 @@
+         config_data = json.loads(config_path.read_text(encoding='utf-8'))
+         config_data.update(initial_scramble=new_paths['scramble'],s0_frame_id=new_paths['s0_frame'])
+         if new_paths.get('experimental_color'):config_data['action_cost']=float(new_paths.get('experimental_action_cost',1.))
++        config_data['max_depth']=5
++        config_data['fps']=float(reader._stream.average_rate)
+         config = NoiseSearchConfig(**{k:v for k,v in config_data.items() if k in {f.name for f in fields(NoiseSearchConfig)}})
+         tables = load_transition_tables(table_dir)
+         summary['loading_seconds'] = time.perf_counter()-load_started
+-        save('camera.json',dict(K=K.tolist(), distortion_coefficients=[0.]*5, image_size=[1080,1920]))
++        save('camera.json',dict(K=K.tolist(), distortion_coefficients=[0.]*5, image_size=[width,height]))
+         save('run_metadata.json',dict(**check, worker=worker_info, search_config=config_data,
+-             image_size=[1080,1920], rotation=reader._rotation, hlg_conversion=reader.needs_conversion,
++             image_size=[width,height], rotation=reader._rotation, hlg_conversion=reader.needs_conversion,
+              decoder_threads=reader._stream.codec_context.thread_count,
+              color_model=synthesizer.model_info, initial_first_decode_included_in_loading=True,
+              first_raw_decode_seconds=first_raw_decode_seconds,
+@@ -238,7 +246,7 @@
+                     expected=manifest['frames'][fid]
+                     if reader.last_pts != expected['pts']: raise ValueError('Decoded PTS differs from common manifest')
+                 selection_seconds=time.perf_counter()-choose_started
+-                if image.shape[:2] != (1920,1080): raise ValueError('Display direction mismatch')
++                if image.shape[:2] != (height,width): raise ValueError('Display direction mismatch')
+                 if (args.output/'pause.request').exists(): raise InterruptedError('Pause requested')
+                 obs=packet['obs'] if scheduled else FrameObservation(fid,image,cv2.cvtColor(image,cv2.COLOR_BGR2GRAY),source_frame_id=fid,source_timestamp_s=reader.last_timestamp_s)
+                 context=FrameDiagnostic(obs); accepted=False; frontend_timing={}
+@@ -256,6 +264,9 @@
+                         if scheduled and packet['pose_time'] is not None:context.timings['pose']=packet['pose_time']
+                 except Exception as error:
+                     context.exception(error); raise
++                if new_paths.get('locator_recovery') and obs.cube_mask is not None:
++                    mask_dir=args.output/'masks';mask_dir.mkdir(exist_ok=True)
++                    cv2.imwrite(str(mask_dir/f'f{fid}.png'),obs.cube_mask)
+                 angle_contract=getattr(obs,'angle_grid_contract',None)
+                 if accepted:
+                     accepted_ids.append(fid)
+@@ -309,6 +320,7 @@
+             search_rows.append(row)
+             with (args.output/'search_frames.jsonl').open('a',encoding='utf-8') as handle: handle.write(json.dumps(serializable(row))+'\n')
+         tick=time.perf_counter()
++        install_search_weighting(rows)
+         result=run_noise_tolerant_search(args.output,table_dir,config_data['initial_scramble'],config_data['s0_frame_id'],
+             [fid for fid in accepted_ids if fid>=config_data['s0_frame_id']],config=config,tables=tables,progress_callback=progress)
+         summary['search_seconds']=time.perf_counter()-tick
+@@ -350,3 +362,4 @@
+ 
+ 
+ if __name__=='__main__': raise SystemExit(main())
++
+--- upstream/extensions/latest/tools/single_center_candidates.py
++++ local/extensions/latest/tools/single_center_candidates.py
+@@ -0,0 +1,17 @@
++"""Preserve all center-compatible orientations; never choose one arbitrarily."""
++import numpy as np
++from core.temporal.beam_core.observation_alignment import _rotations,_FACE_NORMALS,_FACE_COLORS,body_to_engine_permutation
++
++def orientation_candidates(colors):
++ raw=np.asarray(colors,dtype=np.uint8)
++ if raw.shape!=(54,) or not np.all(np.isin(raw,[0,1,2,3,4,5,7])):raise ValueError('Invalid facelet colors')
++ centers=raw[np.arange(4,54,9)];known=centers!=7
++ if not np.any(known):return []
++ candidates=[]
++ for sigma in _rotations():
++  physical_faces=np.argmax((sigma@_FACE_NORMALS.T).T@_FACE_NORMALS.T,axis=1)
++  if not np.all(_FACE_COLORS[physical_faces][known]==centers[known]):continue
++  permutation=body_to_engine_permutation(sigma);target=np.full(54,7,dtype=np.uint8);target[permutation]=raw
++  assert sorted(target.tolist())==sorted(raw.tolist())
++  candidates.append(dict(sigma=sigma.tolist(),target=target.tolist()))
++ return candidates
+--- upstream/extensions/latest/tools/worker/worker.py
++++ local/extensions/latest/tools/worker/worker.py
+@@ -55,15 +55,21 @@
+                                     locator_input_shape=str(self.loc_model.input(0).partial_shape),keypoint_input_shape=str(self.point_model.input(0).partial_shape),
+                                     actual_locator_input=[1,3,192,192],actual_keypoint_input=[1,3,320,320])
+                             def detect(self,image,frame_key):
+-                                started=time.perf_counter();tensor,transform=F.letterbox(image,192)
+-                                self.loc.infer({0:tensor},share_inputs=True)
+-                                outputs=[self.loc.get_output_tensor(i).data.copy() for i in range(3)]
+-                                boxes,scores,_=F.decode_l192_locator(outputs,192,.45,.50)
+-                                boxes=F.restore_boxes(boxes,transform,image.shape[:2])
++                                started=time.perf_counter();locator_audit=None
++                                if config.get('locator_recovery'):
++                                    from locator_recovery import detect_boxes
++                                    boxes,scores,locator_audit=detect_boxes(self.loc,image)
++                                else:
++                                    started=time.perf_counter();tensor,transform=F.letterbox(image,192)
++                                    self.loc.infer({0:tensor},share_inputs=True)
++                                    outputs=[self.loc.get_output_tensor(i).data.copy() for i in range(3)]
++                                    boxes,scores,_=F.decode_l192_locator(outputs,192,.45,.50)
++                                    boxes=F.restore_boxes(boxes,transform,image.shape[:2])
+                                 order=np.argsort(-scores,kind='stable')[:16];boxes,scores=boxes[order],scores[order]
+                                 tm=dict(locator_ms=(time.perf_counter()-started)*1000)
+                                 record=dict(frame_key=frame_key,image_size=[image.shape[1],image.shape[0]],points=[],
+                                     locator_box_xyxy=None,roi_xyxy=None,locator_confidence=None,all_cube_boxes=boxes.tolist())
++                                record['locator_recovery']=locator_audit
+                                 live=dict(frame_id=int(frame_key),image_size=record['image_size'],rois=[])
+                                 if not len(boxes):return record,live,tm
+                                 # Same cube choice as prior video bridge: highest locator confidence.

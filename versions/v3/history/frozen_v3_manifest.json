@@ -1,0 +1,18 @@
+{
+  "version": "GE-20261024-STABLE-8L-v3",
+  "status": "Selected regression complete: 8p88 54/54; 13p24 32/54; not validated as general-success pipeline",
+  "core_files": {
+    "fit_camera.py": "07ff6d5d6214687028a21b0f6f025309b1f198233a19386fe31a7a3925117439",
+    "experiment_1024_support.py": "00b5142ff6bfc595ffa0dfd57426b4926e7ada1f77248f071b5d064ae1c50870",
+    "temporal_budget.py": "3ed4d19e119996701993c892e9786730e8c484afd334d9f03294cfbd48090ce3",
+    "exact_color.py": "458a7452e460d2683b5bb08c2629ce6910c701e0135c521760f5fcc6482bb1d6",
+    "exact_search.py": "a3ad4665d956593937b07068783055df21df172e0f44adc7ff852ee79dab669b",
+    "exact_search.cpp": "45a62bbd0bdec8310811da67f0c8cfe305824a28e8e756485672cc668b8fbe18",
+    "exact_search_kernel.so": "6e1ce6bf0e7e6549d3b9d7de604895a093f3d2eb41b4b8219ccea76c165dea36"
+  },
+  "version_log_sha256": "7c4ea9a744715cb3d0f42dfd8b2b2d39957f1be7370d5c105902bde6b61ee5bb",
+  "tested_results": {
+    "8p88": 54,
+    "13p24": 32
+  }
+}

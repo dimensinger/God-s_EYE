@@ -1,0 +1,15 @@
+{
+  "verified_packaged_files": 109,
+  "frozen_v3_core_files_exact": 7,
+  "python_syntax_files": 74,
+  "dynamic_formal_source_compiles": [
+    "v3_20261024_13p24",
+    "v3r2_20261024_13p24"
+  ],
+  "time_depth_boundary_and_invalid_input_checks": "passed",
+  "restored_external_asset_paths": "exist",
+  "new_A_identity": "matched",
+  "video_inference_rerun": false,
+  "manual_color_review": "paused",
+  "restored_directory": "/mnt/d/Projects/other/GodsEye/release_validation_v3_20261025"
+}

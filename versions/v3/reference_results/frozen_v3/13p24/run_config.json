@@ -1,0 +1,62 @@
+{
+  "locator_recovery": true,
+  "experimental_color": null,
+  "experimental_action_cost": 1.0,
+  "color_conversion": "lut",
+  "execution": "pipeline",
+  "queue_capacity": 4,
+  "threads": 8,
+  "runtime_platform": "linux_original_native",
+  "source_root": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime",
+  "prior_runtime": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime",
+  "packed": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1",
+  "angular": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014",
+  "shared": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014",
+  "native_scanline": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+  "dependency_patch": "/mnt/d/Projects/other/GodsEye/test_1023/validation_20261023/source/extensions/latest/tools/defer_hull_postings.py",
+  "asset_scope": "complete_frozen_original",
+  "joint_seed_selection": false,
+  "query_policy": "confidence50",
+  "budget_audit": "fast",
+  "confidence_selection_stage": "detect_once_then_same_effective_record_for_pose_and_all_quality",
+  "raw_complete_observation_audit": true,
+  "angle_grid_contract": true,
+  "layer_mode": "unwrapped",
+  "segmentation_imgsz": 1280,
+  "segmentation_deferred": true,
+  "mask_coordinate_policy": "unletterbox_centered_nearest",
+  "generated_output": "/mnt/d/Projects/other/GodsEye/test_1023/v3_20261024_13p24/full_run/generated",
+  "video": "/mnt/d/Projects/other/GodsEye/test_1023/test_videos/0ecc9b8d566f48d53bc2e21e904dc04c_raw.mp4",
+  "top16_assets": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/video_top16",
+  "seg_model": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/segmentation/seg_best_edition3.pt",
+  "color_model": "/mnt/d/Projects/other/GodsEye/color_training_20261023/delivery/color_A_four_videos_seed42.pt",
+  "table_dir": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/bfs_tables",
+  "cube_polish": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/video_top16/native/cube_polish.so",
+  "locator": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/locator/locator_fp32.xml",
+  "keypoints": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+  "search_config": "/mnt/d/Projects/other/GodsEye/test_1023/v3_20261024_13p24/search_config.json",
+  "pose_python": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/pose/bin/python",
+  "scramble": "R2 B2 R2 D' R2 B2 D' R2 D' R2 U' F' L B' F2 R' B D' F2 L2",
+  "s0_frame": 0,
+  "focal_mm": 14.0,
+  "sensor_h_mm": 24.0,
+  "cache_dir": "/mnt/d/Projects/other/GodsEye/test_1023/v3_20261024_13p24/run_cache",
+  "frame_manifest": null,
+  "camera_K": [
+    [
+      2451.6974228520126,
+      0.0,
+      540.0
+    ],
+    [
+      0.0,
+      2451.6974228520126,
+      960.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}

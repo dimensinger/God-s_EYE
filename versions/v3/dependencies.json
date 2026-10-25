@@ -1,0 +1,67 @@
+{
+  "files": {
+    "locator": [
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/locator/locator_fp32.xml",
+        "bytes": 70759,
+        "sha256": "475e1b30421abe474922bd3117ef0e3884713fcc86485bc454fd3108105ee510"
+      },
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/locator/locator_fp32.bin",
+        "bytes": 2014716,
+        "sha256": "69170d74af6c8a9a90c0e4d43eb9396d76fc314b8358924a9591ac6f3064d3c7"
+      }
+    ],
+    "keypoints": [
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/video_top16/weights/keypoints/neck_mild_fp32.xml",
+        "bytes": 211527,
+        "sha256": "9ebc9d6bfcb6e6aa2cd19c401a9b15482f9c63b361231cf4eb368a5639a83c7a"
+      },
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/video_top16/weights/keypoints/neck_mild_fp32.bin",
+        "bytes": 55094076,
+        "sha256": "5c34c252b8ed74494c8581349583f345738ded45da441b1b2356be2df525246a"
+      }
+    ],
+    "seg_model": [
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/segmentation/seg_best_edition3.pt",
+        "bytes": 6078564,
+        "sha256": "ebdcebe62555f602829a77fac9e00748e112438f815ee94f0733e5974c8d43e7"
+      }
+    ],
+    "color_model": [
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/color_training_20261023/delivery/color_A_four_videos_seed42.pt",
+        "bytes": 44617,
+        "sha256": "cfe2a8cd4c18be6a8996c16c475fdb1a394ad75d2e67df3d719c48565a20714f"
+      }
+    ],
+    "cube_polish": [
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/video_top16/native/cube_polish.so",
+        "bytes": 20536,
+        "sha256": "738bc13730bf7d7ffe037572966caf3aed65f0a020c30a968f70a8eda66479cd"
+      }
+    ],
+    "native_scanline": [
+      {
+        "path": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+        "bytes": 82304,
+        "sha256": "8d68245cd5af90d17db957b844e1bce6177f8b92aee161f68c99cddc467a6eca"
+      }
+    ]
+  },
+  "external_directories": {
+    "source_root": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime",
+    "prior_runtime": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime",
+    "packed": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1",
+    "angular": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014",
+    "shared": "/mnt/d/Projects/other/GodsEye/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/scanline_interval_disk_v1_20261014",
+    "top16_assets": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/video_top16",
+    "table_dir": "/mnt/d/Projects/other/GodsEye/test_1023/run_20261023/assets/models/bfs_tables"
+  },
+  "runtime": "Linux x86_64 / WSL; existing main and pose environments required; see upstream requirements-main.txt and requirements-pose.txt",
+  "bundled_color_model": "workspace/color_training_20261023/delivery/color_A_four_videos_seed42.pt"
+}

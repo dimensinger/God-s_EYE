@@ -1,0 +1,22 @@
+{
+  "video": "0ecc9b8d566f48d53bc2e21e904dc04c_raw.mp4",
+  "header_frames": 992,
+  "decoded_frames": 969,
+  "fps": 58.542342874004135,
+  "display_size": [
+    1080,
+    1920
+  ],
+  "rotation": 270,
+  "first_timestamp": 0.0,
+  "last_timestamp": 16.145,
+  "inventory_seconds": 0,
+  "label": "13p24",
+  "scramble": "R2 B2 R2 D' R2 B2 D' R2 D' R2 U' F' L B' F2 R' B D' F2 L2",
+  "scramble_source": "TXT line 5; remaining unique match after identifying the other three",
+  "directory": "/mnt/d/Projects/other/GodsEye/test_1023/v3r2_20261024_13p24",
+  "threads": 8,
+  "algorithm_version": "GE-20261024-STABLE-8L-v3r2-experimental",
+  "resource_profile": "8 logical CPUs on performance cores",
+  "prior_inventory_seconds": 4.37164523499996
+}
