@@ -25,7 +25,7 @@ def main():
     if ref and ref['sha']!=a.commit:
         if not release['draft'] or release.get('published_at') is not None or ref['type']!='commit' or ref['sha']!=release['target_commitish']:raise RuntimeError('Unexpected draft tag head; inspect it manually')
         api(REPO,token,'/git/refs/tags/'+tag,'PATCH',dict(sha=a.commit,force=False))
-    api(REPO,token,f'/releases/{rid}','PATCH',dict(target_commitish=a.commit))
+    api(REPO,token,f'/releases/{rid}','PATCH',dict(tag_name=tag,target_commitish=a.commit))
     def mirror(bundle):
         asset=next(v for v in source['assets'] if v['name']==bundle['name']);assert asset['digest']=='sha256:'+bundle['sha256']
         payload=dict(repo=REPO,token=token,source_token=source_token,source_url=asset['url'],release=rid,directory=a.server_cache,name=bundle['name'],sha256=bundle['sha256'])
@@ -48,7 +48,8 @@ def main():
     actual=api(REPO,token,f'/releases/{rid}/assets')
     for v in reports:
         asset=next(x for x in actual if x['name']==v['name']);assert asset['state']=='uploaded' and asset['size']==v['size'] and asset['digest']=='sha256:'+v['sha256']
-    release=api(REPO,token,f'/releases/{rid}','PATCH',dict(draft=False));ref=api(REPO,token,'/git/ref/tags/'+tag)['object']
+    if ref is None:api(REPO,token,'/git/refs','POST',dict(ref='refs/tags/'+tag,sha=a.commit))
+    release=api(REPO,token,f'/releases/{rid}','PATCH',dict(tag_name=tag,target_commitish=a.commit,draft=False));ref=api(REPO,token,'/git/ref/tags/'+tag)['object']
     report=dict(url=release['html_url'],tag=tag,commit=ref['sha'],assets=reports)
     (ROOT/'manifests/published-release.json').write_text(json.dumps(report,indent=2),encoding='utf-8');print('Published',release['html_url'],flush=True)
 

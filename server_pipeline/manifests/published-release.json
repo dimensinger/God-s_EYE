@@ -1,0 +1,56 @@
+{
+  "url": "https://github.com/dimensinger/God-s_EYE/releases/tag/server-pipeline-v09-area100-20261028",
+  "tag": "server-pipeline-v09-area100-20261028",
+  "commit": "43bbb39483ffd3ad5dba244b34a481b3ba5c60df",
+  "assets": [
+    {
+      "name": "GodsEye-server-assets-0.9-area100-01.tar.gz",
+      "size": 405659430,
+      "sha256": "991023cedaf63267e5b51a8b4ff9c4a7f2cfa2bb65f49e80c54b9b7b089ca73e",
+      "github_digest": "sha256:991023cedaf63267e5b51a8b4ff9c4a7f2cfa2bb65f49e80c54b9b7b089ca73e",
+      "id": 685303558
+    },
+    {
+      "name": "GodsEye-server-assets-0.9-area100-02.tar.gz",
+      "size": 372247833,
+      "sha256": "1a35f72a3e2aa7388f8708fe53c7e2c359c6e5a00d4b647f461be0efa6fc0086",
+      "github_digest": "sha256:1a35f72a3e2aa7388f8708fe53c7e2c359c6e5a00d4b647f461be0efa6fc0086",
+      "id": 685303559
+    },
+    {
+      "name": "GodsEye-server-assets-0.9-area100-03.tar.gz",
+      "size": 284955732,
+      "sha256": "bf11d7bf646103c0ca264a84b771e407577c9f8b710ec15aee552e80bdab46c8",
+      "github_digest": "sha256:bf11d7bf646103c0ca264a84b771e407577c9f8b710ec15aee552e80bdab46c8",
+      "id": 685303560
+    },
+    {
+      "name": "GodsEye-server-assets-0.9-area100-04.tar.gz",
+      "size": 333347038,
+      "sha256": "6ac1b40289087cc8107638832ee894e0d247ad10f46565a4477eaff6fe45588b",
+      "github_digest": "sha256:6ac1b40289087cc8107638832ee894e0d247ad10f46565a4477eaff6fe45588b",
+      "id": 685305313
+    },
+    {
+      "name": "GodsEye-server-assets-0.9-area100-05.tar.gz",
+      "size": 166712647,
+      "sha256": "e6ab1487a1cab3c65d0e3053c5db47417c5a48707d67e58b9b48c1237b4c89aa",
+      "github_digest": "sha256:e6ab1487a1cab3c65d0e3053c5db47417c5a48707d67e58b9b48c1237b4c89aa",
+      "id": 685305472
+    },
+    {
+      "name": "GodsEye-server-assets-0.9-area100-06.tar.gz",
+      "size": 300709834,
+      "sha256": "beac8ff5291631441eedfe41e98a46bd779bb1a272918e5474a03ceddebc13e7",
+      "github_digest": "sha256:beac8ff5291631441eedfe41e98a46bd779bb1a272918e5474a03ceddebc13e7",
+      "id": 685305499
+    },
+    {
+      "name": "deployment-assets.json",
+      "size": 479708,
+      "sha256": "c774498dc956fb74246dd6fcf86e3c214c826408f2b00116b39bd9c68dfc87f2",
+      "github_digest": "sha256:c774498dc956fb74246dd6fcf86e3c214c826408f2b00116b39bd9c68dfc87f2",
+      "id": 685306258
+    }
+  ]
+}
