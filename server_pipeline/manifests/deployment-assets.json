@@ -1,5 +1,6 @@
 {
   "format": 1,
+  "repository": "dimensinger/God-s_EYE",
   "release_tag": "server-pipeline-v09-area100-20261028",
   "pipeline_version": "0.9",
   "app_policy": "0.9-area100",
@@ -9868,7 +9869,7 @@
     {
       "name": "GodsEye-server-assets-0.9-area100-01.tar.gz",
       "bytes": 405659430,
-      "sha256": "fffd163156c46f334bb9b39aca68ee4694eae1aad4e3d54594d9645bdc255db4",
+      "sha256": "991023cedaf63267e5b51a8b4ff9c4a7f2cfa2bb65f49e80c54b9b7b089ca73e",
       "files": [
         "runtime/color_generalization_20261025/delivery/color_A_global_balance_seed42.pt",
         "runtime/studio_local/batch_models/2/detector_strict.onnx",
@@ -9897,7 +9898,7 @@
     {
       "name": "GodsEye-server-assets-0.9-area100-02.tar.gz",
       "bytes": 372247833,
-      "sha256": "1ba9fa8242ad945e26ed0efcc443306b0764b4de8dbded01011fee93252313bb",
+      "sha256": "1a35f72a3e2aa7388f8708fe53c7e2c359c6e5a00d4b647f461be0efa6fc0086",
       "files": [
         "runtime/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/angular_grid_v2_union_20261014/records.npy",
         "runtime/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/family_ids.npy",
@@ -9907,7 +9908,7 @@
     {
       "name": "GodsEye-server-assets-0.9-area100-03.tar.gz",
       "bytes": 284955732,
-      "sha256": "c8e519a1f623ac270f2bea68d1f8387a040cea3f585c296290aeede8d0371078",
+      "sha256": "bf11d7bf646103c0ca264a84b771e407577c9f8b710ec15aee552e80bdab46c8",
       "files": [
         "runtime/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/global_to_local.npy",
         "runtime/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/plans/family_seed_recovery_20261014/compact_reference_asset_20261014/assets_v1/points.npy",
@@ -9928,7 +9929,7 @@
     {
       "name": "GodsEye-server-assets-0.9-area100-04.tar.gz",
       "bytes": 333347038,
-      "sha256": "a032ccb158700ecc5dd926cd79887b43d6d749ca005f0f9b46ad9d74b9e8947c",
+      "sha256": "6ac1b40289087cc8107638832ee894e0d247ad10f46565a4477eaff6fe45588b",
       "files": [
         "runtime/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_xy.npy",
         "runtime/test_1023/diagnosis_20261023/locator_recovery.runtime-f647y65_/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/member_family.npy",
@@ -9946,7 +9947,7 @@
     {
       "name": "GodsEye-server-assets-0.9-area100-05.tar.gz",
       "bytes": 166712647,
-      "sha256": "7261bb0d6704eacb91b8f3388828edfc30c4f375f617cc6890e3e7f21d0961af",
+      "sha256": "e6ab1487a1cab3c65d0e3053c5db47417c5a48707d67e58b9b48c1237b4c89aa",
       "files": [
         "runtime/test_1023/run_20261023/assets/models/bfs_tables/bfs_index.pkl",
         "runtime/test_1023/run_20261023/assets/models/bfs_tables/bfs_parents.npy"
@@ -9955,7 +9956,7 @@
     {
       "name": "GodsEye-server-assets-0.9-area100-06.tar.gz",
       "bytes": 300709834,
-      "sha256": "d059fca56f24ba27217aff66a2517d7c5e4c2e1215faad6cbf1cc42d28529352",
+      "sha256": "beac8ff5291631441eedfe41e98a46bd779bb1a272918e5474a03ceddebc13e7",
       "files": [
         "runtime/test_1023/run_20261023/assets/models/bfs_tables/bfs_states.npy",
         "runtime/test_1023/run_20261023/assets/models/locator/locator_fp32.bin",
@@ -10008,6 +10009,5 @@
     "training data",
     "user projects",
     "virtual environments"
-  ],
-  "repository": "dimensinger/God-s_EYE"
+  ]
 }
