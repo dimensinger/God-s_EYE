@@ -1,0 +1,20 @@
+name: Verify current server pipeline
+on:
+  push:
+    paths: ['server_pipeline/**', '.github/workflows/server-pipeline.yml']
+  pull_request:
+    paths: ['server_pipeline/**', '.github/workflows/server-pipeline.yml']
+jobs:
+  source-and-portability:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server_pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/verify_repository.py
+      - run: python -m compileall -q team_service tools deployment deployment_overlay runtime/studio_local
+      - run: python -m unittest discover -s qa -p 'test_*.py'

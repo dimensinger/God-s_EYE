@@ -1,0 +1,254 @@
+"""简化可视化视频: 左(原图) + 右(标注框+wireframe), 全帧, 3x 慢速 MP4.
+
+用法:
+    conda activate cube_visualization
+    cd /Users/tcy/Documents/God_s_EyE/Vedio_beam_search
+    python script/video_simple.py
+"""
+
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+np.random.seed(42)
+try:
+    import torch
+    torch.manual_seed(42)
+except ImportError:
+    pass
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1] / "archive" / "Vedio_beam_search"
+PERCEPTION_ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(PERCEPTION_ROOT))
+
+from core.types import FrameObservation
+from core.utils import refine_cube_mask, camera_matrix
+from core.utils.cube_model import model_edges_3d
+from core.modules.detector_yolo import YOLODetector
+from core.modules.segmenter_hand import YOLOCubeSegmenter
+from core.modules.bitboard_synthesizer import BitboardSynthesizer
+from core.modules.geometry_pnp import line_angle_bucket
+from core.modules.geometry_pnp_color import solve_pose_color_aware
+
+# ---------------------------------------------------------------------------
+VIDEO_PATH = str(PROJECT_ROOT / "Vedio_visualization" / "IMG_1106.MOV")
+OUT_PATH = str(PROJECT_ROOT / "output" / "solution_video_simple.mp4")
+NUM_FRAMES = 332
+
+KP_MODEL = PERCEPTION_ROOT / "models" / "keypoint_detection" / "keydetection.pt"
+SEG_MODEL = PERCEPTION_ROOT / "models" / "segmentation" / "seg_best.pt"
+COLOR_STATS = PERCEPTION_ROOT / "test" / "color_analysis" / "mahal_params.json"
+
+PANEL_W = 1080
+BBOX_THICKNESS = 6
+
+
+def process_frame(frame_id, img_bgr, detector, segmenter, synthesizer, K,
+                  mahal_params_path="", rvec0=None, tvec0=None):
+    """单帧 A→B→C→D, 返回 (obs, success, rvec, tvec)."""
+    H, W = img_bgr.shape[:2]
+    img_gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+    obs = FrameObservation(frame_id=frame_id, image_bgr=img_bgr, image_gray=img_gray)
+
+    detector.process(obs)
+    if obs.cube_bbox is None:
+        return obs, False, None, None
+    xb, yb, wb, hb = obs.cube_bbox
+    if wb <= 0 or hb <= 0 or min(wb, hb) < 10:
+        return obs, False, None, None
+
+    segmenter.process(obs)
+    if obs.cube_mask is None:
+        xb, yb, wb, hb = obs.cube_bbox
+        mask = np.zeros((H, W), dtype=np.uint8)
+        mask[yb:yb + hb, xb:xb + wb] = 255
+        obs.cube_mask = mask
+
+    obs.cube_mask = refine_cube_mask(
+        obs.image_bgr, obs.cube_mask, obs.cube_bbox,
+        corners_2d=obs.corners_2d,
+    )
+
+    xb, yb, wb, hb = obs.cube_bbox
+    gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+    masked_gray = np.where(obs.cube_mask > 0, gray, 0).astype(np.uint8)
+    edges = cv2.Canny(masked_gray, 40, 140)
+    inner = cv2.erode(obs.cube_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    edges[inner == 0] = 0
+    min_len = max(20, int(min(wb, hb) * 1.0 / 8))
+    lines = cv2.HoughLinesP(edges, rho=1, theta=np.pi / 180, threshold=25,
+                            minLineLength=min_len, maxLineGap=12)
+    if lines is None:
+        hsegs = np.empty((0, 4), dtype=np.int32)
+        hbuck = np.array([], dtype=np.int32)
+    else:
+        hsegs = lines.reshape(-1, 4)
+        hbuck = np.array([line_angle_bucket(s.astype(np.float64)) for s in hsegs],
+                         dtype=np.int32)
+
+    sol = solve_pose_color_aware(
+        obs.centers_2d, obs.corners_2d,
+        hsegs.astype(np.float64) if len(hsegs) > 0 else None,
+        hbuck if len(hbuck) > 0 else None,
+        obs.cube_bbox,
+        obs.image_bgr, K,
+        mahal_params_path=mahal_params_path,
+        max_nfev=80,
+        rvec0=rvec0,
+        tvec0=tvec0,
+    )
+    if sol['rvec'] is None:
+        return obs, False, None, None
+
+    obs.rvec = sol['rvec']
+    obs.tvec = sol['tvec']
+    obs.axis = sol.get('axis', 'z')
+    obs.theta1_deg = sol['theta1_deg']
+    obs.theta2_deg = sol['theta2_deg']
+
+    synthesizer.process(obs)
+    return obs, True, sol['rvec'].copy(), sol['tvec'].copy()
+
+
+def draw_annotated(obs, K, success, target_w, target_h):
+    """绘制标注图: 原图 + bbox + keypoints + mask overlay + wireframe + HUD."""
+    img = obs.image_bgr.copy()
+    font = cv2.FONT_HERSHEY_SIMPLEX
+
+    if success and obs.cube_bbox is not None:
+        xb, yb, wb, hb = obs.cube_bbox
+        cv2.rectangle(img, (xb, yb), (xb + wb, yb + hb),
+                      (0, 255, 0), BBOX_THICKNESS)
+
+        if obs.cube_mask is not None:
+            overlay = np.zeros_like(img)
+            overlay[obs.cube_mask > 0] = (80, 120, 255)
+            img = cv2.addWeighted(img, 0.8, overlay, 0.2, 0)
+
+        if obs.centers_2d is not None:
+            for pt in obs.centers_2d.astype(int):
+                cv2.circle(img, tuple(pt), 12, (0, 255, 0), 4)
+                cv2.circle(img, tuple(pt), 5, (0, 255, 0), -1)
+        if obs.corners_2d is not None:
+            for pt in obs.corners_2d.astype(int):
+                cv2.circle(img, tuple(pt), 12, (255, 150, 0), 4)
+                cv2.circle(img, tuple(pt), 5, (255, 150, 0), -1)
+
+        if obs.rvec is not None:
+            try:
+                axis = obs.axis or 'z'
+                t1 = obs.theta1_deg or 0.0
+                t2 = obs.theta2_deg or 0.0
+                edges_3d, normals_3d = model_edges_3d(axis, t1, t2)
+                R_mat, _ = cv2.Rodrigues(obs.rvec)
+                n_cam = normals_3d @ R_mat.T
+                vis_mask = n_cam[:, 2] < -1e-3
+                vis_idx = np.where(vis_mask)[0]
+                if len(vis_idx) > 0:
+                    pts_3d = edges_3d[vis_idx].reshape(-1, 3)
+                    pts_2d, _ = cv2.projectPoints(pts_3d, obs.rvec, obs.tvec, K, None)
+                    edges_2d = pts_2d.reshape(-1, 2, 2)
+                    for (p1, p2) in edges_2d.astype(int):
+                        cv2.line(img, tuple(p1), tuple(p2), (0, 0, 0), 2, cv2.LINE_AA)
+            except Exception:
+                pass
+
+    # HUD
+    hud_lines = [f"Frame {obs.frame_id}"]
+    if success and obs.theta1_deg is not None:
+        hud_lines.append(f"Theta ({obs.theta1_deg:+.1f}, {obs.theta2_deg:+.1f})")
+    n_vis = sum(1 for c in obs.colors_array if c != 7) if obs.colors_array else 0
+    hud_lines.append(f"Visible {n_vis}/54")
+
+    for j, txt in enumerate(hud_lines):
+        y = 65 + j * 55
+        cv2.putText(img, txt, (24, y), font, 1.1, (0, 0, 0), 6)
+        cv2.putText(img, txt, (24, y), font, 1.1, (220, 220, 220), 3)
+
+    if not success:
+        (tw, th), _ = cv2.getTextSize("NO DETECTION", font, 1.6, 5)
+        cv2.putText(img, "NO DETECTION", ((target_w - tw) // 2, 260),
+                    font, 1.6, (0, 0, 255), 5)
+
+    return cv2.resize(img, (target_w, target_h))
+
+
+def main():
+    Path(OUT_PATH).parent.mkdir(parents=True, exist_ok=True)
+
+    cap = cv2.VideoCapture(VIDEO_PATH)
+    if not cap.isOpened():
+        print(f"无法打开视频: {VIDEO_PATH}")
+        sys.exit(1)
+    W = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    H = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    out_fps = fps / 3.0
+    target_h = H
+    target_w = PANEL_W
+    print(f"视频: {W}x{H}, 原始 {fps:.1f}fps → 输出 {out_fps:.1f}fps (3x)")
+
+    K = camera_matrix(W, H, focal_mm=13.0, sensor_h_mm=24.0)
+
+    print("加载模型...")
+    detector = YOLODetector(str(KP_MODEL), conf_threshold=0.25, device="mps")
+    segmenter = YOLOCubeSegmenter(str(SEG_MODEL), conf_threshold=0.1, device="mps")
+    synthesizer = BitboardSynthesizer(
+        K=K,
+        color_stats_path=str(COLOR_STATS) if COLOR_STATS.exists() else None,
+    )
+    print("模型加载完成")
+
+    out_w = target_w * 2  # 左原图 + 右标注
+    out_h = target_h
+    print(f"输出画布: {out_w}x{out_h}")
+    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+    writer = cv2.VideoWriter(OUT_PATH, fourcc, out_fps, (out_w, out_h))
+    if not writer.isOpened():
+        print(f"无法创建输出视频: {OUT_PATH}")
+        sys.exit(1)
+
+    _prev_rvec = None
+    _prev_tvec = None
+    success_count = 0
+    fail_count = 0
+
+    print(f"\n处理帧 0-{NUM_FRAMES - 1}...")
+    for frame_id in range(NUM_FRAMES):
+        ret, img_bgr = cap.read()
+        if not ret:
+            break
+
+        obs, success, cur_rvec, cur_tvec = process_frame(
+            frame_id, img_bgr, detector, segmenter, synthesizer, K,
+            mahal_params_path=str(COLOR_STATS),
+            rvec0=_prev_rvec, tvec0=_prev_tvec)
+        if success:
+            _prev_rvec = cur_rvec
+            _prev_tvec = cur_tvec
+            success_count += 1
+        else:
+            _prev_rvec = None
+            _prev_tvec = None
+            fail_count += 1
+
+        left = cv2.resize(img_bgr, (target_w, target_h))
+        right = draw_annotated(obs, K, success, target_w, target_h)
+        frame_out = np.hstack([left, right])
+        writer.write(frame_out)
+
+        if frame_id % 50 == 0:
+            print(f"  ...frame {frame_id} (ok={success_count} fail={fail_count})")
+
+    cap.release()
+    writer.release()
+
+    print(f"\n完成: {success_count} 帧成功, {fail_count} 帧失败")
+    print(f"输出: {OUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()

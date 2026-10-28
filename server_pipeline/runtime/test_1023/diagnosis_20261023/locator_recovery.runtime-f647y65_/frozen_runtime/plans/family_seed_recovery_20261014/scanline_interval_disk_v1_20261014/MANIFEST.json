@@ -1,0 +1,32 @@
+{
+  "status": "VERIFIED_DISK_COPY",
+  "complete": true,
+  "files": {
+    "tree_slots.npy": {
+      "bytes": 202050552,
+      "sha256": "1a766a0c8bfa4abb3587630b1c79d99517b01437211efba313b8e8134a38b228"
+    },
+    "tree_offsets.npy": {
+      "bytes": 1048712,
+      "sha256": "63c6bc614c6af0b25bd08443c5600028ce6fe621cc36e2f7388697d2a2912aae"
+    },
+    "slot_rect.npy": {
+      "bytes": 12547868,
+      "sha256": "4f7235cad6784fa14fe86e1038ad148bb4c0bba83ebeeac601b9fa98c743bb0b"
+    }
+  },
+  "source_temporary_directory": "/tmp/godseye_scanline_correctness_20261014",
+  "source_result_sha256": "ffc661e3f433eb4dad830d3e78eb37d401bee20e493fd9e7777b2aa5466e6076",
+  "source_cpp_sha256": "b9467e70bb106289eeb44f7db866e31e42e3d4778be3170828c60cbec8d6fca3",
+  "source_so_sha256": "22b0942973bb4ea50a9b79f9327fd695a81e8272919a771759c4e81de09c2e96",
+  "all_cells_verified": 26912,
+  "original_postings_verified": 655974129,
+  "query39_modes_verified": 78,
+  "records": 50512606,
+  "bytes": 215647132,
+  "copy_and_verify_seconds": 0.4925091539917048,
+  "minimum_reserved_disk_bytes": 734003200,
+  "disk_free_before": 1090244608,
+  "disk_free_after": 874586112,
+  "original_assets_unmodified": true
+}

@@ -1,0 +1,223 @@
+{
+  "model": "FIFO single worker per head; blocking after service; no frame dropping",
+  "timing_scope": "Trace simulation, not measured concurrent execution",
+  "frames": 527,
+  "baseline_wall_seconds": 332.39655149995815,
+  "serial_service_seconds": 282.1917240561452,
+  "fixed_residual_seconds": 50.204827443812974,
+  "head_work_seconds": [
+    154.30380912148394,
+    65.7052626714576,
+    62.182652263203636
+  ],
+  "scenarios": [
+    {
+      "name": "three_heads_buffer_1",
+      "capacity": 1,
+      "service_factors": [
+        1,
+        1,
+        1
+      ],
+      "pipeline_seconds": 167.6334304132033,
+      "estimated_wall_seconds": 217.8382578570163,
+      "speedup": 1.5258869345077812,
+      "input_fps": 3.1437643356756833
+    },
+    {
+      "name": "three_heads_buffer_2",
+      "capacity": 2,
+      "service_factors": [
+        1,
+        1,
+        1
+      ],
+      "pipeline_seconds": 161.65896287426585,
+      "estimated_wall_seconds": 211.86379031807883,
+      "speedup": 1.5689162881534362,
+      "input_fps": 3.259949158586938
+    },
+    {
+      "name": "three_heads_buffer_4",
+      "capacity": 4,
+      "service_factors": [
+        1,
+        1,
+        1
+      ],
+      "pipeline_seconds": 156.41765733232023,
+      "estimated_wall_seconds": 206.6224847761332,
+      "speedup": 1.608714326807636,
+      "input_fps": 3.3691848413274195
+    },
+    {
+      "name": "three_heads_buffer_8",
+      "capacity": 8,
+      "service_factors": [
+        1,
+        1,
+        1
+      ],
+      "pipeline_seconds": 154.38784616009798,
+      "estimated_wall_seconds": 204.59267360391095,
+      "speedup": 1.6246747532293069,
+      "input_fps": 3.4134811327927235
+    },
+    {
+      "name": "three_heads_buffer_527",
+      "capacity": 527,
+      "service_factors": [
+        1,
+        1,
+        1
+      ],
+      "pipeline_seconds": 154.3143507054774,
+      "estimated_wall_seconds": 204.51917814929038,
+      "speedup": 1.6252585919219893,
+      "input_fps": 3.4151068749647666
+    },
+    {
+      "name": "contention_1.1",
+      "capacity": 4,
+      "service_factors": [
+        1.1,
+        1.1,
+        1.1
+      ],
+      "pipeline_seconds": 172.05942306555232,
+      "estimated_wall_seconds": 222.2642505093653,
+      "speedup": 1.4955016415739442,
+      "input_fps": 3.0628953102976526
+    },
+    {
+      "name": "contention_1.25",
+      "capacity": 4,
+      "service_factors": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "pipeline_seconds": 195.5220716654003,
+      "estimated_wall_seconds": 245.72689910921326,
+      "speedup": 1.352707223771316,
+      "input_fps": 2.6953478730619356
+    },
+    {
+      "name": "contention_1.5",
+      "capacity": 4,
+      "service_factors": [
+        1.5,
+        1.5,
+        1.5
+      ],
+      "pipeline_seconds": 234.62648599848035,
+      "estimated_wall_seconds": 284.8313134422933,
+      "speedup": 1.1669944132294343,
+      "input_fps": 2.246123227551613
+    },
+    {
+      "name": "contention_2.0",
+      "capacity": 4,
+      "service_factors": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "pipeline_seconds": 312.83531466464046,
+      "estimated_wall_seconds": 363.04014210845344,
+      "speedup": 0.915591729249211,
+      "input_fps": 1.6845924206637097
+    },
+    {
+      "name": "decode_2x",
+      "capacity": 4,
+      "service_factors": [
+        0.5,
+        1,
+        1
+      ],
+      "pipeline_seconds": 92.64255373633932,
+      "estimated_wall_seconds": 142.8473811801523,
+      "speedup": 2.3269348640053504,
+      "input_fps": 5.688530580664279
+    },
+    {
+      "name": "decode_4x",
+      "capacity": 4,
+      "service_factors": [
+        0.25,
+        1,
+        1
+      ],
+      "pipeline_seconds": 81.28870225918945,
+      "estimated_wall_seconds": 131.49352970300242,
+      "speedup": 2.527854809668011,
+      "input_fps": 6.483065731811756
+    },
+    {
+      "name": "pose_head_2x_only",
+      "capacity": 4,
+      "service_factors": [
+        1,
+        0.5,
+        1
+      ],
+      "pipeline_seconds": 154.44255814209464,
+      "estimated_wall_seconds": 204.6473855859076,
+      "speedup": 1.6242404003760094,
+      "input_fps": 3.4122718915024346
+    },
+    {
+      "name": "color_head_2x_only",
+      "capacity": 4,
+      "service_factors": [
+        1,
+        1,
+        0.5
+      ],
+      "pipeline_seconds": 155.537259206234,
+      "estimated_wall_seconds": 205.74208665004699,
+      "speedup": 1.6155982322923632,
+      "input_fps": 3.388255667416811
+    },
+    {
+      "name": "split_detection_pose",
+      "capacity": 4,
+      "service_factors": [
+        1,
+        1,
+        1
+      ],
+      "pipeline_seconds": 154.3143507054774,
+      "estimated_wall_seconds": 204.51917814929038,
+      "speedup": 1.6252585919219893,
+      "input_fps": 3.4151068749647666
+    },
+    {
+      "name": "decode_4x_split_detection_pose",
+      "capacity": 4,
+      "service_factors": [
+        0.25,
+        1,
+        1
+      ],
+      "pipeline_seconds": 71.96916671583313,
+      "estimated_wall_seconds": 122.1739941596461,
+      "speedup": 2.720681711245455,
+      "input_fps": 7.322580266641612
+    },
+    {
+      "name": "decode_4x_split_detection_pose_color_2x",
+      "capacity": 4,
+      "service_factors": [
+        0.25,
+        1,
+        0.5
+      ],
+      "pipeline_seconds": 52.26519508032652,
+      "estimated_wall_seconds": 102.4700225241395,
+      "speedup": 3.243841889677085,
+      "input_fps": 10.083192059075877
+    }
+  ]
+}

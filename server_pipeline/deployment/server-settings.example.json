@@ -1,0 +1,6 @@
+{
+  "host": "your-server.example.com",
+  "port": 22,
+  "ssh_user": "your-linux-user",
+  "remote_port": 8790
+}

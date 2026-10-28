@@ -1,0 +1,20 @@
+{
+  "compiler": "/usr/bin/clang",
+  "compiler_version": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.5.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+  "flags": [
+    "-std=c99",
+    "-O3",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-shared",
+    "-fPIC"
+  ],
+  "source_sha256": "6e326e087720862935c6a5ef981649af943860af6c78af1905b1d3df5dbec83c",
+  "header_sha256": "5bc9fafe0b583fef22ea8911030be9d3081d46e8a44e8194c4c88ab5ad79d511",
+  "library_sha256": "c59c54345093463c6dd4d6e7e4b3436e6689b0ee8454a88318f2222433ef6b00",
+  "platform": "macOS-26.5-arm64-arm-64bit-Mach-O",
+  "python_bits": 64
+}

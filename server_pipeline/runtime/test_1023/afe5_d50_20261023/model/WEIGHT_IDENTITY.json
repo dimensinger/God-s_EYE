@@ -1,0 +1,19 @@
+{
+  "source_run": "anchor50_f1450_double5_B_20261022/run001",
+  "format": "OpenVINO IR XML graph + BIN weights; both required",
+  "not_L192": true,
+  "files": [
+    {
+      "filename": "detector.xml",
+      "bytes": 347926,
+      "sha256": "5f61867bb03ce8dae46d2e1df843b9ecc7dc68b4680cd7d3a8a104ade11eeac1",
+      "latest_run_receipt_match": true
+    },
+    {
+      "filename": "detector.bin",
+      "bytes": 71740728,
+      "sha256": "9dd082fc7a90cfa705d924a5be73f241a15681fe9059c3b6b41275ccf3bfd258",
+      "latest_run_receipt_match": true
+    }
+  ]
+}

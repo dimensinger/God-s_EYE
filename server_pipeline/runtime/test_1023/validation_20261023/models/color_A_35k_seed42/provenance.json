@@ -1,0 +1,53 @@
+{
+  "training_date": "2026-10-22",
+  "variant": "A",
+  "seed": 42,
+  "sampling": "video_balanced",
+  "training_regions": 35153,
+  "training_contexts": 4049,
+  "training_videos": 30,
+  "run_budget_updates": 4680,
+  "validation_nodes": 30,
+  "selected_node": 23,
+  "selected_updates": 3588,
+  "selection": "earliest highest validation six-color macro recall; not test selected",
+  "checkpoint_format": "Original PyTorch checkpoint dictionary, unchanged bytes; state_dict key. Not ONNX/TorchScript/export.",
+  "checkpoint_sha256": "07066ba9670060aa7cd9df54150fff88ab92e617bc176ef9c2662a05be13cb49",
+  "counterpart_B_sha256": "cd984f15c3740563c6b4173fc1568a62b4e5e78c90b22a1b7b2e4532eea260ac",
+  "known_color_historical_test_correct": 261,
+  "known_color_historical_test_n": 261,
+  "known_color_historical_fresh_correct": 147,
+  "known_color_historical_fresh_n": 148,
+  "evaluation_limits": "Previously viewed AI-vision-labelled historical samples, not fresh independent gold labels; no unknown rejection benchmark.",
+  "frozen_training_protocol": {
+    "purpose": "User-authorized matched local A versus existing frozen B; no B retraining or production changes",
+    "source_B_script_sha256": "972a030e81c8f228fd66a89f26f7f91751362175cdb9e4a4b9d84951437d31f4",
+    "A_script_sha256": "f20702d425781a1c698bde371b9cc470c0c73c1b80392edaa54c24fc96756140",
+    "model_code_sha256": "7300d86c23f220e398c5806f006304750cbe5ce1d703dcdda27827132b5e90a4",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "only_learning_change": "official ContextColorNet A instead of B, no global input branch, no position branch",
+    "same_local_preprocess": true,
+    "same_sampling": "35153 regions,4049 ROI contexts,30 videos; uniform video then uniform context replacement",
+    "budget": "4680updates/30nodes/156updates per node/1241 context draws per node,8contexts per batch except final1",
+    "selection": "earliest highest validation six-color macro; freeze all three before historical test inference",
+    "resource_change_only": "disk reserve lowered from2GiB to1.5GiB explicitly authorized; 2CPU and RAM limits unchanged",
+    "output_limit_bytes": 104857600,
+    "existing_B_checkpoints": {
+      "42": "cd984f15c3740563c6b4173fc1568a62b4e5e78c90b22a1b7b2e4532eea260ac",
+      "43": "9037d557ebd135cf2e737809bbeb0fe75ca725a414a4c98a3872567882f5ddb6",
+      "44": "5315da60071e55ac812545176fc53f581ae35226bbddc70bef3c9cbe4a547d0f"
+    },
+    "temporary_storage": "Raw replay slot moved from nearly-full /tmp to this experiment scratch directory; retain1.5GiB root reserve plus32MiB slot budget. No pre-existing files deleted. Data and decoder unchanged."
+  },
+  "sampling_parity": {
+    "context_sequence_sha256": "af723859bece51d8a05fbb377637a4aa3d92faef92001e1f57aac1cd8d905f88",
+    "source_context_exposure_equal_frozen_B": true,
+    "source_region_exposure_equal_frozen_B": true,
+    "class_exposure_equal_frozen_B": true,
+    "local_augmentation_algorithm_and_per_batch_seeds_identical": true
+  }
+}

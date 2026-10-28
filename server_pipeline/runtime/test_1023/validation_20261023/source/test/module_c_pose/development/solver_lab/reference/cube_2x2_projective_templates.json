@@ -1,0 +1,2308 @@
+{
+  "format_version": 1,
+  "training_seed": 20260928,
+  "variants": 2,
+  "signature_order": [
+    "2f7973305b9a7cb5",
+    "49556d29a9e9910e",
+    "93657e1299284e51",
+    "b5132bac39fd3288",
+    "bf86eb42ae48c5eb",
+    "d4c0bcab2d4a7e4f",
+    "d62aa86d84c1aed9",
+    "ff0a2425e55e44ac"
+  ],
+  "templates": [
+    {
+      "id": "p00v0c3a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c3a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c3a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c0a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c0a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c0a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c1a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c1a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c1a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c2a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c2a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p00v0c2a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p00v1c3a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c3a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c3a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c0a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c0a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c0a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c1a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c1a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c1a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c2a2",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c2a0",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p00v1c2a1",
+      "signature": "2f7973305b9a7cb5",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p01v0c3a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c3a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c3a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c0a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c0a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c0a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c1a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c1a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c1a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c2a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c2a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p01v0c2a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p01v1c3a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c3a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c3a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c0a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c0a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c0a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c1a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c1a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c1a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c2a1",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c2a0",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p01v1c2a2",
+      "signature": "49556d29a9e9910e",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p02v0c3a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p02v0c3a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p02v0c0a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p02v0c0a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p02v0c1a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p02v0c1a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p02v0c2a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p02v0c2a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p02v1c3a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p02v1c3a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p02v1c0a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p02v1c0a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p02v1c1a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p02v1c1a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p02v1c2a1",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p02v1c2a2",
+      "signature": "93657e1299284e51",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p03v0c3a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c3a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c3a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c0a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c0a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c0a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c1a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c1a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c1a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c2a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c2a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p03v0c2a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p03v1c3a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c3a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c3a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c0a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c0a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c0a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c1a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c1a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c1a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c2a2",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c2a1",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p03v1c2a3",
+      "signature": "b5132bac39fd3288",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p04v0c3a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c3a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c3a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c0a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c0a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c0a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c1a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c1a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c1a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c2a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c2a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p04v0c2a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p04v1c3a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c3a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c3a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c0a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c0a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c0a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c1a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c1a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c1a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c2a1",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c2a2",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p04v1c2a0",
+      "signature": "bf86eb42ae48c5eb",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p05v0c3a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p05v0c3a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p05v0c0a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p05v0c0a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p05v0c1a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p05v0c1a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p05v0c2a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p05v0c2a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p05v1c3a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p05v1c3a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p05v1c0a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p05v1c0a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p05v1c1a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p05v1c1a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p05v1c2a2",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p05v1c2a1",
+      "signature": "d4c0bcab2d4a7e4f",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p06v0c3a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c3a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c3a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c0a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c0a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c0a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c1a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c1a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c1a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c2a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 3,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c2a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p06v0c2a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p06v1c3a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c3a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c3a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c0a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c0a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c0a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c1a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c1a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c1a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c2a3",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 3,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c2a2",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p06v1c2a1",
+      "signature": "d62aa86d84c1aed9",
+      "shape": [
+        27,
+        35
+      ],
+      "degree": 4,
+      "angle_rank": 1,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p07v0c3a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c3a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c3a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c0a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c0a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c0a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c1a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c1a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c1a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c2a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c2a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 0
+    },
+    {
+      "id": "p07v0c2a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 0
+    },
+    {
+      "id": "p07v1c3a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c3a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c3a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 3,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c0a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c0a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c0a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 0,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c1a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c1a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c1a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 1,
+      "anchor": 0,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c2a1",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 1,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c2a2",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 2,
+      "variant": 1
+    },
+    {
+      "id": "p07v1c2a0",
+      "signature": "ff0a2425e55e44ac",
+      "shape": [
+        68,
+        84
+      ],
+      "degree": 6,
+      "angle_rank": 2,
+      "chart": 2,
+      "anchor": 0,
+      "variant": 1
+    }
+  ],
+  "training_failures": [],
+  "construction": "depth ratios and signed square-root scale recovery",
+  "coefficient_order": "descending (total degree, lexicographic) in 3 variables, degree <=4"
+}

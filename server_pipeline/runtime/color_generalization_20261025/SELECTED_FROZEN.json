@@ -1,0 +1,107 @@
+{
+  "name": "lower_both",
+  "checkpoint": "/mnt/d/Projects/other/GodsEye/color_generalization_20261025/delivery/color_A_global_balance_seed42.pt",
+  "checkpoint_digest": "8bef041f1b3e4f9f515945927ef1ff4692126a0f678ff906efef1b3c0164cdab",
+  "selected_node": 22,
+  "automatic_13p24_solved_facelets": 54,
+  "validation": {
+    "count": 2135,
+    "argmax_accuracy": 0.9943793911007026,
+    "argmax_macro_recall": 0.9932674719006681,
+    "correct": 2098,
+    "wrong_color": 1,
+    "rejected": 36,
+    "known_coverage": 0.9831381733021077,
+    "accepted_known_accuracy": 0.9995235826584088,
+    "threshold_accuracy": 0.9826697892271663,
+    "uncertain_argmax_on_known": 1,
+    "low_confidence_on_known": 35,
+    "unknown_correct": 0,
+    "confusion": [
+      [
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        688,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        284,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        439,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        258,
+        0,
+        18
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        329,
+        15
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "orange_as_red": 0,
+    "white_as_yellow_orange_red": 0,
+    "selection_utility": 2094
+  },
+  "exposure": {
+    "target_context_share": 0.125,
+    "target_raw_region_share": 0.26368104229590944,
+    "target_weighted_loss_share": 0.2657650223541708,
+    "uncertain_expected_loss_share": 0.01999999951017918,
+    "class_weights": [
+      1.1134264469146729,
+      0.9576724171638489,
+      0.8880810737609863,
+      1.1699684858322144,
+      0.832396388053894,
+      1.1814686059951782,
+      0.8076046705245972
+    ]
+  },
+  "test_evaluated_at_selection": false,
+  "selection": "validation-ranked frozen checkpoint; qualified by training-source automatic regression",
+  "manual_overrides_used": false
+}

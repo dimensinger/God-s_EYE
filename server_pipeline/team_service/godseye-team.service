@@ -1,0 +1,16 @@
+[Unit]
+Description=GodsEye team gateway (frozen 0.9 compute)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/galaxy/GodsEye/team_service
+ExecStart=/home/galaxy/GodsEye/.venv/bin/python -u /home/galaxy/GodsEye/team_service/team_service.py
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=30
+UMask=0077
+
+[Install]
+WantedBy=default.target

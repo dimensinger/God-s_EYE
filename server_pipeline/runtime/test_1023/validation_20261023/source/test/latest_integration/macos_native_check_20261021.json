@@ -1,0 +1,8 @@
+{
+  "cases": 8,
+  "max_set_error": 2.159064481344394e-13,
+  "max_residual_reporting_difference": 1.1030491624033333e-12,
+  "iterations_min": 2,
+  "iterations_max": 3,
+  "invalid_input_checks": true
+}

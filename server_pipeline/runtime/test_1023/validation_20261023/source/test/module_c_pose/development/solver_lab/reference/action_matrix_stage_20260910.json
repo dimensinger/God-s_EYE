@@ -1,0 +1,41 @@
+{
+  "snapshot_date": "2026-09-10",
+  "branch": "color-aware-solver",
+  "base_commit": "e9098d6",
+  "protocol": "staged-identities-v1",
+  "seed": 20260911,
+  "support_audit": {
+    "corner_layouts": 68,
+    "raw_support_classes": 18,
+    "permutation_normalized_support_classes": 6,
+    "d4_orbits": 12,
+    "generic_union_bkk": 32
+  },
+  "action_matrix_benchmark": {
+    "cases": 272,
+    "gt_recalled": 272,
+    "square_root_counts": [32],
+    "complete_root_counts": [2, 4],
+    "quotient_dimensions": [16, 32],
+    "macaulay_ranks": [110, 298],
+    "maximum_square_residual": 8.328366017919276e-10,
+    "maximum_gt_relative_error": 2.0508999945670252e-13,
+    "dynamic_time_p50_ms": 155.77775007113814,
+    "dynamic_time_p95_ms": 180.76680363155901,
+    "rank_one_time_p50_ms": 18.501583021134138,
+    "rank_one_time_p95_ms": 20.58895886875689,
+    "first_subsystem_successes": 269,
+    "second_subsystem_successes": 3,
+    "observed_basis_signatures": 8
+  },
+  "homotopy_oracle_comparison": {
+    "cases": 272,
+    "equal_root_sets": 272,
+    "maximum_set_relative_error": 2.34681672882548e-13,
+    "failed_path_cases": 0
+  },
+  "next_acceptance": {
+    "root_set_recall": "272/272 versus homotopy oracle",
+    "fixed_correspondence_warm_p95_ms": 1.0
+  }
+}

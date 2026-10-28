@@ -1,0 +1,110 @@
+{
+  "scope": "First 20 frames, first 4 excluded from means; standalone serial microbenchmark, not full pipeline",
+  "hlg": true,
+  "rows": [
+    {
+      "frame": 0,
+      "raw_decode_seconds": 9.170034900307655e-07,
+      "conversion_rotation_seconds": 0.34987541602458805
+    },
+    {
+      "frame": 1,
+      "raw_decode_seconds": 0.004456957976799458,
+      "conversion_rotation_seconds": 0.2805273749982007
+    },
+    {
+      "frame": 2,
+      "raw_decode_seconds": 0.0030395829817280173,
+      "conversion_rotation_seconds": 0.27486475004116073
+    },
+    {
+      "frame": 3,
+      "raw_decode_seconds": 0.002543125010561198,
+      "conversion_rotation_seconds": 0.2777450410067104
+    },
+    {
+      "frame": 4,
+      "raw_decode_seconds": 0.002804707968607545,
+      "conversion_rotation_seconds": 0.2730922090122476
+    },
+    {
+      "frame": 5,
+      "raw_decode_seconds": 0.0030524999601766467,
+      "conversion_rotation_seconds": 0.2790021669934504
+    },
+    {
+      "frame": 6,
+      "raw_decode_seconds": 0.0020735409925691783,
+      "conversion_rotation_seconds": 0.27048125001601875
+    },
+    {
+      "frame": 7,
+      "raw_decode_seconds": 0.00204212503740564,
+      "conversion_rotation_seconds": 0.28010691702365875
+    },
+    {
+      "frame": 8,
+      "raw_decode_seconds": 0.0028652919572778046,
+      "conversion_rotation_seconds": 0.26784945896361023
+    },
+    {
+      "frame": 9,
+      "raw_decode_seconds": 0.002526374999433756,
+      "conversion_rotation_seconds": 0.2724846249911934
+    },
+    {
+      "frame": 10,
+      "raw_decode_seconds": 0.002263540984131396,
+      "conversion_rotation_seconds": 0.2734795000287704
+    },
+    {
+      "frame": 11,
+      "raw_decode_seconds": 0.002125791972503066,
+      "conversion_rotation_seconds": 0.27478783298283815
+    },
+    {
+      "frame": 12,
+      "raw_decode_seconds": 0.19084483396727592,
+      "conversion_rotation_seconds": 0.6166826669941656
+    },
+    {
+      "frame": 13,
+      "raw_decode_seconds": 0.1422945829690434,
+      "conversion_rotation_seconds": 0.29427495802519843
+    },
+    {
+      "frame": 14,
+      "raw_decode_seconds": 0.002515500003937632,
+      "conversion_rotation_seconds": 0.26860012498218566
+    },
+    {
+      "frame": 15,
+      "raw_decode_seconds": 0.0023821250069886446,
+      "conversion_rotation_seconds": 0.2729539590072818
+    },
+    {
+      "frame": 16,
+      "raw_decode_seconds": 0.002739707997534424,
+      "conversion_rotation_seconds": 0.2718378329882398
+    },
+    {
+      "frame": 17,
+      "raw_decode_seconds": 0.0024569579982198775,
+      "conversion_rotation_seconds": 0.26923029200406745
+    },
+    {
+      "frame": 18,
+      "raw_decode_seconds": 0.0024668750120326877,
+      "conversion_rotation_seconds": 0.2670995840453543
+    },
+    {
+      "frame": 19,
+      "raw_decode_seconds": 0.002221540955360979,
+      "conversion_rotation_seconds": 0.26828991604270414
+    }
+  ],
+  "warm_mean_seconds": {
+    "raw_decode_seconds": 0.022979749861406162,
+    "conversion_rotation_seconds": 0.29501583088131156
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "videos": [
+    {
+      "video": "12.38",
+      "source_dimensions": [
+        1920,
+        1080
+      ],
+      "pipeline_dimensions": [
+        1920,
+        1080
+      ],
+      "original_dimensions_preserved": true,
+      "independent_replay_solved": 54,
+      "replay_matches_search_state": true,
+      "moves": 97,
+      "max_search_frame_interval_seconds": 0.6850000000000023
+    },
+    {
+      "video": "11.17",
+      "source_dimensions": [
+        1920,
+        1080
+      ],
+      "pipeline_dimensions": [
+        1920,
+        1080
+      ],
+      "original_dimensions_preserved": true,
+      "independent_replay_solved": 54,
+      "replay_matches_search_state": true,
+      "moves": 83,
+      "max_search_frame_interval_seconds": 0.20000000000000107
+    },
+    {
+      "video": "14.18",
+      "source_dimensions": [
+        1920,
+        1080
+      ],
+      "pipeline_dimensions": [
+        1920,
+        1080
+      ],
+      "original_dimensions_preserved": true,
+      "independent_replay_solved": 54,
+      "replay_matches_search_state": true,
+      "moves": 76,
+      "max_search_frame_interval_seconds": 0.41666666666666696
+    },
+    {
+      "video": "9.55",
+      "source_dimensions": [
+        1920,
+        1080
+      ],
+      "pipeline_dimensions": [
+        1920,
+        1080
+      ],
+      "original_dimensions_preserved": true,
+      "independent_replay_solved": 54,
+      "replay_matches_search_state": true,
+      "moves": 70,
+      "max_search_frame_interval_seconds": 0.43333333333333357
+    }
+  ],
+  "frozen_files_unchanged": 56,
+  "all_native_size_preserved": true,
+  "all_replay_verified": true
+}

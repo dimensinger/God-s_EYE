@@ -1,0 +1,120 @@
+{
+  "pipeline": "0.9-area100",
+  "all_solved": true,
+  "manual_corrections": false,
+  "parameter_changes": false,
+  "videos": [
+    {
+      "video": "12.38",
+      "file": "1238.mp4",
+      "solved_facelets": 54,
+      "verified_facelets": 54,
+      "elapsed_seconds": 90.01232440699823,
+      "decoded": 1504,
+      "selected": 551,
+      "accepted": 379,
+      "moves": 97,
+      "pose_failures": 138,
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 59.94005994005994,
+      "fx": 973.1144654328514,
+      "intrinsics_warning": false,
+      "intrinsics_relative_sensitivity": 0.032981429518766196,
+      "stage_seconds": {
+        "decode_locator_afe_fine_points": 26.071538018994033,
+        "segmentation_calibration_wall": 8.679858794988832,
+        "pose_color_search_wall": 48.98765901901061
+      },
+      "other_seconds": 6.27326857400476,
+      "search_active_seconds": 48.39036902686348,
+      "maximum_search_gap_seconds": 0.6850000000000023
+    },
+    {
+      "video": "11.17",
+      "file": "1117.mp4",
+      "solved_facelets": 54,
+      "verified_facelets": 54,
+      "elapsed_seconds": 66.0124353650026,
+      "decoded": 1022,
+      "selected": 438,
+      "accepted": 383,
+      "moves": 83,
+      "pose_failures": 44,
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 60.0,
+      "fx": 1780.34027822084,
+      "intrinsics_warning": false,
+      "intrinsics_relative_sensitivity": 0.03901280006898165,
+      "stage_seconds": {
+        "decode_locator_afe_fine_points": 19.571265201986535,
+        "segmentation_calibration_wall": 6.738946693018079,
+        "pose_color_search_wall": 33.55004159201053
+      },
+      "other_seconds": 6.152181877987459,
+      "search_active_seconds": 32.850879540113965,
+      "maximum_search_gap_seconds": 0.20000000000000107
+    },
+    {
+      "video": "14.18",
+      "file": "1418.mp4",
+      "solved_facelets": 54,
+      "verified_facelets": 54,
+      "elapsed_seconds": 70.00963201600825,
+      "decoded": 1083,
+      "selected": 423,
+      "accepted": 341,
+      "moves": 76,
+      "pose_failures": 53,
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 60.0,
+      "fx": 1870.2468551175511,
+      "intrinsics_warning": false,
+      "intrinsics_relative_sensitivity": 0.04474689912568796,
+      "stage_seconds": {
+        "decode_locator_afe_fine_points": 20.33295403997181,
+        "segmentation_calibration_wall": 5.352963112003636,
+        "pose_color_search_wall": 36.862191949010594
+      },
+      "other_seconds": 7.461522915022215,
+      "search_active_seconds": 36.14019147597719,
+      "maximum_search_gap_seconds": 0.41666666666666696
+    },
+    {
+      "video": "9.55",
+      "file": "0955.mp4",
+      "solved_facelets": 54,
+      "verified_facelets": 54,
+      "elapsed_seconds": 74.01024973500171,
+      "decoded": 1123,
+      "selected": 415,
+      "accepted": 384,
+      "moves": 70,
+      "pose_failures": 11,
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "fps": 60.0,
+      "fx": 1731.9440447911923,
+      "intrinsics_warning": false,
+      "intrinsics_relative_sensitivity": 0.009535229238762832,
+      "stage_seconds": {
+        "decode_locator_afe_fine_points": 20.836881878989516,
+        "segmentation_calibration_wall": 9.006379931990523,
+        "pose_color_search_wall": 38.39594910701271
+      },
+      "other_seconds": 5.771038817008957,
+      "search_active_seconds": 37.76547096887953,
+      "maximum_search_gap_seconds": 0.43333333333333357
+    }
+  ]
+}

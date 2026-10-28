@@ -1,0 +1,105 @@
+{
+  "platform": "macOS-26.5-arm64-arm-64bit",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.5.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin\n",
+  "libraries": [
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare_kernel.so",
+      "source": "extensions/latest/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/fused_prepare.cpp",
+      "source_sha256": "8de2ef734e22525ede3bce719371d3f33a037f3d995844e71dbf5ee738ef1b49",
+      "library_sha256": "afb44c840cd37673647e906d887a591889a40de1a61cc9b049152d2e5c14fca1",
+      "flags": [
+        "-std=c++17",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-O3",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-dynamiclib",
+        "-fPIC"
+      ]
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.so",
+      "source": "extensions/latest/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/pool_heap.cpp",
+      "source_sha256": "055f2cd0ec307fa47417ee47ffb22755da46f38a8b9f759f7e15ee3c0e7ca16e",
+      "library_sha256": "9ac976197fcefb40b8c8cbec00138952ed337a8c9ac357f7b0d185c2d1cb78f8",
+      "flags": [
+        "-std=c++17",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-O3",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-dynamiclib",
+        "-fPIC"
+      ]
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.so",
+      "source": "extensions/latest/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query.cpp",
+      "source_sha256": "d35e0351b39cab42bc64bae4ff53628cb65b3261ebf5c558e6076b23799b1e77",
+      "library_sha256": "30ca138cbb6fac9ccd8ac22682fdef3bee8c11d9bb31f8c7653dcce508ec9c73",
+      "flags": [
+        "-std=c++17",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-O3",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-dynamiclib",
+        "-fPIC"
+      ]
+    },
+    {
+      "path": "frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.so",
+      "source": "extensions/latest/frozen_runtime/plans/baseline_top1_recall_gap_20261014/family_fusedprep_batchlift706_clean1024_20261014/query_scanline.cpp",
+      "source_sha256": "b9467e70bb106289eeb44f7db866e31e42e3d4778be3170828c60cbec8d6fca3",
+      "library_sha256": "48b90f14711613995f87f4caa11b743f69ac3c2b457dc826b9f994c70ed921c3",
+      "flags": [
+        "-std=c++17",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-O3",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-dynamiclib",
+        "-fPIC"
+      ]
+    },
+    {
+      "path": "frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.so",
+      "source": "extensions/latest/frozen_runtime/project/artifacts/pose_family_v1/pointcloud_support_lookup/hull_dilated5/query.cpp",
+      "source_sha256": "c9ca4170d5bdc79b2e68c285a4a554aab3ce4c55a02b00589515b6bfe8230fa0",
+      "library_sha256": "bd92ab0c2c893d671412e4d0b99544472a550e73e8b47057b519f8a70e97733d",
+      "flags": [
+        "-std=c++17",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-O3",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-dynamiclib",
+        "-fPIC"
+      ]
+    },
+    {
+      "path": "models/video_top16/native/cube_polish.so",
+      "source": "extensions/video_top16/frozen/handoff_20260910/rubiks-cube-perception/test/positionSolve/native/cube_polish.c",
+      "source_sha256": "6e326e087720862935c6a5ef981649af943860af6c78af1905b1d3df5dbec83c",
+      "library_sha256": "a3e08aeeb0af96e73cecda5b9a5269a4b716eaac7974020692b7e42c9589e08b",
+      "flags": [
+        "-x",
+        "c",
+        "-std=c99",
+        "-isysroot",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-O3",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-dynamiclib",
+        "-fPIC"
+      ]
+    }
+  ],
+  "numerical_parity": "requires video validation"
+}

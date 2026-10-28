@@ -1,0 +1,9 @@
+{
+  "all_paths_use_new_directory": true,
+  "gpu_coarse_fine_keypoints_executed": true,
+  "pose_candidate_count": 11,
+  "top1_axis_equal": true,
+  "top1_parameter_max_difference": 0.0,
+  "color_labels_identical": true,
+  "reference_frame": 0
+}

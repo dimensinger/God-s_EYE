@@ -1,3 +1,6 @@
+> 当前分支的服务器完整解算管线见 **[server_pipeline/README.md](server_pipeline/README.md)**。
+> 版本为实际部署的 **0.9＋area100**，含独立CLI、完整服务端源码、模型及姿态资产恢复工具。下面保留原仓库说明。
+
 # Rubik’s Cube Perception
 
 本分支新增 [v3 本地迭代存档与运行说明](versions/v3/README.md) 和 [相对上次拉取的完整变更表](versions/v3/CHANGES_FROM_UPSTREAM.md)。冻结 v3 与后续 v3r2 实验分别保存；下面的说明对应原上游通用入口。

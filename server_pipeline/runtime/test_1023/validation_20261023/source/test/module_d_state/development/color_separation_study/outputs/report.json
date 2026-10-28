@@ -1,0 +1,221 @@
+{
+  "total_r": 83,
+  "total_o": 95,
+  "spaces": {
+    "ab_diff": {
+      "name": "ab_diff",
+      "dim": 1,
+      "bhattacharyya": 1.3551,
+      "per_dim": {
+        "ab_diff[0]": {
+          "accuracy": 0.9605,
+          "threshold": 2.0,
+          "direction": "r < o",
+          "r_accuracy": 0.988,
+          "o_accuracy": 0.9362
+        }
+      },
+      "best_1d": {
+        "accuracy": 0.9605,
+        "threshold": 2.0,
+        "direction": "r < o",
+        "r_accuracy": 0.988,
+        "o_accuracy": 0.9362
+      }
+    },
+    "ab_ratio": {
+      "name": "ab_ratio",
+      "dim": 1,
+      "bhattacharyya": 1.0646,
+      "per_dim": {
+        "ab_ratio[0]": {
+          "accuracy": 0.9548,
+          "threshold": 1.06,
+          "direction": "r < o",
+          "r_accuracy": 0.9756,
+          "o_accuracy": 0.9368
+        }
+      },
+      "best_1d": {
+        "accuracy": 0.9548,
+        "threshold": 1.06,
+        "direction": "r < o",
+        "r_accuracy": 0.9756,
+        "o_accuracy": 0.9368
+      }
+    },
+    "hsv": {
+      "name": "hsv",
+      "dim": 3,
+      "bhattacharyya": 0.5839,
+      "per_dim": {
+        "hsv[0]": {
+          "accuracy": 0.8757,
+          "threshold": 12.0,
+          "direction": "r > o",
+          "r_accuracy": 0.7831,
+          "o_accuracy": 0.9574
+        },
+        "hsv[1]": {
+          "accuracy": 0.6102,
+          "threshold": 0.9294,
+          "direction": "r < o",
+          "r_accuracy": 0.253,
+          "o_accuracy": 0.9255
+        },
+        "hsv[2]": {
+          "accuracy": 0.6215,
+          "threshold": 0.6784,
+          "direction": "r > o",
+          "r_accuracy": 0.253,
+          "o_accuracy": 0.9468
+        }
+      },
+      "mahal_loocv": {
+        "accuracy": 0.6292,
+        "r_accuracy": 0.7108,
+        "o_accuracy": 0.5579
+      }
+    },
+    "hsv_hue": {
+      "name": "hsv_hue",
+      "dim": 1,
+      "bhattacharyya": 0.4208,
+      "per_dim": {
+        "hsv_hue[0]": {
+          "accuracy": 0.8757,
+          "threshold": 12.0,
+          "direction": "r > o",
+          "r_accuracy": 0.7831,
+          "o_accuracy": 0.9574
+        }
+      },
+      "best_1d": {
+        "accuracy": 0.8757,
+        "threshold": 12.0,
+        "direction": "r > o",
+        "r_accuracy": 0.7831,
+        "o_accuracy": 0.9574
+      }
+    },
+    "hue_only": {
+      "name": "hue_only",
+      "dim": 1,
+      "bhattacharyya": 1.2597,
+      "per_dim": {
+        "hue_only[0]": {
+          "accuracy": 0.9548,
+          "threshold": 43.3317,
+          "direction": "r > o",
+          "r_accuracy": 0.9756,
+          "o_accuracy": 0.9368
+        }
+      },
+      "best_1d": {
+        "accuracy": 0.9548,
+        "threshold": 43.3317,
+        "direction": "r > o",
+        "r_accuracy": 0.9756,
+        "o_accuracy": 0.9368
+      }
+    },
+    "lch": {
+      "name": "lch",
+      "dim": 3,
+      "bhattacharyya": 1.6022,
+      "per_dim": {
+        "lch[0]": {
+          "accuracy": 0.8362,
+          "threshold": 63.9216,
+          "direction": "r > o",
+          "r_accuracy": 0.9512,
+          "o_accuracy": 0.7368
+        },
+        "lch[1]": {
+          "accuracy": 0.6723,
+          "threshold": 79.2023,
+          "direction": "r < o",
+          "r_accuracy": 0.4146,
+          "o_accuracy": 0.8947
+        },
+        "lch[2]": {
+          "accuracy": 0.9548,
+          "threshold": 43.3317,
+          "direction": "r > o",
+          "r_accuracy": 0.9756,
+          "o_accuracy": 0.9368
+        }
+      },
+      "mahal_loocv": {
+        "accuracy": 0.9382,
+        "r_accuracy": 0.988,
+        "o_accuracy": 0.8947
+      }
+    },
+    "norm_rgb": {
+      "name": "norm_rgb",
+      "dim": 2,
+      "bhattacharyya": 0.9223,
+      "per_dim": {
+        "norm_rgb[0]": {
+          "accuracy": 0.7571,
+          "threshold": 0.6163,
+          "direction": "r < o",
+          "r_accuracy": 0.7683,
+          "o_accuracy": 0.7474
+        },
+        "norm_rgb[1]": {
+          "accuracy": 0.9379,
+          "threshold": 0.2543,
+          "direction": "r > o",
+          "r_accuracy": 0.9878,
+          "o_accuracy": 0.8947
+        }
+      },
+      "mahal_loocv": {
+        "accuracy": 0.9494,
+        "r_accuracy": 0.988,
+        "o_accuracy": 0.9158
+      }
+    },
+    "std_lab": {
+      "name": "std_lab",
+      "dim": 3,
+      "bhattacharyya": 1.6154,
+      "per_dim": {
+        "std_lab[0]": {
+          "accuracy": 0.8362,
+          "threshold": 63.9216,
+          "direction": "r > o",
+          "r_accuracy": 0.9512,
+          "o_accuracy": 0.7368
+        },
+        "std_lab[1]": {
+          "accuracy": 0.8814,
+          "threshold": 51.0,
+          "direction": "r < o",
+          "r_accuracy": 0.7952,
+          "o_accuracy": 0.9574
+        },
+        "std_lab[2]": {
+          "accuracy": 0.8136,
+          "threshold": 55.0,
+          "direction": "r > o",
+          "r_accuracy": 0.9518,
+          "o_accuracy": 0.6915
+        }
+      },
+      "mahal_loocv": {
+        "accuracy": 0.927,
+        "r_accuracy": 0.988,
+        "o_accuracy": 0.8737
+      }
+    }
+  },
+  "best": {
+    "space": "ab_diff",
+    "dim": "ab_diff[0]",
+    "accuracy": 0.9605
+  },
+  "target_95": true
+}

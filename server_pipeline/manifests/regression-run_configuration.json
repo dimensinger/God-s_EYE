@@ -1,0 +1,21 @@
+{
+  "pipeline": "0.9",
+  "policy": "0.9-area100",
+  "frozen_manifest_sha256": "1cdaf2ab7882ab41d7945bcecf08b006021cdee7f80268e4b459c666590e9ebf",
+  "backend_sha256": "2ac2bb65359c63a5c5b59ac6b37bdd8d38b34d3ef869c8f17e210a32c161d5fc",
+  "same_as_active_backend": true,
+  "independent_intrinsics": true,
+  "aspect_ratio_preserved": true,
+  "device": "cuda",
+  "search_device": "cpu",
+  "logical_cpus": 16,
+  "frame_workers": 8,
+  "search_threads": 8,
+  "coarse_batch": 8,
+  "fine_batch": 2,
+  "keypoint_batch": 2,
+  "segmentation_batch": 8,
+  "afe_threshold": 5,
+  "manual_corrections": false,
+  "tuning": false
+}

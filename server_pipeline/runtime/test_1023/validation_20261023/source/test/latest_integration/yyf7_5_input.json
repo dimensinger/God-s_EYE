@@ -1,0 +1,26 @@
+{
+  "video": "test_Vedio/yyf7.5.MOV",
+  "video_sha256": "cb140da6c7de6eca9487f8ced1ffafc5baee85d72413d92bd5fa5d3d53965abc",
+  "scramble": "U L D F U' L2 U L' B' D2 R' D L2 U2 R2 L2 D B2 U D'",
+  "reference_source": "test_Vedio/yyf7.5复盘.jpg",
+  "reference_lines": [
+    "L' B D' R' B2 D' L' F L",
+    "B D' B' D B D2 B' D B D' B'",
+    "R' D' R D' R' D R",
+    "D2 D B R' B' R D R D R'",
+    "D' D' F' D2 F D F' D' F",
+    "D F D F' D' F D' F' R' D' R F D F'",
+    "B R B' D' B' D B2 R' B' D' B R B' R'"
+  ],
+  "reference_moves": 74,
+  "reference_returns_solved": true,
+  "note": "Reference only for post-run evaluation; never input as expected answer to vision or beam search.",
+  "decoded_video": {
+    "frames": 527,
+    "width": 1920,
+    "height": 1080,
+    "first_timestamp_s": 0.0,
+    "last_timestamp_s": 8.771666666666667,
+    "average_fps": 59.29909141479696
+  }
+}

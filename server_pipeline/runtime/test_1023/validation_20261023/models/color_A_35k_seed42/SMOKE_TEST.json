@@ -1,0 +1,31 @@
+{
+  "status": "pass",
+  "strict_state_dict_load": true,
+  "global_parameter_keys": [],
+  "classifier_weight_shape": [
+    7,
+    64
+  ],
+  "local_tensor_byte_exact_against_frozen_sample": true,
+  "historical_prediction_matches": true,
+  "sample_id": "06_real_train_000340_p01",
+  "output": {
+    "class_index": 3,
+    "color": "blue",
+    "probabilities": {
+      "white": 2.544526589431939e-09,
+      "yellow": 1.108752645251343e-08,
+      "green": 1.1379214583939756e-06,
+      "blue": 0.9999988079071045,
+      "red": 1.8015876290800037e-10,
+      "orange": 1.0145950746220933e-10,
+      "uncertain": 1.3873471815806226e-11
+    }
+  },
+  "versions": {
+    "torch": "2.14.1+cpu",
+    "numpy": "1.26.4",
+    "opencv": "4.11.0"
+  },
+  "scope": "One real frozen heldout patch; no training or full pipeline."
+}

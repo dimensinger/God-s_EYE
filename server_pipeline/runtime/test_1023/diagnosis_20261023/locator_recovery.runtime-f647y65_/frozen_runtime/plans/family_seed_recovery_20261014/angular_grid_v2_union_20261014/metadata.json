@@ -1,0 +1,66 @@
+{
+  "format": "direction_preserving_angular_grid_v2_union",
+  "complete": true,
+  "research_only": true,
+  "entries": 20991215,
+  "references": 422068,
+  "source_v1": "/workspace/scratch/80fb18a9a503/pose_eval_full1024/plans/family_seed_recovery_20261014/angular_grid_robust_v1_20261014",
+  "source_old_type2": "/workspace/scratch/80fb18a9a503/pose_eval_full1024/project/artifacts/learned_refinement_20261012/alignment_rescue_20261013/triangle_index.npz",
+  "source_v1_metadata_sha256": "8936a1b856584d8153a095442fa168102a7304dbc85905dce3630db702c8e919",
+  "source_old_sha256": "b72784b9f7043cadd99a55b622bbba6fff57292cb487cab0d25d76ca9504140b",
+  "source_stage_sha256": "ea9f7fbc70bc105ae351f38e2c812a3ba9ec8cfbba4bb76c067ef72b79f86f35",
+  "v1_entries": 18512201,
+  "old_entries": 6005627,
+  "overlap_entries": 3526613,
+  "added_old_entries": 2479014,
+  "legacy_count": 10,
+  "legacy_file": "LEGACY_RECORDS.json",
+  "all_records_robust": false,
+  "record_bytes": 24,
+  "directory_cells": 2097152,
+  "records_sha256": "00c699f2c2d44a085948cc8442a606e5291fc01dfc32c518164524aa684dc7c6",
+  "offsets_sha256": "4e3ef283fc0f0103fe8d79f2a31c973ea354b37dc689946e013a6deab9eb48d0",
+  "build_code_sha256": "29221b4ed5e87fcebac9a029a530b9b095e10793820e436400bf00b2ae6f5cab",
+  "query_code_sha256": "e88ad88a93e56019a915e574cae52b1ce3e2c0b953efaf2a026349d7cecd9ed8",
+  "features_dtype": "original float32 bits preserved",
+  "query_dtype": "float64 without forced float32 truncation",
+  "distance": "sum((stored_features.astype(float64)-query_float64)**2), Euclidean sqrt returned",
+  "stable_tie_key": "(uint64(member)<<13) | ((100*sorted_anchor0+10*sorted_anchor1+sorted_anchor2)<<3) | type; equivalent to original member then combination order",
+  "old_ckdtree_tie_order_equivalence": false,
+  "record_order": "Morton cell order; source-first within a cell; query tie ordering uses stable identity key",
+  "radius_range_observed": [
+    0.9999999579448735,
+    1.0000000420629496
+  ],
+  "radius_range_outward": [
+    0.9999999579448734,
+    1.0000000420629498
+  ],
+  "type_counts": [
+    6544230,
+    5788975,
+    2251778,
+    1562197,
+    2241078,
+    1522866,
+    763976,
+    316115
+  ],
+  "validation_passed": true,
+  "build_seconds": 66.86577009799657,
+  "source_v1_and_production_modified": false,
+  "resource_contract": {
+    "cpu": 3,
+    "threads": 1,
+    "rss_limit": 1610612736,
+    "free_minimum": 1073741824,
+    "seconds_limit": 900,
+    "monitor_interval_seconds": 0.1
+  },
+  "limitations": [
+    "Research union only; current 39 evaluation stays on v1.",
+    "Ten inherited old entries have minimum altitude <=1e-6 and are explicitly marked legacy.",
+    "No formal interval-arithmetic proof for arbitrary floating inputs.",
+    "Budget exhaustion is truncated; callers must propagate it."
+  ]
+}

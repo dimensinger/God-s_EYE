@@ -1,0 +1,93 @@
+{
+  "format": "fixed_reference_members_v1",
+  "complete": true,
+  "global_member_count": 8695003,
+  "reference_count": 422068,
+  "reference_point_count": 4032666,
+  "member_order": "global ID ascending; original IDs retained",
+  "coordinates": "original continuous ROI320 float64 bits and original point order",
+  "typed_point_order": "all type0 then type1; exact original counts; padded points +0",
+  "raw_parameters": "original float64, no derived q0 added",
+  "offline_only": true,
+  "observations_read": 0,
+  "GT_read": false,
+  "all_reference_production_points_bitwise_verified": true,
+  "all_reference_metadata_bitwise_verified": true,
+  "global_to_local_verified": true,
+  "source_coordinate_sha256": "bb6f194bdecd1b7b97179653a499a61c0586d6a14463deff9b5aa4dfff431158",
+  "scope_audit_sha256": "bfda37ae34ed7a893ce10457699b506ad652fb7cd887e474d81cf84010e95d8b",
+  "asset_identity_sha256": "08952d9eec47ecf3f949e670674fdd7cac76cb1cc01fdaec1ff92964c62c436b",
+  "files": {
+    "points": {
+      "path": "points.npy",
+      "dtype": "float64",
+      "shape": [
+        422068,
+        10,
+        2
+      ],
+      "bytes": 67531008,
+      "sha256": "961d787d58cc13f2451e6fe54db636b21d7689644186a1cf31d020bb9587d9b7"
+    },
+    "typed_counts": {
+      "path": "typed_counts.npy",
+      "dtype": "uint8",
+      "shape": [
+        422068,
+        2
+      ],
+      "bytes": 844264,
+      "sha256": "f859a67ab848142d23dc368cbdacf4c15879b8321f201279494b94b21db3b2ba"
+    },
+    "global_ids": {
+      "path": "global_ids.npy",
+      "dtype": "uint32",
+      "shape": [
+        422068
+      ],
+      "bytes": 1688400,
+      "sha256": "b365ae79418fb3b820efdd8f5f1d74e0fafcabc0aec85ade29688950901874fa"
+    },
+    "family_ids": {
+      "path": "family_ids.npy",
+      "dtype": "int32",
+      "shape": [
+        422068
+      ],
+      "bytes": 1688400,
+      "sha256": "c8d0f6a13efe439f945cb2d4ee6953c6e3471492ba9283c4c03251f45b29044f"
+    },
+    "raw_parameters": {
+      "path": "raw_parameters.npy",
+      "dtype": "float64",
+      "shape": [
+        422068,
+        8
+      ],
+      "bytes": 27012480,
+      "sha256": "2a275426b69aea566155b798dd444cbcfa9eee5906f951bf2c9052dc9543e281"
+    },
+    "representative_ids": {
+      "path": "representative_ids.npy",
+      "dtype": "int64",
+      "shape": [
+        422068
+      ],
+      "bytes": 3376672,
+      "sha256": "3c89c377e5dbb5458f7b117dde15f9393ee67254a2034073fd64ea4fa19ad0d9"
+    },
+    "global_to_local": {
+      "path": "global_to_local.npy",
+      "dtype": "int32",
+      "shape": [
+        8695003
+      ],
+      "bytes": 34780140,
+      "sha256": "e1ac93e02413f947882fa28f34e19effb8470c52223a2794bea8c36340f83f64"
+    }
+  },
+  "total_asset_bytes": 136921364,
+  "disk_free_bytes": 1315184640,
+  "peak_rss_mib": 648.4609375,
+  "build_and_verify_seconds": 3.7469233669980895
+}

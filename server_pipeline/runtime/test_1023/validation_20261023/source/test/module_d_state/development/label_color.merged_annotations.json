@@ -1,0 +1,9260 @@
+{
+  "annotation_count": 514,
+  "glare_count": 2,
+  "annotations": [
+    {
+      "frame": 0,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 415,
+      "y": 956,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 391,
+      "y": 1001,
+      "bgr": [
+        252,
+        254,
+        255
+      ],
+      "lab": [
+        254.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 391,
+      "y": 1042,
+      "bgr": [
+        248,
+        252,
+        255
+      ],
+      "lab": [
+        253.0,
+        128.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 647,
+      "y": 846,
+      "bgr": [
+        250,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        127.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 690,
+      "y": 871,
+      "bgr": [
+        251,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        127.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 554,
+      "y": 849,
+      "bgr": [
+        112,
+        245,
+        241
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 576,
+      "y": 842,
+      "bgr": [
+        111,
+        245,
+        238
+      ],
+      "lab": [
+        239.0,
+        108.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 680,
+      "y": 814,
+      "bgr": [
+        111,
+        245,
+        239
+      ],
+      "lab": [
+        239.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 637,
+      "y": 1060,
+      "bgr": [
+        110,
+        245,
+        239
+      ],
+      "lab": [
+        239.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 627,
+      "y": 1130,
+      "bgr": [
+        111,
+        245,
+        241
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 517,
+      "y": 895,
+      "bgr": [
+        50,
+        82,
+        255
+      ],
+      "lab": [
+        152.0,
+        192.0,
+        182.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 550,
+      "y": 901,
+      "bgr": [
+        49,
+        82,
+        255
+      ],
+      "lab": [
+        152.0,
+        192.0,
+        182.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 454,
+      "y": 775,
+      "bgr": [
+        49,
+        77,
+        255
+      ],
+      "lab": [
+        150.0,
+        194.0,
+        182.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 495,
+      "y": 763,
+      "bgr": [
+        52,
+        80,
+        255
+      ],
+      "lab": [
+        151.0,
+        193.0,
+        181.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 364,
+      "y": 1101,
+      "bgr": [
+        53,
+        86,
+        255
+      ],
+      "lab": [
+        153.0,
+        190.0,
+        181.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 645,
+      "y": 918,
+      "bgr": [
+        52,
+        137,
+        255
+      ],
+      "lab": [
+        176.0,
+        167.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 672,
+      "y": 932,
+      "bgr": [
+        52,
+        137,
+        255
+      ],
+      "lab": [
+        176.0,
+        167.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 393,
+      "y": 873,
+      "bgr": [
+        51,
+        134,
+        255
+      ],
+      "lab": [
+        175.0,
+        169.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 421,
+      "y": 883,
+      "bgr": [
+        51,
+        134,
+        255
+      ],
+      "lab": [
+        175.0,
+        169.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 621,
+      "y": 926,
+      "bgr": [
+        52,
+        136,
+        255
+      ],
+      "lab": [
+        176.0,
+        168.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 501,
+      "y": 979,
+      "bgr": [
+        95,
+        239,
+        134
+      ],
+      "lab": [
+        219.0,
+        72.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 527,
+      "y": 993,
+      "bgr": [
+        95,
+        239,
+        135
+      ],
+      "lab": [
+        219.0,
+        73.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 527,
+      "y": 961,
+      "bgr": [
+        94,
+        239,
+        133
+      ],
+      "lab": [
+        219.0,
+        72.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 552,
+      "y": 781,
+      "bgr": [
+        21,
+        231,
+        77
+      ],
+      "lab": [
+        207.0,
+        56.0,
+        204.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 584,
+      "y": 785,
+      "bgr": [
+        16,
+        230,
+        77
+      ],
+      "lab": [
+        206.0,
+        56.0,
+        204.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 641,
+      "y": 1007,
+      "bgr": [
+        255,
+        189,
+        93
+      ],
+      "lab": [
+        188.0,
+        119.0,
+        87.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 629,
+      "y": 989,
+      "bgr": [
+        255,
+        188,
+        93
+      ],
+      "lab": [
+        187.0,
+        120.0,
+        87.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 487,
+      "y": 1048,
+      "bgr": [
+        255,
+        188,
+        100
+      ],
+      "lab": [
+        187.0,
+        121.0,
+        87.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 544,
+      "y": 1087,
+      "bgr": [
+        139,
+        107,
+        54
+      ],
+      "lab": [
+        110.0,
+        121.0,
+        105.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 0,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 542,
+      "y": 1174,
+      "bgr": [
+        158,
+        112,
+        37
+      ],
+      "lab": [
+        115.0,
+        122.0,
+        97.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 319,
+      "y": 1003,
+      "bgr": [
+        253,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 315,
+      "y": 1081,
+      "bgr": [
+        249,
+        253,
+        255
+      ],
+      "lab": [
+        254.0,
+        128.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 592,
+      "y": 906,
+      "bgr": [
+        253,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 605,
+      "y": 938,
+      "bgr": [
+        254,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 279,
+      "y": 981,
+      "bgr": [
+        254,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 405,
+      "y": 975,
+      "bgr": [
+        62,
+        90,
+        255
+      ],
+      "lab": [
+        155.0,
+        189.0,
+        177.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 438,
+      "y": 975,
+      "bgr": [
+        56,
+        90,
+        255
+      ],
+      "lab": [
+        155.0,
+        189.0,
+        180.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 658,
+      "y": 1050,
+      "bgr": [
+        34,
+        22,
+        188
+      ],
+      "lab": [
+        103.0,
+        189.0,
+        167.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 615,
+      "y": 1130,
+      "bgr": [
+        26,
+        24,
+        210
+      ],
+      "lab": [
+        115.0,
+        195.0,
+        177.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 692,
+      "y": 912,
+      "bgr": [
+        37,
+        36,
+        206
+      ],
+      "lab": [
+        115.0,
+        192.0,
+        171.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 711,
+      "y": 1046,
+      "bgr": [
+        36,
+        33,
+        175
+      ],
+      "lab": [
+        98.0,
+        183.0,
+        164.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 531,
+      "y": 985,
+      "bgr": [
+        52,
+        138,
+        255
+      ],
+      "lab": [
+        177.0,
+        167.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 535,
+      "y": 1020,
+      "bgr": [
+        52,
+        139,
+        255
+      ],
+      "lab": [
+        177.0,
+        166.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 609,
+      "y": 1225,
+      "bgr": [
+        78,
+        134,
+        255
+      ],
+      "lab": [
+        175.0,
+        170.0,
+        178.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 617,
+      "y": 1189,
+      "bgr": [
+        74,
+        128,
+        255
+      ],
+      "lab": [
+        172.0,
+        172.0,
+        179.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 309,
+      "y": 938,
+      "bgr": [
+        51,
+        136,
+        255
+      ],
+      "lab": [
+        176.0,
+        168.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 480,
+      "y": 897,
+      "bgr": [
+        110,
+        244,
+        238
+      ],
+      "lab": [
+        239.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 513,
+      "y": 1156,
+      "bgr": [
+        111,
+        245,
+        240
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 590,
+      "y": 1075,
+      "bgr": [
+        0,
+        200,
+        229
+      ],
+      "lab": [
+        206.0,
+        123.0,
+        210.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 650,
+      "y": 849,
+      "bgr": [
+        111,
+        245,
+        240
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 548,
+      "y": 1235,
+      "bgr": [
+        112,
+        245,
+        241
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 660,
+      "y": 1125,
+      "bgr": [
+        0,
+        205,
+        217
+      ],
+      "lab": [
+        207.0,
+        115.0,
+        209.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 391,
+      "y": 849,
+      "bgr": [
+        255,
+        179,
+        74
+      ],
+      "lab": [
+        179.0,
+        122.0,
+        82.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 700,
+      "y": 989,
+      "bgr": [
+        128,
+        90,
+        34
+      ],
+      "lab": [
+        93.0,
+        124.0,
+        101.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 450,
+      "y": 1123,
+      "bgr": [
+        255,
+        185,
+        89
+      ],
+      "lab": [
+        184.0,
+        121.0,
+        85.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 462,
+      "y": 1203,
+      "bgr": [
+        192,
+        167,
+        121
+      ],
+      "lab": [
+        169.0,
+        119.0,
+        110.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 389,
+      "y": 1095,
+      "bgr": [
+        255,
+        188,
+        101
+      ],
+      "lab": [
+        188.0,
+        121.0,
+        87.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 517,
+      "y": 1073,
+      "bgr": [
+        255,
+        189,
+        95
+      ],
+      "lab": [
+        188.0,
+        120.0,
+        87.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 409,
+      "y": 1052,
+      "bgr": [
+        97,
+        239,
+        138
+      ],
+      "lab": [
+        219.0,
+        74.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 641,
+      "y": 975,
+      "bgr": [
+        18,
+        132,
+        14
+      ],
+      "lab": [
+        122.0,
+        77.0,
+        176.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 664,
+      "y": 985,
+      "bgr": [
+        11,
+        128,
+        56
+      ],
+      "lab": [
+        121.0,
+        86.0,
+        177.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 550,
+      "y": 814,
+      "bgr": [
+        87,
+        238,
+        133
+      ],
+      "lab": [
+        218.0,
+        72.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 27,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 523,
+      "y": 822,
+      "bgr": [
+        86,
+        238,
+        128
+      ],
+      "lab": [
+        217.0,
+        70.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 220,
+      "y": 1001,
+      "bgr": [
+        237,
+        249,
+        255
+      ],
+      "lab": [
+        250.0,
+        128.0,
+        134.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 256,
+      "y": 1020,
+      "bgr": [
+        253,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 236,
+      "y": 967,
+      "bgr": [
+        250,
+        253,
+        255
+      ],
+      "lab": [
+        254.0,
+        128.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 273,
+      "y": 958,
+      "bgr": [
+        248,
+        252,
+        255
+      ],
+      "lab": [
+        253.0,
+        128.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 293,
+      "y": 999,
+      "bgr": [
+        251,
+        253,
+        255
+      ],
+      "lab": [
+        254.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 299,
+      "y": 928,
+      "bgr": [
+        52,
+        136,
+        255
+      ],
+      "lab": [
+        176.0,
+        168.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 279,
+      "y": 918,
+      "bgr": [
+        51,
+        135,
+        255
+      ],
+      "lab": [
+        175.0,
+        168.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 158,
+      "y": 922,
+      "bgr": [
+        52,
+        136,
+        255
+      ],
+      "lab": [
+        176.0,
+        168.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 215,
+      "y": 781,
+      "bgr": [
+        51,
+        133,
+        255
+      ],
+      "lab": [
+        174.0,
+        169.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 179,
+      "y": 783,
+      "bgr": [
+        53,
+        133,
+        255
+      ],
+      "lab": [
+        174.0,
+        169.0,
+        189.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 321,
+      "y": 849,
+      "bgr": [
+        113,
+        245,
+        250
+      ],
+      "lab": [
+        242.0,
+        113.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 358,
+      "y": 873,
+      "bgr": [
+        113,
+        245,
+        248
+      ],
+      "lab": [
+        241.0,
+        112.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 350,
+      "y": 844,
+      "bgr": [
+        113,
+        245,
+        250
+      ],
+      "lab": [
+        242.0,
+        113.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 307,
+      "y": 602,
+      "bgr": [
+        112,
+        245,
+        242
+      ],
+      "lab": [
+        240.0,
+        110.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 334,
+      "y": 627,
+      "bgr": [
+        111,
+        245,
+        242
+      ],
+      "lab": [
+        240.0,
+        110.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 431,
+      "y": 667,
+      "bgr": [
+        0,
+        211,
+        73
+      ],
+      "lab": [
+        191.0,
+        61.0,
+        201.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 450,
+      "y": 702,
+      "bgr": [
+        0,
+        208,
+        71
+      ],
+      "lab": [
+        188.0,
+        62.0,
+        200.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 403,
+      "y": 682,
+      "bgr": [
+        0,
+        209,
+        69
+      ],
+      "lab": [
+        189.0,
+        61.0,
+        201.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 195,
+      "y": 875,
+      "bgr": [
+        93,
+        239,
+        139
+      ],
+      "lab": [
+        219.0,
+        74.0,
+        188.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 173,
+      "y": 840,
+      "bgr": [
+        93,
+        239,
+        140
+      ],
+      "lab": [
+        220.0,
+        74.0,
+        188.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 383,
+      "y": 971,
+      "bgr": [
+        255,
+        187,
+        94
+      ],
+      "lab": [
+        186.0,
+        120.0,
+        86.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 421,
+      "y": 987,
+      "bgr": [
+        255,
+        190,
+        107
+      ],
+      "lab": [
+        190.0,
+        121.0,
+        88.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 326,
+      "y": 1060,
+      "bgr": [
+        255,
+        178,
+        73
+      ],
+      "lab": [
+        178.0,
+        122.0,
+        81.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 354,
+      "y": 1077,
+      "bgr": [
+        255,
+        184,
+        76
+      ],
+      "lab": [
+        183.0,
+        119.0,
+        84.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 45,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 493,
+      "y": 814,
+      "bgr": [
+        255,
+        162,
+        0
+      ],
+      "lab": [
+        164.0,
+        126.0,
+        72.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 224,
+      "y": 989,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 234,
+      "y": 946,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 293,
+      "y": 912,
+      "bgr": [
+        254,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 450,
+      "y": 895,
+      "bgr": [
+        142,
+        168,
+        181
+      ],
+      "lab": [
+        177.0,
+        128.0,
+        143.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 462,
+      "y": 875,
+      "bgr": [
+        141,
+        166,
+        183
+      ],
+      "lab": [
+        176.0,
+        130.0,
+        143.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 309,
+      "y": 763,
+      "bgr": [
+        113,
+        245,
+        250
+      ],
+      "lab": [
+        242.0,
+        113.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 283,
+      "y": 755,
+      "bgr": [
+        114,
+        245,
+        252
+      ],
+      "lab": [
+        242.0,
+        114.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 332,
+      "y": 610,
+      "bgr": [
+        110,
+        244,
+        241
+      ],
+      "lab": [
+        239.0,
+        110.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 311,
+      "y": 594,
+      "bgr": [
+        111,
+        245,
+        241
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 370,
+      "y": 971,
+      "bgr": [
+        111,
+        245,
+        241
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 501,
+      "y": 928,
+      "bgr": [
+        0,
+        167,
+        178
+      ],
+      "lab": [
+        172.0,
+        117.0,
+        198.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 442,
+      "y": 952,
+      "bgr": [
+        26,
+        111,
+        31
+      ],
+      "lab": [
+        104.0,
+        87.0,
+        166.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 472,
+      "y": 926,
+      "bgr": [
+        45,
+        110,
+        45
+      ],
+      "lab": [
+        105.0,
+        93.0,
+        158.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 423,
+      "y": 981,
+      "bgr": [
+        31,
+        128,
+        88
+      ],
+      "lab": [
+        125.0,
+        98.0,
+        173.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 158,
+      "y": 944,
+      "bgr": [
+        0,
+        214,
+        69
+      ],
+      "lab": [
+        193.0,
+        60.0,
+        202.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 120,
+      "y": 928,
+      "bgr": [
+        0,
+        114,
+        65
+      ],
+      "lab": [
+        110.0,
+        95.0,
+        176.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 158,
+      "y": 785,
+      "bgr": [
+        97,
+        239,
+        140
+      ],
+      "lab": [
+        220.0,
+        74.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 152,
+      "y": 755,
+      "bgr": [
+        97,
+        239,
+        140
+      ],
+      "lab": [
+        220.0,
+        74.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 405,
+      "y": 655,
+      "bgr": [
+        0,
+        215,
+        42
+      ],
+      "lab": [
+        193.0,
+        55.0,
+        202.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 440,
+      "y": 657,
+      "bgr": [
+        0,
+        216,
+        60
+      ],
+      "lab": [
+        194.0,
+        57.0,
+        202.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 385,
+      "y": 704,
+      "bgr": [
+        49,
+        76,
+        255
+      ],
+      "lab": [
+        150.0,
+        194.0,
+        182.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 348,
+      "y": 704,
+      "bgr": [
+        51,
+        79,
+        255
+      ],
+      "lab": [
+        151.0,
+        193.0,
+        181.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 287,
+      "y": 667,
+      "bgr": [
+        55,
+        78,
+        255
+      ],
+      "lab": [
+        150.0,
+        194.0,
+        179.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 252,
+      "y": 653,
+      "bgr": [
+        56,
+        80,
+        255
+      ],
+      "lab": [
+        151.0,
+        193.0,
+        179.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 537,
+      "y": 700,
+      "bgr": [
+        64,
+        78,
+        255
+      ],
+      "lab": [
+        151.0,
+        194.0,
+        175.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 468,
+      "y": 765,
+      "bgr": [
+        255,
+        164,
+        0
+      ],
+      "lab": [
+        165.0,
+        125.0,
+        73.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 462,
+      "y": 747,
+      "bgr": [
+        254,
+        164,
+        0
+      ],
+      "lab": [
+        165.0,
+        125.0,
+        74.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 495,
+      "y": 751,
+      "bgr": [
+        254,
+        162,
+        0
+      ],
+      "lab": [
+        164.0,
+        126.0,
+        73.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 381,
+      "y": 873,
+      "bgr": [
+        255,
+        188,
+        92
+      ],
+      "lab": [
+        187.0,
+        120.0,
+        87.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 323,
+      "y": 1052,
+      "bgr": [
+        255,
+        188,
+        91
+      ],
+      "lab": [
+        187.0,
+        120.0,
+        86.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 179,
+      "y": 698,
+      "bgr": [
+        51,
+        131,
+        255
+      ],
+      "lab": [
+        173.0,
+        170.0,
+        189.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 201,
+      "y": 712,
+      "bgr": [
+        51,
+        132,
+        255
+      ],
+      "lab": [
+        174.0,
+        170.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 273,
+      "y": 851,
+      "bgr": [
+        52,
+        140,
+        255
+      ],
+      "lab": [
+        178.0,
+        166.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 271,
+      "y": 816,
+      "bgr": [
+        53,
+        142,
+        255
+      ],
+      "lab": [
+        179.0,
+        165.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 519,
+      "y": 865,
+      "bgr": [
+        0,
+        85,
+        200
+      ],
+      "lab": [
+        129.0,
+        171.0,
+        188.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 519,
+      "y": 851,
+      "bgr": [
+        0,
+        80,
+        200
+      ],
+      "lab": [
+        126.0,
+        173.0,
+        188.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 158,
+      "y": 861,
+      "bgr": [
+        52,
+        139,
+        255
+      ],
+      "lab": [
+        177.0,
+        166.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 58,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 140,
+      "y": 861,
+      "bgr": [
+        51,
+        137,
+        255
+      ],
+      "lab": [
+        176.0,
+        167.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 193,
+      "y": 857,
+      "bgr": [
+        58,
+        158,
+        255
+      ],
+      "lab": [
+        188.0,
+        157.0,
+        192.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 195,
+      "y": 836,
+      "bgr": [
+        57,
+        156,
+        255
+      ],
+      "lab": [
+        187.0,
+        158.0,
+        192.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 285,
+      "y": 887,
+      "bgr": [
+        63,
+        172,
+        255
+      ],
+      "lab": [
+        196.0,
+        150.0,
+        193.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 260,
+      "y": 887,
+      "bgr": [
+        63,
+        172,
+        255
+      ],
+      "lab": [
+        196.0,
+        150.0,
+        193.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 285,
+      "y": 973,
+      "bgr": [
+        64,
+        175,
+        255
+      ],
+      "lab": [
+        198.0,
+        148.0,
+        193.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 434,
+      "y": 940,
+      "bgr": [
+        44,
+        117,
+        255
+      ],
+      "lab": [
+        166.0,
+        177.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 489,
+      "y": 875,
+      "bgr": [
+        0,
+        231,
+        244
+      ],
+      "lab": [
+        230.0,
+        113.0,
+        217.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 515,
+      "y": 877,
+      "bgr": [
+        0,
+        231,
+        243
+      ],
+      "lab": [
+        230.0,
+        113.0,
+        217.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 564,
+      "y": 820,
+      "bgr": [
+        0,
+        225,
+        236
+      ],
+      "lab": [
+        224.0,
+        113.0,
+        215.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 558,
+      "y": 802,
+      "bgr": [
+        0,
+        224,
+        236
+      ],
+      "lab": [
+        223.0,
+        114.0,
+        215.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 491,
+      "y": 1109,
+      "bgr": [
+        0,
+        224,
+        239
+      ],
+      "lab": [
+        224.0,
+        115.0,
+        215.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 458,
+      "y": 1132,
+      "bgr": [
+        0,
+        218,
+        237
+      ],
+      "lab": [
+        220.0,
+        117.0,
+        214.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 531,
+      "y": 1081,
+      "bgr": [
+        167,
+        136,
+        81
+      ],
+      "lab": [
+        138.0,
+        119.0,
+        106.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 564,
+      "y": 1077,
+      "bgr": [
+        179,
+        142,
+        89
+      ],
+      "lab": [
+        145.0,
+        121.0,
+        103.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 415,
+      "y": 832,
+      "bgr": [
+        182,
+        127,
+        54
+      ],
+      "lab": [
+        130.0,
+        124.0,
+        93.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 415,
+      "y": 814,
+      "bgr": [
+        187,
+        127,
+        55
+      ],
+      "lab": [
+        131.0,
+        126.0,
+        90.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 354,
+      "y": 749,
+      "bgr": [
+        255,
+        191,
+        98
+      ],
+      "lab": [
+        190.0,
+        119.0,
+        88.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 334,
+      "y": 732,
+      "bgr": [
+        255,
+        191,
+        97
+      ],
+      "lab": [
+        189.0,
+        119.0,
+        88.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 403,
+      "y": 732,
+      "bgr": [
+        43,
+        13,
+        229
+      ],
+      "lab": [
+        124.0,
+        201.0,
+        173.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 436,
+      "y": 735,
+      "bgr": [
+        43,
+        13,
+        236
+      ],
+      "lab": [
+        127.0,
+        203.0,
+        175.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 423,
+      "y": 739,
+      "bgr": [
+        39,
+        12,
+        228
+      ],
+      "lab": [
+        123.0,
+        201.0,
+        175.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 193,
+      "y": 930,
+      "bgr": [
+        53,
+        92,
+        255
+      ],
+      "lab": [
+        156.0,
+        188.0,
+        182.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 523,
+      "y": 967,
+      "bgr": [
+        61,
+        56,
+        238
+      ],
+      "lab": [
+        136.0,
+        196.0,
+        169.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 334,
+      "y": 853,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 344,
+      "y": 816,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 197,
+      "y": 1024,
+      "bgr": [
+        254,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 189,
+      "y": 1046,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 405,
+      "y": 997,
+      "bgr": [
+        219,
+        241,
+        255
+      ],
+      "lab": [
+        244.0,
+        129.0,
+        140.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 315,
+      "y": 1038,
+      "bgr": [
+        188,
+        211,
+        255
+      ],
+      "lab": [
+        224.0,
+        140.0,
+        145.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 580,
+      "y": 901,
+      "bgr": [
+        208,
+        239,
+        251
+      ],
+      "lab": [
+        242.0,
+        127.0,
+        144.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 495,
+      "y": 794,
+      "bgr": [
+        0,
+        157,
+        26
+      ],
+      "lab": [
+        144.0,
+        70.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 487,
+      "y": 769,
+      "bgr": [
+        0,
+        159,
+        46
+      ],
+      "lab": [
+        147.0,
+        73.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 505,
+      "y": 775,
+      "bgr": [
+        10,
+        157,
+        5
+      ],
+      "lab": [
+        144.0,
+        69.0,
+        184.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 480,
+      "y": 1050,
+      "bgr": [
+        82,
+        159,
+        89
+      ],
+      "lab": [
+        152.0,
+        90.0,
+        161.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 507,
+      "y": 1044,
+      "bgr": [
+        68,
+        162,
+        90
+      ],
+      "lab": [
+        154.0,
+        87.0,
+        169.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 368,
+      "y": 936,
+      "bgr": [
+        99,
+        239,
+        140
+      ],
+      "lab": [
+        220.0,
+        75.0,
+        185.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 342,
+      "y": 932,
+      "bgr": [
+        101,
+        240,
+        141
+      ],
+      "lab": [
+        221.0,
+        75.0,
+        185.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 129,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 266,
+      "y": 796,
+      "bgr": [
+        113,
+        245,
+        250
+      ],
+      "lab": [
+        242.0,
+        113.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 452,
+      "y": 983,
+      "bgr": [
+        252,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        127.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 484,
+      "y": 1028,
+      "bgr": [
+        253,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 523,
+      "y": 1044,
+      "bgr": [
+        254,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 576,
+      "y": 883,
+      "bgr": [
+        213,
+        246,
+        255
+      ],
+      "lab": [
+        247.0,
+        126.0,
+        145.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 332,
+      "y": 771,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 397,
+      "y": 781,
+      "bgr": [
+        55,
+        32,
+        252
+      ],
+      "lab": [
+        138.0,
+        205.0,
+        174.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 397,
+      "y": 755,
+      "bgr": [
+        46,
+        14,
+        245
+      ],
+      "lab": [
+        132.0,
+        205.0,
+        176.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 368,
+      "y": 930,
+      "bgr": [
+        55,
+        80,
+        255
+      ],
+      "lab": [
+        151.0,
+        193.0,
+        180.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 358,
+      "y": 956,
+      "bgr": [
+        71,
+        87,
+        255
+      ],
+      "lab": [
+        154.0,
+        191.0,
+        172.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 482,
+      "y": 828,
+      "bgr": [
+        41,
+        120,
+        255
+      ],
+      "lab": [
+        168.0,
+        175.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 487,
+      "y": 904,
+      "bgr": [
+        43,
+        123,
+        255
+      ],
+      "lab": [
+        169.0,
+        174.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 397,
+      "y": 690,
+      "bgr": [
+        29,
+        117,
+        255
+      ],
+      "lab": [
+        166.0,
+        176.0,
+        195.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 262,
+      "y": 936,
+      "bgr": [
+        71,
+        128,
+        255
+      ],
+      "lab": [
+        172.0,
+        172.0,
+        180.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 397,
+      "y": 869,
+      "bgr": [
+        212,
+        248,
+        255
+      ],
+      "lab": [
+        248.0,
+        125.0,
+        146.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 328,
+      "y": 867,
+      "bgr": [
+        102,
+        240,
+        141
+      ],
+      "lab": [
+        221.0,
+        75.0,
+        185.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 564,
+      "y": 948,
+      "bgr": [
+        15,
+        178,
+        38
+      ],
+      "lab": [
+        162.0,
+        66.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 572,
+      "y": 973,
+      "bgr": [
+        17,
+        179,
+        24
+      ],
+      "lab": [
+        163.0,
+        64.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 458,
+      "y": 1073,
+      "bgr": [
+        0,
+        221,
+        50
+      ],
+      "lab": [
+        198.0,
+        54.0,
+        203.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 444,
+      "y": 1099,
+      "bgr": [
+        44,
+        189,
+        56
+      ],
+      "lab": [
+        172.0,
+        66.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 295,
+      "y": 871,
+      "bgr": [
+        99,
+        239,
+        140
+      ],
+      "lab": [
+        220.0,
+        75.0,
+        185.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 291,
+      "y": 983,
+      "bgr": [
+        250,
+        163,
+        49
+      ],
+      "lab": [
+        165.0,
+        126.0,
+        76.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 266,
+      "y": 989,
+      "bgr": [
+        178,
+        144,
+        102
+      ],
+      "lab": [
+        148.0,
+        123.0,
+        106.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 336,
+      "y": 1026,
+      "bgr": [
+        222,
+        155,
+        51
+      ],
+      "lab": [
+        156.0,
+        121.0,
+        86.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 362,
+      "y": 1032,
+      "bgr": [
+        243,
+        163,
+        49
+      ],
+      "lab": [
+        164.0,
+        124.0,
+        79.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 376,
+      "y": 1046,
+      "bgr": [
+        234,
+        161,
+        30
+      ],
+      "lab": [
+        161.0,
+        120.0,
+        82.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 383,
+      "y": 1115,
+      "bgr": [
+        163,
+        127,
+        66
+      ],
+      "lab": [
+        129.0,
+        119.0,
+        103.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 293,
+      "y": 1073,
+      "bgr": [
+        0,
+        220,
+        234
+      ],
+      "lab": [
+        220.0,
+        115.0,
+        214.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 234,
+      "y": 1048,
+      "bgr": [
+        0,
+        208,
+        228
+      ],
+      "lab": [
+        211.0,
+        118.0,
+        211.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 205,
+      "y": 1028,
+      "bgr": [
+        0,
+        199,
+        218
+      ],
+      "lab": [
+        203.0,
+        118.0,
+        208.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 478,
+      "y": 749,
+      "bgr": [
+        0,
+        232,
+        245
+      ],
+      "lab": [
+        231.0,
+        113.0,
+        217.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 513,
+      "y": 732,
+      "bgr": [
+        0,
+        230,
+        240
+      ],
+      "lab": [
+        228.0,
+        112.0,
+        216.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 260,
+      "y": 728,
+      "bgr": [
+        112,
+        245,
+        248
+      ],
+      "lab": [
+        241.0,
+        112.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 212,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 252,
+      "y": 755,
+      "bgr": [
+        114,
+        245,
+        251
+      ],
+      "lab": [
+        242.0,
+        114.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 558,
+      "y": 942,
+      "bgr": [
+        0,
+        231,
+        251
+      ],
+      "lab": [
+        231.0,
+        116.0,
+        218.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 560,
+      "y": 906,
+      "bgr": [
+        0,
+        225,
+        236
+      ],
+      "lab": [
+        224.0,
+        113.0,
+        215.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 556,
+      "y": 726,
+      "bgr": [
+        111,
+        245,
+        240
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 554,
+      "y": 702,
+      "bgr": [
+        110,
+        244,
+        237
+      ],
+      "lab": [
+        238.0,
+        108.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 409,
+      "y": 806,
+      "bgr": [
+        44,
+        74,
+        255
+      ],
+      "lab": [
+        149.0,
+        194.0,
+        184.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 393,
+      "y": 804,
+      "bgr": [
+        43,
+        74,
+        255
+      ],
+      "lab": [
+        149.0,
+        195.0,
+        184.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 595,
+      "y": 1020,
+      "bgr": [
+        56,
+        55,
+        213
+      ],
+      "lab": [
+        124.0,
+        189.0,
+        165.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 595,
+      "y": 1050,
+      "bgr": [
+        42,
+        12,
+        197
+      ],
+      "lab": [
+        106.0,
+        193.0,
+        165.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 446,
+      "y": 753,
+      "bgr": [
+        59,
+        144,
+        255
+      ],
+      "lab": [
+        180.0,
+        164.0,
+        189.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 450,
+      "y": 714,
+      "bgr": [
+        52,
+        136,
+        255
+      ],
+      "lab": [
+        176.0,
+        168.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 429,
+      "y": 714,
+      "bgr": [
+        52,
+        136,
+        255
+      ],
+      "lab": [
+        176.0,
+        168.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 323,
+      "y": 975,
+      "bgr": [
+        55,
+        150,
+        255
+      ],
+      "lab": [
+        183.0,
+        161.0,
+        192.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 307,
+      "y": 958,
+      "bgr": [
+        55,
+        150,
+        255
+      ],
+      "lab": [
+        183.0,
+        161.0,
+        192.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 631,
+      "y": 995,
+      "bgr": [
+        0,
+        86,
+        230
+      ],
+      "lab": [
+        142.0,
+        181.0,
+        193.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 631,
+      "y": 1044,
+      "bgr": [
+        0,
+        92,
+        228
+      ],
+      "lab": [
+        144.0,
+        178.0,
+        194.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 531,
+      "y": 1038,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 509,
+      "y": 1040,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 438,
+      "y": 867,
+      "bgr": [
+        251,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        127.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 458,
+      "y": 867,
+      "bgr": [
+        252,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        127.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 635,
+      "y": 824,
+      "bgr": [
+        251,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        127.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 705,
+      "y": 836,
+      "bgr": [
+        252,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        127.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 621,
+      "y": 769,
+      "bgr": [
+        255,
+        165,
+        0
+      ],
+      "lab": [
+        166.0,
+        124.0,
+        74.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 590,
+      "y": 769,
+      "bgr": [
+        253,
+        162,
+        0
+      ],
+      "lab": [
+        164.0,
+        126.0,
+        73.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 344,
+      "y": 828,
+      "bgr": [
+        255,
+        184,
+        94
+      ],
+      "lab": [
+        184.0,
+        122.0,
+        85.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 342,
+      "y": 851,
+      "bgr": [
+        255,
+        185,
+        97
+      ],
+      "lab": [
+        185.0,
+        122.0,
+        86.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 672,
+      "y": 897,
+      "bgr": [
+        200,
+        134,
+        0
+      ],
+      "lab": [
+        136.0,
+        122.0,
+        85.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 696,
+      "y": 922,
+      "bgr": [
+        204,
+        138,
+        0
+      ],
+      "lab": [
+        139.0,
+        121.0,
+        85.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 491,
+      "y": 1125,
+      "bgr": [
+        99,
+        240,
+        142
+      ],
+      "lab": [
+        221.0,
+        75.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 511,
+      "y": 1138,
+      "bgr": [
+        100,
+        240,
+        143
+      ],
+      "lab": [
+        221.0,
+        75.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 279,
+      "y": 1022,
+      "bgr": [
+        98,
+        240,
+        145
+      ],
+      "lab": [
+        221.0,
+        76.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 346,
+      "y": 743,
+      "bgr": [
+        0,
+        227,
+        79
+      ],
+      "lab": [
+        204.0,
+        57.0,
+        205.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 372,
+      "y": 743,
+      "bgr": [
+        0,
+        225,
+        74
+      ],
+      "lab": [
+        202.0,
+        57.0,
+        205.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 507,
+      "y": 777,
+      "bgr": [
+        0,
+        226,
+        74
+      ],
+      "lab": [
+        203.0,
+        57.0,
+        205.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 521,
+      "y": 796,
+      "bgr": [
+        0,
+        227,
+        72
+      ],
+      "lab": [
+        204.0,
+        56.0,
+        205.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 283,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 539,
+      "y": 828,
+      "bgr": [
+        0,
+        223,
+        61
+      ],
+      "lab": [
+        200.0,
+        55.0,
+        204.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 431,
+      "y": 889,
+      "bgr": [
+        255,
+        184,
+        86
+      ],
+      "lab": [
+        183.0,
+        121.0,
+        85.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 438,
+      "y": 918,
+      "bgr": [
+        255,
+        185,
+        95
+      ],
+      "lab": [
+        185.0,
+        122.0,
+        85.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 597,
+      "y": 802,
+      "bgr": [
+        228,
+        146,
+        0
+      ],
+      "lab": [
+        148.0,
+        126.0,
+        78.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 645,
+      "y": 824,
+      "bgr": [
+        228,
+        149,
+        0
+      ],
+      "lab": [
+        151.0,
+        124.0,
+        79.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 533,
+      "y": 720,
+      "bgr": [
+        232,
+        151,
+        0
+      ],
+      "lab": [
+        153.0,
+        124.0,
+        78.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 550,
+      "y": 724,
+      "bgr": [
+        230,
+        152,
+        0
+      ],
+      "lab": [
+        153.0,
+        123.0,
+        79.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 495,
+      "y": 761,
+      "bgr": [
+        0,
+        200,
+        62
+      ],
+      "lab": [
+        181.0,
+        63.0,
+        198.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 513,
+      "y": 781,
+      "bgr": [
+        0,
+        203,
+        63
+      ],
+      "lab": [
+        184.0,
+        62.0,
+        199.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 338,
+      "y": 765,
+      "bgr": [
+        0,
+        204,
+        65
+      ],
+      "lab": [
+        185.0,
+        62.0,
+        199.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 362,
+      "y": 777,
+      "bgr": [
+        0,
+        204,
+        55
+      ],
+      "lab": [
+        184.0,
+        60.0,
+        199.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 501,
+      "y": 1009,
+      "bgr": [
+        97,
+        239,
+        138
+      ],
+      "lab": [
+        219.0,
+        74.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 515,
+      "y": 1024,
+      "bgr": [
+        98,
+        239,
+        138
+      ],
+      "lab": [
+        219.0,
+        74.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 236,
+      "y": 985,
+      "bgr": [
+        96,
+        240,
+        145
+      ],
+      "lab": [
+        221.0,
+        75.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 307,
+      "y": 820,
+      "bgr": [
+        50,
+        87,
+        255
+      ],
+      "lab": [
+        154.0,
+        190.0,
+        183.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 321,
+      "y": 849,
+      "bgr": [
+        49,
+        88,
+        255
+      ],
+      "lab": [
+        154.0,
+        190.0,
+        183.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 448,
+      "y": 820,
+      "bgr": [
+        59,
+        67,
+        255
+      ],
+      "lab": [
+        147.0,
+        197.0,
+        176.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 480,
+      "y": 844,
+      "bgr": [
+        62,
+        71,
+        255
+      ],
+      "lab": [
+        148.0,
+        196.0,
+        175.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 395,
+      "y": 702,
+      "bgr": [
+        48,
+        130,
+        255
+      ],
+      "lab": [
+        172.0,
+        171.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 417,
+      "y": 732,
+      "bgr": [
+        49,
+        131,
+        255
+      ],
+      "lab": [
+        173.0,
+        170.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 275,
+      "y": 920,
+      "bgr": [
+        54,
+        145,
+        255
+      ],
+      "lab": [
+        181.0,
+        163.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 279,
+      "y": 920,
+      "bgr": [
+        53,
+        144,
+        255
+      ],
+      "lab": [
+        180.0,
+        164.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 309,
+      "y": 928,
+      "bgr": [
+        53,
+        145,
+        255
+      ],
+      "lab": [
+        180.0,
+        163.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 623,
+      "y": 767,
+      "bgr": [
+        36,
+        120,
+        255
+      ],
+      "lab": [
+        167.0,
+        175.0,
+        193.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 654,
+      "y": 783,
+      "bgr": [
+        41,
+        126,
+        255
+      ],
+      "lab": [
+        170.0,
+        172.0,
+        193.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 578,
+      "y": 846,
+      "bgr": [
+        74,
+        130,
+        255
+      ],
+      "lab": [
+        173.0,
+        172.0,
+        179.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 607,
+      "y": 861,
+      "bgr": [
+        71,
+        132,
+        255
+      ],
+      "lab": [
+        174.0,
+        170.0,
+        181.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 558,
+      "y": 908,
+      "bgr": [
+        253,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 566,
+      "y": 924,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 466,
+      "y": 1085,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 468,
+      "y": 1115,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 427,
+      "y": 665,
+      "bgr": [
+        105,
+        244,
+        248
+      ],
+      "lab": [
+        240.0,
+        112.0,
+        194.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 329,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 458,
+      "y": 675,
+      "bgr": [
+        104,
+        244,
+        246
+      ],
+      "lab": [
+        240.0,
+        111.0,
+        194.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 527,
+      "y": 961,
+      "bgr": [
+        42,
+        51,
+        255
+      ],
+      "lab": [
+        143.0,
+        201.0,
+        183.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 539,
+      "y": 973,
+      "bgr": [
+        33,
+        53,
+        255
+      ],
+      "lab": [
+        143.0,
+        201.0,
+        187.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 539,
+      "y": 873,
+      "bgr": [
+        0,
+        188,
+        35
+      ],
+      "lab": [
+        170.0,
+        62.0,
+        194.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 568,
+      "y": 879,
+      "bgr": [
+        0,
+        191,
+        43
+      ],
+      "lab": [
+        173.0,
+        62.0,
+        195.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 656,
+      "y": 887,
+      "bgr": [
+        241,
+        158,
+        0
+      ],
+      "lab": [
+        159.0,
+        123.0,
+        77.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 660,
+      "y": 936,
+      "bgr": [
+        234,
+        159,
+        0
+      ],
+      "lab": [
+        159.0,
+        120.0,
+        81.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 566,
+      "y": 777,
+      "bgr": [
+        223,
+        146,
+        0
+      ],
+      "lab": [
+        148.0,
+        123.0,
+        80.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 574,
+      "y": 804,
+      "bgr": [
+        224,
+        148,
+        0
+      ],
+      "lab": [
+        149.0,
+        123.0,
+        80.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 464,
+      "y": 826,
+      "bgr": [
+        45,
+        127,
+        255
+      ],
+      "lab": [
+        171.0,
+        172.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 450,
+      "y": 810,
+      "bgr": [
+        46,
+        126,
+        255
+      ],
+      "lab": [
+        170.0,
+        173.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 654,
+      "y": 804,
+      "bgr": [
+        46,
+        127,
+        255
+      ],
+      "lab": [
+        171.0,
+        172.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 666,
+      "y": 828,
+      "bgr": [
+        46,
+        130,
+        255
+      ],
+      "lab": [
+        172.0,
+        171.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 615,
+      "y": 989,
+      "bgr": [
+        51,
+        131,
+        255
+      ],
+      "lab": [
+        173.0,
+        170.0,
+        189.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 617,
+      "y": 1030,
+      "bgr": [
+        51,
+        133,
+        255
+      ],
+      "lab": [
+        174.0,
+        169.0,
+        190.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 580,
+      "y": 1060,
+      "bgr": [
+        253,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        129.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 590,
+      "y": 1087,
+      "bgr": [
+        250,
+        254,
+        255
+      ],
+      "lab": [
+        254.0,
+        128.0,
+        130.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 470,
+      "y": 1146,
+      "bgr": [
+        185,
+        217,
+        233
+      ],
+      "lab": [
+        223.0,
+        128.0,
+        146.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 493,
+      "y": 1144,
+      "bgr": [
+        197,
+        227,
+        239
+      ],
+      "lab": [
+        231.0,
+        127.0,
+        144.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 470,
+      "y": 1079,
+      "bgr": [
+        143,
+        172,
+        204
+      ],
+      "lab": [
+        185.0,
+        135.0,
+        147.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 427,
+      "y": 993,
+      "bgr": [
+        79,
+        93,
+        255
+      ],
+      "lab": [
+        157.0,
+        189.0,
+        169.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 393,
+      "y": 979,
+      "bgr": [
+        53,
+        69,
+        255
+      ],
+      "lab": [
+        148.0,
+        196.0,
+        179.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 356,
+      "y": 918,
+      "bgr": [
+        111,
+        245,
+        244
+      ],
+      "lab": [
+        240.0,
+        111.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 315,
+      "y": 830,
+      "bgr": [
+        110,
+        245,
+        241
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 354,
+      "y": 789,
+      "bgr": [
+        125,
+        243,
+        176
+      ],
+      "lab": [
+        228.0,
+        87.0,
+        178.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 379,
+      "y": 818,
+      "bgr": [
+        118,
+        242,
+        165
+      ],
+      "lab": [
+        225.0,
+        83.0,
+        180.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 464,
+      "y": 728,
+      "bgr": [
+        91,
+        244,
+        254
+      ],
+      "lab": [
+        241.0,
+        114.0,
+        200.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 491,
+      "y": 753,
+      "bgr": [
+        89,
+        243,
+        251
+      ],
+      "lab": [
+        240.0,
+        113.0,
+        200.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 409,
+      "y": 718,
+      "bgr": [
+        82,
+        107,
+        255
+      ],
+      "lab": [
+        163.0,
+        183.0,
+        170.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 401,
+      "y": 741,
+      "bgr": [
+        85,
+        108,
+        255
+      ],
+      "lab": [
+        163.0,
+        183.0,
+        169.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 336,
+      "y": 863,
+      "bgr": [
+        52,
+        115,
+        255
+      ],
+      "lab": [
+        165.0,
+        178.0,
+        186.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 427,
+      "y": 918,
+      "bgr": [
+        0,
+        191,
+        68
+      ],
+      "lab": [
+        174.0,
+        67.0,
+        196.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "frame": 368,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 464,
+      "y": 916,
+      "bgr": [
+        0,
+        191,
+        61
+      ],
+      "lab": [
+        174.0,
+        65.0,
+        196.0
+      ],
+      "video": "label_color.MOV"
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1805,
+      "y": 931,
+      "bgr": [
+        109,
+        245,
+        242
+      ],
+      "lab": [
+        240.0,
+        110.0,
+        192.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1924,
+      "y": 931,
+      "bgr": [
+        110,
+        245,
+        242
+      ],
+      "lab": [
+        240.0,
+        110.0,
+        191.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1915,
+      "y": 1022,
+      "bgr": [
+        109,
+        245,
+        244
+      ],
+      "lab": [
+        240.0,
+        111.0,
+        192.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 2015,
+      "y": 1022,
+      "bgr": [
+        111,
+        245,
+        244
+      ],
+      "lab": [
+        240.0,
+        111.0,
+        191.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1834,
+      "y": 1185,
+      "bgr": [
+        88,
+        103,
+        255
+      ],
+      "lab": [
+        161.0,
+        185.0,
+        166.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1939,
+      "y": 1161,
+      "bgr": [
+        78,
+        98,
+        255
+      ],
+      "lab": [
+        159.0,
+        187.0,
+        171.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 2001,
+      "y": 1151,
+      "bgr": [
+        76,
+        95,
+        255
+      ],
+      "lab": [
+        157.0,
+        188.0,
+        171.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 2063,
+      "y": 1127,
+      "bgr": [
+        73,
+        95,
+        255
+      ],
+      "lab": [
+        157.0,
+        188.0,
+        173.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 2091,
+      "y": 1103,
+      "bgr": [
+        71,
+        95,
+        255
+      ],
+      "lab": [
+        157.0,
+        187.0,
+        174.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1671,
+      "y": 950,
+      "bgr": [
+        85,
+        147,
+        255
+      ],
+      "lab": [
+        182.0,
+        164.0,
+        178.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 1600,
+      "y": 1017,
+      "bgr": [
+        255,
+        144,
+        82
+      ],
+      "lab": [
+        155.0,
+        143.0,
+        67.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 1600,
+      "y": 1075,
+      "bgr": [
+        255,
+        142,
+        79
+      ],
+      "lab": [
+        153.0,
+        144.0,
+        66.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1810,
+      "y": 1390,
+      "bgr": [
+        31,
+        10,
+        173
+      ],
+      "lab": [
+        93.0,
+        187.0,
+        164.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1943,
+      "y": 1366,
+      "bgr": [
+        29,
+        9,
+        159
+      ],
+      "lab": [
+        85.0,
+        184.0,
+        161.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 927,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 2058,
+      "y": 1314,
+      "bgr": [
+        0,
+        170,
+        107
+      ],
+      "lab": [
+        161.0,
+        86.0,
+        193.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 1738,
+      "y": 1108,
+      "bgr": [
+        255,
+        255,
+        254
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 1943,
+      "y": 1151,
+      "bgr": [
+        255,
+        255,
+        254
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 1848,
+      "y": 1285,
+      "bgr": [
+        255,
+        255,
+        254
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1800,
+      "y": 1199,
+      "bgr": [
+        110,
+        245,
+        244
+      ],
+      "lab": [
+        240.0,
+        111.0,
+        192.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1881,
+      "y": 1089,
+      "bgr": [
+        127,
+        243,
+        177
+      ],
+      "lab": [
+        228.0,
+        88.0,
+        177.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1600,
+      "y": 1142,
+      "bgr": [
+        90,
+        100,
+        255
+      ],
+      "lab": [
+        160.0,
+        186.0,
+        165.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1657,
+      "y": 1223,
+      "bgr": [
+        78,
+        139,
+        255
+      ],
+      "lab": [
+        178.0,
+        167.0,
+        179.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1695,
+      "y": 1323,
+      "bgr": [
+        84,
+        140,
+        255
+      ],
+      "lab": [
+        178.0,
+        167.0,
+        176.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 2020,
+      "y": 1342,
+      "bgr": [
+        38,
+        14,
+        207
+      ],
+      "lab": [
+        112.0,
+        196.0,
+        170.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 1996,
+      "y": 1242,
+      "bgr": [
+        255,
+        169,
+        85
+      ],
+      "lab": [
+        173.0,
+        129.0,
+        78.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1886,
+      "y": 1505,
+      "bgr": [
+        33,
+        11,
+        209
+      ],
+      "lab": [
+        113.0,
+        196.0,
+        173.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1752,
+      "y": 1529,
+      "bgr": [
+        96,
+        240,
+        255
+      ],
+      "lab": [
+        239.0,
+        116.0,
+        197.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 2020,
+      "y": 1452,
+      "bgr": [
+        104,
+        244,
+        246
+      ],
+      "lab": [
+        240.0,
+        111.0,
+        194.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 2053,
+      "y": 1562,
+      "bgr": [
+        167,
+        88,
+        0
+      ],
+      "lab": [
+        95.0,
+        138.0,
+        79.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 1743,
+      "y": 1653,
+      "bgr": [
+        184,
+        99,
+        0
+      ],
+      "lab": [
+        107.0,
+        137.0,
+        77.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 77,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1905,
+      "y": 1620,
+      "bgr": [
+        36,
+        190,
+        109
+      ],
+      "lab": [
+        178.0,
+        79.0,
+        191.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1939,
+      "y": 912,
+      "bgr": [
+        113,
+        245,
+        247
+      ],
+      "lab": [
+        241.0,
+        112.0,
+        191.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1872,
+      "y": 869,
+      "bgr": [
+        86,
+        108,
+        255
+      ],
+      "lab": [
+        163.0,
+        183.0,
+        168.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1700,
+      "y": 955,
+      "bgr": [
+        82,
+        140,
+        255
+      ],
+      "lab": [
+        178.0,
+        167.0,
+        177.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1666,
+      "y": 989,
+      "bgr": [
+        81,
+        141,
+        255
+      ],
+      "lab": [
+        179.0,
+        166.0,
+        178.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1542,
+      "y": 1056,
+      "bgr": [
+        64,
+        120,
+        255
+      ],
+      "lab": [
+        168.0,
+        176.0,
+        182.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1509,
+      "y": 1089,
+      "bgr": [
+        57,
+        115,
+        255
+      ],
+      "lab": [
+        165.0,
+        178.0,
+        184.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1600,
+      "y": 1060,
+      "bgr": [
+        128,
+        244,
+        189
+      ],
+      "lab": [
+        231.0,
+        92.0,
+        178.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1576,
+      "y": 1084,
+      "bgr": [
+        128,
+        244,
+        188
+      ],
+      "lab": [
+        230.0,
+        91.0,
+        178.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1657,
+      "y": 946,
+      "bgr": [
+        146,
+        245,
+        198
+      ],
+      "lab": [
+        233.0,
+        97.0,
+        171.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1633,
+      "y": 970,
+      "bgr": [
+        131,
+        244,
+        190
+      ],
+      "lab": [
+        231.0,
+        92.0,
+        177.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 1813,
+      "y": 855,
+      "bgr": [
+        255,
+        173,
+        89
+      ],
+      "lab": [
+        176.0,
+        128.0,
+        80.0
+      ]
+    },
+    {
+      "video": "finaltest.MOV",
+      "frame": 270,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 1632,
+      "y": 1110,
+      "bgr": [
+        255,
+        163,
+        88
+      ],
+      "lab": [
+        169.0,
+        133.0,
+        75.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1003,
+      "y": 436,
+      "bgr": [
+        38,
+        72,
+        201
+      ],
+      "lab": [
+        124.0,
+        178.0,
+        174.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 961,
+      "y": 492,
+      "bgr": [
+        26,
+        60,
+        180
+      ],
+      "lab": [
+        109.0,
+        175.0,
+        173.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 996,
+      "y": 500,
+      "bgr": [
+        31,
+        79,
+        28
+      ],
+      "lab": [
+        75.0,
+        99.0,
+        151.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1020,
+      "y": 537,
+      "bgr": [
+        33,
+        84,
+        31
+      ],
+      "lab": [
+        80.0,
+        98.0,
+        153.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 954,
+      "y": 442,
+      "bgr": [
+        139,
+        143,
+        169
+      ],
+      "lab": [
+        157.0,
+        137.0,
+        134.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 1068,
+      "y": 443,
+      "bgr": [
+        151,
+        152,
+        167
+      ],
+      "lab": [
+        164.0,
+        133.0,
+        131.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1063,
+      "y": 407,
+      "bgr": [
+        129,
+        129,
+        255
+      ],
+      "lab": [
+        175.0,
+        176.0,
+        150.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1049,
+      "y": 389,
+      "bgr": [
+        108,
+        117,
+        235
+      ],
+      "lab": [
+        161.0,
+        173.0,
+        154.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1034,
+      "y": 393,
+      "bgr": [
+        75,
+        97,
+        239
+      ],
+      "lab": [
+        151.0,
+        181.0,
+        168.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1011,
+      "y": 388,
+      "bgr": [
+        80,
+        244,
+        252
+      ],
+      "lab": [
+        241.0,
+        112.0,
+        204.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 990,
+      "y": 394,
+      "bgr": [
+        95,
+        252,
+        251
+      ],
+      "lab": [
+        246.0,
+        109.0,
+        200.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1118,
+      "y": 384,
+      "bgr": [
+        109,
+        253,
+        255
+      ],
+      "lab": [
+        248.0,
+        111.0,
+        195.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 611,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1117,
+      "y": 424,
+      "bgr": [
+        42,
+        122,
+        125
+      ],
+      "lab": [
+        128.0,
+        119.0,
+        171.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 788,
+      "y": 231,
+      "bgr": [
+        48,
+        119,
+        255
+      ],
+      "lab": [
+        167.0,
+        176.0,
+        189.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 844,
+      "y": 260,
+      "bgr": [
+        24,
+        109,
+        246
+      ],
+      "lab": [
+        159.0,
+        177.0,
+        194.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 819,
+      "y": 266,
+      "bgr": [
+        54,
+        123,
+        240
+      ],
+      "lab": [
+        164.0,
+        169.0,
+        184.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": -1,
+      "color_name": "GLARE",
+      "glare": true,
+      "x": 817,
+      "y": 278,
+      "bgr": [
+        217,
+        242,
+        255
+      ],
+      "lab": [
+        245.0,
+        128.0,
+        142.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 759,
+      "y": 258,
+      "bgr": [
+        179,
+        189,
+        178
+      ],
+      "lab": [
+        193.0,
+        122.0,
+        132.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 777,
+      "y": 288,
+      "bgr": [
+        181,
+        185,
+        178
+      ],
+      "lab": [
+        190.0,
+        125.0,
+        129.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 749,
+      "y": 212,
+      "bgr": [
+        159,
+        69,
+        0
+      ],
+      "lab": [
+        80.0,
+        147.0,
+        74.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1372,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 789,
+      "y": 196,
+      "bgr": [
+        60,
+        195,
+        0
+      ],
+      "lab": [
+        176.0,
+        61.0,
+        182.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 750,
+      "y": 612,
+      "bgr": [
+        251,
+        246,
+        239
+      ],
+      "lab": [
+        246.0,
+        127.0,
+        125.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 754,
+      "y": 622,
+      "bgr": [
+        251,
+        246,
+        240
+      ],
+      "lab": [
+        246.0,
+        127.0,
+        125.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 757,
+      "y": 642,
+      "bgr": [
+        16,
+        58,
+        162
+      ],
+      "lab": [
+        100.0,
+        169.0,
+        173.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 756,
+      "y": 653,
+      "bgr": [
+        11,
+        53,
+        157
+      ],
+      "lab": [
+        95.0,
+        169.0,
+        173.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 783,
+      "y": 661,
+      "bgr": [
+        24,
+        38,
+        144
+      ],
+      "lab": [
+        83.0,
+        172.0,
+        162.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 797,
+      "y": 661,
+      "bgr": [
+        22,
+        38,
+        144
+      ],
+      "lab": [
+        83.0,
+        171.0,
+        164.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 798,
+      "y": 678,
+      "bgr": [
+        0,
+        9,
+        110
+      ],
+      "lab": [
+        56.0,
+        169.0,
+        161.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 775,
+      "y": 680,
+      "bgr": [
+        0,
+        8,
+        105
+      ],
+      "lab": [
+        53.0,
+        168.0,
+        159.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 780,
+      "y": 641,
+      "bgr": [
+        95,
+        42,
+        11
+      ],
+      "lab": [
+        46.0,
+        139.0,
+        93.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 800,
+      "y": 640,
+      "bgr": [
+        94,
+        44,
+        12
+      ],
+      "lab": [
+        48.0,
+        137.0,
+        95.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 755,
+      "y": 684,
+      "bgr": [
+        66,
+        30,
+        1
+      ],
+      "lab": [
+        29.0,
+        134.0,
+        102.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 757,
+      "y": 580,
+      "bgr": [
+        0,
+        20,
+        133
+      ],
+      "lab": [
+        72.0,
+        173.0,
+        169.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 736,
+      "y": 579,
+      "bgr": [
+        0,
+        20,
+        130
+      ],
+      "lab": [
+        70.0,
+        173.0,
+        168.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 757,
+      "y": 562,
+      "bgr": [
+        0,
+        25,
+        137
+      ],
+      "lab": [
+        75.0,
+        173.0,
+        170.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 734,
+      "y": 557,
+      "bgr": [
+        15,
+        75,
+        178
+      ],
+      "lab": [
+        115.0,
+        167.0,
+        179.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 731,
+      "y": 593,
+      "bgr": [
+        11,
+        60,
+        164
+      ],
+      "lab": [
+        102.0,
+        169.0,
+        175.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 755,
+      "y": 590,
+      "bgr": [
+        20,
+        61,
+        173
+      ],
+      "lab": [
+        106.0,
+        172.0,
+        174.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 774,
+      "y": 591,
+      "bgr": [
+        1,
+        130,
+        148
+      ],
+      "lab": [
+        139.0,
+        123.0,
+        187.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 775,
+      "y": 576,
+      "bgr": [
+        96,
+        48,
+        0
+      ],
+      "lab": [
+        51.0,
+        135.0,
+        95.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 777,
+      "y": 561,
+      "bgr": [
+        124,
+        137,
+        151
+      ],
+      "lab": [
+        148.0,
+        131.0,
+        137.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 775,
+      "y": 534,
+      "bgr": [
+        137,
+        240,
+        124
+      ],
+      "lab": [
+        220.0,
+        74.0,
+        168.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 736,
+      "y": 493,
+      "bgr": [
+        212,
+        240,
+        238
+      ],
+      "lab": [
+        240.0,
+        123.0,
+        141.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 732,
+      "y": 495,
+      "bgr": [
+        216,
+        245,
+        236
+      ],
+      "lab": [
+        243.0,
+        120.0,
+        141.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 734,
+      "y": 503,
+      "bgr": [
+        25,
+        126,
+        82
+      ],
+      "lab": [
+        123.0,
+        97.0,
+        174.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 714,
+      "y": 506,
+      "bgr": [
+        15,
+        116,
+        72
+      ],
+      "lab": [
+        112.0,
+        97.0,
+        173.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 717,
+      "y": 518,
+      "bgr": [
+        0,
+        23,
+        145
+      ],
+      "lab": [
+        79.0,
+        176.0,
+        172.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 730,
+      "y": 518,
+      "bgr": [
+        1,
+        28,
+        159
+      ],
+      "lab": [
+        88.0,
+        179.0,
+        175.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 748,
+      "y": 519,
+      "bgr": [
+        3,
+        69,
+        190
+      ],
+      "lab": [
+        117.0,
+        174.0,
+        184.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 751,
+      "y": 505,
+      "bgr": [
+        145,
+        148,
+        178
+      ],
+      "lab": [
+        163.0,
+        139.0,
+        134.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 751,
+      "y": 492,
+      "bgr": [
+        235,
+        158,
+        40
+      ],
+      "lab": [
+        159.0,
+        123.0,
+        80.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 748,
+      "y": 479,
+      "bgr": [
+        144,
+        242,
+        104
+      ],
+      "lab": [
+        220.0,
+        70.0,
+        164.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 738,
+      "y": 471,
+      "bgr": [
+        0,
+        24,
+        165
+      ],
+      "lab": [
+        90.0,
+        182.0,
+        177.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 718,
+      "y": 471,
+      "bgr": [
+        0,
+        24,
+        166
+      ],
+      "lab": [
+        91.0,
+        182.0,
+        177.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 704,
+      "y": 472,
+      "bgr": [
+        24,
+        147,
+        175
+      ],
+      "lab": [
+        157.0,
+        127.0,
+        190.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 736,
+      "y": 457,
+      "bgr": [
+        22,
+        152,
+        180
+      ],
+      "lab": [
+        162.0,
+        126.0,
+        192.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 737,
+      "y": 446,
+      "bgr": [
+        228,
+        175,
+        94
+      ],
+      "lab": [
+        175.0,
+        119.0,
+        94.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 732,
+      "y": 435,
+      "bgr": [
+        143,
+        225,
+        228
+      ],
+      "lab": [
+        225.0,
+        117.0,
+        168.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 716,
+      "y": 438,
+      "bgr": [
+        239,
+        244,
+        233
+      ],
+      "lab": [
+        243.0,
+        123.0,
+        129.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 704,
+      "y": 439,
+      "bgr": [
+        171,
+        242,
+        151
+      ],
+      "lab": [
+        226.0,
+        86.0,
+        154.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 694,
+      "y": 424,
+      "bgr": [
+        0,
+        32,
+        169
+      ],
+      "lab": [
+        94.0,
+        181.0,
+        178.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 704,
+      "y": 421,
+      "bgr": [
+        0,
+        37,
+        173
+      ],
+      "lab": [
+        97.0,
+        181.0,
+        179.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 689,
+      "y": 431,
+      "bgr": [
+        55,
+        77,
+        208
+      ],
+      "lab": [
+        129.0,
+        179.0,
+        168.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 724,
+      "y": 424,
+      "bgr": [
+        134,
+        61,
+        2
+      ],
+      "lab": [
+        69.0,
+        142.0,
+        82.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 713,
+      "y": 396,
+      "bgr": [
+        35,
+        84,
+        208
+      ],
+      "lab": [
+        132.0,
+        175.0,
+        179.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 702,
+      "y": 394,
+      "bgr": [
+        42,
+        103,
+        217
+      ],
+      "lab": [
+        145.0,
+        169.0,
+        181.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 686,
+      "y": 396,
+      "bgr": [
+        22,
+        87,
+        201
+      ],
+      "lab": [
+        130.0,
+        170.0,
+        183.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 688,
+      "y": 354,
+      "bgr": [
+        245,
+        243,
+        236
+      ],
+      "lab": [
+        243.0,
+        126.0,
+        126.0
+      ]
+    },
+    {
+      "video": "video_无观察十个魔方连拧_0.mp4",
+      "frame": 4,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 700,
+      "y": 353,
+      "bgr": [
+        253,
+        243,
+        237
+      ],
+      "lab": [
+        244.0,
+        128.0,
+        122.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 736,
+      "y": 929,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 718,
+      "y": 998,
+      "bgr": [
+        250,
+        253,
+        255
+      ],
+      "lab": [
+        254.0,
+        128.0,
+        130.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 853,
+      "y": 990,
+      "bgr": [
+        112,
+        245,
+        248
+      ],
+      "lab": [
+        241.0,
+        112.0,
+        191.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 819,
+      "y": 1054,
+      "bgr": [
+        123,
+        243,
+        186
+      ],
+      "lab": [
+        229.0,
+        91.0,
+        180.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 869,
+      "y": 910,
+      "bgr": [
+        124,
+        243,
+        186
+      ],
+      "lab": [
+        229.0,
+        91.0,
+        179.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 606,
+      "y": 948,
+      "bgr": [
+        64,
+        86,
+        255
+      ],
+      "lab": [
+        154.0,
+        191.0,
+        176.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 643,
+      "y": 886,
+      "bgr": [
+        255,
+        170,
+        58
+      ],
+      "lab": [
+        171.0,
+        125.0,
+        77.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 569,
+      "y": 1040,
+      "bgr": [
+        255,
+        151,
+        0
+      ],
+      "lab": [
+        156.0,
+        133.0,
+        67.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 545,
+      "y": 1096,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 792,
+      "y": 1152,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 782,
+      "y": 1216,
+      "bgr": [
+        255,
+        181,
+        89
+      ],
+      "lab": [
+        182.0,
+        123.0,
+        83.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 670,
+      "y": 1141,
+      "bgr": [
+        121,
+        243,
+        178
+      ],
+      "lab": [
+        228.0,
+        88.0,
+        180.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 673,
+      "y": 1070,
+      "bgr": [
+        64,
+        134,
+        255
+      ],
+      "lab": [
+        175.0,
+        169.0,
+        185.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 241,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 723,
+      "y": 1070,
+      "bgr": [
+        62,
+        135,
+        255
+      ],
+      "lab": [
+        175.0,
+        169.0,
+        186.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 854,
+      "y": 298,
+      "bgr": [
+        0,
+        143,
+        113
+      ],
+      "lab": [
+        141.0,
+        101.0,
+        187.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 891,
+      "y": 304,
+      "bgr": [
+        0,
+        143,
+        107
+      ],
+      "lab": [
+        140.0,
+        98.0,
+        186.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 872,
+      "y": 270,
+      "bgr": [
+        126,
+        122,
+        115
+      ],
+      "lab": [
+        130.0,
+        126.0,
+        125.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 803,
+      "y": 335,
+      "bgr": [
+        117,
+        118,
+        102
+      ],
+      "lab": [
+        123.0,
+        122.0,
+        127.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 817,
+      "y": 299,
+      "bgr": [
+        13,
+        66,
+        175
+      ],
+      "lab": [
+        109.0,
+        170.0,
+        178.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 914,
+      "y": 267,
+      "bgr": [
+        18,
+        19,
+        108
+      ],
+      "lab": [
+        58.0,
+        166.0,
+        154.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 879,
+      "y": 241,
+      "bgr": [
+        90,
+        188,
+        51
+      ],
+      "lab": [
+        172.0,
+        71.0,
+        167.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": -1,
+      "color_name": "GLARE",
+      "glare": true,
+      "x": 855,
+      "y": 208,
+      "bgr": [
+        212,
+        225,
+        254
+      ],
+      "lab": [
+        234.0,
+        136.0,
+        138.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 639,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 821,
+      "y": 175,
+      "bgr": [
+        151,
+        115,
+        95
+      ],
+      "lab": [
+        123.0,
+        130.0,
+        106.0
+      ]
+    },
+    {
+      "video": "video_5.53三阶魔方平均世界纪录WR..._0.mp4",
+      "frame": 5279,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 393,
+      "y": 434,
+      "bgr": [
+        189,
+        165,
+        181
+      ],
+      "lab": [
+        178.0,
+        138.0,
+        118.0
+      ]
+    },
+    {
+      "video": "video_5.53三阶魔方平均世界纪录WR..._0.mp4",
+      "frame": 5279,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 392,
+      "y": 406,
+      "bgr": [
+        193,
+        172,
+        187
+      ],
+      "lab": [
+        184.0,
+        137.0,
+        119.0
+      ]
+    },
+    {
+      "video": "video_5.53三阶魔方平均世界纪录WR..._0.mp4",
+      "frame": 5279,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 395,
+      "y": 378,
+      "bgr": [
+        31,
+        70,
+        255
+      ],
+      "lab": [
+        147.0,
+        196.0,
+        189.0
+      ]
+    },
+    {
+      "video": "video_5.53三阶魔方平均世界纪录WR..._0.mp4",
+      "frame": 5279,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 433,
+      "y": 383,
+      "bgr": [
+        19,
+        59,
+        253
+      ],
+      "lab": [
+        143.0,
+        198.0,
+        192.0
+      ]
+    },
+    {
+      "video": "video_5.53三阶魔方平均世界纪录WR..._0.mp4",
+      "frame": 5279,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 450,
+      "y": 408,
+      "bgr": [
+        68,
+        32,
+        38
+      ],
+      "lab": [
+        38.0,
+        142.0,
+        106.0
+      ]
+    },
+    {
+      "video": "video_5.53三阶魔方平均世界纪录WR..._0.mp4",
+      "frame": 5279,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 461,
+      "y": 408,
+      "bgr": [
+        118,
+        54,
+        49
+      ],
+      "lab": [
+        65.0,
+        146.0,
+        91.0
+      ]
+    },
+    {
+      "video": "video_5.53三阶魔方平均世界纪录WR..._0.mp4",
+      "frame": 5279,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 475,
+      "y": 405,
+      "bgr": [
+        138,
+        73,
+        72
+      ],
+      "lab": [
+        87.0,
+        146.0,
+        92.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 956,
+      "y": 433,
+      "bgr": [
+        27,
+        75,
+        26
+      ],
+      "lab": [
+        71.0,
+        100.0,
+        152.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 999,
+      "y": 435,
+      "bgr": [
+        31,
+        90,
+        34
+      ],
+      "lab": [
+        85.0,
+        97.0,
+        156.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 1070,
+      "y": 440,
+      "bgr": [
+        32,
+        83,
+        39
+      ],
+      "lab": [
+        80.0,
+        101.0,
+        153.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 955,
+      "y": 486,
+      "bgr": [
+        20,
+        48,
+        153
+      ],
+      "lab": [
+        91.0,
+        171.0,
+        168.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 968,
+      "y": 397,
+      "bgr": [
+        55,
+        154,
+        247
+      ],
+      "lab": [
+        183.0,
+        155.0,
+        191.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 1132,
+      "y": 432,
+      "bgr": [
+        41,
+        70,
+        162
+      ],
+      "lab": [
+        106.0,
+        164.0,
+        163.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1077,
+      "y": 412,
+      "bgr": [
+        97,
+        104,
+        244
+      ],
+      "lab": [
+        157.0,
+        181.0,
+        159.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1013,
+      "y": 501,
+      "bgr": [
+        16,
+        18,
+        103
+      ],
+      "lab": [
+        54.0,
+        165.0,
+        153.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1040,
+      "y": 501,
+      "bgr": [
+        18,
+        19,
+        109
+      ],
+      "lab": [
+        58.0,
+        166.0,
+        155.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1035,
+      "y": 399,
+      "bgr": [
+        101,
+        246,
+        242
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        195.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1013,
+      "y": 407,
+      "bgr": [
+        94,
+        240,
+        246
+      ],
+      "lab": [
+        237.0,
+        113.0,
+        197.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 85,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1025,
+      "y": 370,
+      "bgr": [
+        82,
+        91,
+        229
+      ],
+      "lab": [
+        145.0,
+        181.0,
+        161.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 1643,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 485,
+      "y": 564,
+      "bgr": [
+        72,
+        127,
+        233
+      ],
+      "lab": [
+        164.0,
+        164.0,
+        175.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 1643,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 500,
+      "y": 589,
+      "bgr": [
+        58,
+        129,
+        244
+      ],
+      "lab": [
+        168.0,
+        167.0,
+        184.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 1643,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 512,
+      "y": 628,
+      "bgr": [
+        51,
+        113,
+        237
+      ],
+      "lab": [
+        157.0,
+        172.0,
+        183.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 1643,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 537,
+      "y": 621,
+      "bgr": [
+        54,
+        117,
+        240
+      ],
+      "lab": [
+        161.0,
+        171.0,
+        183.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 1643,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 560,
+      "y": 522,
+      "bgr": [
+        53,
+        160,
+        46
+      ],
+      "lab": [
+        148.0,
+        75.0,
+        173.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 1643,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 585,
+      "y": 522,
+      "bgr": [
+        46,
+        141,
+        45
+      ],
+      "lab": [
+        132.0,
+        81.0,
+        169.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 1643,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 613,
+      "y": 541,
+      "bgr": [
+        38,
+        93,
+        60
+      ],
+      "lab": [
+        91.0,
+        105.0,
+        155.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 1637,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1057,
+      "y": 375,
+      "bgr": [
+        81,
+        93,
+        249
+      ],
+      "lab": [
+        154.0,
+        187.0,
+        167.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 1637,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1098,
+      "y": 388,
+      "bgr": [
+        95,
+        109,
+        255
+      ],
+      "lab": [
+        164.0,
+        183.0,
+        164.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 1637,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 1147,
+      "y": 391,
+      "bgr": [
+        111,
+        120,
+        255
+      ],
+      "lab": [
+        169.0,
+        179.0,
+        158.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 1637,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1114,
+      "y": 363,
+      "bgr": [
+        87,
+        252,
+        255
+      ],
+      "lab": [
+        247.0,
+        110.0,
+        204.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 1637,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1085,
+      "y": 343,
+      "bgr": [
+        88,
+        254,
+        254
+      ],
+      "lab": [
+        248.0,
+        109.0,
+        204.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 1637,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 1029,
+      "y": 348,
+      "bgr": [
+        113,
+        252,
+        253
+      ],
+      "lab": [
+        247.0,
+        111.0,
+        193.0
+      ]
+    },
+    {
+      "video": "video_三速ao5_8.60s by超威..._0.mp4",
+      "frame": 1637,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 992,
+      "y": 373,
+      "bgr": [
+        101,
+        54,
+        33
+      ],
+      "lab": [
+        59.0,
+        137.0,
+        98.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 606,
+      "y": 746,
+      "bgr": [
+        111,
+        245,
+        240
+      ],
+      "lab": [
+        240.0,
+        109.0,
+        191.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 561,
+      "y": 865,
+      "bgr": [
+        110,
+        244,
+        236
+      ],
+      "lab": [
+        238.0,
+        108.0,
+        190.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 516,
+      "y": 809,
+      "bgr": [
+        255,
+        182,
+        89
+      ],
+      "lab": [
+        182.0,
+        122.0,
+        84.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 603,
+      "y": 902,
+      "bgr": [
+        255,
+        175,
+        75
+      ],
+      "lab": [
+        176.0,
+        124.0,
+        80.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 582,
+      "y": 695,
+      "bgr": [
+        57,
+        90,
+        255
+      ],
+      "lab": [
+        155.0,
+        189.0,
+        180.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 452,
+      "y": 756,
+      "bgr": [
+        51,
+        92,
+        255
+      ],
+      "lab": [
+        156.0,
+        188.0,
+        183.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 505,
+      "y": 650,
+      "bgr": [
+        255,
+        180,
+        84
+      ],
+      "lab": [
+        180.0,
+        123.0,
+        83.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 401,
+      "y": 610,
+      "bgr": [
+        117,
+        243,
+        178
+      ],
+      "lab": [
+        228.0,
+        87.0,
+        182.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 327,
+      "y": 727,
+      "bgr": [
+        116,
+        242,
+        174
+      ],
+      "lab": [
+        227.0,
+        86.0,
+        182.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 287,
+      "y": 602,
+      "bgr": [
+        59,
+        135,
+        255
+      ],
+      "lab": [
+        175.0,
+        169.0,
+        187.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 263,
+      "y": 855,
+      "bgr": [
+        59,
+        136,
+        255
+      ],
+      "lab": [
+        176.0,
+        168.0,
+        187.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 372,
+      "y": 900,
+      "bgr": [
+        255,
+        255,
+        255
+      ],
+      "lab": [
+        255.0,
+        128.0,
+        128.0
+      ]
+    },
+    {
+      "video": "有反光.MOV",
+      "frame": 492,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 460,
+      "y": 929,
+      "bgr": [
+        56,
+        96,
+        255
+      ],
+      "lab": [
+        157.0,
+        186.0,
+        181.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 740,
+      "y": 489,
+      "bgr": [
+        201,
+        205,
+        205
+      ],
+      "lab": [
+        210.0,
+        127.0,
+        130.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 748,
+      "y": 523,
+      "bgr": [
+        25,
+        207,
+        0
+      ],
+      "lab": [
+        186.0,
+        55.0,
+        196.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 753,
+      "y": 552,
+      "bgr": [
+        27,
+        205,
+        0
+      ],
+      "lab": [
+        184.0,
+        56.0,
+        195.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 809,
+      "y": 553,
+      "bgr": [
+        24,
+        205,
+        0
+      ],
+      "lab": [
+        184.0,
+        55.0,
+        195.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 816,
+      "y": 569,
+      "bgr": [
+        28,
+        205,
+        0
+      ],
+      "lab": [
+        184.0,
+        56.0,
+        195.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 701,
+      "y": 556,
+      "bgr": [
+        22,
+        205,
+        0
+      ],
+      "lab": [
+        184.0,
+        55.0,
+        196.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 705,
+      "y": 590,
+      "bgr": [
+        25,
+        202,
+        0
+      ],
+      "lab": [
+        181.0,
+        56.0,
+        195.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 679,
+      "y": 531,
+      "bgr": [
+        0,
+        236,
+        218
+      ],
+      "lab": [
+        228.0,
+        100.0,
+        215.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 797,
+      "y": 526,
+      "bgr": [
+        0,
+        236,
+        223
+      ],
+      "lab": [
+        229.0,
+        102.0,
+        216.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 806,
+      "y": 487,
+      "bgr": [
+        179,
+        94,
+        0
+      ],
+      "lab": [
+        102.0,
+        138.0,
+        77.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 693,
+      "y": 439,
+      "bgr": [
+        175,
+        89,
+        0
+      ],
+      "lab": [
+        98.0,
+        140.0,
+        76.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 748,
+      "y": 392,
+      "bgr": [
+        173,
+        87,
+        0
+      ],
+      "lab": [
+        96.0,
+        141.0,
+        76.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 688,
+      "y": 385,
+      "bgr": [
+        16,
+        183,
+        0
+      ],
+      "lab": [
+        166.0,
+        61.0,
+        191.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 677,
+      "y": 487,
+      "bgr": [
+        26,
+        16,
+        229
+      ],
+      "lab": [
+        124.0,
+        201.0,
+        182.0
+      ]
+    },
+    {
+      "video": "video_令人极不能接受的8.99桥式单手..._0.mp4",
+      "frame": 5462,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 819,
+      "y": 377,
+      "bgr": [
+        16,
+        12,
+        219
+      ],
+      "lab": [
+        118.0,
+        198.0,
+        183.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 397,
+      "y": 497,
+      "bgr": [
+        97,
+        231,
+        38
+      ],
+      "lab": [
+        207.0,
+        56.0,
+        180.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 445,
+      "y": 497,
+      "bgr": [
+        94,
+        224,
+        34
+      ],
+      "lab": [
+        201.0,
+        58.0,
+        179.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 471,
+      "y": 490,
+      "bgr": [
+        90,
+        211,
+        56
+      ],
+      "lab": [
+        191.0,
+        64.0,
+        176.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 473,
+      "y": 447,
+      "bgr": [
+        186,
+        152,
+        104
+      ],
+      "lab": [
+        155.0,
+        121.0,
+        105.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 434,
+      "y": 419,
+      "bgr": [
+        91,
+        228,
+        49
+      ],
+      "lab": [
+        204.0,
+        57.0,
+        182.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 400,
+      "y": 453,
+      "bgr": [
+        96,
+        231,
+        26
+      ],
+      "lab": [
+        206.0,
+        55.0,
+        180.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 400,
+      "y": 423,
+      "bgr": [
+        60,
+        247,
+        230
+      ],
+      "lab": [
+        238.0,
+        101.0,
+        209.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 477,
+      "y": 412,
+      "bgr": [
+        75,
+        145,
+        244
+      ],
+      "lab": [
+        177.0,
+        160.0,
+        180.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 498,
+      "y": 529,
+      "bgr": [
+        51,
+        44,
+        153
+      ],
+      "lab": [
+        91.0,
+        173.0,
+        150.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 466,
+      "y": 534,
+      "bgr": [
+        54,
+        45,
+        159
+      ],
+      "lab": [
+        94.0,
+        175.0,
+        150.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 4,
+      "color_name": "Red",
+      "x": 450,
+      "y": 532,
+      "bgr": [
+        51,
+        41,
+        152
+      ],
+      "lab": [
+        89.0,
+        175.0,
+        149.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 429,
+      "y": 539,
+      "bgr": [
+        98,
+        79,
+        49
+      ],
+      "lab": [
+        82.0,
+        123.0,
+        114.0
+      ]
+    },
+    {
+      "video": "video_桥式单手五次平均12.70秒_0.mp4",
+      "frame": 5932,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 443,
+      "y": 550,
+      "bgr": [
+        94,
+        77,
+        54
+      ],
+      "lab": [
+        80.0,
+        125.0,
+        115.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 769,
+      "y": 234,
+      "bgr": [
+        0,
+        208,
+        178
+      ],
+      "lab": [
+        201.0,
+        97.0,
+        206.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 1,
+      "color_name": "Yellow",
+      "x": 735,
+      "y": 247,
+      "bgr": [
+        0,
+        210,
+        179
+      ],
+      "lab": [
+        203.0,
+        96.0,
+        207.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 747,
+      "y": 207,
+      "bgr": [
+        38,
+        186,
+        0
+      ],
+      "lab": [
+        168.0,
+        62.0,
+        186.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 763,
+      "y": 279,
+      "bgr": [
+        155,
+        68,
+        0
+      ],
+      "lab": [
+        78.0,
+        146.0,
+        76.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 3,
+      "color_name": "Blue",
+      "x": 708,
+      "y": 257,
+      "bgr": [
+        123,
+        47,
+        0
+      ],
+      "lab": [
+        56.0,
+        147.0,
+        81.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 0,
+      "color_name": "White",
+      "x": 712,
+      "y": 209,
+      "bgr": [
+        188,
+        190,
+        188
+      ],
+      "lab": [
+        196.0,
+        127.0,
+        129.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 2,
+      "color_name": "Green",
+      "x": 685,
+      "y": 226,
+      "bgr": [
+        35,
+        181,
+        0
+      ],
+      "lab": [
+        164.0,
+        63.0,
+        186.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 791,
+      "y": 267,
+      "bgr": [
+        32,
+        122,
+        253
+      ],
+      "lab": [
+        168.0,
+        173.0,
+        195.0
+      ]
+    },
+    {
+      "video": "video_4.41三阶魔方平均欧洲纪录ER..._0.mp4",
+      "frame": 1042,
+      "color_id": 5,
+      "color_name": "Orange",
+      "x": 797,
+      "y": 281,
+      "bgr": [
+        31,
+        122,
+        251
+      ],
+      "lab": [
+        167.0,
+        173.0,
+        194.0
+      ]
+    }
+  ]
+}

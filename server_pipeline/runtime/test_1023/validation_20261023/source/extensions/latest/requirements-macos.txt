@@ -1,0 +1,2 @@
+# 主环境；姿态环境需另装 requirements-macos-pose.txt。
+-r requirements-macos-main.txt

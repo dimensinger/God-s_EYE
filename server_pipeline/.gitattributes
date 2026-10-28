@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.command text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+# Byte preservation is required by the deployed release manifest.
+runtime/** -text
+team_service/** -text
+
