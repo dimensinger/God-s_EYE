@@ -1,0 +1,11 @@
+{
+  "name": "gods-eye-practice",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "python3 server.py --port 5174",
+    "dev": "sh ./dev-server.sh",
+    "test": "node test-evidence.mjs"
+  }
+}

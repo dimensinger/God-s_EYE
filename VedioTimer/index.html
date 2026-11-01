@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>God’s Eye · 练习台</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><a class="brand" href="/">GOD’S EYE<span>练习台</span></a><span class="edition">三阶魔方 / 本地练习</span></header>
+<main>
+<section class="scramble-panel" aria-label="三阶打乱公式">
+<div class="section-head"><span>打乱公式 <small>3 × 3 × 3</small></span><button id="new-scramble">换一组 <span aria-hidden="true">↻</span></button></div>
+<p id="scramble" aria-live="polite">正在生成打乱公式…</p>
+</section>
+<div class="workspace">
+<section class="camera-panel" aria-label="实时画面">
+<div class="section-head"><span>实时画面</span><span id="camera-status" class="status">未连接</span></div>
+<label class="source-label">画面来源 <select id="video-source"><option value="browser">浏览器相机（估算内参）</option><option value="native">iPhone 原生相机（逐帧内参）</option></select></label>
+<div class="viewfinder"><img id="native-camera" alt="iPhone原生实时画面" hidden><video id="camera" autoplay muted playsinline></video><div id="camera-empty"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true"><rect x="7" y="13" width="26" height="24" rx="5" stroke="currentColor" stroke-width="1.5"/><path d="m33 21 9-5v18l-9-5M16 13l3-5h9l3 5" stroke="currentColor" stroke-width="1.5"/></svg><p>让魔方进入画面</p><span>连接 iPhone 后，开启相机预览</span></div></div>
+<div id="browser-controls"><div class="camera-controls"><select id="camera-select" aria-label="选择摄像头"><option value="">自动选择摄像头</option></select><button id="connect" class="primary">开启相机</button></div>
+<div class="zoom-controls"><label for="camera-zoom">相机变焦</label><input id="camera-zoom" type="range" min="1" max="1" step="0.01" value="1" disabled><output id="zoom-value" for="camera-zoom">—</output></div>
+<p id="zoom-help" class="helper" role="status">连接相机后检测可用变焦范围。</p>
+</div>
+<div id="native-controls" hidden>
+<button id="native-pair">生成配对码 / 重新配对</button>
+<div id="pair-fields" hidden><p class="helper">Mac接收地址：<code id="pair-address"></code></p><p class="helper">手机打开 App「配对」页签，点「扫码配对」对准下方二维码即可，无需手动输入：</p><img id="pair-qr" alt="配对二维码" width="168" height="168"><details><summary class="helper">手动输入（备选）</summary><label class="helper">配对码 <input id="pair-code" readonly aria-label="配对码"></label></details></div>
+<p id="native-pair-help" class="helper">先安装iPhone采集App，再生成配对码。原生模式固定广角1×。</p>
+<p id="native-intrinsics" class="helper">等待逐帧内参。</p>
+</div>
+<p id="camera-help" class="helper" role="status">用 USB-C 连接 iPhone 与 Mac，解锁并信任电脑。</p>
+</section>
+<section class="timer-panel" aria-label="计时器"><span class="timer-label">本次用时</span><output id="time">0.00</output><p id="timer-hint" role="status">按住空格准备</p><div class="key-hint"><kbd>SPACE</kbd><span>松开开始 · 再按停止</span></div><button id="reset" class="subtle">重置计时</button></section>
+<section class="record-panel" aria-label="联动录像">
+<div class="section-head"><span>联动录像 <small>iPhone 本机 1080p60</small></span><span id="record-status" class="status">未连接手机</span></div>
+<div class="record-controls"><button id="record-prepare">准备记录</button><button id="record-start" class="primary">开始录像</button><button id="record-stop">停止并回传</button></div>
+<p id="record-detail" class="helper" role="status">需先在手机 App 上“连接并发送”，建立控制通道。</p>
+</section>
+<section class="check-panel" aria-label="打乱检查">
+<div class="section-head"><span>打乱检查</span><span id="check-result">尚未确认</span></div>
+<p class="net-title">目标展开图 <small>白顶 · 绿前</small></p><div id="target-net" class="cube-net" aria-label="公式计算的目标展开图"></div>
+<p class="net-title">视觉展开图 <small id="check-progress">0 / 54 格已确认</small></p><div id="observed-net" class="cube-net" aria-label="视觉累计展开图"></div>
+<div class="check-controls"><button id="check-toggle" class="primary" disabled>开始检查</button><button id="check-reset">重新检查</button></div>
+<p id="check-detail" class="helper" role="status"></p>
+<details id="camera-calibration"><summary>相机视角设置</summary><label class="helper">水平视场角（度） <input id="camera-fov" type="number" min="20" max="120" value="70"></label><p class="helper">默认70°为估算值。切换镜头或变焦后需更新；精确校验需相机标定。检查期间仅整体转动，不拧单层。</p></details>
+</section>
+</div>
+</main><script type="module" src="/src.js"></script>
+</body></html>

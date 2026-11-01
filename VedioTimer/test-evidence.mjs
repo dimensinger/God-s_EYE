@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {Evidence} from './evidence.js';
+const e=new Evidence(), target=Array.from({length:54},(_,i)=>i%6), samples=target.map((color,index)=>({color,index,confidence:1}));
+e.add([...samples,...samples],1);assert.equal(e.snapshot(target,2).covered,0);
+e.add(samples,2);assert.equal(e.snapshot(target,3).confirmed,false);
+e.add(samples,3);assert.equal(e.snapshot(target,4).confirmed,true);
+e.add([{index:0,color:1,confidence:1}],5);assert.equal(e.snapshot(target,6).confirmed,false);
+e.add([{index:0,color:1,confidence:1}],6);e.add([{index:0,color:1,confidence:1}],7);assert.deepEqual(e.snapshot(target,8).mismatch,[0]);
+assert.equal(e.snapshot(target,120009).covered,0);e.reset();assert.equal(e.snapshot(target,9).covered,0);
+console.log('Evidence checks passed');

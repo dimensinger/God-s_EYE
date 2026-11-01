@@ -1,0 +1,9 @@
+test_sessions/
+recordings/
+__pycache__/
+*.pyc
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.env
