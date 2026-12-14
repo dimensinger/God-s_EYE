@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "id": "generic",
+  "label": "通用摄像头",
+  "priority": -1000
+}

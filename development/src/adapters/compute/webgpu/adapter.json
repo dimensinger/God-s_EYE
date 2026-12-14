@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "id": "webgpu",
+  "label": "WebGPU",
+  "priority": 100
+}

@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "id": "wasm",
+  "label": "CPU · WebAssembly",
+  "priority": -1000
+}

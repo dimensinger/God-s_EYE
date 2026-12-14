@@ -1,0 +1,27 @@
+/* 大阶打乱在常见桌面宽度完整换行，极窄窗口保留纵向滚动。 */
+#formula.long-scramble{font-size:clamp(16px,1.52vw,25px);line-height:1.48;max-height:25vh;text-wrap:pretty}
+body:not([data-puzzle="333"]) :is(.stage-analysis,.analysis-help p:nth-last-child(-n+2)){display:none}
+.device-details{font-size:14px;margin:14px 0}
+.device-details summary,.project-entry summary{font-weight:550}
+.device-details .link{padding:6px 0}
+.project-replay{display:grid;align-items:center;gap:22px;margin:18px 0}
+.expanded .project-replay{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.project-video{background:#17223a;border-radius:12px;width:100%;max-height:50vh}
+.project-board{min-width:0}
+.project-net{display:grid;justify-content:center}
+.project-net svg{width:min(330px,72vw);max-width:100%;max-height:34vh}
+.project-step{justify-content:space-between;gap:6px;align-items:center}
+.project-step span{color:var(--muted);font-size:14px}
+.project-moves{display:flex;flex-wrap:wrap;gap:4px;max-height:132px;overflow:auto;margin-top:12px}
+.project-move{font:600 16px/1.4 var(--data);padding:4px 7px;border-radius:6px;background:var(--cloud);color:var(--ink)}
+.project-move[aria-current=true]{background:var(--blue);color:white}
+.project-entry{border-top:1px solid var(--line);padding-top:14px;font-size:14px}
+.project-entry label{display:block;margin-top:14px}
+.project-entry textarea{font:16px/1.5 var(--data);resize:vertical}
+.project-entry .actions{margin-top:4px}
+@media(max-width:800px){
+  .expanded .project-replay{grid-template-columns:1fr}
+  #formula.long-scramble{font-size:clamp(14px,3vw,18px);max-height:25dvh}
+  .project-video{max-height:36vh}
+  .project-net svg{max-height:26vh}
+}

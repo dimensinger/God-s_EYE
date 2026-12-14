@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "id": "uvc",
+  "label": "USB / UVC 采集卡",
+  "priority": 20
+}

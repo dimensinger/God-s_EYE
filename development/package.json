@@ -1,0 +1,33 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "godseye-modular",
+  "scripts": {
+    "build": "node tools/build.mjs community",
+    "build:full": "node tools/build.mjs full",
+    "assets": "node tools/import-assets.mjs",
+    "catalog": "node tools/catalog.mjs",
+    "test": "npm run catalog && node --test test/*.test.mjs && node tools/test-core.mjs && node test/relative.mjs && node test/export.mjs",
+    "test:full": "npm run test && node tools/test-private.mjs",
+    "test:browser": "npm run build && node test/modular-ui.mjs",
+    "build:plugins": "node tools/build.mjs plugins",
+    "build:examples": "node tools/build-examples.mjs",
+    "test:examples": "npm run build:examples && node test/examples-ui.mjs",
+    "test:pressure": "node tools/build-test-pages.mjs && node test/pressure.mjs",
+    "fixtures": "npm run build:full && node tools/build-test-pages.mjs && node test/video.mjs",
+    "pack:source": "python3 tools/pack.py",
+    "runtime": "node tools/import-runtime.mjs",
+    "test:runtime": "node tools/build-examples.mjs --runtime && node test/examples-ui.mjs --runtime",
+    "verify": "npm run build && node tools/verify.mjs && npm test"
+  },
+  "dependencies": {
+    "mediabunny": "1.29.1",
+    "esbuild": "0.25.5"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.1.0"
+  }
+}

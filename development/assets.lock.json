@@ -1,0 +1,40 @@
+{
+  "source": {
+    "size": 18964185,
+    "sha256": "a0a0102d930fe601f68f88c5ed29d16d644765ba284f530c700c833dbf1b3bde"
+  },
+  "files": {
+    "A.onnx": {
+      "size": 2523212,
+      "sha256": "263e40ebc854edfd1c79c5148dd349001454b446b5db22410c0147aaff690fb5"
+    },
+    "B.onnx": {
+      "size": 2523212,
+      "sha256": "2e08800cd7e6beace0c3f8e1c7b36a1081c56a8562673f5e7ff379a0e66e9d85"
+    },
+    "C.onnx": {
+      "size": 2523212,
+      "sha256": "c72aabef3bfa37c1badcc95f685a9363be3d4fc374fa438c6c541680c9ff9548"
+    },
+    "runtime.mjs": {
+      "size": 51913,
+      "sha256": "249b4dc791f081d33bd11760bfd669fe85f97289e679bbeb291b874272125dff"
+    },
+    "runtime.wasm": {
+      "size": 25499390,
+      "sha256": "babec0bbddb6d3082623b99b7e1391b75e0729bcca076ff8424d7753af97fada"
+    },
+    "engine.wasm": {
+      "size": 267120,
+      "sha256": "98a9eceac6a35cc1c86c7f1d69296ef2190ff57f947d34a04eb007e61a450ba5"
+    },
+    "bank.dat": {
+      "size": 181139,
+      "sha256": "c95748d629f9a6bf087abc42b388451cfe9ad448b04b9012fcd9f5db7ba74d67"
+    },
+    "ort.js": {
+      "size": 66285,
+      "sha256": "9b24f01b9c629b5cdfc123716c747b043d56adc48551884a27a177e42f4117b2"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "id": "builtin",
+  "label": "内置相机",
+  "priority": 70
+}
