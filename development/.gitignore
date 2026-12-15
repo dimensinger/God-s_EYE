@@ -13,6 +13,7 @@
 *.webm
 *.jpg
 *.png
+!/src/logo.png
 .env*
 .DS_Store
 *.log

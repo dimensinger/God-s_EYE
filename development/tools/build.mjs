@@ -45,7 +45,10 @@ if(classic){
 }
 if(catalog.decoders.length)assets.decoder=pre+await bundle('src/core/decoder-worker.js')
 const info={api:1,profile,classic,runtime,localEngine:flags.includes('--local-engine'),caseCount:cases.length}
-const shell=text('src/shell.html').replace('/*blindStyle*/',()=>text('src/blind.css')+'\n'+text('src/station.css'))
+const logo=readFileSync('src/logo.png').toString('base64')
+const shell=text('src/shell.html')
+  .replace('src="logo.png"','src="data:image/png;base64,'+logo+'"')
+  .replace('/*blindStyle*/',()=>text('src/blind.css')+'\n'+text('src/station.css'))
 const values={GE_BUILD:info,GE_PHASES:JSON.parse(text('src/data/phases.json')),
   GE_CASES:cases,GE_NOTICES:text('THIRD_PARTY_NOTICES.txt')}
 const init=Object.entries(values).map(([k,v])=>'globalThis.'+k+'='+jsonScript(v)+';').join('\n')

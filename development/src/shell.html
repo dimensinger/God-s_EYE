@@ -162,7 +162,6 @@ progress{width:100%;margin:4px 0;height:7px;accent-color:var(--blue)}
 @media(max-width:800px) {
   .bar{height:auto;min-height:60px;gap:8px;flex-wrap:wrap;padding:10px 16px}
   .brand{font-size:19px;gap:6px}
-  .brand img{width:29px}
   .mode button{padding:5px 10px;font-size:13px}
   .tools{gap:4px}
   #camera{padding:6px 9px}
@@ -193,7 +192,6 @@ progress{width:100%;margin:4px 0;height:7px;accent-color:var(--blue)}
   #camera{gap:5px}
   .mode button{font-size:12px;padding:5px 7px}
   .brand{font-size:17px}
-  .brand img{width:23px}
   .mode{gap:0}
   #trend{display:none}
   .dialog-head{padding:15px 16px 6px}
@@ -334,7 +332,7 @@ dialog.review.expanded{width:min(1120px,96vw);max-height:95dvh}
 .watch:fullscreen .model-caption strong{font-size:18px}
 .watch:fullscreen .model-legend span{font-size:14px}
 
-.brand svg{width:35px;height:35px}
+.brand img{display:block;flex:none;width:auto;height:36px}
 .brand small{font:500 12px/1.2 var(--ui);color:#536886;letter-spacing:.02em;padding:4px 7px;border-radius:5px;background:#edf2f8}
 .tools>button>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
 .tools .link{font-size:14px;font-weight:500;color:var(--ink);margin-right:7px}
@@ -448,7 +446,7 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
 .local-link{font-size:13px;color:var(--blue);margin:12px 0}
 @media(max-width:1120px){.bar{gap:16px}.bar .tools{gap:7px}.bar .light{padding:6px 9px}.brand small{display:none}.bottom .stats{gap:24px}}
 @media(min-width:801px) and (max-width:940px){.tools .link{margin-right:0}.bar .mode button{padding:5px 9px}.brand{font-size:18px}.bar{padding:0 12px;gap:10px}.stat b{font-size:20px}.bottom .stats{gap:10px}#engineStatus{display:none}.bottom #preview{width:86px}}
-@media(max-width:800px){.bar .tools{width:100%;justify-content:flex-end;gap:10px}.tools #importVideo{margin-right:auto}.brand svg{width:28px;height:28px}.tools .link{font-size:13px}.bar{gap:8px}.bottom .stats{gap:17px}.bottom{min-height:88px}.stage{padding:10px 0}.ledger-foot{justify-content:space-between}}
+@media(max-width:800px){.bar .tools{width:100%;justify-content:flex-end;gap:10px}.tools #importVideo{margin-right:auto}.brand img{height:28px}.tools .link{font-size:13px}.bar{gap:8px}.bottom .stats{gap:17px}.bottom{min-height:88px}.stage{padding:10px 0}.ledger-foot{justify-content:space-between}}
 @media(max-width:540px){.brand{font-size:17px}.bar .tools{gap:4px}.bar .light{padding:6px 7px;font-size:13px;gap:4px}.bar .tools>button>svg,.bar .tools>button i{width:16px;height:16px}.tools .icon{width:29px}.bottom #engineStatus{display:none}.bottom .stat:last-child{display:none}.bottom #preview{width:96px}.bottom .stats{gap:11px}.bottom .stat b{font-size:19px}.bottom .stat{min-width:50px}.record-info strong{font-size:24px}#content .actions{gap:8px;flex-wrap:wrap}}
 @media(max-width:375px){.tools>button>svg,.tools .light i{display:none}.bar .tools{gap:8px}.brand{gap:6px}.bottom .stats{gap:7px}}
 
@@ -567,11 +565,7 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
 
 /*blindStyle*/
 </style></head><body><header class="bar">
-  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-<path fill="#2255da" d="m20 1 16.5 9.5v19L20 39 3.5 29.5v-19z"/>
-<path fill="none" stroke="white" stroke-linejoin="round" stroke-width="2.1" d="M4 11l16 9 16-9M20 20v18"/>
-<path fill="#fff" d="m20 6.4 7.7 4.5-7.7 4.4-7.7-4.4z"/>
-</svg><span>God’s Eye</span></div>
+  <div class="brand"><img src="logo.png" width="378" height="446" alt=""><span>God’s Eye</span></div>
   <span id="trainingMode" aria-label="训练模式" aria-live="polite"></span>
   <div class="tools">
     <button id="importVideo" class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v4q0 2 2 2h14q2 0 2-2v-4M12 4v11m-5-5 5 5 5-5"/></svg>导入录像</button>

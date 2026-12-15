@@ -20,12 +20,16 @@ for folder in ["src", "tools", "examples", "test", "docs"]:
             continue
         if any(p.startswith(".") or p == "__pycache__" for p in rel.parts):
             continue
-        if path.suffix not in suffixes and rel.as_posix() != "src/shell.html":
+        if path.suffix not in suffixes and rel.as_posix() not in {"src/shell.html", "src/logo.png"}:
             raise ValueError(f"未列入公开清单的文件类型 · {rel}")
         items.add(rel.as_posix())
 
 def checked_bytes(key):
     binary = (root / key).read_bytes()
+    if key == "src/logo.png":
+        if len(binary) > 1_000_000 or not binary.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("项目标志应为 1 MB 以内的 PNG")
+        return binary
     source = binary.decode("utf8")
     if len(binary) > 1_000_000 or any(token in source for token in (
         "/" + "Users/", "/" + "Volumes/", "/private" + "/tmp/", "-----BEGIN " + "PRIVATE KEY-----",
