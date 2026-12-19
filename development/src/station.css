@@ -25,3 +25,34 @@ body:not([data-puzzle="333"]) :is(.stage-analysis,.analysis-help p:nth-last-chil
   .project-video{max-height:36vh}
   .project-net svg{max-height:26vh}
 }
+
+/* 诊断导出复用成绩行。勾选态保留序号、成绩和异常标记。 */
+@media(max-width:800px){
+  .ledger.picking #batchFooter{position:sticky;bottom:0;z-index:1}
+}
+#batchSelect{color:var(--blue);white-space:nowrap}
+#batchSelect:not([hidden]) + #storage{margin-left:0}
+#diskLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ledger.picking .ledger-foot:not(#batchFooter){display:none}
+#batchTools{display:flex;align-items:center;gap:12px;margin:0 5% 8px;border-radius:8px;padding:5px 10px;background:var(--wash);color:var(--blue)}
+#batchTools strong{font-size:13px;margin-right:auto}
+#batchTools .link{color:var(--blue)}
+#batchTools #batchCancel{color:var(--muted)}
+.ledger.picking :is(.score,.labels){padding-left:4%;grid-template-columns:22px .72fr 1.32fr 1.04fr 1.46fr}
+.ledger.picking .labels::before{content:""}
+.ledger.picking .score::before{content:"";width:14px;height:14px;border:1px solid #a8b5cb;border-radius:4px;background:white}
+.ledger.picking .score[aria-checked=false]{box-shadow:none;background:transparent}
+.ledger.picking .score[aria-checked=false]:not(.dnf) .value{color:var(--ink)}
+.ledger.picking .score[aria-checked=true],.ledger.picking .score:hover{background:var(--wash)}
+.ledger.picking .score[aria-checked=true]{box-shadow:inset 3px 0 var(--blue)}
+.ledger.picking .score[aria-checked=true]::before{content:"✓";font:bold 12px/14px var(--ui);text-align:center;background:var(--blue);border-color:var(--blue);color:white}
+#batchFooter{min-height:64px;justify-content:space-between;background:white;padding-inline:5%}
+#batchFooter span{line-height:1.4}
+#batchZip{white-space:nowrap;flex:none;font-size:13px;padding-inline:12px}
+.batch-dialog .batch-totals{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:12px;background:var(--cloud);border-radius:12px;padding:16px;margin:10px 0 16px}
+.batch-totals strong{font:600 18px/1.4 var(--data);display:block;overflow-wrap:anywhere}
+.batch-dialog .note{margin-block:8px}
+.batch-dialog .loader{margin:16px 0 4px;width:100%;accent-color:var(--blue)}
+.batch-status{font-size:13px;color:var(--blue);overflow-wrap:anywhere}
+@media(max-width:380px){#batchTools{gap:9px}#batchSelect i{display:none}.batch-totals strong{font-size:15px}}
+

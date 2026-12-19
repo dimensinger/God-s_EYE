@@ -195,13 +195,21 @@ export class Processor {
         if(job.cancelled)throw Error('已取消本次解算')
         if(blob?.size){
           const liveInfo=result?.info
+          const trace=answer=>answer&&({ok:answer.ok,reason:answer.reason,info:answer.info,
+            attempts:answer.attempts,method:answer.method,stopCheck:answer.stopCheck})
+          const livePass=trace(result)
           try{
             const offline=await this.worker.ask('video',{file:blob.slice(0,blob.size,blob.type),opts,initial,deep,mark})
             if(offline.stopCheck?.status==='unsolved'||offline.ok||(!result?.ok&&(!mark?.blind||!result?.events?.length||offline.events?.length)))result=offline
-            if(fall){result.fallback=fall;result.liveInfo=liveInfo}
+            if(fall){
+              result.fallback=fall;result.liveInfo=liveInfo
+              result.alternative=result===offline?livePass:trace(offline)
+            }
           }catch(e){
             // 原片损坏时，保留流式识别已经得到的手序及统计。
             if(!result)throw e
+            result.fallback=fall
+            result.alternative={ok:false,reason:e.message}
             if(!result.ok)result.reason='流式识别未复原，离线复查失败 · '+e.message
           }
         }

@@ -1,3 +1,4 @@
+import {encodePoints,passLog} from './vision/diagnostics.js'
 import {stopVerdict} from './vision/stop-rule.js'
 import {geometryPath} from './vision/geometry-track.js'
 import {warmStats,rebalance} from './vision/chroma.js'
@@ -36,7 +37,7 @@ class Clip {
     this.opts=opts;this.hz=hz;this.live=live
     this.review=review?.refined?'geometry':review?'review':null
     this.tracker=review||new Tracker(engine,hz,opts)
-    this.times=[];this.rows=[]
+    this.times=[];this.rows=[];this.rois=[]
     this.started=tick();this.batch=network.batch(live)
     this.inference=0;this.tracking=0;this.lastUpdate=0;this.lastStamp=-1
   }
@@ -54,6 +55,7 @@ class Clip {
     const t=tick();this.tracking+=t-start
     const result=await infer(batch,this.opts.model)
     this.inference+=tick()-t
+    this.rois.push(...batch.map(r=>r.roi))
     this.times.push(...batch.map(r=>r.stamp));this.rows.push(...result)
     const age=tick()-this.started
     if(age-this.lastUpdate>(this.live?85:180)){
@@ -64,7 +66,7 @@ class Clip {
         grid:engine.grid(result.at(-1)),stamp:this.times.at(-1),live:true})
     }
   }
-  async finish(initial,deep,mark,poseOnly=false){
+  async finish(initial,deep,mark,poseOnly=false,pointsOnly=false){
     const queue=this.tracker.frames
     while(queue.length)await this.drain(Math.min(this.batch,queue.length))
     this.tracker=null
@@ -81,6 +83,10 @@ class Clip {
       frames:n,hz,videoSeconds:this.duration||this.times.at(-1),inference:this.inference,tracking:this.tracking,
       source:this.live?'live':'file',processing:tick()-this.started,
       points:this.rows.reduce((s,r)=>s+r.matrix.length/22,0)/n}
+    const files=network.assets.entries
+    info.modelHash=files[this.opts.model+'.onnx']?.sha256
+    info.engineHash=files['engine.wasm']?.sha256
+    if(pointsOnly)return {info}
     const gateStart=tick()
     const blind=!!mark?.blind
     if(blind&&mark.estimated)mark={...mark,at:this.times.at(-1),slack:0}
@@ -100,11 +106,17 @@ class Clip {
       const light=info.light=warmStats(this.rows)
       if(light.retry){
         const start=tick()
-        const adjusted=engine.solve(rebalance(this.rows),hz,initial,
+        const corrected=rebalance(this.rows)
+        const adjusted=engine.solve(corrected,hz,initial,
           (label,done,total)=>progress('红橙校正 · '+label,done,total),deep,true)
         light.ms=tick()-start
         light.ok=adjusted.ok
-        if(adjusted.ok)result=adjusted
+        light.attempts=adjusted.attempts;light.reason=adjusted.reason
+        if(adjusted.ok){
+          light.before=result.attempts
+          this.corrected=corrected
+          result=adjusted
+        }
       }
     }
     info.search=tick()-before
@@ -122,7 +134,13 @@ class Clip {
   }
 }
 
-async function video(file,opts,initial,deep,mark,poseOnly=false) {
+// 只有最终选中的一遍会持久化格心。诊断失败不能使一把成功的复盘变成失败。
+async function attach(answer,clip,origin='recorded'){
+  try{answer.perception=await encodePoints(clip,answer.info,origin)}
+  catch(e){answer.info.traceIssue=e.message||'无法保存感知结果'}
+  return answer
+}
+async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false) {
   const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS})
   try{
     const track=await input.getPrimaryVideoTrack()
@@ -151,13 +169,15 @@ async function video(file,opts,initial,deep,mark,poseOnly=false) {
       }
       return decoded
     }
+    const clips=new WeakMap()
     async function decode(clip){
       clip.duration=duration
       const tracker=clip.tracker
       const decoded=await visit((sample,stamp)=>clip.append(sample,stamp))
       if(clip.review&&tracker.i!==tracker.times.length)throw Error('原片复查帧数不一致')
-      const out=await clip.finish(initial,deep,mark,poseOnly)
+      const out=await clip.finish(initial,deep,mark,poseOnly,pointsOnly)
       if(poseOnly)return out
+      if(!clip.review||out.ok||out.stopCheck?.status==='unsolved')clips.set(out,clip)
       out.info.decoded=decoded
       out.info.stride=step
       return out
@@ -165,8 +185,9 @@ async function video(file,opts,initial,deep,mark,poseOnly=false) {
     const begin=tick()
     const primary=await decode(new Clip(opts,hz,false))
     if(poseOnly)return primary
+    if(pointsOnly)return attach(primary,clips.get(primary),'recomputed')
     // 仅在离线深搜失败时重定位。手选框和已经复原的路径不改动。
-    if(primary.stopCheck?.status==='unsolved'||primary.ok||!deep||opts.roi||mark?.blind&&primary.events?.length)return primary
+    if(primary.stopCheck?.status==='unsolved'||primary.ok||!deep||opts.roi||mark?.blind&&primary.events?.length)return attach(primary,clips.get(primary))
     const before=tick()
     const passes=[primary]
     let issue
@@ -214,7 +235,8 @@ async function video(file,opts,initial,deep,mark,poseOnly=false) {
     info.processedFrames=all.reduce((sum,x)=>sum+x.frames,0)
     info.memory=Math.max(...all.map(x=>x.memory))
     info.wall=tick()-begin
-    return {...answer,info}
+    info.passes=passes.map(passLog)
+    return attach({...answer,info},clips.get(answer))
   }finally{input.dispose()}
 }
 
@@ -251,9 +273,12 @@ async function command(msg){
       if(!current)throw Error('采集已中断')
       const clip=current
       current=null
-      return await clip.finish(msg.initial,false,msg.mark)
+      return attach(await clip.finish(msg.initial,false,msg.mark),clip)
     }
     case 'cancel':current=null;return true
+    case 'perception':
+      await network.open(msg.opts.model)
+      return video(msg.file,msg.opts,null,false,null,false,true)
     case 'measure':
       await network.open(msg.opts.model)
       return await video(msg.file,msg.opts,msg.initial,false,null,true)

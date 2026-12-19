@@ -9,7 +9,7 @@
     "catalog": "node tools/catalog.mjs",
     "test": "npm run catalog && node --test test/*.test.mjs && node tools/test-core.mjs && node test/relative.mjs && node test/export.mjs",
     "test:full": "npm run test && node tools/test-private.mjs",
-    "test:browser": "npm run build && node test/modular-ui.mjs",
+    "test:browser": "npm run build && node test/modular-ui.mjs && node test/diagnostic-ui.mjs",
     "build:plugins": "node tools/build.mjs plugins",
     "build:examples": "node tools/build-examples.mjs",
     "test:examples": "npm run build:examples && node test/examples-ui.mjs",

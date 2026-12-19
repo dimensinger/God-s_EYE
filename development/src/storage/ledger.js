@@ -24,6 +24,7 @@ async function groupSnapshot(tx){
   return {groups:groups??defaultGroups(),rows,keys,cfg}
 }
 
+export const storedBytes=r=>(r.bytes||0)+(r.perception?.size||0)
 export function space(bytes){
   if(bytes>G*.99)return (bytes/G).toFixed(2)+' GiB'
   if(bytes<1024*1024)return Math.ceil(bytes/1024)+' KiB'
@@ -142,12 +143,26 @@ export class Ledger {
   }
   async update(id,patch){
     if(['groupId','puzzleId','mode','groupNum','num','initial','scramble'].some(k=>Object.hasOwn(patch,k)))throw Error('不能改写成绩所属的分组或模式')
-    const tx=this.db.transaction('rows','readwrite')
+    const hasPoints=!!patch.perception?.size
+    const tx=this.db.transaction(hasPoints?['rows','settings']:['rows'],'readwrite')
     const store=tx.objectStore('rows'),row=await request(store.get(id))
     if(!row)return
+    if(hasPoints){
+      const cfg=await request(tx.objectStore('settings').get('cfg'))||this.cfg
+      const used=(await request(store.getAll())).reduce((sum,r)=>sum+storedBytes(r),0)
+      // 诊断数据不得挤掉已保存的录像。空间不足时可在导出时从原片重算。
+      if(row.media==='released'||row.keep===false||used-(row.perception?.size||0)+patch.perception.size>cfg.limit*G)
+        patch={...patch,perception:null}
+    }
+    if(patch.media==='released')patch={...patch,perception:null}
     Object.assign(row,patch)
-    store.put(row)
-    await commit(tx)
+    try{
+      store.put(row)
+      await commit(tx)
+    }catch(e){
+      if(hasPoints&&patch.perception)return this.update(id,{...patch,perception:null})
+      throw e
+    }
     return row
   }
   // 同一事务中核对原解算，再只补姿态。不能把另一窗口的重算、判罚或分段覆盖回旧值。
@@ -174,8 +189,9 @@ export class Ledger {
     const row=data.find(r=>r.record_id===id)
     if(!row)return
     if(blob.size>cfg.limit*G){
-      row.media='released';row.media_note='本把录像超过存储上限，仅保留成绩与手序。'
+      row.perception=null;row.media='released';row.media_note='本把录像超过存储上限，仅保留成绩与手序。'
     }else{
+      if(blob.size+(row.perception?.size||0)>cfg.limit*G)row.perception=null
       row.bytes=blob.size;row.media='ready'
       row.mime=blob.type;row.videoHealth=health
       media.put(blob,id)
@@ -186,12 +202,14 @@ export class Ledger {
     return row
   }
   evict(rows,store,media,limit){
-    let bytes=rows.reduce((sum,r)=>sum+(r.bytes||0),0)
+    let bytes=rows.reduce((sum,r)=>sum+storedBytes(r),0)
     for(const row of rows.sort((a,b)=>a.num-b.num)){
       if(bytes<=limit)break
-      if(!row.bytes)continue
+      if(!storedBytes(row))continue
+      bytes-=storedBytes(row)
+      row.perception=null
+      if(!row.bytes){store.put(row);continue}
       media.delete(row.record_id)
-      bytes-=row.bytes
       row.bytes=0;row.media='released';row.media_note='录像已按上限自动清理，成绩和解算结果已保留。'
       store.put(row)
     }
@@ -219,7 +237,7 @@ export class Ledger {
     const store=tx.objectStore('rows')
     if(onlyVideo){
       const row=await request(store.get(id))
-      if(row)store.put({...row,media:'released',bytes:0,media_note:'录像已手动删除。'})
+      if(row)store.put({...row,perception:null,media:'released',bytes:0,media_note:'录像已手动删除。'})
     }else store.delete(id)
     tx.objectStore('media').delete(id)
     await commit(tx)

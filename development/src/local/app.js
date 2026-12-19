@@ -5,7 +5,8 @@ import {clock,Timer,trimmed} from '../station/timing.js'
 import {digits,trend} from '../station/art.js'
 import {Camera} from '../capture/camera.js'
 import {sourceTags} from '../capture/devices.js'
-import {Ledger,SessionLedger,space,withJob} from '../storage/ledger.js'
+import {diagnosticSelection} from './diagnostic-export.js'
+import {Ledger,SessionLedger,space,storedBytes,withJob} from '../storage/ledger.js'
 import {Processor} from '../core/client.js'
 import {Details,active,badge} from './details.js'
 import {finish,analyze,solved} from '../adapters/puzzles/333/review/phases.js'
@@ -143,6 +144,8 @@ async function station(){
     $('syncGan').disabled=$('homeGan').disabled=!gan.conn||gan.running
     $('ganStatus').textContent=gan.status()
   }
+  const exporting=diagnosticSelection({store,paint,refresh,group:()=>currentGroup,
+    busy:id=>inFlight.has(id)||savingMedia.has(id)})
   function paint(){
     const filter=$('filter').value
     const group=records.filter(r=>groupKey(r)===currentGroup.id)
@@ -152,6 +155,7 @@ async function station(){
     const clean=valid.filter(r=>!r.dnf)
     const best=clean.reduce((v,r)=>Math.min(v,r.duration_ms),Infinity)
     const mean=clean.reduce((s,x)=>s+x.duration_ms,0)/clean.length
+    exporting.sync(shown,currentGroup.id,filter)
     $('count').textContent=shown.length+' 把'
     $('rows').replaceChildren()
     $('empty').hidden=shown.length>0
@@ -170,7 +174,8 @@ async function station(){
       button.append(title,el('span','value',label),el('span','average',clock(avg,2)),el('span','badge '+kind,status))
       button.disabled=timer.phase!=='idle'
       button.title='第 '+r.num+' 把 · '+status
-      button.onclick=()=>detail.show(r.record_id).catch(e=>toast(e.message))
+      if(exporting.active)exporting.bind(button,r)
+      else button.onclick=()=>detail.show(r.record_id).catch(e=>toast(e.message))
       $('rows').append(button)
     }
     $('stats').replaceChildren()
@@ -183,7 +188,7 @@ async function station(){
     $('trend').replaceChildren()
     if(graph)$('trend').append(graph,el('span','','近期趋势'))
     $('trend').hidden=!graph
-    $('diskLabel').textContent=store.temporary?'仅本次有效 · 请导出':space(records.reduce((s,r)=>s+(r.bytes||0),0))+' / '+store.cfg.limit+' GiB'
+    $('diskLabel').textContent=store.temporary?'仅本次有效 · 请导出':space(records.reduce((s,r)=>s+storedBytes(r),0))+' / '+store.cfg.limit+' GiB'
     if(timer.phase==='idle'){hint();tick()}
   }
   async function refresh(){
@@ -213,7 +218,13 @@ async function station(){
     await refresh()
     if(detail.id===id&&modal.active)await detail.show(id)
   }
-  async function saveMedia(id,file,save,expected,recordStats){
+  const savingMedia=new Set()
+  async function saveMedia(id,...args){
+    savingMedia.add(id)
+    try{await writeMedia(id,...args)}finally{savingMedia.delete(id)}
+    await changed(id)
+  }
+  async function writeMedia(id,file,save,expected,recordStats){
     if(!save){
       await store.update(id,{media:'released',media_note:'本把按设置不保存录像。'})
     }else{
@@ -225,7 +236,6 @@ async function station(){
         await store.update(id,{media:'failed',media_note:'录像保存失败，请检查浏览器存储空间。'+e.message})
       }
     }
-    await changed(id)
   }
   async function run(record,file,live,options,again=false){
     const id=record.record_id
@@ -264,8 +274,14 @@ async function station(){
       changed(id).catch(e=>toast(e.message))
       const result=await task
       const update=record.mode==='blind'?finishBlind(record,result):await finish(record,result)
+      update.perception=store.temporary?null:result.perception??null
+      update.result.alternative=result.alternative
+      update.result.stopMark=mark
+      update.result.build=globalThis.GE_BUILD?.revision
+      update.lastRetry=null
       if(again&&record.result?.ok&&!update.result.ok&&update.stopCheck?.status!=='unsolved'){
-        await store.update(id,{analysis:'ready',options:record.options})
+        await store.update(id,{analysis:'ready',options:record.options,
+          lastRetry:{options,at:Date.now(),reason:update.result.reason,result:update.result,stopCheck:update.stopCheck}})
         toast('此次没有完整复原，已保留上次结果')
       }else{
         update.result.wait=performance.now()-before
@@ -274,8 +290,8 @@ async function station(){
       }
     }catch(e){
       const keep=again&&record.result?.ok
-      const saved=await store.update(id,keep?{analysis:'ready',options:record.options}:
-        {analysis:'failed',result:{ok:false,reason:e.message}})
+      const saved=await store.update(id,keep?{analysis:'ready',options:record.options,lastRetry:{options,at:Date.now(),reason:e.message}}:
+        {analysis:'failed',perception:null,result:{ok:false,reason:e.message}})
       if(saved&&!/^录像不完整/.test(e.message))toast(e.message)
     }
   }
@@ -308,6 +324,10 @@ async function station(){
     $('phase').textContent=step==='inspection'?'观察':step==='running'?'计时中':timer.armed?(mode==='blind'?'松开起表':'松开进入观察'):lastId?'本次成绩':'准备就绪'
     $('hint').replaceChildren(el('kbd','',matchMedia('(pointer:coarse)').matches?'轻触':'空格'),
       el('span','',step==='inspection'?'起表':step==='running'?'停表':mode==='blind'?'起表 · 含记忆':'进入观察'))
+    if(exporting.active){
+      $('phase').textContent='选择成绩'
+      $('hint').replaceChildren(el('kbd','','Esc'),el('span','','退出多选'))
+    }
     const tip=$('captureHint')
     tip.className=''
     if(live){
@@ -454,7 +474,7 @@ async function station(){
   }
   let pressed=false
   function down(){
-    if(pressed||switching||modal.active||analysis.visible)return
+    if(pressed||switching||modal.active||analysis.visible||exporting.active)return
     pressed=true;timer.down(performance.now());display()
   }
   function up(){
@@ -463,11 +483,12 @@ async function station(){
   }
   window.addEventListener('keydown',e=>{
     if(e.code==='Escape'&&!modal.active){
+      if(exporting.active){e.preventDefault();exporting.close();return}
       if(analysis.visible){e.preventDefault();analysis.show(false);return}
       if(timer.phase==='inspection'){e.preventDefault();timer.cancel();pressed=false;display()}
       return
     }
-    if(!keyboard(e))return
+    if(!keyboard(e)||exporting.active)return
     if(e.target.closest('button')&&e.target.matches(':focus-visible')&&timer.phase==='idle')return
     e.preventDefault()
     if(!e.repeat)down()
@@ -668,7 +689,7 @@ async function station(){
     gan.disconnect().catch(()=>{})
   })
   window.addEventListener('beforeunload',e=>{
-    if(timer.phase!=='idle'||finishCapture||inFlight.size){e.preventDefault();e.returnValue=true}
+    if(timer.phase!=='idle'||finishCapture||inFlight.size||exporting.busy){e.preventDefault();e.returnValue=true}
   })
   async function recover(){
     for(const r of await store.read()){

@@ -138,7 +138,7 @@ export class Tracker {
       const side=clamp(size,.04,1.6)*Math.min(this.width,this.height)
       const rgba=crop(ctx.canvas,cx*this.width,cy*this.height,side,this.cropper)
       this.pool.push(ctx)
-      output.push({rgba,stamp,roi:{x:cx,y:cy,size}})
+      output.push({rgba,stamp,roi:{x:cx,y:cy,size,w:side/this.width,h:side/this.height}})
     }
     if(this.candidates.length>this.history)this.candidates.splice(0,this.candidates.length-this.history)
     return output

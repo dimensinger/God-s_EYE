@@ -592,6 +592,12 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
         <option value="all">全部</option><option value="today">今天</option><option value="timed">现场</option><option value="import">导入</option>
       </select>
     </div>
+    <div id="batchTools" hidden>
+      <strong id="batchCount" aria-live="polite"></strong>
+      <button id="batchAll" class="link">全选</button>
+      <button id="batchIssues" class="link" title="选中解算失败、未复原、抢表、打乱错误或录像失败的成绩">选异常</button>
+      <button id="batchCancel" class="link">取消</button>
+    </div>
     <div class="labels"><span>#</span><span>成绩</span><span>Ao5</span><span>复盘</span></div>
     <div class="history" id="history"><div id="rows"></div>
       <div id="empty" class="empty">
@@ -601,7 +607,13 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
       </div>
       <button id="more" hidden class="link">显示更早记录</button>
     </div>
-    <div class="ledger-foot"><span id="diskLabel">仅保存在此浏览器</span><button class="link" id="storage">管理存储</button></div>
+    <div class="ledger-foot"><span id="diskLabel">仅保存在此浏览器</span>
+      <button class="link" id="batchSelect" hidden><i data-icon="download"></i>批量导出</button>
+      <button class="link" id="storage">管理存储</button>
+    </div>
+    <div class="ledger-foot" id="batchFooter" hidden>
+      <span id="batchSize"></span><button class="primary" id="batchZip" disabled><i data-icon="download"></i>导出 ZIP</button>
+    </div>
   </aside>
   <section class="practice" id="practice">
     <div class="scramble">

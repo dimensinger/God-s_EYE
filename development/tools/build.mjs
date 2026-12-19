@@ -49,11 +49,13 @@ const logo=readFileSync('src/logo.png').toString('base64')
 const shell=text('src/shell.html')
   .replace('src="logo.png"','src="data:image/png;base64,'+logo+'"')
   .replace('/*blindStyle*/',()=>text('src/blind.css')+'\n'+text('src/station.css'))
+const client=await bundle('src/local/app.js')
+info.revision=sha256(client+assets.worker+assets.decoder+shell).slice(0,16)
 const values={GE_BUILD:info,GE_PHASES:JSON.parse(text('src/data/phases.json')),
   GE_CASES:cases,GE_NOTICES:text('THIRD_PARTY_NOTICES.txt')}
 const init=Object.entries(values).map(([k,v])=>'globalThis.'+k+'='+jsonScript(v)+';').join('\n')
 const html=shell+'<script id="assets" type="application/json">'+jsonScript(assets)+
-  '</script><script>'+init+'\n'+await bundle('src/local/app.js')+'</script></body></html>\n'
+  '</script><script>'+init+'\n' +client+'</script></body></html>\n'
 if((html.match(/<script\b/gi)||[]).length!==2||(html.match(/<\/script>/gi)||[]).length!==2)
   throw Error('脚本边界校验失败')
 const report={...info,sha256:sha256(html),size:Buffer.byteLength(html),

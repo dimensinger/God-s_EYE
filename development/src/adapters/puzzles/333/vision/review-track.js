@@ -103,7 +103,8 @@ export class ReviewTracker{
     ctx.fillStyle='#26292c';ctx.fillRect(0,0,192,192)
     ctx.imageSmoothingQuality='low'
     image.draw(ctx,x-s/2,y-s/2,s,s,0,0,192,192)
-    this.frames.push({rgba:ctx.getImageData(0,0,192,192).data,stamp})
+    this.frames.push({rgba:ctx.getImageData(0,0,192,192).data,stamp,
+      roi:{x:x/this.w,y:y/this.h,w:s/this.w,h:s/this.h}})
   }
   take(count){return this.frames.splice(0,count)}
 }

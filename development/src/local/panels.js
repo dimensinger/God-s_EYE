@@ -2,7 +2,7 @@ import {el,btn,field,note,row,select,check,modal,releaseMovie,saveFile,toast} fr
 import {puzzles,puzzleOf,puzzleId,classic,hasClassic,visual,targetOf,decoderFor} from '../core/projects.js'
 import {compatibility,platform} from '../core/platform.js'
 import catalog from '../generated/manifest.js'
-import {space} from '../storage/ledger.js'
+import {space,storedBytes} from '../storage/ledger.js'
 import {parseArchive} from '../storage/archive.js'
 import {practiceModes,cleanName,defaultGroups} from '../storage/practice-groups.js'
 import {position,positions} from '../adapters/puzzles/333/review/view-math.js'
@@ -148,7 +148,7 @@ export function settingsPanel({store,engine,camera,group,processor,onChange,demo
 }
 export function storagePanel(store,records,refresh){
   const content=modal.show('本地存储 · 全部分组')
-  const used=records.reduce((s,r)=>s+r.bytes,0)
+  const used=records.reduce((s,r)=>s+storedBytes(r),0)
   const meter=el('progress','loader')
   meter.max=store.cfg.limit*1024**3;meter.value=used
   const cap=el('input')
@@ -159,7 +159,7 @@ export function storagePanel(store,records,refresh){
     if(latest.some(r=>['working','queued','pending'].includes(r.analysis))){
       msg.textContent='有成绩仍在解算，请等计算完成后再导出完整备份。';return
     }
-    saveFile(new Blob([JSON.stringify({version:1,groups:await store.listGroups(),records:latest})],{type:'application/json'}),
+    saveFile(new Blob([JSON.stringify({version:1,groups:await store.listGroups(),records:latest.map(({perception,...r})=>r)})],{type:'application/json'}),
       'GodsEye-'+new Date().toISOString().slice(0,10)+'.json')
   }
   if(store.temporary){
@@ -193,7 +193,7 @@ export function storagePanel(store,records,refresh){
     }catch(e){msg.textContent=e.message}
     finally{restore.value='';open.disabled=false}
   }
-  content.append(el('h3','',records.filter(r=>r.bytes).length+' 段录像 · '+space(used)),meter,
+  content.append(el('h3','',records.filter(r=>r.bytes).length+' 段录像 · 含感知数据 '+space(used)),meter,
     field('录像上限（GiB）',cap),
     note('达到上限时从最早的录像开始清理，保留成绩和手序。上限还受浏览器可用空间限制。'),
     note('备份包含全部练习分组、成绩与手序，不含录像。数据保存在此浏览器的当前地址。更换浏览器或打开地址，可能看到不同的记录。清除站点数据前请导出。'),
