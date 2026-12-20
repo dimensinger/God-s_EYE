@@ -34,3 +34,9 @@ solver.json 的 result.info 包含已有统计。停表确认未复原时可以�
 ## 测试
 
 运行 npm run verify 检查格式、时间转换、格心、标准 CRC、缺片、补算失败和数据清理。npm run test:browser 会在临时浏览器配置中测试多选与下载，并使用 unzip 检查 ZIP 条目。需要 Node.js 22.12 以上、Chrome 或 Edge 和命令行 unzip。
+
+## 黄白反光校正
+
+三阶解算在每遍取景结束后、停表核验与搜索之前，用本段视频的格心 RGB 和颜色概率估计黄白色差。高光格子丢失色差时，最多向前或向后追踪 14 帧。只有相邻格心互为最近点、邻域运动一致、同一方向至少有两次黄色证据才允许补色。样本不足、明显暖光或追踪中断时保留原判断。预览仍显示单帧识别。
+
+新版 perception.json 的 yellow_white 和解算日志中对应的 info.yellowWhite 给出本遍统计。reason 为 active 时已启用，few、warm、chroma、isolated 分别表示样本不足、偏暖、色差不适用、疑似反光帧不足。frames 是变更帧数，direct 和 tracked 分别统计根据当前色差、跨帧证据调整的格心次数。格心 RGB 保留原始采样值。旧记录可能没有这些字段。

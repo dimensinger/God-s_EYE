@@ -1,3 +1,4 @@
+import {calibrateYellowWhite} from './vision/yellow-white.js'
 import {encodePoints,passLog} from './vision/diagnostics.js'
 import {stopVerdict} from './vision/stop-rule.js'
 import {geometryPath} from './vision/geometry-track.js'
@@ -74,12 +75,15 @@ class Clip {
     if (n<4 || this.times.at(-1)-this.times[0]<.15)throw Error('视频中没有足够的有效帧')
     const hz=(n-1)/(this.times.at(-1)-this.times[0])
     if(hz<5||hz>125)throw Error('有效画面共 '+n+' 帧，实测 '+hz.toFixed(1)+' FPS，解算需要 5 至 125 FPS。')
+    // 每遍取景独立校准，停表检查、搜索和导出使用同一组格心。
+    const calibrated=calibrateYellowWhite(this.rows)
+    this.rows=calibrated.rows
     if(poseOnly){
       const obs=engine.solve(this.rows,hz,initial,label=>emit('progress',{label}),false,false,null,true)
       if(!obs.cam)throw Error(obs.reason||'画面不足以估计持方')
       return {...obs,times:this.times,hz}
     }
-    const info={...network.describe(),model:this.opts.model,locator:this.review||(this.opts.roi?'manual':this.opts.locator),
+    const info={...network.describe(),yellowWhite:calibrated.info,model:this.opts.model,locator:this.review||(this.opts.roi?'manual':this.opts.locator),
       frames:n,hz,videoSeconds:this.duration||this.times.at(-1),inference:this.inference,tracking:this.tracking,
       source:this.live?'live':'file',processing:tick()-this.started,
       points:this.rows.reduce((s,r)=>s+r.matrix.length/22,0)/n}

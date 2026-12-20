@@ -16,6 +16,7 @@ export function pointFrame(t,roi,{matrix,tiles}){
 export async function encodePoints(clip,info,origin){
   const schema={version:1,origin,source:info.source,model:info.model,model_sha256:info.modelHash,
     locator:info.locator,provider:info.provider,color_retry:!!info.light?.ok,
+    yellow_white:info.yellowWhite,
     timebase:info.source==='live'?'capture_seconds':'video_seconds',hz:info.hz,
     roi_columns:['center_x','center_y','width','height'],coordinates:'normalized_image_top_left',
     columns:['x','y','color','confidence','r','g','b','center','white','red','green','yellow','orange','blue'],
