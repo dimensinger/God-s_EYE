@@ -153,48 +153,84 @@ export function preferred(items){
   return items.map((c,i)=>({...c,keep:Math.max(.035,(1-loss[i])/(1-best))**2}))
 }
 
-// In live mode anonymous cube axes can change at each fit. Match by screen
-// position and normal, never by array index. History consists of raw samples
-// only. Never replace a current vote by an older prediction of a turn.
+// The anonymous 3D axes can change at each fit. A rotation of the coordinate
+// system can change an index, but cannot turn an edge into a corner.
+function kind(i){return i==null?-1:i%9===4?0:i%9%2?1:2}
+function pair(items,previous){
+  const n=items.length,m=previous.length
+  const from=new Int16Array(n).fill(-1),to=new Int16Array(m).fill(-1)
+  const a=new Float64Array(n).fill(Infinity),b=new Float64Array(m).fill(Infinity)
+  const alt=new Float64Array(n).fill(Infinity),back=new Float64Array(m).fill(Infinity)
+  for(let i=0;i<n;i++){
+    const c=items[i]
+    for(let j=0;j<m;j++){
+      const o=previous[j]
+      if(c.kind!==o.kind||Math.abs(c.size/o.size-1)>.20)continue
+      const dx=c.x-o.x,dy=c.y-o.y,s=Math.min(c.size,o.size)
+      const d=(dx*dx+dy*dy)/(s*s)
+      if(d>.45**2)continue
+      const dir=dot(c.n,o.n)
+      if(dir<.965)continue
+      const cost=d+2*(1-dir)
+      if(cost<a[i]){alt[i]=a[i];a[i]=cost;from[i]=j}
+      else if(cost<alt[i])alt[i]=cost
+      if(cost<b[j]){back[j]=b[j];b[j]=cost;to[j]=i}
+      else if(cost<back[j])back[j]=cost
+    }
+  }
+  // Mutual nearest neighbour, with enough room to the runner up in both
+  // directions. Do this before considering colours, so a like-coloured
+  // second choice cannot steal an observation from another sticker.
+  for(let i=0;i<n;i++){
+    const j=from[i],cost=a[i]
+    if(j<0||to[j]!==i||cost>.16||Math.min(alt[i],back[j])<1.6*cost+.01)from[i]=-1
+    else{
+      const p=items[i].p,q=previous[j].p
+      if(p.indexOf(max(p))!==q.indexOf(max(q))&&
+         !(Math.min(max(p),max(q))<.8&&p[1]+p[4]>.7&&q[1]+q[4]>.7))from[i]=-1
+    }
+  }
+  return from
+}
+
+// Raw observations only. Missing detections and turns end the affected track
+// without suppressing evidence on an unrelated sticker.
 export class LiveColours {
   clear(){this.history=[]}
   constructor(){this.clear()}
   apply(items,t){
     const previous=this.history.at(-1)
-    if(!previous||t<=previous.t||t-previous.t>.16)this.clear()
-    const match=(a,b)=>dot(a.n,b.n)>.994&&Math.abs(a.size/b.size-1)<.10&&
-      Math.hypot(a.x-b.x,a.y-b.y)<.21*Math.min(a.size,b.size)
-    const stable=(a,b)=>a.p.indexOf(max(a.p))===b.p.indexOf(max(b.p))||
-      (Math.min(max(a.p),max(b.p))<.8&&a.p[1]+a.p[4]>.7&&b.p[1]+b.p[4]>.7)
-    if(this.history.length){
-      let aligned=0,changed=0
-      for(const c of items){
-        const prev=previous.items.find(p=>match(c,p))
-        if(!prev)continue
-        aligned++
-        if(!stable(prev,c)&&max(prev.p)>.68&&max(c.p)>.68)changed++
-      }
-      if(changed||aligned<Math.max(5,.78*Math.max(items.length,previous.items.length)))this.clear()
-    }
-    this.history=this.history.filter(h=>t-h.t<.23).slice(-3)
-    for(const c of items){
+    if(!previous||t<=previous.t||t-previous.t>.16||!items.length)this.clear()
+    const raw=items.map(({point,...rest})=>({...rest,kind:kind(point.i)}))
+    const links=this.history.length?pair(raw,previous.items):null
+    for(let i=0;i<items.length;i++){
+      const c=items[i]
       let bad=c.glare
-      const earlier=[]
-      for(const h of this.history){
-        const old=h.items.find(p=>match(c,p))
-        if(!old||old.w<.35||!stable(c,old))continue
+      const earlier=[],evidence=[]
+      let j=links?.[i]??-1
+      for(let k=this.history.length-1;k>=0&&j>=0;k--){
+        const h=this.history[k]
+        if(t-h.t>=.32)break
+        const old=h.items[j]
+        if(old.w<.35)break
         const relative=wash(old.rgb,c.rgb)
-        bad=Math.max(bad,relative)
-        if(old.glare<.12&&relative>.16&&old.p[1]+old.p[4]>.74&&c.p[1]+c.p[4]>.74)earlier.push(old)
+        if(old.glare<.12){
+          evidence.push(relative)
+          if(relative>.16&&old.p[1]+old.p[4]>.74&&c.p[1]+c.p[4]>.74)earlier.push(old)
+        }
+        j=h.links?.[j]??-1
       }
-      // The tracker will still calibrate and verify THIS frame's network
-      // probabilities. Do not count a previous prediction a second time.
+      // Require two independent clear readings. A blink, fingertip or a
+      // single new face crossing the old position must not lower confidence.
+      if(evidence.length>=2)bad=Math.max(bad,evidence.sort((x,y)=>y-x)[1])
       if(earlier.length>=2){
         const clean=earlier.map(a=>a.rgb)
         c.point.rgb=[0,1,2].map(i=>mid(clean.map(x=>x[i])))
+        c.point.borrowed=true
       }else if(c.glare>.18)c.point.rgb=c.rgb
       if(bad>.08)c.point.w*=1-.68*clip(bad*(1+.7*c.risk))
     }
-    this.history.push({t,items:items.map(({point,...rest})=>rest)})
+    if(items.length)this.history.push({t,items:raw,links})
+    if(this.history.length>4)this.history.shift()
   }
 }
