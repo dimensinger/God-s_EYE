@@ -14,7 +14,7 @@ const check=process.argv.includes('--verify')
 const ten=group==='ten'?read('ten-scheduled'):null
 const videos=ten?ten.out.per:read(group+'-manifest')
 const tally=()=>({cells:0,baseline:0,correct:0,saved:0,wrong:0,rejected:0,swapsBefore:0,swapsAfter:0})
-const tracking=tally(),combined=tally()
+const tracking=tally(),combined=tally(),vsHistory=tally()
 const swapped=(a,b)=>(a==='R'&&b==='L')||(a==='L'&&b==='R')
 const label=v=>v.w>=.19&&Math.max(...v.p)>.425?describe(v.p).best:'-'
 function score(total,reference,prior,next){
@@ -63,6 +63,10 @@ for(const {id} of videos){
   assert(/^[a-zA-Z0-9_.-]+$/.test(id))
   const {array,relative,warm,until}=read((ten?'ten-refs/':'refs/')+id)
   const ref=array?Object.assign(array,{relative,warm}):undefined
+  // The frozen replay stores both variants from the previous release.
+  // Where only light separates the colours, the result must match y
+  // (tracking plus calibration). Else keep the previous history vote z.
+  const lightOnly=ref?.relative?.light===true && ref.relative.hue===false
   const tracker=new LiveColours(),tint=new LiveTint()
   const refRows=expected(id)
   if(refRows.size)scoredClips++
@@ -82,15 +86,16 @@ for(const {id} of videos){
       assert.equal(i,j)
       if(check){
         assert.equal(local,y,`${id} at ${t}, slot ${i} (tracking)`)
-        assert.equal(both,z,`${id} at ${t}, slot ${i} (combined)`)
+        assert.equal(both,lightOnly?y:z,`${id} at ${t}, slot ${i} (combined)`)
       }
       score(tracking,truth,baseline,local)
       score(combined,truth,baseline,both)
+      score(vsHistory,truth,z,both)
     }
     scoredFrames++
     refRows.delete(t)
   }
   assert.equal(refRows.size,0,id)
 }
-for(const t of [tracking,combined])assert.equal(t.correct-t.baseline,t.saved-t.wrong-t.rejected)
-console.log({group,videos:videos.length,frames,scoredClips,scoredFrames,tracking,combined})
+for(const t of [tracking,combined,vsHistory])assert.equal(t.correct-t.baseline,t.saved-t.wrong-t.rejected)
+console.log({group,videos:videos.length,frames,scoredClips,scoredFrames,tracking,combined,vsHistory})

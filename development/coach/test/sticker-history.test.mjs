@@ -144,3 +144,32 @@ test('Without calibration only distinct and independently supported red and oran
   const uncertain=warm(orange,.72)
   assert.equal(read(onlyRed,uncertain,.5,null),uncertain)
 })
+
+test('A brightness-only calibration wins even over a strong history and an older centre pair',()=>{
+  const raw=warm(red,.99),fromBrightness=warm(red,.18)
+  for(const centres of [null,ref.warm]){
+    const h=new LiveTint()
+    const byLight={warm:centres,relative:{reviewed:true,hue:false,light:true}}
+    feed(h)
+    // The same input would lose orange to the historical hue estimate.
+    assert(read(h,raw,.5,ref,fromBrightness).p[1]>.5)
+    assert(h.cache.size>0&&h.rows.length>0)
+    assert.equal(read(h,raw,.51,byLight,fromBrightness),fromBrightness)
+    assert.equal(h.cache.size,0)
+    assert.equal(h.rows.length,0)
+    // Samples from a brightness-only period must not vote after a handoff.
+    feed(h,7,true,byLight)
+    assert.equal(h.rows.length,0)
+    assert.equal(read(h,raw,.6,ref,fromBrightness),fromBrightness)
+  }
+})
+
+test('Hue history remains active when the six faces separate by hue, with or without brightness',()=>{
+  for(const light of [false,true]){
+    const h=new LiveTint()
+    const byHue={relative:{reviewed:true,hue:true,light,red:{h:.03},orange:{h:.38}}}
+    feed(h,7,true,byHue)
+    const p=read(h,warm(orange,.75),.5,byHue)
+    assert(p.p[4]>p.p[1])
+  }
+})

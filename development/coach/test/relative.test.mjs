@@ -5,6 +5,7 @@ import {scrambled} from './motion.mjs'
 import {readShot,inspectFace,reserveWarm,classifyBatch,faceReference,setCentre} from '../vision/face-burst.mjs'
 import {relativePalette,relativeVote,relativeScore} from '../vision/relative.mjs'
 import {rectify} from '../vision/evidence.mjs'
+import {TurnTracker} from '../vision/turns.mjs'
 
 const ink={R:[140,26,20],L:[224,40,30],U:[211,216,215],F:[40,201,48],D:[224,200,22],B:[31,70,204]}
 const point=(f,light=1,identical=false)=>({
@@ -48,6 +49,23 @@ test('Different patterns with two red centres can arrive in either order or last
     assert.deepEqual(live.slice(2),previous.slice(2))
     assert.equal(points[1].p[1],1)
   }
+})
+test('A reviewed six-face brightness split reaches the live turn tracker without building a hue history',()=>{
+  const {shots}=make('LRFDBU')
+  classifyBatch(shots)
+  for(const shot of shots)shot.confirmed=true
+  const reference=faceReference(shots)
+  assert.equal(reference.relative.hue,false)
+  assert.equal(reference.relative.light,true)
+  const tracker=new TurnTracker(scrambled,{reference})
+  const points=[...scrambled.slice(0,27)].map((colour,i)=>({...point(colour),i,d:.05}))
+  assert(points.some(p=>p.p[1]===1&&p.rgb[0]===ink.L[0]))
+  for(let j=0;j<12;j++){
+    const out=tracker.read({t:j/15,r:[1,0,0,0,1,0,0,0,1],points})
+    assert.equal(out.status,'steady')
+    assert.equal(out.state,scrambled)
+  }
+  assert.equal(tracker.tint.rows.length,0)
 })
 test('Indistinguishable centres require a decision at review and no reference is inherited',()=>{
   const {shots}=make('LRFDBU',true)

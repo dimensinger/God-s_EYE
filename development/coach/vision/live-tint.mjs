@@ -55,6 +55,14 @@ export class LiveTint{
   constructor(){this.clear()}
   clear(){this.rows=[];this.last=-Infinity;this.cache=new Map();this.updated=-Infinity}
   apply(frame,palette,points){
+    // Six faces can separate red and orange by brightness alone. In that case
+    // two hue clusters can be the same sticker under different illumination.
+    // Keep the exposure-corrected vote, even if the centres suggest a hue pair.
+    const ref=palette?.relative
+    if(ref?.light && ref.hue===false){
+      if(this.last!==-Infinity)this.clear()
+      return points
+    }
     const t=frame.t
     if(!Number.isFinite(t))return points
     if(t<=this.last||t-this.last>1.2)this.clear()
