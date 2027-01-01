@@ -4,6 +4,7 @@ import {stopVerdict} from './vision/stop-rule.js'
 import {geometryPath} from './vision/geometry-track.js'
 import {warmStats,rebalance} from './vision/chroma.js'
 import {ReviewTracker} from './vision/review-track.js'
+import {mergeViews,relativeWarm,sparseView} from './vision/recovery.js'
 import {trackHealth} from '../../../capture/video-health.js'
 import { Input, BlobSource, VideoSampleSink, ALL_FORMATS } from 'mediabunny'
 import {Network} from './network.js'
@@ -76,7 +77,7 @@ class Clip {
     const hz=(n-1)/(this.times.at(-1)-this.times[0])
     if(hz<5||hz>125)throw Error('有效画面共 '+n+' 帧，实测 '+hz.toFixed(1)+' FPS，解算需要 5 至 125 FPS。')
     // 每遍取景独立校准，停表检查、搜索和导出使用同一组格心。
-    const calibrated=calibrateYellowWhite(this.rows)
+    const calibrated=this.recovery?{rows:this.rows,info:{reason:'combined'}}:calibrateYellowWhite(this.rows)
     this.rows=calibrated.rows
     if(poseOnly){
       const obs=engine.solve(this.rows,hz,initial,label=>emit('progress',{label}),false,false,null,true)
@@ -105,7 +106,8 @@ class Clip {
     const cut=blind?this.times.findLastIndex(t=>t<=mark.at+mark.slack/1000+.00001)+1:n
     if(cut<4)throw Error('停表前没有足够的有效帧')
     let result=engine.solve(cut<n?this.rows.slice(0,cut):this.rows,hz,initial,progress,deep,false,
-      blind?{mark,gate:stopCheck,times:this.times}:null)
+      blind?{mark,gate:stopCheck,times:this.times}:null,false,this.recovery)
+    if(this.recovery)info.recovery=this.recovery
     if(!blind&&!result.ok&&this.review==='geometry'&&deep){
       const light=info.light=warmStats(this.rows)
       if(light.retry){
@@ -194,6 +196,11 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
     if(primary.stopCheck?.status==='unsolved'||primary.ok||!deep||opts.roi||mark?.blind&&primary.events?.length)return attach(primary,clips.get(primary))
     const before=tick()
     const passes=[primary]
+    // 仅合并同一原片、相同时间轴的普通三阶取景。盲拧和环境校验各自独立。
+    // 试验组需要显式打开，常规网页不承担额外搜索开销。
+    const rescue=opts.crossView===true&&!!engine.w.reconcile_clip&&!(mark?.blind||opts.environmentCheck)
+    const views=rescue?[clips.get(primary)]:[]
+    let recovery
     let issue
     try{
       const tracker=new ReviewTracker(engine,hz)
@@ -218,12 +225,39 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
           // 不缓存全片像素。用预测格心校正候选框，再按同一时间轴从原片取样。
           const t=tick()
           const boxes=geometryPath(tracker.boxes,clip.rows,hz,tracker.scale.pad)
-          clip.rows=[]
+          if(rescue)views.push(boxes?sparseView(clip):clip)
+          if(boxes)clip.rows=[]
           if(boxes){
             tracker.boxes=boxes;tracker.i=0;tracker.refined=true
             const refined=new Clip(opts,hz,false,tracker)
             refined.tracking=tick()-t
             passes.push(await decode(refined))
+            if(rescue)views.push(refined)
+          }
+          if(rescue&&passes.every(q=>!q.ok&&q.stopCheck?.status!=='unsolved')){
+            const started=tick()
+            const combined=mergeViews(views)
+            if(combined){
+              const {rows,stats}=relativeWarm(combined.rows)
+              recovery={...combined.stats,palette:stats,joint:!!engine.w.reconcile_clip}
+              const attempt=new Clip(opts,hz,false)
+              attempt.review='consensus'
+              attempt.started=started
+              attempt.duration=duration
+              attempt.times=combined.times
+              attempt.rois=combined.rois
+              attempt.rows=rows
+              attempt.recovery=recovery
+              const result=await attempt.finish(initial,deep,mark)
+              recovery.ok=result.ok
+              recovery.ms=tick()-started
+              result.info.decoded=primary.info.decoded
+              result.info.stride=step
+              if(result.ok&&result.stopCheck?.status!=='unsolved')clips.set(result,attempt)
+              // 补救观察不可覆盖已存在的停表判定。计时包含补救失败的情况。
+              if(result.stopCheck?.status!=='unsolved')passes.push(result)
+              else recovery.blocked=true
+            }
           }
         }
       }
@@ -233,10 +267,12 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
     const info={...answer.info}
     info.review={firstMs:primary.info.wall,extraMs:tick()-before,ok:answer.ok,issue,
       firstLocator:primary.info.locator,firstPoints:primary.info.points,
-      reviewPoints:all[1]?.points,geometryPoints:all[2]?.points,light:all[2]?.light,passes:all.length}
+      reviewPoints:all[1]?.points,geometryPoints:all.find(x=>x.locator==='geometry')?.points,light:all[2]?.light,
+      passes:all.filter(x=>x.locator!=='consensus').length}
+    if(recovery)info.review.recovery=recovery
     for(const k of ['tracking','inference','search','processing'])
       info[k]=all.reduce((sum,x)=>sum+x[k],0)
-    info.processedFrames=all.reduce((sum,x)=>sum+x.frames,0)
+    info.processedFrames=all.reduce((sum,x)=>sum+(x.locator==='consensus'?0:x.frames),0)
     info.memory=Math.max(...all.map(x=>x.memory))
     info.wall=tick()-begin
     info.passes=passes.map(passLog)

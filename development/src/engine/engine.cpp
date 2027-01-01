@@ -1,6 +1,7 @@
 // 时序模块只看到匿名观测、采样率和公开初态，无文件、成绩库或联网接口。
 #include "grid.h"
 #include "tail.h"
+#include "real/reconcile.h"
 extern "C" {
 void track_local(const float*, int, int, float, float, int, float*);
 void measure_local(const float*, int, int, const float*, const uint8_t*, float, Evidence*, float*);
@@ -211,6 +212,29 @@ extern "C" int orient_clip(const uint8_t* initial,const Camera* camera,const Evi
     return ids[0]>=24?1:0;
 }
 
+// 仅对原有路径全部失败的普通复查使用。这里不输出动作，最后仍须由 search_clip 独立验收。
+extern "C" int reconcile_clip(const uint8_t* initial,Evidence* world,int n,float hz,float* stats){
+    if(!valid(initial,n,hz)||n<4)return -1;
+    fill_n(stats,8,0.f);
+    const int k=max(1,rounded(hz/32)),len=(n+k-1)/k;
+    if(len<4)return 0;
+    State s;copy_n(initial,54,s.begin());
+    vector<Evidence> obs(len);
+    for(int i=0;i<n;i++)for(int j=0;j<54;j++)for(int c=0;c<6;c++)
+        obs[i/k].v[j][c]+=world[i].v[j][c]/k;
+    // 弱化红橙在初次建轨时的区分度，防止用同一个误判证明自己。
+    for(auto& row:obs)for(auto& q:row.v){
+        float d=.28f*(q[1]-q[4]);q[1]-=d;q[4]+=d;
+    }
+    const bool fast=hz<45;
+    Options options{32,hz/k,fast?2.35f:3.7f,fast?.50f:1.f,fast?.057f:.077f,1.f,.05f,.54f,1.7f,3,0};
+    auto bonus=motion(obs,hz/k,.43f,.23f);
+    auto paths=decode(s,final_state(),obs.data(),len,options,bonus.data(),true);
+    auto a=reconcile::track(s,paths.front,len,false);
+    auto b=reconcile::track(final_state(),paths.back,len,true);
+    reconcile::adjust(world,n,hz,a,b,k,stats);
+    return 0;
+}
 // 读取一个固定大小的参数数组。调用者从编译时的方案列表中挑选，不从影片或导入数据读取。
 extern "C" int search_clip(const uint8_t* initial,const Evidence* e,int n,float hz,
                             const float* cfg,int* events,float* stats){

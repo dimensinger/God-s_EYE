@@ -132,7 +132,7 @@ export class Engine {
     return a.f32(this.samples,54*6).slice()
   }
   // 输入结构是单段匿名观测、采样率和初态。计时、文件名和历史成绩不能进入搜索。
-  solve(rows, hz, initial, progress, deep, colorRetry=false, blind=null, poseOnly=false) {
+  solve(rows, hz, initial, progress, deep, colorRetry=false, blind=null, poseOnly=false, recovery=null) {
     const n=rows.length
     if (n<4 || n>7200 || !Number.isFinite(hz)||hz<5||hz>125) throw Error('画面过短、过长或帧率异常')
     if (!/^[URFDLB]{54}$/.test(initial)) throw Error('初态格式有误')
@@ -201,13 +201,22 @@ export class Engine {
         }
         return searchBlind({w,a,start,cam,local,n,hz,events,stat,checks,fit,deep,progress,sample,complete:gate.status!=='unsolved'})
       }
-      if(colorRetry)prepare(profiles.sharp.ms,profiles.sharp.rotate)
+      // 补救轮复用现有速度档，只尝试一次；不加大束宽，不重跑全部七种配置。
+      const rescue=recovery?(hz>44?'near':'sharp'):null
+      if(rescue)prepare(profiles[rescue].ms,profiles[rescue].rotate)
+      else if(colorRetry)prepare(profiles.sharp.ms,profiles.sharp.rotate)
       else prepare(24,5)
       const summary=Array.from(a.f32(stat,5)), attempts=[]
       if(w.frame_match(start,local,n,checks))throw Error('初态核对失败')
       const support=a.f32(checks,n*3).slice()
-      const list=colorRetry?['sharp']:plan(summary,hz).slice(0,deep?5:3)
-      if(deep&&!colorRetry)list.push(hz>44?'near':'sprint',hz>44?'sprint':'near')
+      const list=rescue?[rescue]:colorRetry?['sharp']:plan(summary,hz).slice(0,deep?5:3)
+      if(deep&&!colorRetry&&!rescue)list.push(hz>44?'near':'sprint',hz>44?'sprint':'near')
+      if(rescue&&recovery.joint&&w.reconcile_clip){
+        const t=performance.now()
+        if(w.reconcile_clip(start,world,n,hz,stat))throw Error('无法核对前后帧的贴纸位置')
+        const [anchors,aligned,adjusted,flips]=a.f32(stat,4)
+        recovery.proof={anchors,aligned,adjusted,flips,ms:performance.now()-t}
+      }
       for (const name of list){
         const profile=profiles[name]
         progress('搜索手序', attempts.length+1, list.length)
