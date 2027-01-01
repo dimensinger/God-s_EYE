@@ -85,6 +85,45 @@ struct Signal {
     }
 };
 struct Step {int time,move;};
+// 同一观测在一层束里会被每个状态的 19 种动作重复读取。
+// 先组合视角和动作的置换，内环只需读一张表。分数按原格子顺序相加。
+struct ScoreTable {
+    const Signal* source=nullptr;
+    uint8_t at[24][19][48];
+    float loss[48][6];
+    int n,charts;
+    void load(const Signal& s){
+        if(source==&s)return;
+        source=&s;n=s.n;charts=s.charts;
+        for(int j=0;j<n;j++)copy_n(s.cells[j].loss,6,loss[j]);
+        for(int v=0;v<=charts;v++){
+            const uint8_t* map=v?views[s.variants[v-1].id]:perm[0];
+            for(int m=0;m<19;m++){
+                auto* pos=at[v][m];
+                for(int j=0;j<n;j++)pos[j]=perm[m][map[s.cells[j].source[0]]];
+            }
+        }
+    }
+    float floor()const{return charts?min(0.f,source->variants[0].penalty):0.f;}
+    float error(const State& s,int move)const{
+        const uint8_t* pos=at[0][move];
+        float sum=0;
+        for(int j=0;j<n;j++)sum+=loss[j][s[pos[j]]];
+        for(int i=0;i<charts;i++){
+            float tmp=source->variants[i].penalty;
+            if(tmp>=sum)break;
+            pos=at[i+1][move];
+            // 各项非负，落后时提前结束不会错过较低的候选。
+            for(int j=0;j<n;j++){
+                tmp+=loss[j][s[pos[j]]];
+                if(tmp>=sum)break;
+            }
+            if(tmp<sum)sum=tmp;
+        }
+        const float soft=source->soft;
+        return soft>0?sum/(1+max(0.f,sum)*soft):sum;
+    }
+};
 using Actions=vector<Step>;
 struct BeamNode {
     State state;
@@ -107,6 +146,13 @@ struct Options {
 };
 struct Pass {
     Options opt;
+    // 只为当前帧和两帧前瞻保留索引，不随整段帧数增长。
+    ScoreTable scores[3];
+    const ScoreTable& table(const vector<Signal>& obs,int i){
+        auto& s=scores[i%3];
+        s.load(obs[i]);
+        return s;
+    }
     vector<Proposal> candidates;
     vector<int> tab;
     Pass(Options o):opt(o){
@@ -128,18 +174,32 @@ struct Pass {
     void expand(const Layer& prev,Layer& cur,int t,int dir,const vector<Signal>& obs,const float *bonus){
         int T=obs.size();
         int before=t+(dir==-1),next=t+dir;
-        const Signal& row=obs[t];
-        const Signal* after=(next>=0&&next<T?&obs[next]:nullptr);
+        const auto& row=table(obs,t);
+        const auto* after=(next>=0&&next<T&&opt.look>0?&table(obs,next):nullptr);
         candidates.clear();
+        // prev 的状态已去重。如果层已满，所有不转动的方案本身就是 width 个不同的下一状态。
+        // 仅在严格劣于其中最差者时剔除。相等时仍交给原来的 parent/move 顺序决定。
+        float limit=prev.size()==size_t(opt.width)?-numeric_limits<float>::infinity():numeric_limits<float>::infinity();
+        for(int j=0;j<int(prev.size());j++){
+            const auto& p=prev[j];
+            float cost=p.cost+row.error(p.state,0);
+            float rank=cost;
+            if(after)rank+=after->error(p.state,0)*opt.look;
+            candidates.push_back({rank,cost,j,0});
+            limit=max(limit,rank);
+        }
+        const float nextFloor=after?after->floor()*opt.look:0.f;
+        if(before<T)
         for(int j=0;j<int(prev.size());j++){
             const BeamNode& p=prev[j];
-            for(int m=0;m<19;m++){
-                if(m&&before==T)continue;
+            for(int m=1;m<19;m++){
                 float base=p.cost+penalty(m,before,p.last,p.time);
-                if(m&&bonus)base-=bonus[before*19+(dir==1?m:inv(m))];
+                if(bonus)base-=bonus[before*19+(dir==1?m:inv(m))];
                 float cost=base+row.error(p.state,m);
+                if(cost+nextFloor>limit)continue;
                 float rank=cost;
-                if(after&&opt.look>0)rank+=after->error(p.state,m)*opt.look;
+                if(after)rank+=after->error(p.state,m)*opt.look;
+                if(rank>limit)continue;
                 candidates.push_back({rank,cost,j,m});
             }
         }

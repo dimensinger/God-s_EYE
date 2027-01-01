@@ -152,11 +152,17 @@ export class Engine {
         patches.set(row.tiles,i*144)
         surface.set(row.surface,i*plane)
       }
-      let fitted, penalty, mirror
+      let fitted, penalty, mirror, raw
       const fit=ms=>{
         if (ms!==fitted) {
-          if(w.fit_clip(mat,tiles,surf,n,hz,colorRetry ? .68 : .56,colorRetry ? .42 : .4,ms,cam,local))
-            throw Error('无法估计相机姿态')
+          const alpha=colorRetry ? .68 : .56,dense=colorRetry ? .42 : .4
+          if(deep&&!blind&&!colorRetry&&!poseOnly&&w.prepare_clip&&w.smooth_clip){
+            if(!raw){
+              raw=a.alloc(n*14*4)
+              if(w.prepare_clip(mat,tiles,n,hz,alpha,raw))throw Error('无法估计相机姿态')
+            }
+            if(w.smooth_clip(mat,surf,raw,n,hz,dense,ms,cam,local))throw Error('无法估计相机姿态')
+          }else if(w.fit_clip(mat,tiles,surf,n,hz,alpha,dense,ms,cam,local))throw Error('无法估计相机姿态')
           fitted=ms;penalty=null
         }
       }

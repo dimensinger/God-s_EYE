@@ -4,6 +4,7 @@ from pathlib import Path
 here=Path(__file__).resolve().parent
 os.chdir(here)
 exports='malloc free load_bank locate box_dynamics scout unpack_grid fit_clip orient_clip search_clip frame_match project_grid'.split()
+exports.extend(('prepare_clip','smooth_clip'))
 bld='--standard' not in sys.argv
 if bld: exports.append('blind_search')
 dest=Path('assets/compiled/engine.wasm' if bld else 'assets/compiled/base.wasm')

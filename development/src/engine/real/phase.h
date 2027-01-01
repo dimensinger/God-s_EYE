@@ -4,6 +4,9 @@
 #include <cassert>
 #include <map>
 #include <optional>
+#if defined(__wasm_simd128__)
+#include <wasm_simd128.h>
+#endif
 namespace real {
 // 从公开三阶几何生成 6 种底色下的棱块、角块和槽位。每个掩码都是贴纸的集合。
 using Bits=uint64_t;
@@ -48,12 +51,26 @@ struct Blocks {
     }
     // 返回在固定机身坐标中与标准终态相同的贴纸位。相机转动不能改变此指标。
     static Bits matches(const State& s){
+#if defined(__wasm_simd128__)
+        constexpr auto goal=[](){
+            State q{};
+            for(int i=0;i<54;i++)q[i]=i/9;
+            return q;
+        }();
+        auto mask=[&](int i)->Bits{
+            auto raw=wasm_v128_load(s.data()+i);
+            return wasm_i8x16_bitmask(wasm_i8x16_eq(raw,wasm_v128_load(goal.data()+i)));
+        };
+        // 末段回移 10 字节，重合处按位或，避免读取第 54 格之外的内存。
+        return mask(0)|(mask(16)<<16)|(mask(32)<<32)|(mask(38)<<38);
+#else
         Bits bits=0;
         for(int j=0;j<6;j++){
             int u=j*9;
             for(int k=0;k<9;k++)bits|=Bits(s[u+k]==j)<<(u+k);
         }
         return bits;
+#endif
     }
     struct Stage {
         float progress=0;int top=-1,cross=0,pairs=0;bool oriented=false;
@@ -147,8 +164,9 @@ struct Compass {
         auto& raw=base.candidates;
         raw.clear();
         int next=t+dir,before=t+(dir<0);
-        const Signal* after=next>=0&&next<T?&obs[next]:nullptr;
-        const Signal* far=(next+dir>=0&&next+dir<T)?&obs[next+dir]:nullptr;
+        const auto& now=base.table(obs,t);
+        const auto* after=next>=0&&next<T&&opt.look>0?&base.table(obs,next):nullptr;
+        const auto* far=(next+dir>=0&&next+dir<T&&guide.tempo>0)?&base.table(obs,next+dir):nullptr;
         for(int j=0;j<int(prev.size());j++){
             auto& p=prev[j];auto state=block.measure(p.state,guide.top);
             int view=previous.empty()?24:previous[j];
@@ -157,7 +175,7 @@ struct Compass {
                 float cost=p.cost+base.penalty(m,before,p.last,p.time);
                 if(m&&bonus)cost-=bonus[before*19+(dir>0?m:inv(m))];
                 if(m)cost+=wrist(state,m,p.last,dir,abs(before-p.time));
-                cost+=projector?projector->error(p.state,m,view):obs[t].error(p.state,m);
+                cost+=projector?projector->error(p.state,m,view):now.error(p.state,m);
                 float rank=cost;
                 if(after&&opt.look>0)rank+=after->error(p.state,m)*opt.look;
                 if(far&&guide.tempo>0)rank+=far->error(p.state,m)*guide.tempo;

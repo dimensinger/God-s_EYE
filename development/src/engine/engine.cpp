@@ -158,6 +158,34 @@ extern "C" int fit_clip(const float* matrix,const uint8_t* tiles,const uint8_t* 
     measure_local(m.data(),n,W,camera,surface,dense,local,stats.data());
     return 0;
 }
+// 同一批取景重试多种平滑尺度时，只做一次重标定和逐帧姿态拟合。
+// 存储区由调用者按本次解算分配，不保留跨录像状态。保留原入口兼容已发布的内核。
+extern "C" int prepare_clip(float* matrix,const uint8_t* tiles,int n,float hz,float alpha,float* raw){
+    if(n<1||n>limit||!isfinite(hz)||hz<5||hz>125)return -1;
+    recolor(matrix,tiles,n,alpha);
+    track_local(matrix,n,W,hz,0.f,1,raw);
+    for(int i=0;i<n*14;i++)if(!isfinite(raw[i]))return -2;
+    return 0;
+}
+extern "C" int smooth_clip(const float* matrix,const uint8_t* surface,const float* raw,int n,float hz,
+                            float dense,float ms,float* camera,Evidence* local){
+    if(n<1||n>limit||!isfinite(hz)||hz<5||hz>125)return -1;
+    vector<Fit> poses(n);
+    for(int i=0;i<n;i++){
+        poses[i].camera.restore(raw+14*i);
+        poses[i].fit=raw[14*i+13];
+    }
+    const auto fitted=smooth(poses,hz,ms);
+    for(int i=0;i<n;i++){
+        fitted[i].camera.save(camera+14*i);
+        camera[14*i+13]=fitted[i].fit;
+    }
+    for(int i=0;i<n*14;i++)if(!isfinite(camera[i]))return -2;
+    vector<float> stats(n*4);
+    fill_n(local,n,Evidence{});
+    measure_local(matrix,n,W,camera,surface,dense,local,stats.data());
+    return 0;
+}
 extern "C" int orient_clip(const uint8_t* initial,const Camera* camera,const Evidence* local,
                             int n,float hz,float penalty,Evidence* world,float* summary){
     if(!valid(initial,n,hz))return -1;
