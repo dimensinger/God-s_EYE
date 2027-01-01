@@ -28,7 +28,7 @@ export class Camera {
   }
   get connected(){return this.stream?.getVideoTracks().some(t=>t.readyState==='live')&&this.video.readyState>=2}
   get options(){return {model:this.config().model,locator:this.config().locator||'auto',roi:this.crop?{...this.crop}:null,
-    cameraSide:position(this.config().cameraSide)}}
+    cameraSide:position(this.config().cameraSide),...this.environmentOptions?.()}}
   enableVision(enabled){
     if(this.visual===enabled)return
     this.visual=enabled
@@ -60,7 +60,16 @@ export class Camera {
     }finally{clearTimeout(deadline)}
     if(this.stream!==stream)return
     const format=await recordingFormat(this.video,this.hz)
+    // 相机标识只用于区分本地色板。浏览器隐藏设备 ID 时，本次连接内有效。
+    let environmentId='session-'+track.id
+    const device=track.getSettings().deviceId
+    if(device&&globalThis.crypto?.subtle){
+      const bytes=new TextEncoder().encode('GodsEYE/color/v1/'+device)
+      const hash=await crypto.subtle.digest('SHA-256',bytes).catch(()=>null)
+      if(hash)environmentId=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')
+    }
     if(this.stream!==stream)return
+    this.environmentId=environmentId
     this.format=format
     this.watch()
     this.changed()
@@ -125,11 +134,11 @@ export class Camera {
     return sourceNames[this.source]+' · '+v.videoWidth+' × '+v.videoHeight+
       ' · '+(this.measured||this.hz).toFixed(1)+' FPS'+(this.attempts>1?' · 已协商降级':'')
   }
-  begin(time){
+  begin(time,recordOnly=false){
     if(!this.connected)return null
     const stream=this.stream
     const opts=this.options
-    const live=this.visual&&!!this.config().live&&this.vision.begin(opts,Math.min(120,Math.max(5,this.measured||this.hz)))
+    const live=!recordOnly&&this.visual&&!!this.config().live&&this.vision.begin(opts,Math.min(120,Math.max(5,this.measured||this.hz)))
     const data=this.recording={start:time,live,opts,kind:this.source,description:this.description}
     const fail=e=>{data.warning='录像失败 · '+cameraReason(e);toast(data.warning)}
     try{data.recorder=startRecording(stream,this.format,this.hz,fail)}
@@ -153,7 +162,7 @@ export class Camera {
     }):Promise.resolve(null)
     return r
   }
-  show(){
+  show(onConnected=null){
     let closed=false,connected=!!this.connected,unlisten
     const content=modal.show('连接相机','camera-sheet',()=>{
       closed=true
@@ -180,6 +189,7 @@ export class Camera {
       if(closed)return
       unlisten?.();unlisten=null
       connected=true
+      if(onConnected){onConnected();return}
       body.replaceChildren();message.textContent=''
       this.view(body,message,change)
     }

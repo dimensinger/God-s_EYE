@@ -4,6 +4,8 @@ import {Gan} from '../adapters/puzzles/333/smart/gan.js'
 import {clock,Timer,trimmed} from '../station/timing.js'
 import {digits,trend} from '../station/art.js'
 import {Camera} from '../capture/camera.js'
+import {environmentPanel} from './environment-panel.js'
+import {activeProfile} from './environment-check.js'
 import {sourceTags} from '../capture/devices.js'
 import {diagnosticSelection} from './diagnostic-export.js'
 import {Ledger,SessionLedger,space,storedBytes,withJob} from '../storage/ledger.js'
@@ -50,7 +52,7 @@ async function station(){
   $('blindSample').onclick=()=>demo(false).catch(e=>toast(e.message))
   const progress=new Map(),inFlight=new Set(),saving=new Set()
   const channel=!store.temporary&&typeof BroadcastChannel==='function'?new BroadcastChannel('GodsEYE.modular.v1.changes'):null
-  let detail,inspection,tracking,verified
+  let detail,inspection,tracking,verified,environment
   const gan=new Gan(()=>{if(mode==='smart')smartStatus()})
   const liveVision=()=>classic(currentGroup)&&visual(currentGroup)
   function showEngine(){
@@ -82,6 +84,7 @@ async function station(){
       }
     },
     progress:(id,p)=>{
+      if(environment?.job===id){environment.progress(p);return}
       progress.set(id,p)
       detail.updateProgress(id,p)
       if(timer.phase==='idle')hint()
@@ -91,10 +94,23 @@ async function station(){
     $('preview').hidden=!camera.connected
     $('usb').classList.toggle('connected',!!camera.connected&&camera.kind==='usb')
     $('liveTag').textContent=sourceTags[camera.source]||'电脑'
+    refreshEnvironment()
     $('track').hidden=!camera.connected||!liveVision()
     if(!camera.connected)stopCheck()
     if(timer.phase==='idle')hint()
   },cameraSide=>store.configure({cameraSide}))
+  camera.environmentOptions=()=>{
+    const profile=liveVision()&&activeProfile(store.cfg,camera)
+    return profile?{environment:profile}:{}
+  }
+  function refreshEnvironment(){
+    const button=$('environment')
+    button.hidden=!liveVision()
+    const active=!!activeProfile(store.cfg,camera)
+    button.classList.toggle('connected',active)
+    button.title=active?'已标定 · 点击可重新采集或清除':'采集六面颜色并跟拧测试'
+    button.setAttribute('aria-label',active?'环境校验，已标定':'环境校验')
+  }
   function showCheck(report){
     const box=$('verification')
     box.hidden=!report
@@ -537,6 +553,7 @@ async function station(){
   })
   $('settings').onclick=$('engineStatus').onclick=()=>settingsPanel({store,engine:reporting,camera,group:currentGroup,processor,demo:()=>demo(false),onChange:quit=>{
     if(quit)camera.disconnect()
+    refreshEnvironment()
     if(liveVision())processor.load(store.cfg.model).catch(e=>toast(e.message))
   }})
   function cameraPanel(){
@@ -544,6 +561,14 @@ async function station(){
     camera.show()
   }
   $('usb').onclick=$('preview').onclick=cameraPanel
+  $('environment').onclick=()=>{
+    if(!liveVision()||timer.phase!=='idle'||timer.armed||switching)return
+    if(processor.busy||processor.live||camera.recording){toast('请先等待当前录像或复盘完成');return}
+    stopCheck()
+    const open=()=>{environment=environmentPanel({camera,processor,store,refresh:refreshEnvironment,onClose:()=>{environment=null}})}
+    if(camera.connected)open()
+    else camera.show(open)
+  }
   $('importVideo').onclick=()=>importPanel(target,{...store.cfg,group:currentGroup,mode},importMovie)
   document.addEventListener('dragover',e=>{if(!modal.active)e.preventDefault()})
   document.addEventListener('drop',e=>{
@@ -594,6 +619,7 @@ async function station(){
     document.body.dataset.puzzle=puzzle.id
     document.body.dataset.practice=mode
     camera.enableVision(liveVision())
+    refreshEnvironment()
     $('track').hidden=!camera.connected||!liveVision()
     showEngine()
     if(!target||puzzleId(target)!==puzzle.id)nextTarget()

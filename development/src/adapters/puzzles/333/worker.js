@@ -1,11 +1,14 @@
 import {calibrateYellowWhite} from './vision/yellow-white.js'
+import {turnSample} from './vision/turn-sample.js'
+import {compareColors} from './vision/environment-pair.js'
+import {sampleEnvironment,applyEnvironment,validProfile} from './vision/environment.js'
 import {encodePoints,passLog} from './vision/diagnostics.js'
 import {stopVerdict} from './vision/stop-rule.js'
 import {geometryPath} from './vision/geometry-track.js'
 import {warmStats,rebalance} from './vision/chroma.js'
 import {ReviewTracker} from './vision/review-track.js'
 import {ActiveTracker,activeRefine,choosePadding,needsActive,probeFrames} from './vision/active-track.js'
-import {RecheckTracker,strongestPass} from './vision/recheck-track.js'
+import {RecheckTracker,strongestPass,recheckOptions} from './vision/recheck-track.js'
 import {trackHealth} from '../../../capture/video-health.js'
 import {compatFrames,selectDecoder} from '../../../capture/hevc.js'
 import { Input, BlobSource, VideoSampleSink, ALL_FORMATS } from 'mediabunny'
@@ -58,6 +61,9 @@ class Clip {
     const start=tick(),batch=this.tracker.take(count)
     const t=tick();this.tracking+=t-start
     const result=await infer(batch,this.opts.model)
+    if(this.opts.environment&&!this.opts.environmentCheck){
+      for(let i=0;i<result.length;i++)result[i]=applyEnvironment(result[i],this.opts.environment)
+    }
     this.inference+=tick()-t
     this.rois.push(...batch.map(r=>r.roi))
     this.times.push(...batch.map(r=>r.stamp));this.rows.push(...result)
@@ -74,6 +80,35 @@ class Clip {
     const queue=this.tracker.frames
     while(queue.length)await this.drain(Math.min(this.batch,queue.length))
     this.tracker=null
+    if(this.opts.environmentCheck){
+      if(!validProfile(this.opts.environment))throw Error('本次采集的颜色分布无效')
+      // 固定取帧、取景、模型和时戳，色板是两次复盘唯一的输入差异。
+      // 两组都从同一份原始观测开始，互不沿用搜索结果。
+      const raw=this.rows,opts=this.opts
+      const next=raw.map(row=>applyEnvironment(row,opts.environment))
+      const colors=compareColors(raw,next,this.times,engine,opts.environmentHome)
+      const solve=(rows,environment,label)=>{
+        const pass=Object.assign(Object.create(Clip.prototype),this,{rows,opts:{...opts,environment},label})
+        emit('progress',{label})
+        const start=tick()
+          try{
+            const {ok,events,method,reason,info}=pass.evaluate(initial,deep,mark,false,false)
+            return {ok,events,method,reason,info:{environmentVersion:info.environmentVersion,
+              environmentEnds:info.environmentEnds,frames:info.frames,hz:info.hz,model:info.model,
+              solveMs:tick()-start}}
+          }catch(error){
+            // 一组无法确定持方时，另一组仍需独立完成，失败组不能借用另一组的动作。
+            return {ok:false,reason:error?.message||'复盘未完成',events:[],
+              info:{frames:this.times.length,model:opts.model,solveMs:tick()-start}}
+          }
+      }
+      const baseline=solve(raw,undefined,'标定前')
+      const calibrated=solve(next,opts.environment,'标定后')
+      return {...calibrated,baseline,colors}
+    }
+    return this.evaluate(initial,deep,mark,poseOnly,pointsOnly)
+  }
+  evaluate(initial,deep,mark,poseOnly,pointsOnly){
     const n=this.times.length
     if (n<4 || this.times.at(-1)-this.times[0]<.15)throw Error('视频中没有足够的有效帧')
     const hz=(n-1)/(this.times.at(-1)-this.times[0])
@@ -93,6 +128,16 @@ class Clip {
     const files=network.assets.entries
     info.modelHash=files[this.opts.model+'.onnx']?.sha256
     info.engineHash=files['engine.wasm']?.sha256
+    if(validProfile(this.opts.environment))info.environmentVersion=this.opts.environment.version
+    if(this.opts.environmentCheck){
+      // 首尾各自需要多面连续复原证据，不能从搜索给出的终态反推。仅抽查首尾短暂停留。
+      const end=this.times.at(-1)
+      const matches=at=>{
+        const proof=checkStop(this.times,this.rows,row=>engine.grid(row),{at,slack:220})
+        return proof?.status==='match'&&!proof.partial
+      }
+      info.environmentEnds=[matches(this.times[0]+.10),matches(end-.32)]
+    }
     if(pointsOnly)return {info}
     const gateStart=tick()
     const blind=!!mark?.blind
@@ -104,7 +149,7 @@ class Clip {
       return {ok:false,reason:'拍表时未复原',stopCheck,info}
     }
     const before=tick()
-    const progress=(label,done,total)=>emit('progress',{label:this.review?'复查 · '+label:label,done,total})
+    const progress=(label,done,total)=>emit('progress',{label:this.label?this.label+' · '+label:this.review?'复查 · '+label:label,done,total})
     const cut=blind?this.times.findLastIndex(t=>t<=mark.at+mark.slack/1000+.00001)+1:n
     if(cut<4)throw Error('停表前没有足够的有效帧')
     let result=engine.solve(cut<n?this.rows.slice(0,cut):this.rows,hz,initial,progress,deep,false,
@@ -195,6 +240,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
     }
     const begin=tick()
     const primary=await decode(new Clip(opts,hz,false))
+    if(opts.environmentCheck)return primary
     if(poseOnly)return primary
     if(pointsOnly)return attach(primary,clips.get(primary),'recomputed')
     // 仅在离线深搜失败时重定位。手选框和已经复原的路径不改动。
@@ -266,7 +312,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
           active.inspect=tick()-started
           if(choice.viable){
             tracker.scale.pad=choice.pad
-            const options={...opts,model:active.model}
+            const options=recheckOptions(opts,active.model)
             for(let j=0;j<2;j++){
               const clip=new Clip(options,hz,false,tracker)
               const extra=await decode(clip)
@@ -291,7 +337,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
         await network.open(recheck.model)
         recheck.loadMs=tick()-started
         const tracker=new RecheckTracker(engine,hz,views.get(prior))
-        const p=await decode(new Clip({...opts,model:recheck.model},hz,false,tracker))
+        const p=await decode(new Clip(recheckOptions(opts,recheck.model),hz,false,tracker))
         passes.push(p)
         recheck.ok=p.ok
       }catch(e){recheck.issue=e?.message||'格心复查未完成'}
@@ -334,6 +380,8 @@ async function command(msg){
       await Promise.all([engine.start(a),network.start(msg.preference,msg.model)])
       return network.describe()
     }
+    case 'turnSample':
+    case 'sample':
     case 'preview':{
       const key=JSON.stringify(msg.opts)
       if(previewKey!==key||!previewTracker){
@@ -344,6 +392,17 @@ async function command(msg){
       const batch=previewTracker.take(1)
       await network.open(msg.opts.model)
       const out=await infer(batch,msg.opts.model)
+      if(msg.type==='turnSample'){
+        const cam=engine.calibrationCamera(out[0]),data=turnSample(out[0],cam,batch[0].rgba)
+        if(!data)return null
+        // 在首个可靠画面上锁定包含整方翻转余量的正方形。以整幅画面短边为单位。
+        const r=batch[0].roi
+        data.window={x:r.x+(cam[9]-95.5)/192*r.w,y:r.y+(cam[10]-95.5)/192*r.h,
+          size:Math.max(.06,Math.min(1.55,r.size*cam[11]/27))}
+        return data
+      }
+      if(msg.type==='sample')return sampleEnvironment(out[0],engine.grid(out[0]))
+      if(msg.opts.environment)out[0]=applyEnvironment(out[0],msg.opts.environment)
       return {points:markers(out[0]),roi:batch[0].roi,grid:msg.opts.previewHz?null:engine.grid(out[0]),stamp:msg.stamp,
         session:msg.opts.session}
     }

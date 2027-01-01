@@ -337,6 +337,7 @@ export class Details {
       model.setAttribute('aria-label','重算模型');locator.setAttribute('aria-label','定位方法')
       tools.append(model,locator,btn('重新解算',async()=>{
         const options={model:model.value,locator:locator.value==='focus'?'focus':'auto',roi:locator.value==='manual'?record.options.roi:null}
+        if(record.options?.model===model.value&&record.options.environment)options.environment=record.options.environment
         await this.retry(record,blob,options)
       }))
     }

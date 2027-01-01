@@ -1,0 +1,21 @@
+.eg-guide{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:9px;color:var(--ink);font-size:13px}
+.eg-guide .eg-head,.eg-guide .eg-caption,.eg-guide .eg-controls,.eg-guide .eg-formula{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.eg-guide .eg-head span,.eg-guide .eg-caption span:last-child,.eg-guide .eg-formula small{color:var(--muted);font-size:12px}
+.eg-guide .eg-cube{height:clamp(135px,24vh,220px);border-radius:12px;background:radial-gradient(ellipse at 50% 42%,white 15%,var(--cloud))}
+.eg-guide .eg-cube canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.eg-guide .eg-cube canvas[inert]{pointer-events:none}
+.eg-guide .eg-formula{flex-wrap:wrap;justify-content:center;gap:5px}
+.eg-guide .eg-formula span{border-radius:7px;padding:5px;min-width:34px;background:var(--cloud);font:600 17px/1.25 var(--data);text-align:center}
+.eg-guide .eg-formula span[aria-current=true]{background:var(--blue);color:#fff}
+.eg-guide .eg-formula small{font-size:14px;margin-left:4px}
+.eg-guide .eg-caption span:first-child{color:var(--blue);font-weight:600}
+.eg-guide .eg-controls{border-top:1px solid var(--line);padding-top:7px}
+.eg-guide .eg-controls button{display:grid;place-items:center;width:33px;height:33px;border-radius:9px}
+.eg-guide .eg-controls button:not(:disabled):hover{background:var(--cloud)}
+.eg-guide .eg-controls button:nth-child(3){color:var(--blue);background:var(--wash)}
+.eg-guide .eg-controls svg{width:19px;height:19px}
+.eg-guide .eg-controls select{padding:5px 2px;background:var(--paper);border:1px solid var(--line);border-radius:8px;min-width:0;width:66px;font-size:12px}
+@media(max-height:660px){
+  .eg-guide{gap:5px}
+  .eg-guide .eg-cube{height:125px}
+}

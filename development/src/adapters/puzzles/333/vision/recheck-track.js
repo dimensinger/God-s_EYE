@@ -1,6 +1,13 @@
 import {ReviewTracker} from './review-track.js'
 import {canvas,crop} from './track.js'
 
+// 色板与校验时的相机和格心模型绑定。同一录像换网络复查时使用新网络的原始颜色。
+export function recheckOptions(opts,model){
+  const options={...opts,model}
+  if(model!==opts.model)delete options.environment
+  return options
+}
+
 // 取景清楚但复盘失败。复用已有采样时刻和方框，不再次定位或缓存整段画面。
 export function strongestPass(items){
   const score=x=>(x.summary?.[1]||0)*(1-(x.summary?.[2]??1))

@@ -60,7 +60,7 @@ const info={api:1,profile,classic,runtime,localEngine:flags.includes('--local-en
 const logo=readFileSync('src/logo.png').toString('base64')
 const shell=text('src/shell.html')
   .replace('src="logo.png"','src="data:image/png;base64,'+logo+'"')
-  .replace('/*blindStyle*/',()=>text('src/blind.css')+'\n'+text('src/station.css'))
+  .replace('/*blindStyle*/',()=>['blind','station','local/environment-guide','local/turn-guide','local/environment-panel'].map(file=>text('src/'+file+'.css')).join('\n'))
 const client=await bundle('src/local/app.js')
 info.revision=sha256(client+assets.worker+assets.decoder+(assets.preview||'')+shell).slice(0,16)
 const values={GE_BUILD:info,GE_PHASES:JSON.parse(text('src/data/phases.json')),

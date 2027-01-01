@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {RecheckTracker,strongestPass} from '../src/adapters/puzzles/333/vision/recheck-track.js'
+import {RecheckTracker,strongestPass,recheckOptions} from '../src/adapters/puzzles/333/vision/recheck-track.js'
+test('a saved camera palette does not leak into a different network during a retry',()=>{
+  const opts=Object.freeze({model:'A',locator:'auto',environment:{version:2}})
+  assert.deepEqual(recheckOptions(opts,'A'),opts)
+  assert.deepEqual(recheckOptions(opts,'C'),{model:'C',locator:'auto'})
+  assert.equal(opts.environment.version,2)
+})
 test('choose the best observed view without checking its actions',()=>{
   const slow={summary:[1,11,.35],events:[{move:'U'}]},good={summary:[.3,10,.02]}
   assert.equal(strongestPass([{},slow,good]),good)

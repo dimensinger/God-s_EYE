@@ -113,7 +113,7 @@ export function diagnosticSelection({store,paint,refresh,group,busy}){
           await worker.init('wasm',model)
           signal.throwIfAborted()
           const result=await worker.ask('perception',{file:video.slice(0,video.size,video.type),
-            opts:{model,locator:options.locator||'auto',roi:options.roi??null}})
+            opts:{model,locator:options.locator||'auto',roi:options.roi??null,environment:options.environment}})
           if(!result.perception)throw Error(result.info?.traceIssue||'没有逐帧感知结果')
           return result.perception
         }:null

@@ -1,0 +1,13 @@
+.turn-guide{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;font-size:13px;color:var(--ink)}
+.turn-guide .tg-header,.turn-guide .tg-target,.turn-guide .tg-target span{display:flex;align-items:center}
+.turn-guide .tg-header{justify-content:space-between;gap:6px;min-height:20px}
+.turn-guide .tg-header span{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.turn-guide .tg-stage{height:150px;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#fff 16%,var(--cloud))}
+.turn-guide canvas{display:block;width:100%;height:100%;pointer-events:none}
+.turn-guide .tg-target{justify-content:center;gap:18px;min-height:20px;font-size:13px}
+.turn-guide .tg-target span{gap:5px}
+.turn-guide .tg-target i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px #1728492c}
+@media(max-width:710px),(max-height:690px){
+  .turn-guide{gap:4px}
+  .turn-guide .tg-stage{height:clamp(96px,14dvh,124px)}
+}

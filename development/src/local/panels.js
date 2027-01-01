@@ -3,6 +3,7 @@ import {puzzles,puzzleOf,puzzleId,classic,hasClassic,visual,targetOf,decoderFor}
 import {compatibility,platform} from '../core/platform.js'
 import catalog from '../generated/manifest.js'
 import {space,storedBytes} from '../storage/ledger.js'
+import {validProfile} from '../adapters/puzzles/333/vision/environment.js'
 import {parseArchive} from '../storage/archive.js'
 import {practiceModes,cleanName,defaultGroups} from '../storage/practice-groups.js'
 import {position,positions} from '../adapters/puzzles/333/review/view-math.js'
@@ -23,6 +24,8 @@ export function editScramble(target,apply,group) {
 export function importPanel(target,config,send,preset=null){
   const group=config.group
   const auto=visual({...group,imported:true}),native=auto&&classic(group)
+  const saved=config.environmentCalibration
+  const useCalibration=check('录像与标定时的机位和光线相同，使用已校验的色板',false)
   let file,url
   const movie=el('video','input-preview')
   const content=modal.show(config.mode==='blind'?'导入盲拧录像':'导入录像','import-panel',()=>{
@@ -36,6 +39,12 @@ export function importPanel(target,config,send,preset=null){
   const zone=el('div','take-file');zone.append(title,picker)
   const scramble=el('textarea');scramble.rows=2;scramble.id='importScramble';scramble.value=target?.scramble||''
   const model=select(['A','B','C'].map(m=>[m,m==='A'?'微调 A':'clean'+m]),config.model)
+  const selected=()=>native&&saved?.model===model.value&&validProfile(saved.profile)
+  model.onchange=()=>{
+    useCalibration.hidden=!selected()
+    if(!selected())useCalibration.firstChild.checked=false
+  }
+  model.onchange()
   const locator=select([['auto','自动跟踪'],['focus','小目标跟踪']],config.locator||'auto')
   const side=select(Object.entries(positions),position(config.cameraSide))
   side.id='importSide'
@@ -80,7 +89,8 @@ export function importPanel(target,config,send,preset=null){
         throw Error('请填写有效的起停秒数，或全部留空自动估时')
       submit.disabled=true
       await send({groupId:group.id,file,target,estimated,start:a,duration:estimated?(native?0:movie.duration*1000):(b-a)*1000,
-        options:{model:model.value,locator:locator.value,cameraSide:side.value}})
+        options:{model:model.value,locator:locator.value,cameraSide:side.value,
+          ...(selected()&&useCalibration.firstChild.checked?{environment:saved.profile}:{})}})
     }catch(e){warning.textContent=e.message;submit.disabled=false}
   },'primary')
   submit.id='submitVideo'
@@ -95,6 +105,7 @@ export function importPanel(target,config,send,preset=null){
     start.placeholder=end.placeholder='按录像全长'
   }
   content.append(preview,options)
+  if(native&&saved)paired.after(useCalibration)
 }
 
 export function settingsPanel({store,engine,camera,group,processor,onChange,demo}){

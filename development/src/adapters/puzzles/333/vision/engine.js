@@ -123,6 +123,19 @@ export class Engine {
       surface:a.u8(this.surface,plane).slice()
     }
   }
+  // 仅取无色刚体拟合。屏蔽颜色通道，禁用片内判色和稠密颜色融合。
+  calibrationCamera(row) {
+    if(row.matrix.length<6*22)return null
+    const a=this.a,w=this.w
+    if(!this.calibCam)this.calibCam=a.alloc(14*4)
+    const m=a.f32(this.matrix,perFrame)
+    m.fill(0);m.set(row.matrix)
+    for(let k=0;k<row.matrix.length;k+=22)m.fill(1/6,k+3,k+9)
+    a.u8(this.tiles,144).fill(0)
+    if(w.fit_clip(this.matrix,this.tiles,0,1,12,0,0,0,this.calibCam,this.samples))return null
+    const cam=a.f32(this.calibCam,14)
+    return cam[13]>=4.5?Array.from(cam):null
+  }
   grid(row) {
     if(row.matrix.length<6*22)return null
     const a=this.a, data=a.f32(this.matrix,perFrame)
