@@ -6,15 +6,24 @@ import {root,sha256,lock,check,pack,jsonScript} from './assets.mjs'
 
 process.chdir(root)
 const [profile='community',...flags]=process.argv.slice(2)
-if(!['community','full','plugins'].includes(profile)||flags.some(f=>!['--runtime','--local-engine'].includes(f)))
-  throw Error('用法 node tools/build.mjs community | full [--local-engine] | plugins [--runtime]')
+if(!['community','full','plugins'].includes(profile)||flags.some(f=>!['--runtime','--local-engine','--hevc'].includes(f)))
+  throw Error('用法 node tools/build.mjs community | full [--local-engine] [--hevc] | plugins [--runtime]')
 const classic=profile==='full',runtime=classic||flags.includes('--runtime')
-if(profile==='community'&&flags.length||!classic&&flags.includes('--local-engine'))
+if(profile==='community'&&flags.length||!classic&&(flags.includes('--local-engine')||flags.includes('--hevc')))
   throw Error('构建参数与资源模式不相符')
 const target={community:'GodsEYE-community',full:'GodsEYE',plugins:'GodsEYE-plugins'}[profile]
 const text=p=>readFileSync(p,'utf8')
 const catalog=generate()
 const assets={files:{},worker:'',decoder:''}
+let extraNotice=''
+if(flags.includes('--hevc')){
+  const wasm=readFileSync('assets/compiled/hevc.wasm')
+  if(!WebAssembly.validate(wasm))throw Error('HEVC 组件格式无效')
+  assets.files['hevc.wasm']=pack(wasm)
+  assets.preview=await bundle('src/capture/compat-worker.js')
+  extraNotice='\n\nFFmpeg 7.1.6 · libavcodec / libavutil · LGPL 2.1+\n'+
+    'https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz\n'+text('assets/compiled/COPYING.LGPLv2.1')
+}
 let pre='',cases=[]
 if(runtime){
   for(const name of Object.keys(lock.files)){
@@ -50,9 +59,9 @@ const shell=text('src/shell.html')
   .replace('src="logo.png"','src="data:image/png;base64,'+logo+'"')
   .replace('/*blindStyle*/',()=>text('src/blind.css')+'\n'+text('src/station.css'))
 const client=await bundle('src/local/app.js')
-info.revision=sha256(client+assets.worker+assets.decoder+shell).slice(0,16)
+info.revision=sha256(client+assets.worker+assets.decoder+(assets.preview||'')+shell).slice(0,16)
 const values={GE_BUILD:info,GE_PHASES:JSON.parse(text('src/data/phases.json')),
-  GE_CASES:cases,GE_NOTICES:text('THIRD_PARTY_NOTICES.txt')}
+  GE_CASES:cases,GE_NOTICES:text('THIRD_PARTY_NOTICES.txt')+extraNotice}
 const init=Object.entries(values).map(([k,v])=>'globalThis.'+k+'='+jsonScript(v)+';').join('\n')
 const html=shell+'<script id="assets" type="application/json">'+jsonScript(assets)+
   '</script><script>'+init+'\n' +client+'</script></body></html>\n'

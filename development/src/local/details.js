@@ -4,6 +4,7 @@ import {example} from '../adapters/puzzles/333/blind/bld-examples.js'
 import {codeTitle} from '../adapters/puzzles/333/blind/bld-cube.js'
 import {manualPatch} from '../adapters/puzzles/333/vision/stop-rule.js'
 import {videoHealth} from '../capture/video-health.js'
+import {previewHEVC} from './hevc-preview.js'
 import {player} from '../adapters/puzzles/333/review/review.js'
 import {cube} from '../station/art.js'
 import {clock,rateText} from '../station/timing.js'
@@ -77,6 +78,7 @@ function stats(result,health){
     pair('录像排队','峰值 '+c.peak+' / '+c.limit+' · 跳过 '+c.drops+' 帧 · 最长提交 '+c.maxAddMs+' 毫秒')
   }
   if(!info)return detail
+  if(info.decodeMode==='hevc')pair('读片','内置 HEVC 兼容解码 · 原片时间轴')
   pair('取景',(({auto:'自动跟踪',manual:'固定区域',focus:'小目标跟踪',review:'全片轨迹',geometry:'格心校准',
     active:'手中魔方',activeGeometry:'手中魔方 · 格心校准',recheck:'复用取景核对格心'})[info.locator]||'自动跟踪')+' · 平均 '+info.points.toFixed(1)+' 个格心')
   if(info.review){
@@ -113,6 +115,7 @@ export class Details {
     this.measuring=new Set()
   }
   close(){
+    this.previewJob?.abort();this.previewJob=null
     this.closeExports?.();this.closeExports=null
     this.cleanup?.();this.cleanup=null
     this.id=this.latest=this.progressUI=null
@@ -171,7 +174,7 @@ export class Details {
       if(this.id===id)this.poseProgress?.(null)
     }
   }
-  async draw(record,blob,resume){
+  async draw(record,blob,resume,preview=null){
     const id=record.record_id,demo=record.demo
     const blind=record.mode==='blind',native=classic(record)
     const title=!native?'第 '+record.num+' 把 · '+puzzleOf(record).label+' 复盘':blind?(demo?'盲拧复盘 · 示例':'第 '+record.num+' 把 · 盲拧复盘'):demo?'模型复盘 · 示例':'第 '+record.num+' 把 · 复盘'
@@ -179,7 +182,7 @@ export class Details {
     this.id=id;this.latest=record
     this.poseProgress=null
     const result=record.result,events=result?.events||[]
-    if(blob)this.url=URL.createObjectURL(blob)
+    if(blob)this.url=URL.createObjectURL(preview||blob)
     const header=el('div','record-info')
     header.append(el('strong','',record.dnf?'DNF':(record.estimated?'≈ ':'')+clock(record.duration_ms)))
     const label=demo?'示例手序 · 不计成绩':blind?'盲拧 · '+codeTitle(record.scheme):record.mode==='smart'&&!record.imported?'智能魔方 · GAN':
@@ -202,6 +205,29 @@ export class Details {
     const messages=el('div','review-alerts')
     explain(messages,record)
     const warn=s=>messages.append(note(s))
+    if(preview)warn('正在显示本机生成的无声预览。解算、测姿和导出仍使用原片。')
+    else if(native&&blob&&result?.info?.decodeMode==='hevc'){
+      const action=btn('生成兼容预览',async()=>{
+        if(this.previewJob){
+          this.previewJob.abort();this.previewJob=null
+          action.textContent='生成兼容预览'
+          return
+        }
+        const job=this.previewJob=new AbortController()
+        action.textContent='取消生成预览'
+        try{
+          const proxy=await previewHEVC(blob,job.signal,p=>{action.textContent='取消预览 · '+Math.floor(p*100)+'%'})
+          if(!job.signal.aborted&&this.latest===record)
+            await this.draw(record,blob,this.cleanup?.position(),proxy)
+        }catch(e){
+          if(!job.signal.aborted&&this.latest===record)warn(e.message)
+        }finally{
+          if(this.previewJob===job){this.previewJob=null;action.textContent='生成兼容预览'}
+        }
+      },'link')
+      action.id='hevcPreview'
+      header.append(action)
+    }
     content.append(header,scramble,messages)
     let relative=null
     if(native&&events.length&&!record.wrong&&!active(record)&&!demo&&(record.mode!=='smart'||record.imported)){
