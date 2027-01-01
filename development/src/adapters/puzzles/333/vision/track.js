@@ -1,28 +1,41 @@
 // 在短时间窗口内选择连续候选。只保留少量未裁剪画面，避免整段 1080p 驻留内存。
 const clamp=(n,a,b)=>Math.min(b,Math.max(n,a))
 const argmax=v=>v.indexOf(Math.max(...v))
-const order=(list,p)=>list.sort((a,b)=>a-b)[Math.min(list.length-1,Math.floor(list.length*p))]
+// 保留完整的最优轨迹和双轮离群判断。滚动取景只读取其中一小段，宽度滤波也只需它前后的邻域。
+// Tracker 独占候选数组，生成后不改动。相邻两帧的边代价可以复用，累计分数仍从窗口起点重新算。
+function linkCosts(prev,choices,dt,cache){
+  const old=cache?.get(choices)
+  if(old?.prev===prev&&old.dt===dt)return old.cost
+  const cost=new Float64Array(prev.length*choices.length),scale=Math.max(.8,Math.sqrt(dt))
+  let i=0
+  for(const box of choices)for(const b of prev){
+    const dist=Math.hypot(box[0]-b[0],box[1]-b[1])*2/(box[2]+b[2])
+    const zoom=Math.abs(Math.log(box[2]/b[2]))
+    cost[i++]=Math.min(3.8,(Math.max(0,dist-.12*dt)*3+Math.max(0,zoom-.14*dt)*1.6)/scale)
+  }
+  cache?.set(choices,{prev,dt,cost})
+  return cost
+}
 
-export function trajectory(sequence,hz) {
+export function trajectory(sequence,hz,range) {
   const valid=[]
   let previous
   for (let i=0;i<sequence.length;i++) {
     const choices=sequence[i]
     if (!choices.length) continue
     const score=[],links=[]
+    const costs=previous&&linkCosts(previous.choices,choices,(i-previous.i)*30/hz,range?.cache)
+    let offset=0
     for (const box of choices) {
       let value=Math.min(1.55, box[3]*1.65)+.2*box[4]
       if (previous) {
-        const dt=(i-previous.i)*30/hz
-        const costs=previous.choices.map((old,k)=>{
-          const dist=Math.hypot(box[0]-old[0],box[1]-old[1])*2/(box[2]+old[2])
-          const zoom=Math.abs(Math.log(box[2]/old[2]))
-          const loss=(Math.max(0,dist-.12*dt)*3+Math.max(0,zoom-.14*dt)*1.6)/Math.max(.8,Math.sqrt(dt))
-          return previous.score[k]-Math.min(3.8,loss)
-        })
-        const k=argmax(costs)
+        let k=0,best=previous.score[0]-costs[offset++]
+        for(let a=1;a<previous.score.length;a++){
+          const v=previous.score[a]-costs[offset++]
+          if(v>best){best=v;k=a}
+        }
         links.push(k)
-        value+=costs[k]
+        value+=best
       }
       score.push(value)
     }
@@ -51,21 +64,35 @@ export function trajectory(sequence,hz) {
   }
   interpolate()
   const radius=Math.max(2,Math.round(.095*hz))
-  const around=(i,r)=>data.slice(Math.max(0,i-r),Math.min(n,i+r+1))
+  const wide=Math.round(.22*hz),scratch=new Float64Array(2*Math.max(radius,wide)+1)
+  // 短邻域直接插入排序，保留原来的上中位数和 70% 分位索引。
+  function order(i,r,c,p){
+    let m=0
+    const end=Math.min(n,i+r+1)
+    for(let j=Math.max(0,i-r);j<end;j++){
+      const x=data[j][c]
+      let k=m++
+      while(k>0&&scratch[k-1]>x){scratch[k]=scratch[k-1];k--}
+      scratch[k]=x
+    }
+    return scratch[Math.floor(m*p)]
+  }
   for(let pass=0;pass<2;pass++) {
     const outliers=[]
     for(let i=0;i<n;i++){
-      const slice=around(i,radius)
-      const m=[0,1,2].map(c=>order(slice.map(q=>q[c]),.5))
+      const x=order(i,radius,0,.5),y=order(i,radius,1,.5),w=order(i,radius,2,.5)
       const b=data[i]
-      if(Math.hypot(m[0]-b[0],m[1]-b[1])>=.65*m[2] || Math.abs(Math.log(b[2]/m[2]))>=.72)
+      if(Math.hypot(x-b[0],y-b[1])>=.65*w || Math.abs(Math.log(b[2]/w))>=.72)
         outliers.push(i)
     }
     if(!outliers.length||outliers.length===n)break
     for(const i of outliers)data[i]=null
     interpolate()
   }
-  const widths=data.map((_,i)=>order(around(i,Math.round(.22*hz)).map(v=>v[2]),.70))
+  const begin=range?.start??0,end=range?Math.min(n,begin+range.count):n
+  const sigmaW=Math.max(.45,hz*.085),margin=Math.round(3*sigmaW)
+  const widths=new Float64Array(n)
+  for(let i=Math.max(0,begin-margin);i<Math.min(n,end+margin);i++)widths[i]=order(i,wide,2,.70)
   function filter(i,sigma,fn) {
     let sum=0, weight=0
     const r=Math.round(3*sigma)
@@ -75,11 +102,13 @@ export function trajectory(sequence,hz) {
     }
     return sum/weight
   }
-  return data.map((_,i)=>[
+  const result=new Array(n)
+  for(let i=begin;i<end;i++)result[i]=[
     filter(i,Math.max(.6,hz*.023),j=>data[j][0]),
     filter(i,Math.max(.6,hz*.023),j=>data[j][1]),
-    1.75*filter(i,Math.max(.45,hz*.085),j=>widths[j])
-  ])
+    1.75*filter(i,sigmaW,j=>widths[j])
+  ]
+  return result
 }
 export function canvas(w,h) {
   return new OffscreenCanvas(w,h).getContext('2d',{alpha:false,willReadFrequently:true})
@@ -96,6 +125,7 @@ export class Tracker {
     this.engine=engine;this.hz=hz;this.options=options
     this.focus=options.locator==='focus'
     this.prev=[];this.frames=[];this.candidates=[];this.pool=[]
+    this.edges=new WeakMap()
     this.cropper=canvas(192,192)
     this.lag=options.roi?0:Math.max(3,Math.round(hz*.24))
     this.history=Math.round(1.4*hz)
@@ -118,16 +148,17 @@ export class Tracker {
     this.tmp.drawImage(ctx.canvas,0,0,tw,th)
     const raw=this.tmp.getImageData(0,0,tw,th).data
     const delay=this.focus?Math.max(1,Math.round(this.hz*.072)):1
-    const bgr=new Uint8Array(tw*th*3)
+    // 保存当前帧时上一张仍在做差分。仅复用已完全离开延迟队列的缓冲。
+    const bgr=this.reuse??new Uint8Array(tw*th*3)
     for(let j=0,k=0;j<raw.length;j+=4){bgr[k++]=raw[j+2];bgr[k++]=raw[j+1];bgr[k++]=raw[j]}
     const boxes=this.engine.locations(bgr,this.prev[0],tw,th,this.focus)
-    this.prev.push(bgr);if(this.prev.length>delay)this.prev.shift()
+    this.prev.push(bgr);this.reuse=this.prev.length>delay?this.prev.shift():null
     this.candidates.push(boxes)
   }
   take(count) {
-    const path=this.options.roi?null:trajectory(this.candidates,this.hz)
-    const output=[]
     const start=this.candidates.length-this.frames.length
+    const path=this.options.roi?null:trajectory(this.candidates,this.hz,{start,count,cache:this.edges})
+    const output=[]
     const {width:w,height:h}=this.tmp.canvas
     const fixed=this.options.roi
     for(let i=0;i<count;i++){
