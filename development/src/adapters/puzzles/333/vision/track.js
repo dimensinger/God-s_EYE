@@ -148,10 +148,11 @@ export class Tracker {
     this.tmp.drawImage(ctx.canvas,0,0,tw,th)
     const raw=this.tmp.getImageData(0,0,tw,th).data
     const delay=this.focus?Math.max(1,Math.round(this.hz*.072)):1
-    const bgr=new Uint8Array(tw*th*3)
+    // 保存当前帧时上一张仍在做差分。仅复用已完全离开延迟队列的缓冲。
+    const bgr=this.reuse??new Uint8Array(tw*th*3)
     for(let j=0,k=0;j<raw.length;j+=4){bgr[k++]=raw[j+2];bgr[k++]=raw[j+1];bgr[k++]=raw[j]}
     const boxes=this.engine.locations(bgr,this.prev[0],tw,th,this.focus)
-    this.prev.push(bgr);if(this.prev.length>delay)this.prev.shift()
+    this.prev.push(bgr);this.reuse=this.prev.length>delay?this.prev.shift():null
     this.candidates.push(boxes)
   }
   take(count) {

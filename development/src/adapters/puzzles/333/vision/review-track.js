@@ -43,8 +43,9 @@ export function reviewScale(hz){
   return hz>44?{width:704,pad:1}:{width:512,pad:1.05}
 }
 
-export function reviewBgr(raw,attenuate){
-  const bgr=new Uint8Array(3*raw.length/4)
+export function reviewBgr(raw,attenuate,buffer){
+  const length=3*raw.length/4
+  const bgr=buffer?.length===length?buffer:new Uint8Array(length)
   for(let j=0,i=0;j<raw.length;j+=4){
     const r=raw[j],g=raw[j+1],b=raw[j+2]
     if(attenuate&&r>g&&g>b&&g*10>r*5&&b*10>r*3){
@@ -82,15 +83,15 @@ export class ReviewTracker{
     }
     const {small,tw,th}=this
     image.draw(small,0,0,tw,th)
-    const bgr=reviewBgr(small.getImageData(0,0,tw,th).data,this.hz<=44)
+    const bgr=reviewBgr(small.getImageData(0,0,tw,th).data,this.hz<=44,this.reuse)
     this.rows.push(this.engine.locations(bgr,this.old[0],tw,th,true))
     this.old.push(bgr)
-    if(this.old.length>this.delay)this.old.shift()
+    this.reuse=this.old.length>this.delay?this.old.shift():null
     this.times.push(stamp)
   }
   seal(){
     this.boxes=globalPath(this.rows,this.hz)
-    this.old=[];this.rows=[];this.small=null
+    this.old=[];this.rows=[];this.small=null;this.reuse=null
     return !!this.boxes
   }
   add(image,stamp){
