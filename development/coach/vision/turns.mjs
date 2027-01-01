@@ -3,6 +3,7 @@ import {scoredViews} from './evidence.mjs'
 import {FollowColours} from './follow-colours.mjs'
 import {moves,Recovery} from './recovery.mjs'
 import {ConfirmedColours} from './confirmed-colours.mjs'
+import {TurnWindow} from './turn-window.mjs'
 export {moves}
 
 // Camera path is causal. The hidden state is the last confirmed cube in fixed
@@ -73,7 +74,8 @@ export class TurnTracker{
   last=-Infinity
   count=0
   constructor(initial,{reference,prior,multiLight,stickerMemory,coupling=0}={}){
-    if(![0,1,2].includes(coupling))throw Error('未知的跟练策略')
+    if(![0,1,2,3].includes(coupling))throw Error('未知的跟练策略')
+    if(coupling===3)this.window=new TurnWindow()
     this.coupling=coupling
     this.reference=reference
     this.colours=new FollowColours({multiLight,stickerMemory})
@@ -81,7 +83,8 @@ export class TurnTracker{
     this.initialView=prior?.r
     this.setState(initial)
   }
-  setState(s,path){
+  setState(s,path,carry=false){
+    if(!carry)this.window?.clear()
     if(this.coupling){
       if(path)this.confirmed.commit(path)
       else this.confirmed=new ConfirmedColours(s,this.coupling)
@@ -96,6 +99,7 @@ export class TurnTracker{
     this.trace=null
   }
   gap(){
+    this.window?.clear()
     this.colours.clear()
     this.confirmed?.clear()
     this.observed=[]
@@ -150,13 +154,28 @@ export class TurnTracker{
     if(data.mass<2.35||data.cells.length<4)return out('limited')
     const all=rank(this.pool,data),idle=this.pool[0],lead=all[0]
     let chosen=null
+    let windowResult
+    if(this.window){
+      if(!this.window.nodes&&lead===idle&&idle.agreement>.95&&matches(idle,data,.72)){
+        this.window.steady(data,idle.view,t)
+      }else{
+        windowResult=this.window.add(data,t,idle.labels)
+        if(windowResult.actions){
+          const path=windowResult.actions
+          this.prev={r:windowResult.view.r,t}
+          this.count+=path.length
+          this.setState(play(this.state,path),path,true)
+          return {...out('commit',path),observedAt:windowResult.arrival}
+        }
+      }
+    }
     const corroborated=!disagrees(lead,data)&&this.sparse(lead,idle,all[1],data,t)
     if(corroborated)chosen=lead
-    if(lead!==idle&&matches(lead,data,.735)&&beats(lead,idle,1.00)&&beats(lead,all[1],.56)){
+    if((!this.window||interval>.42)&&lead!==idle&&matches(lead,data,.735)&&beats(lead,idle,1.00)&&beats(lead,all[1],.56)){
       const evidence=contrast(lead,idle,data.cells)
       if(evidence.gain>1&&evidence.votes>=2&&data.mass>=3.15)chosen=lead
     }
-    if(!chosen&&matches(idle,data,.72)&&!beats(lead,idle,.46)){
+    if(!chosen&&!windowResult?.waiting&&matches(idle,data,.72)&&!beats(lead,idle,.46)){
       if(idle.fraction>.8||idle===lead){
         this.prev={r:idle.view.r,t}
         this.since=null
