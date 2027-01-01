@@ -5,6 +5,9 @@
 #include <stdint.h>
 #include <string.h>
 #define EXPORT(x) __attribute__((export_name(#x)))
+#ifndef GE_CODEC_ID
+#define GE_CODEC_ID AV_CODEC_ID_HEVC
+#endif
 static AVCodecContext *ctx;
 static AVPacket *pkt;
 static AVFrame *frame;
@@ -13,7 +16,7 @@ static int width, height;
 EXPORT(setup) uint8_t *setup(int w, int h, int bytes) {
     if (w <= 0 || h <= 0 || w > 8192 || h > 8192 || w*h > 4096*2160 ||
         ((w|h) & 1) || bytes<=0 || bytes>1048576) return NULL;
-    const AVCodec *codec=avcodec_find_decoder(AV_CODEC_ID_HEVC);
+    const AVCodec *codec=avcodec_find_decoder(GE_CODEC_ID);
     if (!codec || !(ctx=avcodec_alloc_context3(codec))) return NULL;
     ctx->width=width=w; ctx->height=height=h;
     ctx->max_pixels=4352*2304;

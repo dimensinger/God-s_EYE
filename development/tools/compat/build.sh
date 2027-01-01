@@ -4,7 +4,7 @@ home=$(cd "$(dirname "$0")" && pwd)
 sdk="${SDK:?set SDK to the WASI SDK directory}/bin"
 build="${BUILD:?set BUILD to an empty build directory}"
 codec="${1:-hevc}"
-case "$codec" in hevc) true;; *) exit 2;; esac
+case "$codec" in hevc|ffv1) true;; *) exit 2;; esac
 tarball="${ARCHIVE:?set ARCHIVE to the FFmpeg 7.1.6 tarball}"
 printf '%s  %s\n' d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f "$tarball" | sha256sum -c -
 dest="${DEST:-$home/../../assets/compiled}"

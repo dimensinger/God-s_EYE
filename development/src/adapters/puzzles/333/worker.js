@@ -7,7 +7,7 @@ import {ReviewTracker} from './vision/review-track.js'
 import {ActiveTracker,activeRefine,choosePadding,needsActive,probeFrames} from './vision/active-track.js'
 import {RecheckTracker,strongestPass} from './vision/recheck-track.js'
 import {trackHealth} from '../../../capture/video-health.js'
-import {hevcFrames,selectDecoder} from '../../../capture/hevc.js'
+import {compatFrames,selectDecoder} from '../../../capture/hevc.js'
 import { Input, BlobSource, VideoSampleSink, ALL_FORMATS } from 'mediabunny'
 import {Network} from './network.js'
 import {Assets} from '../../../core/assets.js'
@@ -163,9 +163,9 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
     const hz=rate/step
     // 多遍解码使用相同的采样与 PTS 去重规则。所有阶段都只读本段视频。
     async function visit(take){
-      const compatible=decodeMode==='hevc'
-      if(compatible)emit('progress',{label:'使用内置 HEVC 解码器读取原片'})
-      const samples=compatible?hevcFrames(track,network.assets,health.frames):new VideoSampleSink(track).samples()
+      const compatible=decodeMode!=='native'
+      if(compatible)emit('progress',{label:'使用内置 '+decodeMode.toUpperCase()+' 解码器读取原片'})
+      const samples=compatible?compatFrames(track,network.assets,health.frames):new VideoSampleSink(track).samples()
       let decoded=0,last=-1
       for await(const sample of samples){
         try{
@@ -189,7 +189,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
       if(!clip.review||out.ok||out.stopCheck?.status==='unsolved')clips.set(out,clip)
       views.set(out,{rois:clip.rois,times:clip.times})
       out.info.decoded=decoded
-      if(decodeMode==='hevc')out.info.decodeMode=decodeMode
+      if(decodeMode!=='native')out.info.decodeMode=decodeMode
       out.info.stride=step
       return out
     }

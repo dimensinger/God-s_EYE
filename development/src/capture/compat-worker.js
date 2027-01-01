@@ -1,16 +1,16 @@
 // Only the review pane requests this silent proxy. Never replace the user's recording.
 import {Input, ALL_FORMATS, BlobSource, Output, BufferTarget, WebMOutputFormat, VideoSample, VideoSampleSource} from 'mediabunny'
 import {Assets} from '../core/assets.js'
-import {hevcFrames} from './hevc.js'
+import {codecKey,compatFrames} from './hevc.js'
 import {trackHealth} from './video-health.js'
 const message='浏览器无法生成兼容预览，可以继续查看手序和模型。'
-async function make({file,asset}){
+async function make({file,asset,codec}){
   if(typeof VideoEncoder!=='function'||typeof VideoFrame!=='function')throw Error(message)
   const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS})
   const target=new BufferTarget(),out=new Output({target,format:new WebMOutputFormat()})
   try{
     const track=await input.getPrimaryVideoTrack()
-    if(!track||track.codec!=='hevc')throw Error('仅 HEVC 原片需要兼容预览')
+    if(!codec||codecKey(track)!==codec)throw Error('兼容预览与原片编码不符')
     const first=await track.getFirstTimestamp(),length=await track.computeDuration()-first
     if(!(length>0&&length<=600))throw Error('视频时长超出预览限制')
     const health=await trackHealth(track)
@@ -24,7 +24,7 @@ async function make({file,asset}){
     await out.start()
     let last=-Infinity,seen=0,notice=-Infinity
     const step=Math.max(1,Math.round(health.hz/25))
-    for await(const sample of hevcFrames(track,new Assets({'hevc.wasm':asset}),health.frames)){
+    for await(const sample of compatFrames(track,new Assets({[codec+'.wasm']:asset}),health.frames)){
       try{
         const t=Math.max(0,sample.timestamp-first)
         if(t<=last||seen++%step!==0)continue

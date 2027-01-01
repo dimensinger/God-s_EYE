@@ -6,20 +6,23 @@ import {root,sha256,lock,check,pack,jsonScript} from './assets.mjs'
 
 process.chdir(root)
 const [profile='community',...flags]=process.argv.slice(2)
-if(!['community','full','plugins'].includes(profile)||flags.some(f=>!['--runtime','--local-engine','--hevc'].includes(f)))
-  throw Error('用法 node tools/build.mjs community | full [--local-engine] [--hevc] | plugins [--runtime]')
+if(!['community','full','plugins'].includes(profile)||flags.some(f=>!['--runtime','--local-engine','--hevc','--ffv1'].includes(f)))
+  throw Error('用法 node tools/build.mjs community | full [--local-engine] [--hevc] [--ffv1] | plugins [--runtime]')
 const classic=profile==='full',runtime=classic||flags.includes('--runtime')
-if(profile==='community'&&flags.length||!classic&&(flags.includes('--local-engine')||flags.includes('--hevc')))
+const decoders=['hevc','ffv1'].filter(codec=>flags.includes('--'+codec))
+if(profile==='community'&&flags.length||!classic&&(flags.includes('--local-engine')||decoders.length))
   throw Error('构建参数与资源模式不相符')
 const target={community:'GodsEYE-community',full:'GodsEYE',plugins:'GodsEYE-plugins'}[profile]
 const text=p=>readFileSync(p,'utf8')
 const catalog=generate()
 const assets={files:{},worker:'',decoder:''}
 let extraNotice=''
-if(flags.includes('--hevc')){
-  const wasm=readFileSync('assets/compiled/hevc.wasm')
-  if(!WebAssembly.validate(wasm))throw Error('HEVC 组件格式无效')
-  assets.files['hevc.wasm']=pack(wasm)
+if(decoders.length){
+  for(const codec of decoders){
+    const wasm=readFileSync('assets/compiled/'+codec+'.wasm')
+    if(!WebAssembly.validate(wasm))throw Error(codec+' 组件格式无效')
+    assets.files[codec+'.wasm']=pack(wasm)
+  }
   assets.preview=await bundle('src/capture/compat-worker.js')
   extraNotice='\n\nFFmpeg 7.1.6 · libavcodec / libavutil · LGPL 2.1+\n'+
     'https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz\n'+text('assets/compiled/COPYING.LGPLv2.1')

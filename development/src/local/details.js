@@ -4,7 +4,7 @@ import {example} from '../adapters/puzzles/333/blind/bld-examples.js'
 import {codeTitle} from '../adapters/puzzles/333/blind/bld-cube.js'
 import {manualPatch} from '../adapters/puzzles/333/vision/stop-rule.js'
 import {videoHealth} from '../capture/video-health.js'
-import {previewHEVC} from './hevc-preview.js'
+import {previewCompat} from './hevc-preview.js'
 import {player} from '../adapters/puzzles/333/review/review.js'
 import {cube} from '../station/art.js'
 import {clock,rateText} from '../station/timing.js'
@@ -78,7 +78,7 @@ function stats(result,health){
     pair('录像排队','峰值 '+c.peak+' / '+c.limit+' · 跳过 '+c.drops+' 帧 · 最长提交 '+c.maxAddMs+' 毫秒')
   }
   if(!info)return detail
-  if(info.decodeMode==='hevc')pair('读片','内置 HEVC 兼容解码 · 原片时间轴')
+  if(['hevc','ffv1'].includes(info.decodeMode))pair('读片','内置 '+info.decodeMode.toUpperCase()+' 兼容解码 · 原片时间轴')
   pair('取景',(({auto:'自动跟踪',manual:'固定区域',focus:'小目标跟踪',review:'全片轨迹',geometry:'格心校准',
     active:'手中魔方',activeGeometry:'手中魔方 · 格心校准',recheck:'复用取景核对格心'})[info.locator]||'自动跟踪')+' · 平均 '+info.points.toFixed(1)+' 个格心')
   if(info.review){
@@ -206,7 +206,7 @@ export class Details {
     explain(messages,record)
     const warn=s=>messages.append(note(s))
     if(preview)warn('正在显示本机生成的无声预览。解算、测姿和导出仍使用原片。')
-    else if(native&&blob&&result?.info?.decodeMode==='hevc'){
+    else if(native&&blob&&['hevc','ffv1'].includes(result?.info?.decodeMode)){
       const action=btn('生成兼容预览',async()=>{
         if(this.previewJob){
           this.previewJob.abort();this.previewJob=null
@@ -216,7 +216,7 @@ export class Details {
         const job=this.previewJob=new AbortController()
         action.textContent='取消生成预览'
         try{
-          const proxy=await previewHEVC(blob,job.signal,p=>{action.textContent='取消预览 · '+Math.floor(p*100)+'%'})
+          const proxy=await previewCompat(blob,result.info.decodeMode,job.signal,p=>{action.textContent='取消预览 · '+Math.floor(p*100)+'%'})
           if(!job.signal.aborted&&this.latest===record)
             await this.draw(record,blob,this.cleanup?.position(),proxy)
         }catch(e){

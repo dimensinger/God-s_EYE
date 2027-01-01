@@ -2,10 +2,10 @@ import {bundle} from '../core/client.js'
 
 // A short-lived worker lets the user leave the review pane at any time. The
 // preview is never written to the project, exported or used for pose recovery.
-export async function previewHEVC(file,signal,progress){
+export async function previewCompat(file,codec,signal,progress){
   signal.throwIfAborted()
   const {preview,files}=bundle()
-  if(!preview||!files['hevc.wasm'])throw Error('当前版本未包含 HEVC 兼容预览组件')
+  if(!preview||!['hevc','ffv1'].includes(codec)||!files[codec+'.wasm'])throw Error('当前版本未包含该编码的兼容预览组件')
   const url=URL.createObjectURL(new Blob([preview],{type:'text/javascript'}))
   let worker,timer,cancel
   try{
@@ -24,7 +24,7 @@ export async function previewHEVC(file,signal,progress){
         else{bump();progress(data.progress)}
       }
       bump()
-      worker.postMessage({file,asset:files['hevc.wasm']})
+      worker.postMessage({file,codec,asset:files[codec+'.wasm']})
     })
   }finally{
     clearTimeout(timer)

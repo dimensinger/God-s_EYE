@@ -54,7 +54,7 @@ export function importPanel(target,config,send,preset=null){
   const warning=el('p','dialog-alert')
   movie.onerror=()=>{
     if(movie.hasAttribute('src'))warning.textContent=native?
-      '浏览器无法直接预览。可以先点「本地解算」，兼容版支持常见 HEVC 录像。':'浏览器无法直接预览，请检查视频格式或改用 H.264 MP4。'
+      '浏览器无法直接预览。可以先点「本地解算」，兼容版支持常见 HEVC 和 FFV1 录像。':'浏览器无法直接预览，请检查视频格式或改用 H.264 MP4。'
   }
   function choose(value) {
     if(!value)return

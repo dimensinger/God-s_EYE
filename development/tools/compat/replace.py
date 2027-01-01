@@ -12,7 +12,7 @@ parser.add_argument("decoder", type=Path)
 parser.add_argument("destination", type=Path)
 args = parser.parse_args()
 name = args.decoder.name
-if name not in ("hevc.wasm",):
+if name not in ("hevc.wasm", "ffv1.wasm"):
     parser.error("Select an offline decoder by its original filename")
 page = args.original.read_bytes()
 marker = b'<script id="assets" type="application/json">'
