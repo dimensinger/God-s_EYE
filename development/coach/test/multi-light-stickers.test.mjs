@@ -26,6 +26,36 @@ const make=(s,t,view,except={})=>{
 const miss={...point('R',0,[206,28,11]),w:.95}
 const read=(h,f)=>h.apply(f,f.points)
 const correct=p=>p.p[4]>p.p[1]
+test('A brightness-only calibration takes precedence and clears both histories',()=>{
+  const ref=Array(6).fill(null)
+  ref.relative={levels:Array(6).fill(null),red:{h:.01,l:Math.log(145)},orange:{h:.02,l:Math.log(225)},light:true,hue:false}
+  const frame={t:.24,r:I,points:[point('R',21,[224,10,9],.975)]}
+  const base=rectify(frame,ref)
+  assert(correct(base[0]))
+  for(const k of [1,2,3]){
+    const reader=new FollowColours({multiLight:!!(k&1),stickerMemory:!!(k&2)})
+    reader.read(make(state,0))
+    for(const stage of [reader.light,reader.memory].filter(Boolean)){
+      assert.equal(stage.last,0)
+      stage.apply=()=>assert.fail('unexpected override')
+    }
+    assert.deepEqual(reader.read(frame,ref),base)
+    for(const stage of [reader.light,reader.memory].filter(Boolean))assert.equal(stage.last,-Infinity)
+  }
+})
+test('The two corrections read the same probabilities and each sticker is adjusted once',()=>{
+  const p=[point('R',0),point('L',1),point('R',2),point('F',3)]
+  const saved=structuredClone(p)
+  const light=[point('L',0,paper.L,.91),p[1],point('L',2,paper.L,.95),p[3]]
+  const memory=[p[0],point('R',1),point('L',2,paper.L,.71),p[3]]
+  const reader=new FollowColours()
+  reader.tint.apply=()=>p
+  reader.light.apply=(f,ref,q)=>{assert.equal(q,p);return light}
+  reader.memory.apply=(f,q)=>{assert.equal(q,p);return memory}
+  const votes=reader.read({points:p,t:0,r:I})
+  assert.deepEqual(votes,[light[0],memory[1],light[2],p[3]])
+  assert.deepEqual(p,saved)
+})
 function ready(h,s=state){
   for(const t of [0,.085,.170])read(h,make(s,t))
 }

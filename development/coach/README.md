@@ -35,7 +35,9 @@ npm run build:coach
 
 六面核准后，如果只有亮度能可靠区分红橙，跟练保留逐贴纸取色与六面标定后的分数，并清空历史色相记录。这样，即便过去的画面里出现两组色相，它们也不会覆盖亮度判断。六面显示色相可用，或还没有完整的红橙标定依据时，沿用原有的历史纠偏。
 
-参见[光照与反光对照](lighting-results.md)、[六面相对标定对照](relative-results.md)、[逐贴纸匹配与红橙纠偏实拍对照](sticker-history-results.md)和[六面标定优先的跟练实测](calibrated-history-results.md)。
+跟练还会使用六面确认时保留的不同朝向和亮度样本，结合现场可辨认的中心更新红橙分布。同时，程序根据画面估计哪些贴纸随转层换了位置。两项各自读取同一份原始判色，最后只修正一次。已确认只有亮度可靠时，仍保留六面标定结果。相机关闭或切换时不保存这些历史，也不需要提供转动记录。
+
+参见[光照与反光对照](lighting-results.md)、[六面相对标定对照](relative-results.md)、[逐贴纸匹配与红橙纠偏实拍对照](sticker-history-results.md)、[六面标定优先的跟练实测](calibrated-history-results.md)和[多光照与实体贴纸跟练对照](multilight-sticker-results.md)。
 
 ## 本机验证
 

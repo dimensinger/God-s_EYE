@@ -18,9 +18,22 @@ export class FollowColours{
   }
   read(frame,palette){
     if(!frame.points?.length)return []
-    let points=this.tint.apply(frame,palette,rectify(frame,palette))
-    if(this.light)points=this.light.apply(frame,palette,points)
-    if(this.memory)points=this.memory.apply(frame,points)
-    return points
+    // Both correctors must see the same independent observation. Otherwise
+    // one can treat the other's correction as a high-confidence camera vote.
+    const points=this.tint.apply(frame,palette,rectify(frame,palette))
+    // Preserve the six-face review's brightness-only protection. An old
+    // colour vote or a new split in hue is not independent evidence here.
+    if(palette?.relative?.light&&palette.relative.hue===false){
+      if(this.light&&this.light.last!==-Infinity)this.light.clear()
+      if(this.memory&&this.memory.last!==-Infinity)this.memory.clear()
+      return points
+    }
+    const byLight=this.light?.apply(frame,palette,points)??points
+    const bySticker=this.memory?.apply(frame,points)??points
+    if(byLight===points)return bySticker
+    if(bySticker===points)return byLight
+    // Both may only exchange R/O. If both propose a change, keep a single
+    // calibrated distribution instead of multiplying correlated evidence.
+    return byLight.map((value,j)=>value===points[j]?bySticker[j]:value)
   }
 }
