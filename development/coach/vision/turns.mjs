@@ -2,6 +2,7 @@ import {FACES,play} from '../cube.mjs'
 import {scoredViews} from './evidence.mjs'
 import {FollowColours} from './follow-colours.mjs'
 import {moves,Recovery} from './recovery.mjs'
+import {ConfirmedColours} from './confirmed-colours.mjs'
 export {moves}
 
 // Camera path is causal. The hidden state is the last confirmed cube in fixed
@@ -12,8 +13,8 @@ function branch(s,path){
 }
 const bestFirst=(a,b)=>b.score-a.score
 const sharp=p=>Math.max(...p)
-function prepare(frame,ref,prev,colours){
-  const points=colours.read(frame,ref).filter(p=>p.w>=.19&&sharp(p.p)>.425)
+function prepare(frame,prev,observed){
+  const points=observed.filter(p=>p.w>=.19&&sharp(p.p)>.425)
   const views=scoredViews(frame,points,prev)
   const cells=points.filter(p=>p.i%9!==4)
   const mass=cells.reduce((a,b)=>a+b.w,0)
@@ -71,14 +72,20 @@ const matches=(node,data,threshold)=>!disagrees(node,data)&&(node.fraction>thres
 export class TurnTracker{
   last=-Infinity
   count=0
-  constructor(initial,{reference,prior,multiLight,stickerMemory}={}){
+  constructor(initial,{reference,prior,multiLight,stickerMemory,coupling=0}={}){
+    if(![0,1,2].includes(coupling))throw Error('未知的跟练策略')
+    this.coupling=coupling
     this.reference=reference
     this.colours=new FollowColours({multiLight,stickerMemory})
     this.tint=this.colours.tint
     this.initialView=prior?.r
     this.setState(initial)
   }
-  setState(s){
+  setState(s,path){
+    if(this.coupling){
+      if(path)this.confirmed.commit(path)
+      else this.confirmed=new ConfirmedColours(s,this.coupling)
+    }
     this.state=s
     this.pool=[branch(s,[]),...moves.map(m=>branch(s,[m]))]
     this.pairs=null
@@ -90,6 +97,8 @@ export class TurnTracker{
   }
   gap(){
     this.colours.clear()
+    this.confirmed?.clear()
+    this.observed=[]
     this.recovery=null
     this.prev=null;this.pending=null;this.since=null;this.initialView=null
     this.clearAt.fill(-Infinity);this.trace=null
@@ -130,11 +139,14 @@ export class TurnTracker{
     const interval=t-this.last
     if(Number.isFinite(this.last)&&interval>1.2)this.gap()
     this.last=t
+    this.observed=[]
     // Two consecutive good pictures can arrive more than 240 ms apart on
     // a slower device. Distinguish this from a run of intervening bad frames.
     if(this.pending&&t-this.pending.last>Math.max(.24,interval+.025))this.pending=null
     if(!frame.r||!frame.points?.length)return out('lost')
-    const data=prepare(frame,this.reference,this.prev,this.colours)
+    const live=this.colours.read(frame,this.reference)
+    this.observed=this.confirmed?.apply(frame,this.reference,live)??live
+    const data=prepare(frame,this.prev,this.observed)
     if(data.mass<2.35||data.cells.length<4)return out('limited')
     const all=rank(this.pool,data),idle=this.pool[0],lead=all[0]
     let chosen=null
@@ -179,7 +191,7 @@ export class TurnTracker{
       if(hit){
         this.prev={r:hit.view.r,t}
         this.count+=hit.path.length
-        this.setState(play(this.state,hit.path))
+        this.setState(play(this.state,hit.path),hit.path)
         return {...out('commit',hit.path),recovered:true}
       }
       return {...out(elapsed>1.1?'unsure':'moving'),elapsed,anchored:this.recovery.anchored,seen:this.recovery.count}
@@ -201,7 +213,7 @@ export class TurnTracker{
        (checks.settled<2||!settled)&&span<.23))return out('checking')
     this.prev={r:chosen.view.r,t}
     this.count+=chosen.path.length
-    this.setState(chosen.state)
+    this.setState(chosen.state,chosen.path)
     return out('commit',chosen.path.slice())
   }
 }
