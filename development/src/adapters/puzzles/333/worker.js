@@ -4,6 +4,7 @@ import {stopVerdict} from './vision/stop-rule.js'
 import {geometryPath} from './vision/geometry-track.js'
 import {warmStats,rebalance} from './vision/chroma.js'
 import {ReviewTracker} from './vision/review-track.js'
+import {ActiveTracker,activeRefine,choosePadding,needsActive,probeFrames} from './vision/active-track.js'
 import {trackHealth} from '../../../capture/video-health.js'
 import { Input, BlobSource, VideoSampleSink, ALL_FORMATS } from 'mediabunny'
 import {Network} from './network.js'
@@ -36,7 +37,7 @@ async function infer(batch,model){
 class Clip {
   constructor(opts,hz,live,review=null){
     this.opts=opts;this.hz=hz;this.live=live
-    this.review=review?.refined?'geometry':review?'review':null
+    this.review=review?.active?(review.refined?'activeGeometry':'active'):review?.refined?'geometry':review?'review':null
     this.tracker=review||new Tracker(engine,hz,opts)
     this.times=[];this.rows=[];this.rois=[]
     this.started=tick();this.batch=network.batch(live)
@@ -61,7 +62,7 @@ class Clip {
     const age=tick()-this.started
     if(age-this.lastUpdate>(this.live?85:180)){
       this.lastUpdate=age
-      emit('progress',{label:this.review==='geometry'?'按格心校准取景':this.review?'复查原片':'识别画面',done:this.rows.length,sec:this.times.at(-1),duration:this.duration,
+      emit('progress',{label:this.review?.startsWith('active')?'复查手中魔方':this.review==='geometry'?'按格心校准取景':this.review?'复查原片':'识别画面',done:this.rows.length,sec:this.times.at(-1),duration:this.duration,
         fps:1000*this.rows.length/age,model:this.opts.model,live:this.live})
       if(this.live)emit('points',{points:markers(result.at(-1)),roi:batch.at(-1).roi,
         grid:engine.grid(result.at(-1)),stamp:this.times.at(-1),live:true})
@@ -194,6 +195,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
     if(primary.stopCheck?.status==='unsolved'||primary.ok||!deep||opts.roi||mark?.blind&&primary.events?.length)return attach(primary,clips.get(primary))
     const before=tick()
     const passes=[primary]
+    let active
     let issue
     try{
       const tracker=new ReviewTracker(engine,hz)
@@ -228,15 +230,68 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
         }
       }
     }catch(e){issue=e?.message||'复查未完成'}
+    // 仅在自动取景的普通三阶复盘中检查证据不足的原片。不影响首轮通过、手选、盲拧或拍表判定。
+    if(!mark?.blind&&!opts.environmentCheck&&opts.model==='A'&&(opts.locator??'auto')==='auto'&&
+        network.assets.entries['C.onnx']&&needsActive(passes)){
+      const started=tick()
+      active={model:'C',ms:0,probeFrames:0,probeInference:0,passes:0}
+      try{
+        const tracker=new ActiveTracker(engine,hz)
+        emit('progress',{label:'复查 · 寻找手中的魔方'})
+        await visit((sample,stamp)=>tracker.inspect(sample,stamp))
+        if(tracker.seal()){
+          const pick=probeFrames(tracker.times.length),probes=[]
+          let i=0
+          await visit((sample,stamp)=>{
+            if(pick.has(i))probes.push(...tracker.samples(i,sample,stamp))
+            i++
+          })
+          if(i!==tracker.times.length||probes.length!==pick.size*3)throw Error('取景抽查帧数不一致')
+          const t=tick(),raw=[]
+          await network.open(active.model)
+          const size=network.batch(false)
+          for(let k=0;k<probes.length;k+=size)raw.push(...await infer(probes.slice(k,k+size),active.model))
+          active.probeInference=tick()-t
+          active.probeFrames=raw.length
+          probes.length=0
+          const choice=active.choice=choosePadding(engine,raw)
+          active.inspect=tick()-started
+          if(choice.viable){
+            tracker.scale.pad=choice.pad
+            const options={...opts,model:active.model}
+            for(let j=0;j<2;j++){
+              const clip=new Clip(options,hz,false,tracker)
+              const extra=await decode(clip)
+              passes.push(extra)
+              active.passes++
+              if(extra.ok||extra.stopCheck?.status==='unsolved'||j)break
+              const refined=activeRefine(tracker,clip.rows)
+              clip.rows=[]
+              if(!refined)break
+              tracker.boxes=refined;tracker.refined=true;tracker.i=0
+            }
+          }
+        }
+      }catch(e){active.issue=e?.message||'运动取景未完成'}
+      finally{active.ms=tick()-started;active.inspect??=active.ms}
+    }
     const answer=passes.find(p=>p.stopCheck?.status==='unsolved')||passes.find(p=>p.ok)||primary
     const all=passes.map(p=>p.info)
     const info={...answer.info}
     info.review={firstMs:primary.info.wall,extraMs:tick()-before,ok:answer.ok,issue,
       firstLocator:primary.info.locator,firstPoints:primary.info.points,
-      reviewPoints:all[1]?.points,geometryPoints:all[2]?.points,light:all[2]?.light,passes:all.length}
+      reviewPoints:all.find(q=>q.locator==='review')?.points,geometryPoints:all.find(q=>q.locator==='geometry')?.points,
+      light:all.find(q=>q.light)?.light,passes:all.length}
     for(const k of ['tracking','inference','search','processing'])
       info[k]=all.reduce((sum,x)=>sum+x[k],0)
     info.processedFrames=all.reduce((sum,x)=>sum+x.frames,0)
+    if(active){
+      info.review.active=active
+      info.tracking+=Math.max(0,active.inspect-active.probeInference)
+      info.inference+=active.probeInference
+      info.processing+=active.inspect
+      info.processedFrames+=active.probeFrames
+    }
     info.memory=Math.max(...all.map(x=>x.memory))
     info.wall=tick()-begin
     info.passes=passes.map(passLog)

@@ -77,11 +77,17 @@ function stats(result,health){
     pair('录像排队','峰值 '+c.peak+' / '+c.limit+' · 跳过 '+c.drops+' 帧 · 最长提交 '+c.maxAddMs+' 毫秒')
   }
   if(!info)return detail
-  pair('取景',({auto:'自动跟踪',manual:'固定区域',focus:'小目标跟踪',review:'全片轨迹',geometry:'格心校准'})[info.locator]+' · 平均 '+info.points.toFixed(1)+' 个格心')
+  pair('取景',(({auto:'自动跟踪',manual:'固定区域',focus:'小目标跟踪',review:'全片轨迹',geometry:'格心校准',
+    active:'手中魔方',activeGeometry:'手中魔方 · 格心校准'})[info.locator]||'自动跟踪')+' · 平均 '+info.points.toFixed(1)+' 个格心')
   if(info.review){
     const r=info.review
     pair('原片复查',r.ok?'找到候选手序':r.issue||'重新定位后仍未复原')
     if(r.light?.retry)pair('红橙校正',(r.light.ok?'复原':'未复原')+' · '+ms(r.light.ms))
+    if(r.active){
+      const q=r.active,used=info.locator==='active'||info.locator==='activeGeometry'
+      pair('手中魔方复查',(q.issue||(used?'已采用':q.passes?'保留原结果':'取景证据不足'))+
+        ' · 格心 '+q.model+' · '+ms(q.ms))
+    }
     pair('分次用时','首遍 '+ms(r.firstMs)+' · 复查合计 '+ms(r.extraMs))
   }
   pair('定位与裁剪',ms(info.tracking))
