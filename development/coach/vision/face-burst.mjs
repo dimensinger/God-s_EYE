@@ -5,6 +5,7 @@ import {calibrated,describe,warmPair,warmHue} from './evidence.mjs'
 import {rotateFace} from './face-order.mjs'
 import {preferred} from './lighting.mjs'
 import {exposure,relativePalette,relativeScore,relativeVote} from './relative.mjs'
+import {reviewedLights} from './multi-light.mjs'
 
 const median=a=>a.sort((a,b)=>a-b)[a.length>>1]
 const colour=cell=>describe(cell.p).best
@@ -169,6 +170,7 @@ function steady(a,b){
 }
 export class FaceBurst{
   recent=[]
+  lightingRows=[]
   note='请把魔方的一面朝向镜头'
   constructor(slowCamera=false){
     // Still compare two distinct, geometrically steady observations. The
@@ -182,9 +184,19 @@ export class FaceBurst{
     if(!face||face.reason){
       this.note=face?.reason||'没有看清魔方，请靠近镜头'
       this.recent=[]
+      this.lightingRows=[]
       return
     }
-    if(last&&(now-last.time>this.gapMs||!steady(last,face)))this.recent=[]
+    if(last&&(now-last.time>this.gapMs||!steady(last,face))){
+      this.recent=[];this.lightingRows=[]
+    }
+    // Keep light samples across the countdown, without keeping extra photos.
+    // A new scan, a gap or a different face discards the previous sequence.
+    if(!this.lightingRows.length||now-this.lightingRows.at(-1).time>=110){
+      const cells=face.cells.map(({rgb,p,w,glare})=>({rgb,p,w,glare}))
+      this.lightingRows.push({time:now,normal:face.normal,cells})
+      this.lightingRows=this.lightingRows.filter(o=>now-o.time<=5000).slice(-40)
+    }
     this.recent.push({...face,time:now})
     this.recent=this.recent.filter(v=>now-v.time<=Math.max(820,this.gapMs)).slice(-8)
     this.note='请稳住这一面'
@@ -215,6 +227,8 @@ export class FaceBurst{
     const best=rows.filter(f=>f.photo).sort((a,b)=>b.quality-a.quality)[0]
     if(!best||rows.length<2||last.time-rows[0].time<75)return {error:'请保持不动，等镜头对焦'}
     const shot=readShot(rows,best,previous)
+    shot.lightingRows=this.lightingRows.filter(row=>row.cells.filter((v,i)=>
+      colour(v)===colour(best.cells[i])||similar(v.rgb,best.cells[i].rgb)).length>=7)
     if(best.captureId!=null)shot.captureId=best.captureId
     const verdict=inspectFace(shot,shot.slot,previous,expected)
     if(verdict.conflict)return {...verdict,candidate:shot}
@@ -254,7 +268,10 @@ export function faceReference(shots,relative=true){
     const a=median(observed.R),b=median(observed.L)
     if(b-a>=.12)refs.warm=[a,b]
   }
-  if(relative&&shots.length===6&&shots.every(s=>s.confirmed))refs.relative=relativePalette(shots)
+  if(relative&&shots.length===6&&shots.every(s=>s.confirmed)){
+    refs.relative=relativePalette(shots)
+    refs.lighting=reviewedLights(shots,refs.relative)
+  }
   return refs
 }
 

@@ -145,7 +145,7 @@ export function readGrid(c,row,rgba,roi,image,light,projection=plane(c)){
     q.cover<(i===4?.34:q.w>.4?.55:.72)))reason='请露出九格，别用手指挡住贴纸'
   else if(edge<14)reason='请稳住魔方，让镜头对焦'
   const quality=mass+.012*Math.min(115,edge)+normal[2]*2-error
-  return {grid,cells,seen,quality,edge,reason,plane:index==null?null:Math.floor(index/9)}
+  return {grid,cells,seen,quality,edge,reason,normal,plane:index==null?null:Math.floor(index/9)}
 }
 
 // Save a rectified photograph from the exact bitmap used for inference. Grid

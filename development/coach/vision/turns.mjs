@@ -1,6 +1,6 @@
 import {FACES,play} from '../cube.mjs'
-import {rectify,scoredViews} from './evidence.mjs'
-import {LiveTint} from './live-tint.mjs'
+import {scoredViews} from './evidence.mjs'
+import {FollowColours} from './follow-colours.mjs'
 import {moves,Recovery} from './recovery.mjs'
 export {moves}
 
@@ -12,8 +12,8 @@ function branch(s,path){
 }
 const bestFirst=(a,b)=>b.score-a.score
 const sharp=p=>Math.max(...p)
-function prepare(frame,ref,prev,tint){
-  const points=tint.apply(frame,ref,rectify(frame,ref)).filter(p=>p.w>=.19&&sharp(p.p)>.425)
+function prepare(frame,ref,prev,colours){
+  const points=colours.read(frame,ref).filter(p=>p.w>=.19&&sharp(p.p)>.425)
   const views=scoredViews(frame,points,prev)
   const cells=points.filter(p=>p.i%9!==4)
   const mass=cells.reduce((a,b)=>a+b.w,0)
@@ -71,9 +71,10 @@ const matches=(node,data,threshold)=>!disagrees(node,data)&&(node.fraction>thres
 export class TurnTracker{
   last=-Infinity
   count=0
-  constructor(initial,{reference,prior}={}){
+  constructor(initial,{reference,prior,multiLight,stickerMemory}={}){
     this.reference=reference
-    this.tint=new LiveTint()
+    this.colours=new FollowColours({multiLight,stickerMemory})
+    this.tint=this.colours.tint
     this.initialView=prior?.r
     this.setState(initial)
   }
@@ -88,7 +89,7 @@ export class TurnTracker{
     this.trace=null
   }
   gap(){
-    this.tint.clear()
+    this.colours.clear()
     this.recovery=null
     this.prev=null;this.pending=null;this.since=null;this.initialView=null
     this.clearAt.fill(-Infinity);this.trace=null
@@ -133,7 +134,7 @@ export class TurnTracker{
     // a slower device. Distinguish this from a run of intervening bad frames.
     if(this.pending&&t-this.pending.last>Math.max(.24,interval+.025))this.pending=null
     if(!frame.r||!frame.points?.length)return out('lost')
-    const data=prepare(frame,this.reference,this.prev,this.tint)
+    const data=prepare(frame,this.reference,this.prev,this.colours)
     if(data.mass<2.35||data.cells.length<4)return out('limited')
     const all=rank(this.pool,data),idle=this.pool[0],lead=all[0]
     let chosen=null
