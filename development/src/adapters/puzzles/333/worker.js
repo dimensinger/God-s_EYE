@@ -5,6 +5,7 @@ import {geometryPath} from './vision/geometry-track.js'
 import {warmStats,rebalance} from './vision/chroma.js'
 import {ReviewTracker} from './vision/review-track.js'
 import {ActiveTracker,activeRefine,choosePadding,needsActive,probeFrames} from './vision/active-track.js'
+import {RecheckTracker,strongestPass} from './vision/recheck-track.js'
 import {trackHealth} from '../../../capture/video-health.js'
 import { Input, BlobSource, VideoSampleSink, ALL_FORMATS } from 'mediabunny'
 import {Network} from './network.js'
@@ -37,7 +38,7 @@ async function infer(batch,model){
 class Clip {
   constructor(opts,hz,live,review=null){
     this.opts=opts;this.hz=hz;this.live=live
-    this.review=review?.active?(review.refined?'activeGeometry':'active'):review?.refined?'geometry':review?'review':null
+    this.review=review?.recheck?'recheck':review?.active?(review.refined?'activeGeometry':'active'):review?.refined?'geometry':review?'review':null
     this.tracker=review||new Tracker(engine,hz,opts)
     this.times=[];this.rows=[];this.rois=[]
     this.started=tick();this.batch=network.batch(live)
@@ -174,7 +175,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
       }
       return decoded
     }
-    const clips=new WeakMap()
+    const clips=new WeakMap(),views=new WeakMap()
     async function decode(clip){
       clip.duration=duration
       const tracker=clip.tracker
@@ -183,6 +184,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
       const out=await clip.finish(initial,deep,mark,poseOnly,pointsOnly)
       if(poseOnly)return out
       if(!clip.review||out.ok||out.stopCheck?.status==='unsolved')clips.set(out,clip)
+      views.set(out,{rois:clip.rois,times:clip.times})
       out.info.decoded=decoded
       out.info.stride=step
       return out
@@ -231,8 +233,10 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
       }
     }catch(e){issue=e?.message||'复查未完成'}
     // 仅在自动取景的普通三阶复盘中检查证据不足的原片。不影响首轮通过、手选、盲拧或拍表判定。
-    if(!mark?.blind&&!opts.environmentCheck&&opts.model==='A'&&(opts.locator??'auto')==='auto'&&
-        network.assets.entries['C.onnx']&&needsActive(passes)){
+    const mayRecheck=!mark?.blind&&!opts.environmentCheck&&opts.model==='A'&&(opts.locator??'auto')==='auto'&&
+      network.assets.entries['C.onnx']&&!passes.some(p=>p.ok||p.stopCheck?.status==='unsolved')
+    let recheck
+    if(mayRecheck&&needsActive(passes)){
       const started=tick()
       active={model:'C',ms:0,probeFrames:0,probeInference:0,passes:0}
       try{
@@ -274,6 +278,20 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
         }
       }catch(e){active.issue=e?.message||'运动取景未完成'}
       finally{active.ms=tick()-started;active.inspect??=active.ms}
+    }else if(mayRecheck){
+      // 位置已清楚时不再找框，只在观测最完整的一遍上独立复查格心。
+      const prior=strongestPass(passes),started=tick()
+      recheck={from:prior.info.locator,model:'C'}
+      try{
+        emit('progress',{label:'复查 · 复用已有取景核对格心'})
+        await network.open(recheck.model)
+        recheck.loadMs=tick()-started
+        const tracker=new RecheckTracker(engine,hz,views.get(prior))
+        const p=await decode(new Clip({...opts,model:recheck.model},hz,false,tracker))
+        passes.push(p)
+        recheck.ok=p.ok
+      }catch(e){recheck.issue=e?.message||'格心复查未完成'}
+      finally{recheck.ms=tick()-started}
     }
     const answer=passes.find(p=>p.stopCheck?.status==='unsolved')||passes.find(p=>p.ok)||primary
     const all=passes.map(p=>p.info)
@@ -291,6 +309,11 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
       info.inference+=active.probeInference
       info.processing+=active.inspect
       info.processedFrames+=active.probeFrames
+    }
+    if(recheck){
+      info.review.recheck=recheck
+      info.inference+=recheck.loadMs||0
+      info.processing+=recheck.loadMs||0
     }
     info.memory=Math.max(...all.map(x=>x.memory))
     info.wall=tick()-begin

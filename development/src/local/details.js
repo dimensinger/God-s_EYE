@@ -78,11 +78,15 @@ function stats(result,health){
   }
   if(!info)return detail
   pair('取景',(({auto:'自动跟踪',manual:'固定区域',focus:'小目标跟踪',review:'全片轨迹',geometry:'格心校准',
-    active:'手中魔方',activeGeometry:'手中魔方 · 格心校准'})[info.locator]||'自动跟踪')+' · 平均 '+info.points.toFixed(1)+' 个格心')
+    active:'手中魔方',activeGeometry:'手中魔方 · 格心校准',recheck:'复用取景核对格心'})[info.locator]||'自动跟踪')+' · 平均 '+info.points.toFixed(1)+' 个格心')
   if(info.review){
     const r=info.review
     pair('原片复查',r.ok?'找到候选手序':r.issue||'重新定位后仍未复原')
     if(r.light?.retry)pair('红橙校正',(r.light.ok?'复原':'未复原')+' · '+ms(r.light.ms))
+    if(r.recheck){
+      const q=r.recheck
+      pair('格心复查',(q.issue||(q.ok?'已采用':'保留原结果'))+' · 格心 '+q.model+' · '+ms(q.ms))
+    }
     if(r.active){
       const q=r.active,used=info.locator==='active'||info.locator==='activeGeometry'
       pair('手中魔方复查',(q.issue||(used?'已采用':q.passes?'保留原结果':'取景证据不足'))+
