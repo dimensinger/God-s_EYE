@@ -12,7 +12,9 @@ import {normalize} from './normalize.mjs'
 const order=process.argv.includes('--last')?[2,0,3,4,5,1]:[2,1,0,3,4,5]
 const fromName=Object.fromEntries([...FACES].map(f=>[names[f],f]))
 const faces=splitFaces(scrambled)
-await run('dist/GodsEye-Coach.html',async page=>{
+const variant=process.argv.find(v=>/^--coupling=[0-3]$/.test(v))?.at(-1)
+const html='dist/GodsEye-Coach'+(variant?'-V'+variant:'')+(process.argv.includes('--no-demo')?'-standalone':'')+'.html'
+await run(html,async page=>{
   page.setDefaultTimeout(75000)
   await loadSix(page,scrambled)
   await page.evaluate(({order,amber})=>{

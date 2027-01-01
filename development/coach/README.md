@@ -39,6 +39,8 @@ npm run build:coach
 
 参见[光照与反光对照](lighting-results.md)、[六面相对标定对照](relative-results.md)、[逐贴纸匹配与红橙纠偏实拍对照](sticker-history-results.md)、[六面标定优先的跟练实测](calibrated-history-results.md)和[多光照与实体贴纸跟练对照](multilight-sticker-results.md)。
 
+[颜色和动作互相校验的四组实拍对照](coupling-results.md)记录了 10 段和 224 段的判色、动作序列、跟踪中断与确认延迟。`node coach/build.mjs --coupling=3 --no-demo` 可另建 V3 实验页面，默认版继续使用 V0。
+
 ## 本机验证
 
 ```sh

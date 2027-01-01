@@ -5,7 +5,10 @@ import {fmt} from './cube.mjs'
 
 export function livePractice({video,state,context,onMoves,onError}){
   const vision=context?.vision||new Vision()
-  const tracker=new TurnTracker(state,context)
+  // The regular build keeps the production policy. An explicit bench build
+  // changes only the camera tracker, never the review, model or lesson.
+  const options=typeof COACH_COUPLING==='number'?{...context,coupling:COACH_COUPLING}:context
+  const tracker=new TurnTracker(state,options)
   const status=$('trackStatus'),last=$('justTurned')
   let stopped=false,stopWatch,lastSeen=-Infinity,steadyAt=-Infinity,lastKnown=-Infinity
   let waitingSince=null,recoveredUntil=-Infinity

@@ -7,6 +7,10 @@ import {bundle} from '../tools/bundle.mjs'
 import {root,lock,check,pack,jsonScript} from '../tools/assets.mjs'
 import {home,play,list} from './cube.mjs'
 if(process.argv.includes('--legacy'))throw Error('智能陪练已统一为多帧取色。请去掉 --legacy 后再构建。')
+const trials=process.argv.filter(a=>a.startsWith('--coupling'))
+if(trials.length>1||trials.length&&!/^--coupling=[0-3]$/.test(trials[0]))
+  throw Error('请选择一个实验组，例如 --coupling=3。')
+const variant=trials.length?trials[0].at(-1):null
 process.chdir(root)
 generate()
 // Git may check out HTML, styles and notices with CRLF on Windows. Keep the
@@ -39,6 +43,7 @@ const real=['events.json','demo.mp4','cover.jpg'].every(f=>existsSync(demoDir+f)
 const example=real?JSON.parse(text(demoDir+'events.json')):{start:play(home,list("L F2 R' B2 U L D2 U' F D R2 B'")),events:[]}
 if(real&&play(example.start,example.events.map(e=>e[1]))!==home)throw Error('请检查本地示例文件')
 const app=await build({entryPoints:['coach/main.mjs'],write:false,format:'iife',target:'es2021',bundle:true,
+  define:{COACH_COUPLING:variant??'undefined'},
   legalComments:'inline',minify:true,charset:'utf8',plugins:[{
     name:'coach-view-only',setup(b){
       b.onResolve({filter:/^coach-demo$/},()=>({path:'sample',namespace:'demo'}))
@@ -67,6 +72,6 @@ const html=text('coach/page.html').replace('/*STYLE*/',()=>['base','overlays','r
  .replace('/*BUNDLE*/',()=>app.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
 if((html.match(/<script\b/gi)||[]).length!==4||(html.match(/<\/script>/gi)||[]).length!==4)throw Error('页面打包出错')
 mkdirSync('dist',{recursive:true})
-const path='dist/GodsEye-Coach'+(process.argv.includes('--no-demo')?'-standalone':'')+'.html'
+const path='dist/GodsEye-Coach'+(variant===null?'':'-V'+variant)+(process.argv.includes('--no-demo')?'-standalone':'')+'.html'
 writeFileSync(path,html)
 console.log(path,Buffer.byteLength(html),real?'含本地示例':'仅陪练')

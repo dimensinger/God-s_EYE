@@ -1,0 +1,52 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {align,distance,outages,performanceOf,waits} from './score-stream.mjs'
+import {home,list} from '../cube.mjs'
+const actions=(s,t=0,step=1)=>list(s).map((move,k)=>({move,t:t+k*step}))
+test('Count an event only once, in order, with the minimum time difference at equal cardinality',()=>{
+  assert.deepEqual(align(actions("F R F U'"),actions("F F R F U'",0,.9)),[[0,0,0],[3,4,600]])
+  assert.deepEqual(align(actions('F F',0,.35),actions('F',.38)),[[1,0,30]])
+  assert.deepEqual(align(actions('L',1),actions('L',.85)),[[0,0,-150]])
+  assert.deepEqual(align(actions('B',1),actions('B',1.66)),[])
+  assert.equal(distance(actions('B U'),actions('U B')),2)
+})
+test('Separate raw, half turns, exact prefix, target state and an accidental match',()=>{
+  const x=performanceOf(home,actions('L2 R',1,1),actions('L L R',0,1))
+  assert(x.exact&&!x.same&&x.end)
+  assert.equal(x.fullState,2)
+  const y=performanceOf(home,actions('F L R'),actions('B L R'))
+  assert.equal(y.matches.length,2)
+  assert.equal(y.fullState,0)
+  assert.equal(y.start,0)
+  const z=performanceOf(home,actions("B B' U"),actions('U',2))
+  assert(!z.exact&&z.end)
+  assert.equal(z.fullState,1)
+})
+test('Screen warnings, missed turns and absence of movement are measured independently',()=>{
+  const span=outages(actions("R L U B' R2"),[[1,1,0]])
+  assert.deepEqual(span.intervals,[[2,4,3]])
+  assert.deepEqual(outages(actions('R R F F',0,3),[]).intervals,[])
+  const frames=Array.from({length:21},(_,i)=>[i])
+  assert.equal(waits(frames,'1'.repeat(21),['steady','lost']).episodes,0)
+  assert.equal(waits(frames,'1'.repeat(10)+'0'+'1'.repeat(10),['steady','moving']).episodes,2)
+})
+test('Count silent clips in the reference denominator and separate a late correct sequence',()=>{
+  const ref=actions("F L' B")
+  const silent=performanceOf(home,ref,[])
+  assert.equal(silent.ref,3)
+  assert.equal(silent.pred,0)
+  assert.equal(silent.fullState,0)
+  assert.deepEqual(silent.intervals,[[0,2,3]])
+  const late=performanceOf(home,ref,actions("F L' B",.651))
+  assert(late.exact&&late.end)
+  assert.equal(late.prefix,3)
+  assert.equal(late.start,0)
+  assert.equal(late.matches.length,0)
+  assert.equal(late.fullState,0)
+})
+test('Keep the first unambiguous turn at each timing boundary, even in a batch',()=>{
+  const ref=actions("F U L",.15,.4)
+  const batch=actions("F U L",.8,0)
+  assert.deepEqual(align(ref,batch),[[0,0,650],[1,1,250],[2,2,-150]])
+  assert.deepEqual(align(ref,batch,-.08,.35),[[1,1,250]])
+})
