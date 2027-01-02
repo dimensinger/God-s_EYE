@@ -18,4 +18,5 @@ if(existsSync('dist/GodsEYE.html')){
   const shell=head+'<body><canvas id="render" width="640" height="360"></canvas>'+block[0]+
     '<script>globalThis.GE_PHASES='+jsonScript(data)+'</script>'
   writeFileSync('dist/render.html',shell+await script('test/render.js'))
+  writeFileSync('dist/portrait.html',shell+await script('test/portrait.js'))
 }

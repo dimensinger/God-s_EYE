@@ -5,10 +5,11 @@ import {diagnostics} from './diagnostics.js'
 import {cameraType,chooseDevices,sourceNames,remoteCamera} from './devices.js'
 import {position,positions} from '../adapters/puzzles/333/review/view-math.js'
 
-import {cameras,closeStream as stopTracks} from '../core/cameras.js'
+import {cameras,shapeName,closeStream as stopTracks} from '../core/cameras.js'
+import {openBest} from '../core/camera-auto.js'
+import {choiceOf,remember} from './camera-choice.js'
 import {platform} from '../core/platform.js'
 
-const formats=cameras.formats()
 const swatches=['#ffffff','#ff2444','#14ed80','#ffec25','#ff8200','#2788ff']
 const now=()=>performance.now()
 
@@ -20,7 +21,7 @@ export class Camera {
     this.video=$('live')
     this.crop=null;this.serial=0
     this.stopVideo=()=>{}
-    this.spec='1920x1080x30';this.lastPreview=0
+    this.spec=null;this.lastPreview=0
     this.hz=30;this.measured=0
     this.points=null
     this.feedback=()=>{}
@@ -39,6 +40,23 @@ export class Camera {
     if(!this.visual)return
     if(data.session!=null&&data.session!==this.serial)return
     this.points=data;this.test?.inference(data);this.refreshView()
+  }
+  // 手动选过的优先。没选过或选的开不出来，就按上下看得多少依次试。
+  async openCamera(device,active){
+    const media=navigator.mediaDevices??{},{manual}=choiceOf(device?.label)
+    let opened
+    if(manual&&cameras.formats(device).some(([v])=>v===manual))
+      try{opened=await cameras.open({media,device,spec:manual,active})}
+      catch(e){if(e.name!=='OverconstrainedError')throw e}
+    if(!opened){
+      opened=await openBest({cameras,media,device,active})
+      // 记下实际给到的画面，供列表显示。下次照样重新挑。
+      const track=opened.stream.getVideoTracks()[0],real=track.getSettings?.()??{}
+      const [width,height]=real.width&&real.height?[real.width,real.height]:opened.requested.split('x').map(Number)
+      remember(device?.label||track.label,{picked:[width,height]})
+    }
+    this.spec=opened.requested
+    return opened
   }
   async attach(stream,type,deviceLabel='',source=null){
     const track=stream.getVideoTracks()[0]
@@ -202,15 +220,19 @@ export class Camera {
       return
     }
     const devices=el('select');devices.id='cameraList'
-    const spec=select(formats,this.spec,v=>{this.spec=v})
+    let picked
+    const spec=select([],'',v=>remember(picked?.label,{manual:v==='auto'?null:v}))
     spec.id='usbFormat'
     const showFormats=device=>{
-      const options=cameras.formats(device)
+      picked=device
+      const {manual,picked:last}=choiceOf(device?.label)
+      const auto=last?.length===2?'自动（'+shapeName(...last)+'）':'自动'
+      const options=[...(device?.port?[]:[['auto',auto]]),...cameras.formats(device)]
       spec.replaceChildren(...options.map(([v,t])=>new Option(t,v)))
-      if(!options.some(([v])=>v===this.spec))this.spec=options[0][0]
-      spec.value=this.spec
+      spec.value=options.some(([v])=>v===manual)?manual:options[0][0]
     }
     devices.onchange=()=>showFormats(known.find(d=>d.deviceId===devices.value))
+    showFormats()
     const quick=el('div','quick-cameras')
     const direct=(id,title)=>{
       const button=btn('',()=>connectDevice(button.camera),'direct-camera')
@@ -282,7 +304,7 @@ export class Camera {
       message.textContent='正在连接'+(device?.label||'默认摄像头')+'…'
       const active=()=>!closed()&&!disposed&&rev===this.serial&&devices.isConnected
       try{
-        const {stream,...info}=await cameras.open({media,device,spec:this.spec,active})
+        const {stream,...info}=await this.openCamera(device,active)
         if(!active())return stopTracks(stream)
         Object.assign(this,info)
         await this.attach(stream,'usb',device?.label,info.source)

@@ -17,7 +17,7 @@ export const pause=ms=>new Promise(ok=>setTimeout(ok,ms))
 export async function run(target,fn){
  if(target==='GodsEye-Wired-Blind.html')target=process.env.GE_HTML||'dist/GodsEYE.html'
  if(!chrome)throw Error('请用 CHROME 指定已安装的 Chrome、Chromium 或 Edge 可执行文件')
- if(target==='pressure.html'||target==='render.html')target='dist/'+target
+ if(['pressure.html','render.html','portrait.html'].includes(target))target='dist/'+target
  const browser=await p.launch({executablePath:chrome,headless:true,args:[
   '--no-first-run','--no-default-browser-check','--disable-background-networking',
   '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-background-timer-throttling','--disable-renderer-backgrounding']})
