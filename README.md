@@ -1,12 +1,22 @@
 # GodsEYE
 
+**[下载 GodsEYE 270102 · 单文件 HTML](https://github.com/dimensinger/God-s_EYE/releases/download/270102/GodsEYE.html)** · [发行说明](https://github.com/dimensinger/God-s_EYE/releases/tag/270102)
+
+[Download GodsEYE 270102](https://github.com/dimensinger/God-s_EYE/releases/download/270102/GodsEYE.html) and open it in Chrome or Edge. Use the language switch at the top of the page to select English or Chinese. Timing, recording and 3×3 video reconstruction run locally.
+
+## 270102 更新
+
+- 页首可切换中文和 English。首次打开跟随浏览器的语言偏好，之后保留选择。切换语言不会改写已有成绩。
+- 连接摄像头时优先尝试原生竖屏、方形或 4∶3 画面，必要时回到横屏。在「请求规格」中手动选择可覆盖自动选择，选回「自动」可清除偏好。
+- 普通三阶连接相机后，明确识别出打乱错误时会提示并阻止进入观察。观察中确认错误会退出观察并丢弃本次录像。可以在设置中关闭拦截。另可打开「跟踪打乱」查看逐步提示。
+
 上帝之眼：在电脑浏览器里完成魔方计时、录像和三阶自动复盘。下载本分支的 [GodsEYE.html](GodsEYE.html)，保留 `.html` 后缀，用 Chrome 或 Edge 打开即可。页面内置 A、B、C 三套感知模型、ONNX 运行库和三阶 WebAssembly 解算器，离线可用。
 
 [▶ 在 B 站观看 GodsEYE 使用演示](https://www.bilibili.com/video/BV15FUPzzEWe/) · 录像导入、机位设置、现场计时与 CFOP 分段复盘
 
 ## 第一次使用
 
-1. 在分组下拉框中选择 **「日常练习」** ，确认是**普通三阶**。首次打开可能进入「盲拧练习」或「智能魔方」。目前「盲拧练习」和「智能魔方」两个模块都没有测试过，表现可能不稳定。
+1. 在分组下拉框中选择 **「日常练习」** ，确认是**普通三阶**。首次打开可能进入「盲拧练习」或「智能魔方」。盲拧和智能魔方的实机兼容性仍需更多验证。
 2. 点击「导入录像」，选择一段完整的三阶复原视频，填入与初态一致的打乱公式，按选手的位置选择相机机位。起停时间可留空，不要一段视频里有多次复原，会有bug。估时成绩不计入训练平均。
 3. 点击「本地解算」。打开成绩，在「选手视角」与「白顶绿前」之间切换。可以点选动作或 CFOP 分段来定位画面。画面不足以判断持方时，页面保留原复原公式。
 
