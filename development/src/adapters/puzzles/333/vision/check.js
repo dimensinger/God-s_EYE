@@ -12,6 +12,7 @@ export function checkText(q,live=false){
     if(q.step===q.total)return '已到目标步骤 · 按空格进入观察核验';
     return '打乱进度 '+q.step+' / '+q.total+' · 下一步 '+q.next;
   }
+  if(q.status==='misscramble')return '检测到打乱错误';
   if(!live)return '证据不足，未判错';
   if(q.moving)return '局面有变化，正在重新核验';
   return q.reason||'正在核验 · 请让两个相邻面的中心入镜';

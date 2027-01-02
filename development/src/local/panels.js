@@ -112,6 +112,8 @@ export function settingsPanel({store,engine,camera,group,processor,onChange,demo
   const view=el('div','pair-fields')
   view.append(field('相机位置 · 以选手为准',side),field('双层记法',style))
   const live=check('录像时同步识别，停表后搜索',cfg.live)
+  const block=check('打乱不对时不进入观察',cfg.blockWrong)
+  block.querySelector('input').id='blockWrong'
   const save=check('保留录像，支持回放和重算',cfg.record)
   save.querySelector('input').disabled=!!store.temporary
   const display=check('相机预览叠加格心',cfg.showPoints)
@@ -131,7 +133,7 @@ export function settingsPanel({store,engine,camera,group,processor,onChange,demo
   const fail=el('p','dialog-alert')
   const manage=btn('第三方许可',()=>saveFile(new Blob([globalThis.GE_NOTICES],{type:'text/plain'}),'GodsEye-LICENSES.txt'),'link')
   if(native||decoderFor(group))box.append(field('计算设备',provider))
-  if(native)box.append(compute,view,live)
+  if(native)box.append(compute,view,live,block)
   box.append(save)
   if(native)box.append(display)
   box.append(status,info,fail)
@@ -140,7 +142,7 @@ export function settingsPanel({store,engine,camera,group,processor,onChange,demo
     const reset=provider.value!==cfg.provider
     await store.configure({cameraSide:side.value,wideNotation:style.value,
       live:live.querySelector('input').checked,record:save.querySelector('input').checked,
-      showPoints:display.querySelector('input').checked,model:net.value,locator:locator.value,provider:provider.value})
+      showPoints:display.querySelector('input').checked,blockWrong:block.querySelector('input').checked,model:net.value,locator:locator.value,provider:provider.value})
     if(reset)processor.reset()
     onChange(false)
     modal.close()

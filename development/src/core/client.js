@@ -68,6 +68,8 @@ export class Processor {
     this.status=status;this.points=points;this.progress=progress;this.preference=preference
     this.jobs=[]
     this.busy=false;this.previewing=false
+    // 上一把还在解算时，由它接着看相机，两边互不排队。
+    this.eye=new LocalWorker()
     this.worker=new LocalWorker(msg=>{
       if(msg.type==='points')this.points(msg)
       else if(this.job)this.progress(this.job.id,msg)
@@ -92,16 +94,23 @@ export class Processor {
   reset(){
     this.job?.abort?.()
     this.generation=(this.generation||0)+1
-    this.worker.close()
+    this.worker.close();this.eye.close()
     this.live=null
     this.status({})
   }
+  // 开着跟踪时提前备好，停表后才不用现等模型载入。备不好就退回原来的做法，等解算完再看。
+  async standby(name){
+    if(!hasClassic()||this.eye.ready||!this.worker.ready)return
+    try{await this.worker.ready;await this.eye.init(this.preference(),name)}
+    catch{this.eye.close()}
+  }
   async preview(video,opts,stamp){
-    if(this.busy||this.live||this.previewing||!this.worker.ready)return
+    const spare=this.busy||!!this.live,worker=spare?this.eye:this.worker
+    if(this.previewing||!worker.ready)return
     this.previewing=true
     try{
-      const msg=await this.worker.frame('preview',video,opts,stamp)
-      if(!this.busy&&!this.live)this.points(msg)
+      const msg=await worker.frame('preview',video,opts,stamp)
+      if(spare||!this.busy&&!this.live)this.points(msg)
     }finally{this.previewing=false}
   }
   begin(opts,hz) {

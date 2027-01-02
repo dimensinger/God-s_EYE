@@ -4,7 +4,7 @@ const numberKey=id=>'groupNext:'+id
 const G=1024**3
 const DB='GodsEYE.modular.v1'
 const defaults={limit:1,mode:'blind',model:'A',provider:'auto',record:true,live:true,showPoints:true,
-  cameraSide:'left',wideNotation:'Rw'}
+  cameraSide:'left',wideNotation:'Rw',blockWrong:true,track:false}
 const request=req=>new Promise((resolve,reject)=>{
   req.onsuccess=()=>resolve(req.result)
   req.onerror=()=>reject(req.error)

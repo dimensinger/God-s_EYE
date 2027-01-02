@@ -1,6 +1,7 @@
 // 持法只取中心色和同一观察期内已看见的格，不用给定的目标去填补遮挡位置。
-import physics from '../../../../vendor/min2phase.js'
-import {faces,solved} from '../review/phases.js'
+import {faces} from '../review/phases.js'
+import {MistakeWatch} from './misscramble.js'
+import {ScrambleGate} from './state-match.js'
 const cells=Array.from({length:54},(_,i)=>i).filter(i=>i%9!==4)
 const centers=[4,13,22,31,40,49]
 const labels=state=>Array.from(state,x=>faces.indexOf(x))
@@ -77,13 +78,16 @@ export function decision(evidence,target){
   return {status,seen,matched,conflicts}
 }
 export class Inspection {
-  constructor(initial) {
+  // 对不对由 gate 判，只露一面、中心有标志也能判。这里累计的格数用来显示进度。
+  constructor(initial,gate=new ScrambleGate(initial)) {
+    this.gate=gate
     this.target=labels(initial)
     this.frames=[];this.pending=[]
     this.last=-Infinity
     this.result={status:'pending'}
   }
   add(local,stamp){
+    this.gate.add(local,stamp)
     const grid=orient(local,this.ref)
     this.frames=this.frames.filter(f=>stamp-f.stamp<=10)
     this.pending=this.pending.filter(f=>stamp-f.stamp<.65)
@@ -103,6 +107,13 @@ export class Inspection {
     return this.status(stamp)
   }
   status(stamp){
+    const verdict=this.gate.status(stamp),{cells:seen,conflicts}=this.gate
+    if(verdict==='wrong')return {status:'wrong',seen,matched:seen-conflicts.length,conflicts}
+    const own=this.gathered(stamp)
+    if(verdict==='match'&&own.status!=='match')return {status:'match',seen,matched:seen-conflicts.length,conflicts}
+    return own.status==='wrong'?{status:'pending'}:own
+  }
+  gathered(stamp){
     if(stamp-this.last>1.35||this.pending.length>=2)return {status:'pending',moving:this.pending.length>=2}
     return this.result
   }
@@ -110,28 +121,18 @@ export class Inspection {
 export class ScrambleProgress {
   constructor(text){
     this.moves=text.split(' ')
-    this.states=[labels(solved)]
-    let current=solved
-    for(const m of this.moves){current=physics.applyMove(current,m);this.states.push(labels(current))}
+    this.watch=new MistakeWatch(this.moves)
     this.at=-Infinity
   }
   add(local,stamp){
-    const grid=orient(local)
-    if(grid){
-      const scores=summary(grid)
-      const mass=cells.reduce((sum,i)=>sum+scores[i].max,0)
-      if(mass>=5.8){
-        const rank=this.states.map((s,step)=>({step,
-          loss:mass-cells.reduce((sum,i)=>sum+grid[i*6+s[i]],0)})).sort((a,b)=>a.loss-b.loss)
-        if(rank[0].loss<Math.max(1.4,mass*.13)&&rank[1].loss-rank[0].loss>.85){
-          if(this.previous?.step===rank[0].step&&stamp-this.previous.stamp<.6){
-            this.confirmed=rank[0].step;this.at=stamp
-          }
-          this.previous={step:rank[0].step,stamp}
-        }else if(rank[0].loss>.32*mass)this.previous=null
-      }
+    const {wrong,fault,step:now}=this.watch.add(local,stamp)
+    if(now!=null){
+      if(this.previous?.step===now&&stamp-this.previous.stamp<.6){this.confirmed=now;this.at=stamp}
+      this.previous={step:now,stamp}
     }
+    const total=this.moves.length
+    if(wrong)return {status:'misscramble',step:null,total,fault}
     const step=stamp-this.at<=1.6?this.confirmed:null
-    return {status:'tracking',step,total:this.moves.length,next:step==null?null:this.moves[step]}
+    return {status:'tracking',step,total,next:step==null?null:this.moves[step]}
   }
 }

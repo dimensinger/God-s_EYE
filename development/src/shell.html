@@ -86,9 +86,13 @@ main{height:calc(100dvh - 72px);min-height:510px;display:grid;grid-template-colu
 #verification[data-status=match],#verification[data-status=tracking]{color:#234fa3;background:#edf4ff}
 #verification[data-status=correct]{color:#00644f;background:#e2f8f0}
 #verification[data-status=wrong]{color:#9d351d;background:#ffede6}
+#verification[data-status=misscramble]{color:#b3131f;background:#ffe3e5}
 #formula .passed{color:var(--mint)}
 #formula .upcoming{color:var(--blue);background:var(--wash);box-shadow:0 0 0 2px var(--wash);border-radius:4px}
-#track[aria-pressed=true]{color:var(--mint)}
+#formula .mistaken{color:#c5121f;background:#ffe3e5;box-shadow:0 0 0 2px #ffe3e5;border-radius:4px}
+#track::before{content:'';flex:none;width:26px;height:15px;border-radius:8px;background:radial-gradient(circle at 7.5px 50%,#fff 5px,transparent 5.6px) #b4bfd0;transition:background-color .16s}
+#track[aria-checked=true]{color:var(--mint)}
+#track[aria-checked=true]::before{background:radial-gradient(circle at 18.5px 50%,#fff 5px,transparent 5.6px) var(--mint)}
 .algorithm h2{font-weight:600;font-size:14px;margin-right:3px}
 #formula{font:600 clamp(20px,1.96vw,33px)/1.55 var(--data);letter-spacing:-.05em;text-wrap:balance;max-height:21vh;overflow:auto;margin-top:9px;color:#223253}
 #formula span{display:inline-block;white-space:nowrap}
@@ -621,7 +625,7 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
         <div class="row"><h2>3×3 打乱</h2>
           <button id="paste" class="link"><i data-icon="pen"></i>输入</button>
           <button id="next" class="link"><i data-icon="refresh"></i>换一组</button>
-          <button id="track" class="link" hidden aria-pressed="false">跟踪打乱</button>
+          <button type="button" id="track" class="link" role="switch" hidden aria-checked="false">跟踪打乱</button>
         </div>
         <div id="formula" aria-live="polite">正在生成打乱…</div>
       </div>
