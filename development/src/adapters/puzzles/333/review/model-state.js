@@ -1,4 +1,5 @@
 // 物理坐标固定为 URFDLB。每一步按色块组合重新找到棱块、角块本身，拿法不改变它的身份。
+import {zh} from '../../../../core/stored-text.js'
 export const FACES='URFDLB'
 export const NORMAL=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]]
 export const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -27,7 +28,7 @@ for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
 export const identity=colors=>[...colors].sort().join('')
 export function firstSlot(phases){
   const rows=phases?.chapters?.filter(ch=>ch.name.startsWith('F2L')&&ch.slot)||[]
-  return (rows.find(ch=>ch.end>ch.start)||rows.find(ch=>ch.note==='随十字完成')||rows[0])?.slot
+  return (rows.find(ch=>ch.end>ch.start)||rows.find(ch=>ch.note===zh('phase.withCross'))||rows[0])?.slot
 }
 export function slotYaw(bottom,slot){
   const up=scale(NORMAL[FACES.indexOf(bottom)],-1)
@@ -60,8 +61,8 @@ export function shading(state,step,phases,count){
     if(face!==top&&face!==bottom)(crossStage?bright:normal).add(identity(face+bottom))
   }
   for(const p of pairs){
-    if(p.end<=step||p.note==='初态已有')mark(p.slot,normal)
-    if(p===next || (crossStage&&p.note==='随十字完成'))mark(p.slot,bright)
+    if(p.end<=step||p.note===zh('phase.scrambled'))mark(p.slot,normal)
+    if(p===next || (crossStage&&p.note===zh('phase.withCross')))mark(p.slot,bright)
   }
   if(!crossStage||next.name==='Cross'){
     // 跳过初态已有槽与零步同步槽，按复盘实际顺序预告下一对。

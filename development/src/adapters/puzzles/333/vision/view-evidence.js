@@ -1,4 +1,5 @@
 // 仅在搜索结束后解开无色机身的 24 重朝向歧义。此模块不参与搜索打分和复原判定。
+import {zh} from '../../../../core/stored-text.js'
 import {FACES,FACELETS,applyNormalized} from '../blind/bld-cube.js'
 import {FRAMES,mul,corr} from '../review/view-math.js'
 const clip=a=>Math.min(1,Math.max(0,a))
@@ -122,13 +123,13 @@ export function readPose(data){
 export function supplement(initial,events,observation,mirror){
   const {cam,local,times,hz}=observation
   if(!events.length||!times?.length||events.some((e,i)=>!Number.isFinite(e.sec)||i&&events[i-1].sec>e.sec))
-    throw Error('手序缺少有效的原片时间戳')
+    throw Error(zh('vision.noStamps'))
   let idx=0
   const anchors=events.map(e=>{
     while(idx+1<times.length&&Math.abs(times[idx+1]-e.sec)<Math.abs(times[idx]-e.sec))idx++
     return {frame:idx,move:e.move}
   })
   const poses=estimatePose(initial,anchors,cam,local,times.length,hz,mirror??observation.mirror)
-  if(!poses)throw Error('未提取到可用姿态')
+  if(!poses)throw Error(zh('vision.noPose'))
   return packPose(poses,times)
 }

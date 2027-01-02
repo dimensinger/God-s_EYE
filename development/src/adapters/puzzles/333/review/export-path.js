@@ -1,7 +1,10 @@
 // 文字使用当前复盘的记法。导出视角只影响临时路径，不写回成绩和相机偏好。
+import {say} from '../../../../core/i18n.js'
+import {zh} from '../../../../core/stored-text.js'
 import {relativePath} from './relative.js'
 import {FRAMES,spinWords,relativeTurn,fixedSequence,position} from './view-math.js'
 import {initialIds,faceOf,walk,cellPiece,pieces,BLOCKS,aligned} from '../blind/bld-cube.js'
+import {stepName} from '../../../../local/labels.js'
 import {groupTitle} from '../blind/bld-groups.js'
 import {replayPath} from '../blind/bld-replay.js'
 import {replayTimes,timedPose,shading} from './model-state.js'
@@ -11,7 +14,7 @@ function caption(ch,blind){
   if(ch.name==='Cross')return 'cross'
   const pair=/^F2L\s+(\d+)$/.exec(ch.name)
   if(pair)return 'F2L pair-'+pair[1]+(ch.tag?' · '+ch.tag:'')
-  return ch.name
+  return stepName(ch.name)
 }
 
 export function reconstruction(row,relative=null){
@@ -22,7 +25,7 @@ export function reconstruction(row,relative=null){
     const pose=FRAMES.find(g=>g.front===row.scheme.front&&g.top===row.scheme.top)
     if(pose)setup=spinWords(pose)
   }
-  if(setup.length)lines.push(setup.join(' ')+' //setup')
+  if(setup.length)lines.push(setup.join(' ')+' //'+say(blind?'export.setupBlind':'export.setup'))
   const chapters=relative?.chapters||(blind||phases)?.chapters||[]
   const words=relative?relative.events.map(e=>e.label||e.move):events.map(e=>e.display||e.move)
   let cursor=relative?.setup.length||0
@@ -37,7 +40,7 @@ export function reconstruction(row,relative=null){
     part(ch.end,caption(ch,blind))
   }
   part(words.length,'moves')
-  if(blind&&!blind.complete)lines.push('//部分复盘')
+  if(blind&&!blind.complete)lines.push('//'+say('export.partial'))
   return lines.join('\n')
 }
 
@@ -92,15 +95,15 @@ export function animationPlan(row,relative=null){
   }
   // 复原后放下魔方的换握不延长片尾。
   while(events.at(-1)?.kind==='rotation'){events.pop();states.pop()}
-  if(!events.length)throw Error('没有可导出的复盘动作')
+  if(!events.length)throw Error(zh('export.noMoves'))
   const nets=states.map(st=>Array.from(st,faceOf).join(''))
-  if(result.ok&&!nets.at(-1).match(/^(?:(.)\1{8}){6}$/))throw Error('模型末态未通过复原校验')
+  if(result.ok&&!nets.at(-1).match(/^(?:(.)\1{8}){6}$/))throw Error(zh('export.unsolved'))
   const timeline=replayTimes(events,true,row.sync?.start,row.duration_ms/1000)
   // 视频以完成转层的时刻作锚点。整体平移后即使首步在第零帧也能显示完整转层。
   const times=timeline.times.map(t=>t-timeline.times[0]+Math.max(1,events.length*.16))
   const sample=timedPose(events,times)
   const span=sample.end-sample.begin
-  if(!(span>0&&Number.isFinite(span)))throw Error('复盘时间无效')
+  if(!(span>0&&Number.isFinite(span)))throw Error(zh('export.badTime'))
   const levels=blind?blindShades(row,events,states,chapters,lead):
     i=>shading(nets[i],i+lead,phases,events.length+lead).levels
   const masks=new Map()

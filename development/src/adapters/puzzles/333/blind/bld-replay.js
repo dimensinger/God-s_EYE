@@ -1,15 +1,18 @@
+import {say} from '../../../../core/i18n.js'
+import {zh} from '../../../../core/stored-text.js'
 import {scene} from './bld-scene.js'
 import {groupTitle,groupDetail} from './bld-groups.js'
-import {walk,basis,codeTitle,sticker,cellPiece,pieces,labelAt,planName} from './bld-cube.js'
+import {walk,basis,sticker,cellPiece,pieces,labelAt} from './bld-cube.js'
 import {timedPose} from '../review/model-state.js'
 import {el,btn,icon} from '../../../../local/ui.js'
+import {codeTitle,planName} from '../../../../local/labels.js'
 const sec=x=>Number.isFinite(x)?(x/1000).toFixed(2):'—'
 
 export {timedPose as blindTimeline}
 export function replayPath(row,relative){
   const {scheme,initial,result}=row
   const path=walk(initial,result.events,scheme)
-  if(result.ok&&result.final!==path.final)throw Error('盲拧复盘手序与终态不符')
+  if(result.ok&&result.final!==path.final)throw Error(zh('blind.finalMismatch'))
   if(relative){
     const layout=basis(scheme)
     const states=relative.states.map(st=>Uint8Array.from(st,id=>layout.inv[id]))
@@ -29,13 +32,13 @@ export function blindModel(box,screen,path,times,media,changed){
     cellPiece[path.frames[ch.sourceStart??ch.start][pieces[slot][0]]])]))
   const bar=el('div','model-tabs')
   const group=el('div','mode')
-  const src=btn(media?'原片':'展开图',()=>select(false),'')
-  const model=btn('盲拧模型',()=>select(true),'')
+  const src=btn(media?say('model.video'):say('model.net'),()=>select(false),'')
+  const model=btn(say('blind.model'),()=>select(true),'')
   group.append(src,model)
   const tools=el('div','model-tools')
-  const codes=btn('字母',()=>{letters=!letters;draw(true)},'bld-layer')
-  codes.title='显示或隐藏贴纸字母'
-  const reset=btn('',()=>viewer?.reset(),'icon');reset.title='复位视角';reset.setAttribute('aria-label',reset.title)
+  const codes=btn(say('blind.letters'),()=>{letters=!letters;draw(true)},'bld-layer')
+  codes.title=say('blind.lettersTip')
+  const reset=btn('',()=>viewer?.reset(),'icon');reset.title=say('blind.resetView');reset.setAttribute('aria-label',reset.title)
   reset.append(icon('refresh'));tools.append(codes,reset)
   bar.append(group,tools)
   const panel=el('div','model-view bld-view'),canvas=el('div','bld-view-canvas')
@@ -56,8 +59,8 @@ export function blindModel(box,screen,path,times,media,changed){
     panel.dataset.scheme=scheme.top+scheme.front
     panel.dataset.turn=playing||''
     codes.setAttribute('aria-pressed',String(letters))
-    stage.textContent=event?.setup?'起手调整':final?(data.complete?'已复原':'已到最后一组'):groupTitle(ch)
-    note.textContent=playing?'下一步 '+(event.label||playing):codeTitle(scheme)
+    stage.textContent=event?.setup?say('blind.setup'):final?(data.complete?say('model.solved'):say('blind.lastGroup')):groupTitle(ch)
+    note.textContent=playing?say('model.nextMove',{move:(event.label||playing)}):codeTitle(scheme)
     viewer.render({state:states[index],move:playing,amount,letters,
       reverseHalf:event?.displayQuarter?.endsWith("'"),highlight:highlights.get(ch)??[],guide:!ch||ch.kind==='other'})
   }
@@ -78,18 +81,19 @@ export function blindPanel(side,path,seek,markGroup){
   side.classList.add('bld-side')
   const summary=el('div','bld-overview')
   const info=el('div','bld-overview-top')
-  info.append(el('h3','',data.complete?'归位顺序':'正向追踪'),el('span','',data.total+' 组 · '+data.slices+' 次中层'))
+  info.append(el('h3','',data.complete?say('blind.order'):say('blind.traced')),el('span','',say('blind.totals',{n:data.total,slices:data.slices})))
   const config=el('div','bld-frame-summary')
   const desc=(k)=>sticker(k)+' ('+labelAt(scheme,k)+')'
-  config.textContent=codeTitle(scheme)+'  ·  '+planName(scheme)+'  ·  棱 '+desc(scheme.edgeBuffer)+'  ·  角 '+desc(scheme.cornerBuffer)
+  config.textContent=say('blind.frame',{orientation:codeTitle(scheme),plan:planName(scheme),
+    edge:desc(scheme.edgeBuffer),corner:desc(scheme.cornerBuffer)})
   summary.append(info,config)
   side.append(summary)
   const memo=btn('',()=>seek(0,0),'bld-memo')
-  memo.append(el('span','','起表至首步'),el('strong','',sec(data.firstMs)+' s'))
-  memo.title='按首个转动时间估计，包含起手'
+  memo.append(el('span','',say('blind.toFirst')),el('strong','',sec(data.firstMs)+' s'))
+  memo.title=say('blind.toFirstTip')
   side.append(memo)
   const labels=el('div','bld-cols')
-  for(const title of ['块组 / 目标','步数','用时 (s)','归位'])labels.append(el('span','',title))
+  for(const title of [say('blind.colGroup'),say('player.moveCount'),say('blind.colTime'),say('blind.colSolved')])labels.append(el('span','',title))
   side.append(labels)
   const buttons=[]
   const lead=path.setup||0,first=path.events[lead]
@@ -100,9 +104,9 @@ export function blindPanel(side,path,seek,markGroup){
     const label=el('span','bld-label')
     label.append(el('b','',groupTitle(ch)),el('small','',groupDetail(ch)))
     start.append(label,el('span','',ch.steps),el('span','',sec(ch.ms)))
-    start.title='从第 '+(ch.start-lead+1)+' 步播放 · '+ch.moves
+    start.title=say('player.fromMove',{n:(ch.start-lead+1),moves:ch.moves})
     const stop=btn(ch.gain?'+'+ch.gain:'—',()=>seek(ch.end),'bld-end')
-    stop.title='定位到第 '+(ch.end-lead)+' 步完成时 · 累计归位 '+ch.solved+' / 20'
+    stop.title=say('blind.toMove',{n:(ch.end-lead),solved:ch.solved})
     stop.setAttribute('aria-label',stop.title)
     row.onmouseenter=()=>markGroup(ch)
     row.onmouseleave=()=>markGroup()
@@ -110,10 +114,10 @@ export function blindPanel(side,path,seek,markGroup){
     buttons.push(row)
   }
   const total=el('div','bld-total')
-  const label=data.complete?'整段已校验':'追踪到第 '+data.cut+' 步'
-  total.append(el('b','',label),el('span','','归位 '+data.completedPieces+' / 20 块'))
+  const label=data.complete?say('blind.checked'):say('blind.tracedTo',{n:data.cut})
+  total.append(el('b','',label),el('span','',say('blind.pieces',{n:data.completedPieces})))
   side.append(total)
-  if(data.unconfirmed)side.append(el('p','note','末组之后还有 '+data.unconfirmed+' 个候选动作，不计入归位手序。'))
-  side.append(el('p','note','点组名看起点，点右列跳至归位瞬间。字母顺序从缓冲贴纸出发，箭头表示贴纸去向。'))
+  if(data.unconfirmed)side.append(el('p','note',say('blind.leftover',{n:data.unconfirmed})))
+  side.append(el('p','note',say('blind.help')))
   return buttons
 }

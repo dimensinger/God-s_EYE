@@ -570,12 +570,13 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
 /*blindStyle*/
 </style></head><body><header class="bar">
   <div class="brand"><img src="logo.png" width="378" height="446" alt=""><span>God’s Eye</span></div>
-  <span id="trainingMode" aria-label="训练模式" aria-live="polite"></span>
+  <span id="trainingMode" data-say-aria-label="bar.mode" aria-live="polite"></span>
   <div class="tools">
-    <button id="importVideo" class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v4q0 2 2 2h14q2 0 2-2v-4M12 4v11m-5-5 5 5 5-5"/></svg>导入录像</button>
-    <button id="usb" class="light" title="笔记本内置摄像头或 USB 外接相机"><i data-icon="cam"></i>电脑相机<b class="lamp"></b></button>
+    <button id="importVideo" class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v4q0 2 2 2h14q2 0 2-2v-4M12 4v11m-5-5 5 5 5-5"/></svg><ui-text data-say="bar.import"></ui-text></button>
+    <button id="usb" class="light" data-say-title="bar.cameraTip"><i data-icon="cam"></i><ui-text data-say="bar.camera"></ui-text><b class="lamp"></b></button>
     
-    <button id="settings" class="icon" title="训练设置" aria-label="训练设置"><i data-icon="settings"></i></button>
+    <div class="mode" id="language" role="group" data-say-aria-label="language.label"></div>
+    <button id="settings" class="icon" data-say-title="bar.settings" data-say-aria-label="bar.settings"><i data-icon="settings"></i></button>
   </div>
 </header>
 <main>
@@ -583,65 +584,65 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
     <div class="group-strip" id="groupStrip">
       <label class="group-picker">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5v-2A2 2 0 0 1 5 4.5h5l2 2.5h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10.5h18"/></svg>
-        <select id="practiceGroup" aria-label="练习分组" disabled></select>
+        <select id="practiceGroup" data-say-aria-label="session.label" disabled></select>
         <svg class="group-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
       </label>
-      <button class="link" id="newGroup" title="新建练习分组" aria-label="新建练习分组" disabled>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>新建
+      <button class="link" id="newGroup" data-say-title="session.newTip" data-say-aria-label="session.newTip" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><ui-text data-say="session.new"></ui-text>
       </button>
     </div>
-    <div class="ledger-title"><h2 id="ledgerTitle">训练记录</h2><span id="count">0 把</span>
-      <button class="link" id="openAnalysis" aria-controls="analytics" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2.5 3v14h15M5 12l4-5 3 3 5-6"/></svg>数据分析</button>
-      <select id="filter" aria-label="筛选成绩">
-        <option value="all">全部</option><option value="today">今天</option><option value="timed">现场</option><option value="import">导入</option>
+    <div class="ledger-title"><h2 id="ledgerTitle" data-say="ledger.solves"></h2><span id="count" data-say="ledger.none"></span>
+      <button class="link" id="openAnalysis" aria-controls="analytics" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2.5 3v14h15M5 12l4-5 3 3 5-6"/></svg><ui-text data-say="ledger.analysis"></ui-text></button>
+      <select id="filter" data-say-aria-label="filter.label">
+        <option value="all" data-say="filter.all"></option><option value="today" data-say="filter.today"></option><option value="timed" data-say="filter.timed"></option><option value="import" data-say="filter.import"></option>
       </select>
     </div>
     <div id="batchTools" hidden>
       <strong id="batchCount" aria-live="polite"></strong>
-      <button id="batchAll" class="link">全选</button>
-      <button id="batchIssues" class="link" title="选中解算失败、未复原、抢表、打乱错误或录像失败的成绩">选异常</button>
-      <button id="batchCancel" class="link">取消</button>
+      <button id="batchAll" class="link" data-say="batch.all"></button>
+      <button id="batchIssues" class="link" data-say-title="batch.issuesTip" data-say="batch.issues"></button>
+      <button id="batchCancel" class="link" data-say="common.cancel"></button>
     </div>
-    <div class="labels"><span>#</span><span>成绩</span><span>Ao5</span><span>复盘</span></div>
+    <div class="labels"><span>#</span><span data-say="ledger.time"></span><span>Ao5</span><span data-say="ledger.recon"></span></div>
     <div class="history" id="history"><div id="rows"></div>
       <div id="empty" class="empty">
-        <i data-icon="history"></i><strong>暂无成绩</strong>
-        <span>停表后，点击成绩查看复盘</span>
-        <button id="demo" class="link">体验模型复盘 <i data-icon="arrow"></i></button>
+        <i data-icon="history"></i><strong id="emptyLabel" data-say="ledger.empty"></strong>
+        <span data-say="ledger.emptyHint"></span>
+        <button id="demo" class="link"><ui-text data-say="demo.model"></ui-text> <i data-icon="arrow"></i></button>
       </div>
-      <button id="more" hidden class="link">显示更早记录</button>
+      <button id="more" hidden class="link" data-say="ledger.more"></button>
     </div>
-    <div class="ledger-foot"><span id="diskLabel">仅保存在此浏览器</span>
-      <button class="link" id="batchSelect" hidden><i data-icon="download"></i>批量导出</button>
-      <button class="link" id="storage">管理存储</button>
+    <div class="ledger-foot"><span id="diskLabel" data-say="ledger.localOnly"></span>
+      <button class="link" id="batchSelect" hidden><i data-icon="download"></i><ui-text data-say="batch.open"></ui-text></button>
+      <button class="link" id="storage" data-say="ledger.storage"></button>
     </div>
     <div class="ledger-foot" id="batchFooter" hidden>
-      <span id="batchSize"></span><button class="primary" id="batchZip" disabled><i data-icon="download"></i>导出 ZIP</button>
+      <span id="batchSize"></span><button class="primary" id="batchZip" disabled><i data-icon="download"></i><ui-text data-say="batch.zip"></ui-text></button>
     </div>
   </aside>
   <section class="practice" id="practice">
     <div class="scramble">
       <div class="algorithm">
-        <div class="row"><h2>3×3 打乱</h2>
-          <button id="paste" class="link"><i data-icon="pen"></i>输入</button>
-          <button id="next" class="link"><i data-icon="refresh"></i>换一组</button>
-          <button type="button" id="track" class="link" role="switch" hidden aria-checked="false">跟踪打乱</button>
+        <div class="row"><h2 data-say="scramble.title3"></h2>
+          <button id="paste" class="link"><i data-icon="pen"></i><ui-text data-say="scramble.enter"></ui-text></button>
+          <button id="next" class="link"><i data-icon="refresh"></i><ui-text data-say="scramble.next"></ui-text></button>
+          <button type="button" id="track" class="link" role="switch" hidden aria-checked="false" data-say="scramble.track"></button>
         </div>
-        <div id="formula" aria-live="polite">正在生成打乱…</div>
+        <div id="formula" aria-live="polite" data-say="scramble.loading"></div>
       </div>
-      <button class="diagram" id="diagram" title="查看打乱展开图" aria-label="查看打乱展开图"></button>
+      <button class="diagram" id="diagram" data-say-title="scramble.netTip" data-say-aria-label="scramble.netTip"></button>
     </div>
     <div id="verification" role="status" hidden></div>
     <div class="smart-bar bld-bar" id="blindBar" hidden>
-      <button type="button" class="link" id="blindSettings"><i data-icon="cube"></i>盲拧设置</button>
+      <button type="button" class="link" id="blindSettings"><i data-icon="cube"></i><ui-text data-say="blind.settings"></ui-text></button>
       <span id="blindBasis"></span>
-      <button type="button" class="link" id="blindSample">复盘示例<i data-icon="arrow"></i></button>
+      <button type="button" class="link" id="blindSample"><ui-text data-say="blind.sample"></ui-text><i data-icon="arrow"></i></button>
     </div>
     <div class="smart-bar" id="smartBar" hidden>
-      <button class="primary" id="connectGan">连接 GAN</button><span id="ganStatus"></span>
-      <button class="link" id="syncGan">同步</button><button class="link" id="homeGan">归位</button>
+      <button class="primary" id="connectGan" data-say="smart.connect"></button><span id="ganStatus"></span>
+      <button class="link" id="syncGan" data-say="smart.sync"></button><button class="link" id="homeGan" data-say="smart.reset"></button>
     </div>
-    <div class="stage" id="stage" role="button" tabindex="0" aria-label="观察、起表或停表">
+    <div class="stage" id="stage" role="button" tabindex="0" data-say-aria-label="timer.stage">
       <div id="phase" role="status"></div>
       <div id="digits" aria-label="0.000" role="timer"></div>
       <div id="hint"></div>
@@ -649,24 +650,24 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
     </div>
     <div class="bottom">
       <div class="stats" id="stats"></div>
-      <button id="preview" hidden aria-label="查看采集画面"><video id="live" autoplay playsinline muted></video><span id="liveTag">取景</span></button>
-      <button id="trend" aria-label="查看数据分析"></button>
-      <button id="engineStatus" title="本地计算设置"><i></i><span>本机解算</span></button>
+      <button id="preview" hidden data-say-aria-label="camera.previewTip"><video id="live" autoplay playsinline muted></video><span id="liveTag" data-say="camera.framing"></span></button>
+      <button id="trend" data-say-aria-label="ledger.openAnalysis"></button>
+      <button id="engineStatus" data-say-title="engine.tip"><i></i><span data-say="engine.local"></span></button>
     </div>
   </section>
   <section id="analytics" aria-labelledby="analysisTitle" hidden>
     <div class="analysis-wrap">
       <header class="analysis-head">
-        <h2 id="analysisTitle">数据分析</h2>
+        <h2 id="analysisTitle" data-say="ledger.analysis"></h2>
         <span id="analysisCount"></span>
-        <button class="link" id="backTimer"><i data-icon="back"></i>返回计时器</button>
+        <button class="link" id="backTimer"><i data-icon="back"></i><ui-text data-say="stats.back"></ui-text></button>
       </header>
       <div class="analysis-tools">
-        <select id="analysisFilter" aria-label="分析范围"></select>
-        <select id="averageMethod" aria-label="平均方式"><option value="ao">去极值平均</option><option value="mean">算术平均</option></select>
+        <select id="analysisFilter" data-say-aria-label="stats.range"></select>
+        <select id="averageMethod" data-say-aria-label="stats.method"><option value="ao" data-say="stats.trimmed"></option><option value="mean" data-say="stats.mean"></option></select>
         <div class="window-size">
-          <span>每</span><input id="windowN" type="number" inputmode="numeric" min="1" step="1" value="5" aria-label="滑动平均次数"><span>把</span>
-          <div class="mode" id="intervals" role="group" aria-label="常用次数"></div>
+          <span id="windowKind" data-say="stats.every"></span><input id="windowN" type="number" inputmode="numeric" min="1" step="1" value="5" data-say-aria-label="stats.windowLabel"><span id="windowUnit" data-say="stats.unit"></span>
+          <div class="mode" id="intervals" role="group" data-say-aria-label="stats.common"></div>
         </div>
       </div>
       <p class="analysis-error" id="windowError" role="status" hidden></p>
@@ -677,40 +678,40 @@ dialog .review-mark{display:inline-block;color:#975819;font:500 12px var(--ui)}
       <div id="analysisPlots" hidden>
         <div class="selection-info">
           <strong id="rangeLabel"></strong><span id="rangeDate"></span>
-          <button class="link" id="latestWindow" hidden>回到最新</button>
+          <button class="link" id="latestWindow" hidden data-say="stats.latest"></button>
           <button class="link" id="viewSelected"></button>
         </div>
         <section class="analysis-chart">
           <div class="chart-title">
-            <h3>滑动平均 <small>秒</small></h3>
+            <h3><ui-text data-say="stats.rolling"></ui-text> <small data-say="stats.sec"></small></h3>
             <span id="methodLabel"></span><b id="windowValue"></b>
             <span id="windowDelta"></span><span id="bestValue"></span>
           </div>
-          <div class="plot overall" id="totalChart" aria-label="滑动平均变化，左右方向键切换成绩"></div>
+          <div class="plot overall" id="totalChart" data-say-aria-label="stats.rollingChart"></div>
         </section>
         <section class="analysis-chart stage-analysis">
           <div class="chart-title">
-            <h3>分步平均耗时 <small>秒</small></h3><span id="sampleCount"></span>
-            <div class="mode" id="stageGroup" role="group" aria-label="分步显示">
-              <button data-group="cfop" aria-pressed="true">CFOP</button><button data-group="pairs" aria-pressed="false">F2L 四组</button>
+            <h3><ui-text data-say="stats.splits"></ui-text> <small data-say="stats.sec"></small></h3><span id="sampleCount"></span>
+            <div class="mode" id="stageGroup" role="group" data-say-aria-label="stats.splitGroup">
+              <button data-group="cfop" aria-pressed="true">CFOP</button><button data-group="pairs" aria-pressed="false" data-say="stats.pairs"></button>
             </div>
           </div>
-          <div id="stageLegend" aria-label="切换分步曲线"></div>
-          <div class="plot" id="stageChart" aria-label="各分步平均用时变化，左右方向键切换成绩"></div>
+          <div id="stageLegend" data-say-aria-label="stats.legend"></div>
+          <div class="plot" id="stageChart" data-say-aria-label="stats.splitChart"></div>
         </section>
         <details class="analysis-help">
-          <summary>统计口径</summary>
+          <summary data-say="stats.help"></summary>
           <p id="methodNote"></p>
-          <p>曲线按停表顺序排列，横轴为每组最后一把的编号。移动指针查看，点击固定，左右键逐把切换。估时和打乱错误不计入。快慢对比采用前一组不重叠的成绩。</p>
-          <p>分步只取同一组内带分段时间的有效复盘，按各步实际样本求算术平均。DNF、无录像且无手序、缺失的分段都不补零。明确跳过或同步完成的步骤单独耗时为 0。</p>
-          <p>Cross 包含 XC、XXC 和 XXXC。ZBLL 单列。F2L 按完成顺序分组，收尾是最后一步到停表的间隔。出现抢表时，分段仍算到实际末步。</p>
+          <p data-say="stats.help1"></p>
+          <p data-say="stats.help2"></p>
+          <p data-say="stats.help3"></p>
         </details>
       </div>
     </div>
   </section>
 </main>
 <dialog id="dialog" aria-labelledby="title">
-  <div class="dialog-head"><h2 id="title"></h2><button id="dismiss" class="icon" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div class="dialog-head"><h2 id="title"></h2><button id="dismiss" class="icon" data-say-aria-label="common.close"><i data-icon="close"></i></button></div>
   <div id="content"></div>
 </dialog>
 <div id="toast" role="status" hidden></div>

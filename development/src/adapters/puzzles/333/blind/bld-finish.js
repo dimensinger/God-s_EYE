@@ -1,3 +1,4 @@
+import {zh} from '../../../../core/stored-text.js'
 import {stopVerdict} from '../vision/stop-rule.js'
 import {trustedPrefix,analyzeBlind} from './bld-groups.js'
 import {validScheme} from './bld-cube.js'
@@ -22,20 +23,21 @@ export function finishBlind(row,answer){
   }
   const complete=!dnf&&answer.ok
   if(!seq.length)return update
-  if(seq.some((e,i)=>!Number.isFinite(e.ms)||e.ms<(seq[i-1]?.ms??-Infinity)))throw Error('手序时间顺序错误')
+  if(seq.some((e,i)=>!Number.isFinite(e.ms)||e.ms<(seq[i-1]?.ms??-Infinity)))throw Error(zh('blind.timeOrder'))
   if(!complete&&!dnf){
-    output.reason='成绩按复原计，未能确认完整手序。'
+    output.reason=zh('blind.unsure')
     return update
   }
   const trust=trustedPrefix(answer.proof,answer.times,track?.start)
-  if(complete&&trust.issue)output.reason='已校验完整手序，但部分区间画面不连续，请对照原片。'
+  if(complete&&trust.issue)output.reason=zh('blind.checkVideo')
   const last=complete?Infinity:Math.min(trust.last,
     answer.times?.findLastIndex(t=>(t-start)*1000<=duration+(stopCheck.slack||0)+.01)??-1)
   const report=analyzeBlind(row.initial,seq,scheme,{complete,last})
   Object.assign(output,report)
   if(report.events.length&&answer.viewTrace)output.viewTrace=answer.viewTrace
   if(!complete){
-    output.reason=(trust.issue?trust.issue+'。':'')+(report.events.length?'只回放到最后一组归位，后续动作不计。':'未找到可确认归位的完整块组。')
+    const found=report.events.length?'blind.partial':'blind.noGroup'
+    output.reason=trust.issue?zh(found+'Because',{issue:trust.issue}):zh(found)
     update.analysis=report.events.length?'partial':'failed'
   }else{
     const count=seq.filter(e=>e.ms<0).length

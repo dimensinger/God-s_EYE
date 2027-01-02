@@ -1,3 +1,4 @@
+import {say} from '../../../../core/i18n.js'
 import {BLOCKS,NORMAL,add,cross,dot,scale,rotate} from '../review/model-state.js'
 import {basis,palette,identity,labelAt,faceOf,cellPiece} from './bld-cube.js'
 import {motion} from '../review/view-math.js'
@@ -130,7 +131,7 @@ export function scene(parent,cfg,onPick){
   canvas.className='bld-cube'
   canvas.tabIndex=0
   canvas.setAttribute('role','img')
-  canvas.setAttribute('aria-label','三维魔方，拖动或按方向键旋转，双击复位')
+  canvas.setAttribute('aria-label',say('blind.canvas'))
   parent.append(canvas)
   const ctx=canvas.getContext('2d')
   let yaw=34,pitch=29,zoom=1,config=cfg,params={},hits=[],drag=null,closed=false

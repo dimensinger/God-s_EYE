@@ -1,3 +1,4 @@
+import {zh} from '../core/stored-text.js'
 import {Input,BlobSource,ALL_FORMATS,EncodedPacketSink} from 'mediabunny'
 
 // 读取封装内的真实时间戳。标称 FPS 和容器时长都无法发现只有首尾几帧的 MP4。
@@ -13,11 +14,11 @@ export async function trackHealth(track,expected=0){
   let gap=0
   for(let i=1;i<frames;i++)gap=Math.max(gap,times[i]-times[i-1])
   let issue=''
-  if(gap>.35)issue='最长有 '+gap.toFixed(2)+' 秒没有新画面'
-  else if(expected-seconds>.65)issue='画面仅覆盖 '+seconds.toFixed(2)+' 秒，观察和计时共 '+expected.toFixed(2)+' 秒'
-  else if(frames<4||seconds<.15)issue='有效画面太少'
-  else if(hz<5)issue='实际仅 '+hz.toFixed(1)+' FPS，解算至少需要 5 FPS'
-  if(issue)issue='录像不完整 · 共 '+frames+' 帧，'+issue+'。'
+  if(gap>.35)issue=zh('health.gap',{sec:gap.toFixed(2)})
+  else if(expected-seconds>.65)issue=zh('health.short',{sec:seconds.toFixed(2),expected:expected.toFixed(2)})
+  else if(frames<4||seconds<.15)issue=zh('health.few')
+  else if(hz<5)issue=zh('health.slow',{fps:hz.toFixed(1)})
+  if(issue)issue=zh('health.incomplete',{detail:zh('health.summary',{frames,issue})})
   // 局部停顿需要提示，但只要有效帧足够，仍允许离线尝试。
   return {frames,seconds,hz,gap,issue,usable:frames>=4&&seconds>=.15&&hz>=5}
 }
@@ -29,9 +30,9 @@ export function compareCapture(result,capture){
   if(!Number.isFinite(result.frames))return health
   const missing=Math.max(0,capture.received-result.frames)
   if(missing>=3&&missing>=capture.received*.05&&!health.issue)
-    health.issue='录像不完整 · 采集 '+capture.received+' 帧，文件仅保存 '+result.frames+' 帧。'
-  if(health.issue&&capture.drops)health.issue+=' 录像队列积压，跳过 '+capture.drops+' 帧。'
-  if(health.issue&&capture.switched)health.issue+=' 下一把将尝试备用编码。'
+    health.issue=zh('health.incomplete',{detail:zh('health.saved',{received:capture.received,saved:result.frames})})
+  if(health.issue&&capture.drops)health.issue=zh('health.queue',{detail:health.issue,n:capture.drops})
+  if(health.issue&&capture.switched)health.issue=zh('health.fallback',{detail:health.issue})
   return health
 }
 export async function videoHealth(blob,expected,capture){
@@ -41,6 +42,6 @@ export async function videoHealth(blob,expected,capture){
     const track=await input.getPrimaryVideoTrack()
     return compareCapture(await trackHealth(track,expected),capture)
   }catch{
-    return compareCapture({issue:'无法核验录像的帧数和时长，请检查原片。'},capture)
+    return compareCapture({issue:zh('health.unknown')},capture)
   }finally{input?.dispose()}
 }

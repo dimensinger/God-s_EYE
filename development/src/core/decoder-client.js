@@ -1,3 +1,4 @@
+import {zh} from './stored-text.js'
 import {decoderFor,puzzleId} from './projects.js'
 import {verifyReplay} from './replay.js'
 
@@ -10,22 +11,22 @@ export function decoderAssets(entries,id){
 export async function runDecoder({job,contents,preference,progress}){
   const {record}=job
   const driver=decoderFor(record)
-  if(!driver||!contents.decoder)throw Error('未安装该项目的复盘模块')
+  if(!driver||!contents.decoder)throw Error(zh('decoder.missing'))
   const blob=await job.file
-  if(job.cancelled)throw Error('已取消本次解算')
-  if(!blob?.size)throw Error('没有可用的录像')
+  if(job.cancelled)throw Error(zh('job.cancelled'))
+  if(!blob?.size)throw Error(zh('decoder.noVideo'))
   const url=URL.createObjectURL(new Blob([contents.decoder],{type:'text/javascript'}))
   let worker
   try{
     const answer=await new Promise((resolve,reject)=>{
-      job.abort=()=>reject(Error('已取消本次解算'))
+      job.abort=()=>reject(Error(zh('job.cancelled')))
       worker=new Worker(url)
-      worker.onerror=e=>reject(Error(e.message||'视频复盘线程异常'))
-      worker.onmessageerror=()=>reject(Error('复盘返回值无法读取'))
+      worker.onerror=e=>reject(Error(e.message||zh('decoder.crashed')))
+      worker.onmessageerror=()=>reject(Error(zh('decoder.unreadable')))
       worker.onmessage=({data})=>{
         if(data.type==='progress')progress(job.id,data)
         else if(data.type==='done')resolve(data.value)
-        else reject(Error(data.message||'视频复盘失败'))
+        else reject(Error(data.message||zh('decoder.failed')))
       }
       worker.postMessage({puzzleId:puzzleId(record),initial:record.initial,
         file:blob.slice(0,blob.size,blob.type),preference,assets:decoderAssets(contents.files,driver.id)})

@@ -70,6 +70,11 @@ export function generate(){
     const rows=list.map((m,i)=>'  Object.freeze({impl:impl'+i+',meta:Object.freeze('+JSON.stringify(m)+')})')
     writeFileSync(join(dir,kind+'.js'),header+lines.join('\n')+'\nexport default Object.freeze([\n'+rows.join(',\n')+'\n])\n')
   }
+  // 语言文件同样按目录扫描，中文排在最前，其余按代码排序。
+  const languages=readdirSync(join(root,'src/locales')).filter(f=>/^[a-z]{2,3}\.js$/.test(f)).map(f=>f.slice(0,-3))
+    .sort((a,b)=>(b==='zh')-(a==='zh')||(a<b?-1:1))
+  writeFileSync(join(dir,'languages.js'),header+languages.map(c=>'import '+c+" from '../locales/"+c+".js'").join('\n')+
+    '\nexport default Object.freeze(['+languages.join(',')+'])\n')
   writeFileSync(join(dir,'manifest.js'),header+'export default '+JSON.stringify(all,null,2)+'\n')
   return all
 }

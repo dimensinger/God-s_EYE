@@ -1,4 +1,5 @@
 // 在短时间窗口内选择连续候选。只保留少量未裁剪画面，避免整段 1080p 驻留内存。
+import {zh} from '../../../../core/stored-text.js'
 const clamp=(n,a,b)=>Math.min(b,Math.max(n,a))
 const argmax=v=>v.indexOf(Math.max(...v))
 const order=(list,p)=>list.sort((a,b)=>a-b)[Math.min(list.length-1,Math.floor(list.length*p))]
@@ -102,7 +103,7 @@ export class Tracker {
   }
   add(image,stamp) {
     const w=image.displayWidth||image.width,h=image.displayHeight||image.height
-    if(!w||!h||w*h>50_000_000)throw Error('视频尺寸不支持')
+    if(!w||!h||w*h>50_000_000)throw Error(zh('vision.frameSize'))
     if(!this.tmp) {
       const ratio=Math.min(1,1024/Math.max(w,h))
       this.width=Math.round(w*ratio);this.height=Math.round(h*ratio)

@@ -1,9 +1,10 @@
+import {say} from '../../../../core/i18n.js'
 import {timeScale} from './time-scale.js'
 import {el,icon,select} from '../../../../local/ui.js'
 import {clock} from '../../../../station/timing.js'
 import {timedPose,firstSlot} from './model-state.js'
 import {renderer} from './model-renderer.js'
-import {codeTitle} from '../blind/bld-cube.js'
+import {codeTitle} from '../../../../local/labels.js'
 import {stages,fastest,lastLayer} from './last-layer.js'
 const catalog=globalThis.GE_CASES??[]
 
@@ -25,7 +26,7 @@ function control(cls,title,action,symbol){
 function markers(rail,parts,stage,duration,jump){
   const pins=stages.map(name=>{
     const {at,skip}=parts[name]
-    const pin=control('ll-pin',name+(skip?' 跳过':'')+' · '+stamp(at),()=>jump(name))
+    const pin=control('ll-pin',skip?say('pro.pinSkipped',{stage:name,time:stamp(at)}):name+' · '+stamp(at),()=>jump(name))
     pin.dataset.stage=name
     pin.classList.toggle('matched',name===stage)
     pin.classList.toggle('skipped',skip)
@@ -59,12 +60,12 @@ function expertFormula(panel,parts,stage){
     const header=el('div','ll-formula-head')
     header.append(el('strong',name===stage?'matched':'',name))
     box.replaceChildren(header)
-    if(!alg){header.append(el('span','','跳过'));return}
+    if(!alg){header.append(el('span','',say('pro.skipped')));return}
     header.append(el('span','ll-hold',codeTitle(alg)))
-    if(alg.pre)header.append(el('span','','预转 '+alg.pre))
-    if(alg.post)header.append(el('span','','收尾 '+alg.post))
+    if(alg.pre)header.append(el('span','',say('pro.pre',{auf:alg.pre})))
+    if(alg.post)header.append(el('span','',say('pro.post',{auf:alg.post})))
     const word=el('code','',alg.formula)
-    const copy=control('icon ll-copy','复制'+name+' 主体公式',async()=>{
+    const copy=control('icon ll-copy',say('pro.copy',{stage:name}),async()=>{
       try{
         await navigator.clipboard.writeText(alg.formula)
         copy.replaceChildren(icon('ok'))
@@ -75,7 +76,7 @@ function expertFormula(panel,parts,stage){
         range.selectNodeContents(word)
         const selection=window.getSelection()
         selection.removeAllRanges();selection.addRange(range)
-        copy.title='公式已选中，按 ⌘C 或 Ctrl+C 复制'
+        copy.title=say('pro.copyManual')
       }
     },'copy')
     header.append(copy)
@@ -89,17 +90,17 @@ function pane(sheet,title,source,parts,stage,model){
   const panel=el('section','ll-pane'),heading=el('h2','',title)
   const screen=el('div','ll-screen'),wait=el('div','ll-wait')
   wait.setAttribute('role','status')
-  wait.setAttribute('aria-label','正在加载'+title+'的录像')
+  wait.setAttribute('aria-label',say('pro.loading',{name:title}))
   const bar=el('div','ll-bar'),rail=el('div','ll-rail')
   const range=el('input','ll-range')
   range.type='range';range.step='any';range.min=0;range.value=0
-  range.setAttribute('aria-label',title+' · 进度')
-  const play=control('icon ll-play',title+' · 播放或暂停',toggle,'play')
+  range.setAttribute('aria-label',say('pro.position',{name:title}))
+  const play=control('icon ll-play',say('pro.play',{name:title}),toggle,'play')
   const counter=el('span','ll-time')
   const speed=select([['0.25','0.25×'],['0.5','0.5×'],['0.75','0.75×'],['1','1×'],['1.5','1.5×']],'1',v=>{
     if(video)video.playbackRate=Number(v)
   })
-  speed.setAttribute('aria-label',title+' · 播放速度')
+  speed.setAttribute('aria-label',say('pro.speed',{name:title}))
   bar.append(play,counter,speed)
   rail.append(range)
   screen.append(wait)
@@ -175,7 +176,7 @@ function pane(sheet,title,source,parts,stage,model){
   }
   // 原片已清理或智能魔方没有录像时，用本把已有手序和分段在本地绘制。
   function showModel(){
-    heading.textContent=title+' · 模型'
+    heading.textContent=say('pro.model',{name:title})
     wait.hidden=true
     screen.classList.add('ll-model')
     scene=renderer(screen)
@@ -199,14 +200,14 @@ function pane(sheet,title,source,parts,stage,model){
       try{showModel();return}catch{release()}
     }
     wait.hidden=true
-    screen.replaceChildren(el('span','ll-error',model?'无法显示本把复盘':'无法读取录像，请检查网页旁的 GodsEye100 文件夹'))
+    screen.replaceChildren(el('span','ll-error',model?say('pro.noModel'):say('pro.noVideo')))
   }
   range.oninput=()=>seek(Number(range.value))
   if(!source||parts[stage].at==null)failed()
   else{
     video=el('video')
     video.muted=true;video.playsInline=true;video.preload='auto'
-    video.setAttribute('aria-label',title+' · 完整录像')
+    video.setAttribute('aria-label',say('pro.video',{name:title}))
     video.onclick=toggle
     video.onloadedmetadata=()=>ready(Number.isFinite(video.duration)?video.duration:model?.total,parts)
     video.onwaiting=()=>{wait.hidden=false}
@@ -225,13 +226,13 @@ function pane(sheet,title,source,parts,stage,model){
 
 function compare(stage,mine,reference,media,model){
   const sheet=el('dialog','ll-dialog')
-  sheet.setAttribute('aria-label',stage+' 高手实例对比')
-  const x=control('icon ll-close','关闭对比',close,'close')
+  sheet.setAttribute('aria-label',say('pro.dialog',{stage}))
+  const x=control('icon ll-close',say('pro.close'),close,'close')
   sheet.append(x)
   document.body.append(sheet)
   sheet.showModal()
-  const left=pane(sheet,'我的',media,mine,stage,model)
-  const right=pane(sheet,'Andrew Y.Feng','GodsEye100/'+reference.id+'.mp4',reference,stage)
+  const left=pane(sheet,say('pro.mine'),media,mine,stage,model)
+  const right=pane(sheet,say('pro.name'),'GodsEye100/'+reference.id+'.mp4',reference,stage)
   sheet.focus({preventScroll:true})
   sheet.onkeydown=e=>{
     e.stopPropagation()
@@ -259,13 +260,13 @@ export function caseLinks(row,media,model,stop){
       const hit=best.get(mine?.[ch.name]?.key)
       if(!hit)return button
       const wrap=el('div','ll-row')
-      const link=control('ll-compare',ch.name+' 高手实例 · Andrew Y.Feng',()=>{
+      const link=control('ll-compare',say('pro.open',{stage:ch.name}),()=>{
         stop();dismiss?.()
         dismiss=compare(ch.name,mine,hit,media,model)
       },'play')
       link.dataset.stage=ch.name
       link.setAttribute('aria-haspopup','dialog')
-      link.append('高手实例')
+      link.append(say('pro.label'))
       wrap.append(button,link)
       return wrap
     },

@@ -1,3 +1,4 @@
+import {say} from '../../../../core/i18n.js'
 import {SmartState,inverse,SOLVED} from './smart-state.js';
 
 // 智能模式独立采集。普通模式既不装载蓝牙库，也不向解算进程提供设备动作。
@@ -15,15 +16,15 @@ export class Gan {
     this.onChange();
   }
   async connect(){
-    if(!navigator.bluetooth)throw Error('请使用 Mac Chrome，在 localhost 或 127.0.0.1 连接 GAN');
+    if(!navigator.bluetooth)throw Error(say('smart.browser'));
     const {connectGanCube}=await import('../../../../vendor/gan-bluetooth.js');
     await this.disconnect();
     this.state.reset();
     if(this.target)this.setTarget(this.target);
     const link=await connectGanCube(async (device,fallback)=>{
       if(!fallback)return null;
-      const address=prompt('请从 CubeStation 设备资料复制 '+device.name+' 的蓝牙 MAC 地址');
-      if(!/^([\da-f]{2}:){5}[\da-f]{2}$/i.test(address||''))throw Error('蓝牙 MAC 地址无效');
+      const address=prompt(say('smart.mac',{name:device.name}));
+      if(!/^([\da-f]{2}:){5}[\da-f]{2}$/i.test(address||''))throw Error(say('smart.badMac'));
       return address;
     });
     this.conn=link;
@@ -41,7 +42,7 @@ export class Gan {
   async sync(reset=false) {
     if(!this.conn || this.running)return;
     if(reset){
-      if(!confirm('仅在手里的魔方已经复原时使用。确认将当前设备状态校准为六面同色？'))return;
+      if(!confirm(say('smart.confirmReset')))return;
       await this.conn.sendCubeCommand({type:'REQUEST_RESET'});
     }
     this.state.synced=false;
@@ -68,14 +69,14 @@ export class Gan {
   }
   status(){
     const s=this.state;
-    if(!this.conn)return '请连接 GAN 智能魔方';
-    if(this.inspection.length)return 'DNF · 起表前检测到转层';
-    if(!s.synced)return '设备未同步，请重新读取状态';
-    if(this.running)return s.facelets===SOLVED?'已复原，请按空格停表':'正在记录设备手序';
-    if(s.canStart)return '打乱正确，可以进入观察';
-    if(s.deviations.length)return '请回退 '+inverse(s.deviations);
-    if(s.progress<0)return '请按上方打乱复原至目标局面';
-    return '打乱进度 '+s.progress+' / '+(s.checkpoints.length-1)+' 个四分之一转';
+    if(!this.conn)return say('smart.pleaseConnect');
+    if(this.inspection.length)return say('smart.falseStart');
+    if(!s.synced)return say('smart.unsynced');
+    if(this.running)return s.facelets===SOLVED?say('smart.solved'):say('smart.recording');
+    if(s.canStart)return say('smart.ready');
+    if(s.deviations.length)return say('smart.undo',{moves:inverse(s.deviations)});
+    if(s.progress<0)return say('smart.follow');
+    return say('smart.progress',{step:s.progress,total:(s.checkpoints.length-1)});
   }
   observe(t){
     this.observing=true;this.observation=t;this.inspection=[];

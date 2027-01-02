@@ -1,4 +1,5 @@
 // 按模型时间逐帧渲染，无需播放原片或使用录屏接口。编码速度不影响视频里的转速。
+import {zh} from '../../../../core/stored-text.js'
 import {BufferTarget,Mp4OutputFormat,Output,VideoSample,VideoSampleSource,canEncodeVideo} from 'mediabunny'
 import {exportRenderer} from './model-renderer.js'
 import {sampleColors,gifStream} from './model-gif.js'
@@ -22,14 +23,14 @@ export const mp4Support=()=>support??=encoder(formats.mp4.size)
 
 export function frameSchedule(duration,fps){
   const active=Math.max(1,Math.round((duration-2)*fps)),count=2*fps+active
-  if(!Number.isSafeInteger(count)||duration<2)throw Error('导出时长无效')
+  if(!Number.isSafeInteger(count)||duration<2)throw Error(zh('export.badLength'))
   // 动画区间仅在首尾不足一帧处取整，首尾静帧分别严格占一秒。
   return {count,time:i=>i<fps?0:i>=fps+active?duration:1+(i-fps+.5)*(duration-2)/active}
 }
 
 async function mp4Writer(signal,fps){
   const hardwareAcceleration=await mp4Support()
-  if(!hardwareAcceleration)throw Error('当前浏览器不能编码 H.264，可改用 GIF')
+  if(!hardwareAcceleration)throw Error(zh('export.noH264'))
   signal.throwIfAborted()
   const target=new BufferTarget()
   const output=new Output({target,format:new Mp4OutputFormat({fastStart:'in-memory'})})
@@ -44,7 +45,7 @@ async function mp4Writer(signal,fps){
   const checked=async operation=>{
     let timer
     const stalled=new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(Error('视频编码长时间没有响应')),20000)
+      timer=setTimeout(()=>reject(Error(zh('export.stalled'))),20000)
     })
     try{return await Promise.race([operation,stalled])}
     finally{clearTimeout(timer)}
@@ -60,7 +61,7 @@ async function mp4Writer(signal,fps){
     async finish(count){
       await checked(output.finalize())
       detach()
-      if(!target.buffer?.byteLength||encoded!==count)throw Error('视频编码缺帧，请重试或改用 GIF')
+      if(!target.buffer?.byteLength||encoded!==count)throw Error(zh('export.missing'))
       return new Blob([target.buffer],{type:formats.mp4.mime})
     },
     close(){detach();if(output.state==='started')cancel()}

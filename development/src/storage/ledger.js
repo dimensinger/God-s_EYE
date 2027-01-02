@@ -1,3 +1,4 @@
+import {zh} from '../core/stored-text.js'
 import {defaultGroups,editGroups,checkedGroups,mergeGroups,checkMembership,visibleRow,nextNumbers,removalPlan,applyRemoval} from './practice-groups.js'
 const catalogKey='practiceGroups'
 const numberKey=id=>'groupNext:'+id
@@ -11,7 +12,7 @@ const request=req=>new Promise((resolve,reject)=>{
 })
 const commit=tx=>new Promise((resolve,reject)=>{
   tx.oncomplete=()=>resolve()
-  tx.onabort=()=>reject(tx.error||Error('本地写入已经取消'))
+  tx.onabort=()=>reject(tx.error||Error(zh('store.aborted')))
   tx.onerror=()=>{}
 })
 // 用录像键统计实际保存的数量，不读出 Blob。检查、删除和切换分组共用同一个事务。
@@ -142,7 +143,7 @@ export class Ledger {
     return add.length
   }
   async update(id,patch){
-    if(['groupId','puzzleId','mode','groupNum','num','initial','scramble'].some(k=>Object.hasOwn(patch,k)))throw Error('不能改写成绩所属的分组或模式')
+    if(['groupId','puzzleId','mode','groupNum','num','initial','scramble'].some(k=>Object.hasOwn(patch,k)))throw Error(zh('store.moved'))
     const hasPoints=!!patch.perception?.size
     const tx=this.db.transaction(hasPoints?['rows','settings']:['rows'],'readwrite')
     const store=tx.objectStore('rows'),row=await request(store.get(id))
@@ -172,7 +173,7 @@ export class Ledger {
     if(!row||row.result?.viewTrace||row.analysis!==original.analysis||row.jobStarted!==original.jobStarted||
       row.initial!==original.initial||row.wrong||row.bytes!==original.bytes||
       JSON.stringify(row.result?.events)!==JSON.stringify(original.result?.events))
-      throw Error('成绩已变化，请重新打开复盘')
+      throw Error(zh('store.stale'))
     row.result.viewTrace=viewTrace
     row.cameraSide??=side
     store.put(row)
@@ -181,7 +182,7 @@ export class Ledger {
   }
   // 分离成绩和录像。删旧片与保存新片同时提交，额度不足等失败不会先删掉用户已有的片子。
   async storeVideo(id,blob,health=null){
-    if(!blob?.size)return this.update(id,{media:'failed',media_note:'采集没有产生可用的录像。'})
+    if(!blob?.size)return this.update(id,{media:'failed',media_note:zh('media.empty')})
     const tx=this.db.transaction(['rows','media','settings'],'readwrite')
     const store=tx.objectStore('rows'),media=tx.objectStore('media')
     const data=await request(store.getAll())
@@ -189,7 +190,7 @@ export class Ledger {
     const row=data.find(r=>r.record_id===id)
     if(!row)return
     if(blob.size>cfg.limit*G){
-      row.perception=null;row.media='released';row.media_note='本把录像超过存储上限，仅保留成绩与手序。'
+      row.perception=null;row.media='released';row.media_note=zh('media.tooBig')
     }else{
       if(blob.size+(row.perception?.size||0)>cfg.limit*G)row.perception=null
       row.bytes=blob.size;row.media='ready'
@@ -210,7 +211,7 @@ export class Ledger {
       row.perception=null
       if(!row.bytes){store.put(row);continue}
       media.delete(row.record_id)
-      row.bytes=0;row.media='released';row.media_note='录像已按上限自动清理，成绩和解算结果已保留。'
+      row.bytes=0;row.media='released';row.media_note=zh('media.cleaned')
       store.put(row)
     }
   }
@@ -220,9 +221,9 @@ export class Ledger {
     const cfg={...this.cfg,...await request(meta.get('cfg')),...patch}
     if('activeGroup' in patch){
       const groups=await request(meta.get(catalogKey))??defaultGroups()
-      if(!groups.some(g=>g.id===cfg.activeGroup&&g.mode===cfg.mode))throw Error('分组已变化，请重新选择')
+      if(!groups.some(g=>g.id===cfg.activeGroup&&g.mode===cfg.mode))throw Error(zh('session.changed'))
     }
-    if(!Number.isFinite(cfg.limit)||cfg.limit<.01||cfg.limit>2048)throw Error('请设置 0.01 到 2048 GiB 的上限')
+    if(!Number.isFinite(cfg.limit)||cfg.limit<.01||cfg.limit>2048)throw Error(zh('store.limit'))
     meta.put(cfg,'cfg')
     if('limit' in patch){
       const store=tx.objectStore('rows')
@@ -237,7 +238,7 @@ export class Ledger {
     const store=tx.objectStore('rows')
     if(onlyVideo){
       const row=await request(store.get(id))
-      if(row)store.put({...row,perception:null,media:'released',bytes:0,media_note:'录像已手动删除。'})
+      if(row)store.put({...row,perception:null,media:'released',bytes:0,media_note:zh('media.deleted')})
     }else store.delete(id)
     tx.objectStore('media').delete(id)
     await commit(tx)
@@ -274,7 +275,7 @@ export class SessionLedger {
   async get(id){return structuredClone(visibleRow(this.rows.get(id)))}
   async media(){return null}
   async insert(row){
-    if(this.rows.has(row.record_id))throw Error('成绩已存在')
+    if(this.rows.has(row.record_id))throw Error(zh('store.exists'))
     const groupId=checkMembership(row,this.groups)
     const groupNum=this.numbering.get(groupId)||1
     this.numbering.set(groupId,groupNum+1)
@@ -283,7 +284,7 @@ export class SessionLedger {
     return visibleRow(value)
   }
   async update(id,patch){
-    if(['groupId','puzzleId','mode','groupNum','num','initial','scramble'].some(k=>Object.hasOwn(patch,k)))throw Error('不能改写成绩所属的分组或模式')
+    if(['groupId','puzzleId','mode','groupNum','num','initial','scramble'].some(k=>Object.hasOwn(patch,k)))throw Error(zh('store.moved'))
     if(!this.rows.has(id))return
     return structuredClone(Object.assign(this.rows.get(id),structuredClone(patch)))
   }

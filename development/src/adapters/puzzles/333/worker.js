@@ -1,3 +1,4 @@
+import {zh} from '../../../core/stored-text.js'
 import {calibrateYellowWhite} from './vision/yellow-white.js'
 import {encodePoints,passLog} from './vision/diagnostics.js'
 import {stopVerdict} from './vision/stop-rule.js'
@@ -45,7 +46,7 @@ class Clip {
   async append(image,t){
     if(t<=this.lastStamp||!Number.isFinite(t))return
     this.lastStamp=t
-    if(this.times.length+this.tracker.frames.length>=7200)throw Error('一次最多分析 7200 帧，请截取单把录像')
+    if(this.times.length+this.tracker.frames.length>=7200)throw Error(zh('vision.maxFrames'))
     const begin=tick()
     this.tracker.add(image,t)
     this.tracking+=tick()-begin
@@ -61,7 +62,7 @@ class Clip {
     const age=tick()-this.started
     if(age-this.lastUpdate>(this.live?85:180)){
       this.lastUpdate=age
-      emit('progress',{label:this.review==='geometry'?'按格心校准取景':this.review?'复查原片':'识别画面',done:this.rows.length,sec:this.times.at(-1),duration:this.duration,
+      emit('progress',{label:this.review==='geometry'?zh('progress.calibrate'):this.review?zh('progress.recheck'):zh('progress.frames'),done:this.rows.length,sec:this.times.at(-1),duration:this.duration,
         fps:1000*this.rows.length/age,model:this.opts.model,live:this.live})
       if(this.live)emit('points',{points:markers(result.at(-1)),roi:batch.at(-1).roi,
         grid:engine.grid(result.at(-1)),stamp:this.times.at(-1),live:true})
@@ -72,15 +73,15 @@ class Clip {
     while(queue.length)await this.drain(Math.min(this.batch,queue.length))
     this.tracker=null
     const n=this.times.length
-    if (n<4 || this.times.at(-1)-this.times[0]<.15)throw Error('视频中没有足够的有效帧')
+    if (n<4 || this.times.at(-1)-this.times[0]<.15)throw Error(zh('vision.fewFrames'))
     const hz=(n-1)/(this.times.at(-1)-this.times[0])
-    if(hz<5||hz>125)throw Error('有效画面共 '+n+' 帧，实测 '+hz.toFixed(1)+' FPS，解算需要 5 至 125 FPS。')
+    if(hz<5||hz>125)throw Error(zh('vision.badFps',{n,fps:hz.toFixed(1)}))
     // 每遍取景独立校准，停表检查、搜索和导出使用同一组格心。
     const calibrated=calibrateYellowWhite(this.rows)
     this.rows=calibrated.rows
     if(poseOnly){
       const obs=engine.solve(this.rows,hz,initial,label=>emit('progress',{label}),false,false,null,true)
-      if(!obs.cam)throw Error(obs.reason||'画面不足以估计持方')
+      if(!obs.cam)throw Error(obs.reason||zh('vision.noHold'))
       return {...obs,times:this.times,hz}
     }
     const info={...network.describe(),yellowWhite:calibrated.info,model:this.opts.model,locator:this.review||(this.opts.roi?'manual':this.opts.locator),
@@ -98,12 +99,12 @@ class Clip {
     info.gateMs=tick()-gateStart
     if(!blind&&stopCheck?.status==='unsolved'){
       info.search=0;info.wall=tick()-this.started;info.memory=engine.w.memory.buffer.byteLength
-      return {ok:false,reason:'拍表时未复原',stopCheck,info}
+      return {ok:false,reason:zh('vision.unsolvedStop'),stopCheck,info}
     }
     const before=tick()
-    const progress=(label,done,total)=>emit('progress',{label:this.review?'复查 · '+label:label,done,total})
+    const progress=(label,done,total)=>emit('progress',{label:this.review?zh('progress.rechecking',{label}):label,done,total})
     const cut=blind?this.times.findLastIndex(t=>t<=mark.at+mark.slack/1000+.00001)+1:n
-    if(cut<4)throw Error('停表前没有足够的有效帧')
+    if(cut<4)throw Error(zh('vision.fewBefore'))
     let result=engine.solve(cut<n?this.rows.slice(0,cut):this.rows,hz,initial,progress,deep,false,
       blind?{mark,gate:stopCheck,times:this.times}:null)
     if(!blind&&!result.ok&&this.review==='geometry'&&deep){
@@ -112,7 +113,7 @@ class Clip {
         const start=tick()
         const corrected=rebalance(this.rows)
         const adjusted=engine.solve(corrected,hz,initial,
-          (label,done,total)=>progress('红橙校正 · '+label,done,total),deep,true)
+          (label,done,total)=>progress(zh('progress.redOrange',{label}),done,total),deep,true)
         light.ms=tick()-start
         light.ok=adjusted.ok
         light.attempts=adjusted.attempts;light.reason=adjusted.reason
@@ -141,18 +142,18 @@ class Clip {
 // 只有最终选中的一遍会持久化格心。诊断失败不能使一把成功的复盘变成失败。
 async function attach(answer,clip,origin='recorded'){
   try{answer.perception=await encodePoints(clip,answer.info,origin)}
-  catch(e){answer.info.traceIssue=e.message||'无法保存感知结果'}
+  catch(e){answer.info.traceIssue=e.message||zh('vision.noTrace')}
   return answer
 }
 async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false) {
   const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS})
   try{
     const track=await input.getPrimaryVideoTrack()
-    if (!track||!(await track.canDecode())) throw Error('浏览器不支持此视频编码，请使用 H.264 MP4 或 WebM')
+    if (!track||!(await track.canDecode())) throw Error(zh('vision.codec'))
     const first=await track.getFirstTimestamp()
     const duration=(await track.computeDuration())-first
-    if(!Number.isFinite(duration)||duration<=0)throw Error('无法读取影片时长')
-    if(duration>600)throw Error('请选择 10 分钟以内的单把视频')
+    if(!Number.isFinite(duration)||duration<=0)throw Error(zh('vision.noDuration'))
+    if(duration>600)throw Error(zh('video.tooLong'))
     const health=await trackHealth(track)
     if(!health.usable)throw Error(health.issue)
     const rate=health.hz
@@ -178,7 +179,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
       clip.duration=duration
       const tracker=clip.tracker
       const decoded=await visit((sample,stamp)=>clip.append(sample,stamp))
-      if(clip.review&&tracker.i!==tracker.times.length)throw Error('原片复查帧数不一致')
+      if(clip.review&&tracker.i!==tracker.times.length)throw Error(zh('vision.recheckCount'))
       const out=await clip.finish(initial,deep,mark,poseOnly,pointsOnly)
       if(poseOnly)return out
       if(!clip.review||out.ok||out.stopCheck?.status==='unsolved')clips.set(out,clip)
@@ -205,12 +206,12 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
         const now=tick()
         clip.tracking+=now-start
         if(now-notice>220){
-          emit('progress',{label:'复查 · 定位整段轨迹',done:tracker.times.length,
+          emit('progress',{label:zh('progress.locate'),done:tracker.times.length,
             total:Math.ceil(health.frames/step)})
           notice=now
         }
       })
-      if(!tracker.seal())issue='未找到持续的魔方区域'
+      if(!tracker.seal())issue=zh('vision.noCube')
       else{
         const extra=await decode(clip)
         passes.push(extra)
@@ -227,7 +228,7 @@ async function video(file,opts,initial,deep,mark,poseOnly=false,pointsOnly=false
           }
         }
       }
-    }catch(e){issue=e?.message||'复查未完成'}
+    }catch(e){issue=e?.message||zh('vision.recheckFailed')}
     const answer=passes.find(p=>p.stopCheck?.status==='unsolved')||passes.find(p=>p.ok)||primary
     const all=passes.map(p=>p.info)
     const info={...answer.info}
@@ -274,7 +275,7 @@ async function command(msg){
       if(current)await current.append(msg.image,msg.stamp)
       return true
     case 'end':{
-      if(!current)throw Error('采集已中断')
+      if(!current)throw Error(zh('vision.interrupted'))
       const clip=current
       current=null
       return attach(await clip.finish(msg.initial,false,msg.mark),clip)
@@ -289,7 +290,7 @@ async function command(msg){
     case 'video':
       await network.open(msg.opts.model)
       return await video(msg.file,msg.opts,msg.initial,msg.deep,msg.mark)
-    default:throw Error('未知计算任务')
+    default:throw Error(zh('vision.unknownJob'))
   }
 }
 let queue=Promise.resolve()

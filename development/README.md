@@ -35,7 +35,7 @@ npm test
 
 二阶、四阶、五阶采用练习打乱，不作比赛随机状态承诺。只开放普通模式。三阶的 54 格视觉内核只接收三阶。新项目默认可用手动复盘，自动识别需额外安装对应的视频解码器。色条测试源只识别测试图案。
 
-**请只从干净的候选源码目录准备公开仓库。** 本地完整版的模型可以从 HTML 提取。`assets/`、`dist/`、`node_modules/`、`toolchain/`、`src/generated/` 不提交。此候选尚未指定项目许可，第三方声明保留在 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。
+**请只从干净的候选源码目录准备公开仓库。** 本地完整版的模型可以从 HTML 提取。`assets/`、`dist/`、`node_modules/`、`toolchain/`、`src/generated/` 不提交。项目许可见仓库根目录 README，第三方声明保留在 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。
 
 ## 从哪儿开始改
 
@@ -62,7 +62,10 @@ npm run verify
 npm run test:browser
 npm run test:examples
 npm run test:pressure
+npm run test:language
 ```
+
+准备好完整版资源后，运行 `npm run test:portrait` 检查竖屏录像、识别和画幅回退，运行 `npm run test:misscramble` 检查打乱错误拦截、纠正、遮挡放行和取消录像。
 
 脚本会查找本机 Edge、Chrome 或 Chromium，也可设环境变量 `CHROME` 指向其可执行文件。测试使用临时浏览器配置、模拟输入和离线模式。第一次运行浏览器测试可能需要操作系统同意启动浏览器。
 

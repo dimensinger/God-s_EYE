@@ -1,7 +1,9 @@
+import {say} from '../../../../core/i18n.js'
+import {zh} from '../../../../core/stored-text.js'
 import {cellPiece,pieces,sticker,inverse,walk,identity,home,labelAt,faceOf,kindOf,validScheme} from './bld-cube.js'
 
 const good=(state,p)=>p.every(i=>state[i]===i)
-const labels={edge:'棱三循环',corner:'角三循环',flip:'翻棱',twist:'扭角',parity:'奇偶',other:'未分类'}
+const labels={edge:zh('blind.kind.edge'),corner:zh('blind.kind.corner'),flip:zh('blind.kind.flip'),twist:zh('blind.kind.twist'),parity:zh('blind.kind.parity'),other:zh('blind.kind.other')}
 const ref=p=>p.find(i=>faceOf(i)==='U'||faceOf(i)==='D')??p.find(i=>faceOf(i)==='F'||faceOf(i)==='B')??p[0]
 export const solvedCount=s=>pieces.filter(p=>good(s,p)).length
 const tag=(cfg,i)=>({index:i,slot:sticker(i),letter:labelAt(cfg,i)})
@@ -55,14 +57,17 @@ function segment(a,b,invB,cfg){
   return {kind,targets,from,viaBuffer,touched,restored,gain,lost}
 }
 export function groupTitle(ch){
-  if(!ch||ch.kind==='other')return '未分类'
-  if(ch.kind==='parity')return '奇偶 · '+ch.targets.map(t=>t.letter+'↔'+t.to.letter).join(' / ')
+  if(!ch||ch.kind==='other')return say('blind.kind.other')
+  if(ch.kind==='parity')return say('blind.parity',{pairs:ch.targets.map(t=>t.letter+'↔'+t.to.letter).join(' / ')})
   const prefix=ch.from&&!ch.viaBuffer?ch.from.letter+' → ':''
-  return labels[ch.kind]+' · '+prefix+ch.targets.map(t=>t.letter).join(' ')
+  return say('blind.kind.'+ch.kind)+' · '+prefix+ch.targets.map(t=>t.letter).join(' ')
 }
 export function groupDetail(ch){
-  if(ch.kind==='other')return '未识别为独立块组'
-  if(ch.from)return [ch.from.slot,...ch.targets.map(x=>x.slot),ch.from.slot].join(' → ')+(ch.viaBuffer?'':' · 非缓冲')
+  if(ch.kind==='other')return say('blind.noAlg')
+  if(ch.from){
+    const path=[ch.from.slot,...ch.targets.map(x=>x.slot),ch.from.slot].join(' → ')
+    return ch.viaBuffer?path:say('blind.offBuffer',{path})
+  }
   return ch.targets.map(x=>x.slot+(ch.kind==='parity'?' ↔ ':' → ')+x.to.slot).join('  /  ')
 }
 // 不假设手法表或记忆顺序。按净置换找边界，优先解释真正归位的目标，未识别区间不发明字母。
@@ -96,17 +101,17 @@ function boundaries(frames,events,cfg,limit){
 }
 // 前向路径先由画面质量限制可解释区间，遇到长期丢失或连续低支持不跨越空白恢复。
 export function trustedPrefix(support,times,start=0){
-  if(!support||!times?.length)return {last:-1,issue:'缺少观测支持'}
+  if(!support||!times?.length)return {last:-1,issue:zh('blind.noProof')}
   let last=-1,lost=null,weak=null
   for(let i=start;i<times.length;i++){
     const mass=support[2*i],loss=support[2*i+1]
-    if(i>start&&times[i]-times[i-1]>.48)return {last,issue:'画面时间中断'}
+    if(i>start&&times[i]-times[i-1]>.48)return {last,issue:zh('blind.gap')}
     if(mass<3.2)lost??=i
     else lost=null
-    if(lost!=null&&times[i]-times[lost]>.54)return {last,issue:'连续看不清魔方'}
+    if(lost!=null&&times[i]-times[lost]>.54)return {last,issue:zh('blind.hidden')}
     if(mass>=3.2&&loss>mass*.38)weak??=i
     else if(mass>=3.2&&loss<mass*.32)weak=null
-    if(weak!=null&&times[i]-times[weak]>.38)return {last,issue:'画面与候选持续不符'}
+    if(weak!=null&&times[i]-times[weak]>.38)return {last,issue:zh('blind.mismatch')}
     if(mass>=3.2&&loss<=mass*.38)last=i
   }
   return {last}
@@ -114,7 +119,7 @@ export function trustedPrefix(support,times,start=0){
 export function analyzeBlind(initial,events,scheme,{complete=false,last=Infinity,manual=false}={}){
   const cfg=validScheme(scheme)
   const path=walk(initial,events,cfg,manual)
-  if(complete&&path.final!==home)throw Error('盲拧整段手序没有通过 54 格复原校验')
+  if(complete&&path.final!==home)throw Error(zh('blind.unchecked'))
   const steps=path.steps
   const front=complete?steps.length:steps.filter(e=>(e.frame??0)<=last).length
   let groups=boundaries(path.frames,steps,cfg,front)

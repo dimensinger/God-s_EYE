@@ -1,9 +1,12 @@
+import {say,sayStored} from '../core/i18n.js'
+import {zh} from '../core/stored-text.js'
 import {recordingFormat,startRecording} from './recording.js'
 import {$,el,btn,select,field,check,note,row,toast,modal} from '../local/ui.js'
 import {cameraReason} from './media.js'
 import {diagnostics} from './diagnostics.js'
 import {cameraType,chooseDevices,sourceNames,remoteCamera} from './devices.js'
-import {position,positions} from '../adapters/puzzles/333/review/view-math.js'
+import {positionOptions} from '../local/labels.js'
+import {position} from '../adapters/puzzles/333/review/view-math.js'
 
 import {cameras,shapeName,closeStream as stopTracks} from '../core/cameras.js'
 import {openBest} from '../core/camera-auto.js'
@@ -60,20 +63,20 @@ export class Camera {
   }
   async attach(stream,type,deviceLabel='',source=null){
     const track=stream.getVideoTracks()[0]
-    if(!track){stopTracks(stream);throw Error('没有视频轨')}
+    if(!track){stopTracks(stream);throw Error(say('camera.noTrack'))}
     if(type!=='usb'||remoteCamera(track.label)||remoteCamera(deviceLabel)){
       stopTracks(stream)
-      throw Error('请选择内置摄像头或 USB 外接相机。')
+      throw Error(say('camera.localOnly'))
     }
     this.stream=stream;this.kind=type
     this.source=source||cameraType(track.label||deviceLabel)
     this.video.srcObject=stream
     this.hz=track.getSettings().frameRate||30
-    track.onended=()=>{if(this.stream===stream)this.disconnect('相机已断开')}
+    track.onended=()=>{if(this.stream===stream)this.disconnect(say('camera.lost'))}
     let deadline
     try{
       await Promise.race([this.video.play(),new Promise((_,reject)=>{
-        deadline=setTimeout(()=>reject(Error('相机没有送来画面，请检查设备或重新连接')),15000)
+        deadline=setTimeout(()=>reject(Error(say('camera.noPicture'))),15000)
       })])
     }finally{clearTimeout(deadline)}
     if(this.stream!==stream)return
@@ -113,7 +116,7 @@ export class Camera {
           (!this.test?.calibrating&&(this.checking||(!this.recording&&this.full&&this.config().showPoints))&&time-this.lastPreview>platform.previewMs))){
           this.lastPreview=time
           this.vision.preview(video,{...this.options,session:this.serial,previewHz:this.test?.measuring?Math.round(this.hz):0},
-            now()/1000).catch(err=>{this.feedback('识别预览 · '+err.message)})
+            now()/1000).catch(err=>{this.feedback(say('camera.previewError',{reason:sayStored(err.message)}))})
         }
       }
       schedule()
@@ -130,7 +133,7 @@ export class Camera {
     this.test?.destroy();this.test=this.optical=null
     this.stopVideo()
     const old=this.stream
-    if(old&&this.recording)this.recording.warning='录像中途相机断开，手序可能不完整。'
+    if(old&&this.recording)this.recording.warning=zh('rec.lost')
     this.stream=null;this.video.srcObject=null;this.measured=0;this.crop=null;this.points=null
     stopTracks(old)
     if(this.full){this.full.srcObject=null;this.refreshView()}
@@ -138,10 +141,10 @@ export class Camera {
     if(message){toast(message);this.feedback(message)}
   }
   get description(){
-    if(!this.stream)return '未连接'
+    if(!this.stream)return say('camera.off')
     const v=this.video
-    return sourceNames[this.source]+' · '+v.videoWidth+' × '+v.videoHeight+
-      ' · '+(this.measured||this.hz).toFixed(1)+' FPS'+(this.attempts>1?' · 已协商降级':'')
+    return sayStored(sourceNames[this.source])+' · '+v.videoWidth+' × '+v.videoHeight+
+      ' · '+(this.measured||this.hz).toFixed(1)+' FPS'+(this.attempts>1?' · '+say('camera.negotiated'):'')
   }
   begin(time){
     if(!this.connected)return null
@@ -149,7 +152,7 @@ export class Camera {
     const opts=this.options
     const live=this.visual&&!!this.config().live&&this.vision.begin(opts,Math.min(120,Math.max(5,this.measured||this.hz)))
     const data=this.recording={start:time,live,opts,kind:this.source,description:this.description}
-    const fail=e=>{data.warning='录像失败 · '+cameraReason(e);toast(data.warning)}
+    const fail=e=>{data.warning=zh('rec.failed',{reason:cameraReason(e)});toast(data.warning)}
     try{data.recorder=startRecording(stream,this.format,this.hz,fail)}
     catch(e){fail(e)}
     return data
@@ -166,14 +169,14 @@ export class Camera {
     this.recording=null
     if(!r)return null
     r.file=r.recorder?r.recorder.finish(discard).catch(e=>{
-      if(!discard)toast('录像封装失败 · '+cameraReason(e))
+      if(!discard)toast(say('camera.saveFailed',{reason:sayStored(cameraReason(e))}))
       return null
     }):Promise.resolve(null)
     return r
   }
   show(){
     let closed=false,connected=!!this.connected,unlisten
-    const content=modal.show('连接相机','camera-sheet',()=>{
+    const content=modal.show(say('camera.title'),'camera-sheet',()=>{
       closed=true
       this.test?.destroy();this.test=null
       unlisten?.()
@@ -183,7 +186,7 @@ export class Camera {
     })
     const message=note('')
     message.setAttribute('role','status')
-    this.feedback=text=>{message.textContent=text}
+    this.feedback=text=>{message.textContent=sayStored(text)}
     const body=el('div','camera-box')
     const change=()=>{
       unlisten?.();unlisten=null
@@ -201,12 +204,12 @@ export class Camera {
       body.replaceChildren();message.textContent=''
       this.view(body,message,change)
     }
-    const side=select(Object.entries(positions),position(this.config().cameraSide),async value=>{
+    const side=select(positionOptions(),position(this.config().cameraSide),async value=>{
       try{await this.rememberSide?.(value)}
       catch(e){side.value=position(this.config().cameraSide);toast(e.message)}
     })
     side.id='captureSide'
-    const choice=field('相机位置 · 以选手为准',side)
+    const choice=field(say('settings.side'),side)
     choice.classList.add('capture-position')
     if(this.visual)content.append(choice)
     content.append(body,message)
@@ -216,7 +219,7 @@ export class Camera {
   usb(body,message,success,closed){
     const media=navigator.mediaDevices??{}
     if(!media.getUserMedia&&!cameras.ports.length){
-      body.append(note('请用支持相机权限的 Chrome 在电脑本机打开此页。'))
+      body.append(note(say('camera.useChrome')))
       return
     }
     const devices=el('select');devices.id='cameraList'
@@ -226,7 +229,7 @@ export class Camera {
     const showFormats=device=>{
       picked=device
       const {manual,picked:last}=choiceOf(device?.label)
-      const auto=last?.length===2?'自动（'+shapeName(...last)+'）':'自动'
+      const auto=last?.length===2?say('camera.autoPicked',{size:shapeName(...last)}):say('camera.auto')
       const options=[...(device?.port?[]:[['auto',auto]]),...cameras.formats(device)]
       spec.replaceChildren(...options.map(([v,t])=>new Option(t,v)))
       spec.value=options.some(([v])=>v===manual)?manual:options[0][0]
@@ -237,13 +240,13 @@ export class Camera {
     const direct=(id,title)=>{
       const button=btn('',()=>connectDevice(button.camera),'direct-camera')
       button.id=id
-      button.append(el('strong','',title),el('small','','正在查找设备…'))
+      button.append(el('strong','',title),el('small','',say('camera.finding')))
       button.disabled=true
       quick.append(button)
       return button
     }
-    const built=direct('connectBuiltin','内置摄像头')
-    const external=direct('connectExternal','USB 外接相机')
+    const built=direct('connectBuiltin',say('camera.builtin'))
+    const external=direct('connectExternal',say('camera.external'))
     const advice=note('')
     let loading=false,version=0,known=[],disposed=false,unavailable=false
     const busy=state=>{
@@ -265,26 +268,26 @@ export class Camera {
       devices.replaceChildren()
       for(const [button,camera] of [[built,builtIn],[external,usb]]){
         button.camera=camera
-        button.lastChild.textContent=camera?.label||(labelled?'未识别，可从列表选择':'授权后可快速连接')
-        button.title=camera?'连接 '+camera.label:'请先授权并刷新设备'
+        button.lastChild.textContent=camera?.label||(labelled?say('camera.unknown'):say('camera.needPermission'))
+        button.title=camera?say('camera.connectNamed',{name:camera.label}):say('camera.authorizeFirst')
       }
       busy(loading)
       if(unavailable){
-        devices.add(new Option('暂无可用的电脑相机',''))
-        connect.textContent='连接所选相机'
-        advice.textContent='请接入 USB 摄像头或启用内置摄像头，再刷新设备。'
+        devices.add(new Option(say('camera.noneAvailable'),''))
+        connect.textContent=say('camera.connectChosen')
+        advice.textContent=say('camera.plugIn')
       }else if(!labelled){
-        devices.add(new Option('系统默认摄像头',''))
-        connect.textContent='连接默认摄像头'
-        advice.textContent='笔记本内置摄像头和 USB 相机均可使用。点「授权并刷新设备」显示名称，会短暂开启并释放系统默认相机。全程不录音。'
+        devices.add(new Option(say('camera.default'),''))
+        connect.textContent=say('camera.connectDefault')
+        advice.textContent=say('camera.authorizeNote')
       }else{
-        options.forEach((d,i)=>devices.add(new Option(d.label||'摄像头 '+(i+1),d.deviceId)))
+        options.forEach((d,i)=>devices.add(new Option(d.label||say('camera.number',{n:(i+1)}),d.deviceId)))
         devices.value=chosen.deviceId
-        connect.textContent='连接所选相机'
-        advice.textContent='点击上方相机可直接连接，也可以从列表选择设备。大疆等 USB 相机请先切到网络摄像头模式。全程不录音。'
+        connect.textContent=say('camera.connectChosen')
+        advice.textContent=say('camera.chooseNote')
       }
     }
-    const auth=btn('授权并刷新设备',async()=>{
+    const auth=btn(say('camera.authorize'),async()=>{
       if(loading)return
       busy(true)
       let mediaStream
@@ -292,8 +295,8 @@ export class Camera {
         if(!unavailable&&!known.some(d=>!d.port&&d.label))mediaStream=await media.getUserMedia({audio:false,video:true})
         if(disposed)return
         await list()
-        if(!disposed)message.textContent=unavailable?'':'已刷新，请确认选择要使用的摄像头。'
-      }catch(e){if(!disposed)message.textContent=cameraReason(e)}
+        if(!disposed)message.textContent=unavailable?'':say('camera.refreshed')
+      }catch(e){if(!disposed)message.textContent=sayStored(cameraReason(e))}
       finally{stopTracks(mediaStream);busy(false)}
     })
     auth.id='authorizeUSB'
@@ -301,7 +304,7 @@ export class Camera {
       if(loading||disposed||unavailable)return
       const rev=++this.serial
       busy(true)
-      message.textContent='正在连接'+(device?.label||'默认摄像头')+'…'
+      message.textContent=device?.label?say('camera.connecting',{name:device.label}):say('camera.connectingDefault')
       const active=()=>!closed()&&!disposed&&rev===this.serial&&devices.isConnected
       try{
         const {stream,...info}=await this.openCamera(device,active)
@@ -312,13 +315,13 @@ export class Camera {
       }catch(e){
         if(disposed||rev!==this.serial)return
         this.disconnect()
-        message.textContent=cameraReason(e)
+        message.textContent=sayStored(cameraReason(e))
       }finally{busy(false)}
     }
-    const connect=btn('连接默认摄像头',()=>connectDevice(known.find(d=>d.deviceId===devices.value)),'primary')
+    const connect=btn(say('camera.connectDefault'),()=>connectDevice(known.find(d=>d.deviceId===devices.value)),'primary')
     connect.id='connectUSB'
-    body.append(quick,field('视频设备',devices),field('请求规格',spec),advice,row(auth,connect))
-    const refresh=()=>list().catch(e=>{if(devices.isConnected)message.textContent=cameraReason(e)})
+    body.append(quick,field(say('camera.device'),devices),field(say('camera.format'),spec),advice,row(auth,connect))
+    const refresh=()=>list().catch(e=>{if(devices.isConnected)message.textContent=sayStored(cameraReason(e))})
     media.addEventListener?.('devicechange',refresh)
     refresh()
     return ()=>{disposed=true;media.removeEventListener?.('devicechange',refresh)}
@@ -330,26 +333,26 @@ export class Camera {
     const overlay=el('canvas')
     wrap.append(full,overlay)
     const label=el('div','camera-name')
-    const device=el('b','',this.stream.getVideoTracks()[0].label||'电脑相机')
+    const device=el('b','',this.stream.getVideoTracks()[0].label||say('source.computerCamera'))
     const info=el('small')
     label.append(device,info)
-    const auto=btn('恢复自动跟踪',()=>{this.crop=null;this.points=null;this.refreshView()},'link')
+    const auto=btn(say('camera.autoTrack'),()=>{this.crop=null;this.points=null;this.refreshView()},'link')
     const size=el('input');size.type='range';size.min=12;size.max=100;size.value=Math.round(100*(this.crop?.size||.55))
-    size.setAttribute('aria-label','取景区域大小')
+    size.setAttribute('aria-label',say('camera.boxSizeLabel'))
     const status=el('span')
     const get=()=>this.crop||this.points?.roi||{x:.5,y:.5,size:.55}
     size.oninput=()=>{this.crop={...get(),size:Number(size.value)/100};this.points=null;this.refreshView()}
-    const toggles=row(check('显示格心',this.config().showPoints,v=>{
+    const toggles=row(check(say('camera.points'),this.config().showPoints,v=>{
       this.config().showPoints=v;this.points=null;this.refreshView()
     }),auto)
-    const stop=btn('断开相机',()=>{
+    const stop=btn(say('camera.disconnect'),()=>{
       this.disconnect()
       modal.close()
     })
-    const end=btn('返回计时器',()=>modal.close(),'primary')
-    const change=btn('切换设备',changeDevice,'link')
+    const end=btn(say('stats.back'),()=>modal.close(),'primary')
+    const change=btn(say('camera.switch'),changeDevice,'link')
     body.append(label,wrap)
-    if(this.visual)body.append(toggles,field('固定取景大小',size))
+    if(this.visual)body.append(toggles,field(say('camera.boxSize'),size))
     body.append(status)
     this.test=diagnostics(this,body)
     body.append(row(change,stop,end))
@@ -373,8 +376,8 @@ export class Camera {
       if(!this.connected){
         overlay.getContext('2d').clearRect(0,0,overlay.width,overlay.height)
         stop.disabled=size.disabled=auto.disabled=true
-        change.textContent='重新连接'
-        status.textContent='视频信号已中断'
+        change.textContent=say('camera.reconnect')
+        status.textContent=say('camera.signalLost')
         return
       }
       const {w,h,iw,ih,left,top}=geometry()
@@ -393,11 +396,11 @@ export class Camera {
           g.beginPath();g.arc(x+a*dx,y+a*dy,Math.max(3,a/50),0,2*Math.PI);g.fill();g.stroke()
         }
       }
-      status.textContent=!this.visual?'当前项目保留录像，未开启实时识别。':this.crop?'已固定取景。点画面移动框，拖动滑杆调整大小。':'自动跟踪中。点画面可固定取景位置。'
+      status.textContent=!this.visual?say('camera.recordOnly'):this.crop?say('camera.boxFixed'):say('camera.tracking')
       status.className='note'
     }
     full.onloadedmetadata=this.refreshView
     this.refreshView()
-    message.textContent='进入观察时开始录像，按 Esc 取消。预览不会保存。'
+    message.textContent=say('camera.startNote')
   }
 }

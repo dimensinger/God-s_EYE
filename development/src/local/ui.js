@@ -1,10 +1,11 @@
+import {sayStored} from '../core/i18n.js'
 import {$, el, icon, icons} from '../station/art.js'
 export {$,el,icon,icons}
 export const toast=message=>{
   clearTimeout(toast.timer)
   const owner=$('dialog')?.open?$('dialog'):document.body
   if($('toast').parentNode!==owner)owner.append($('toast'))
-  $('toast').textContent=message
+  $('toast').textContent=sayStored(message)
   $('toast').hidden=false
   toast.timer=setTimeout(()=>$('toast').hidden=true,4300)
 }

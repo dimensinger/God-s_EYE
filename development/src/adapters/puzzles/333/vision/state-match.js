@@ -62,6 +62,12 @@ export class ScrambleGate{
     }else if(this.verdict==='wrong'&&this.good>=rule.doubt)this.verdict='unclear'
     return this.status(stamp)
   }
+  // 运算或相机停顿时，按键也要检查证据时间，不能等下一帧来清掉旧错误。
+  blocks(stamp,track){
+    const state=this.status(stamp)
+    if(state==='wrong')return true
+    return state!=='match'&&track?.status==='misscramble'&&stamp-track.evidenceAt<=this.rule.hold
+  }
   // wrong 明确不对，match 至少两面都对，partial 只有一面对得上，unclear 没看清或者太久没看见。
   // 打乱的最后一步转完马上就会按空格。那以前的画面当然不对，所以“不对”的结论只管很短一会儿，
   // 一看到对得上的画面也立刻作废。

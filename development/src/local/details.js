@@ -1,7 +1,8 @@
+import {say,sayStored,sayPuzzle} from '../core/i18n.js'
 import {classic,hasClassic,puzzleOf,visual} from '../core/projects.js'
 import {projectReview} from './project-review.js'
 import {example} from '../adapters/puzzles/333/blind/bld-examples.js'
-import {codeTitle} from '../adapters/puzzles/333/blind/bld-cube.js'
+import {codeTitle,modelName,stepName} from './labels.js'
 import {manualPatch} from '../adapters/puzzles/333/vision/stop-rule.js'
 import {videoHealth} from '../capture/video-health.js'
 import {player} from '../adapters/puzzles/333/review/review.js'
@@ -19,82 +20,88 @@ import {$,el,btn,field,note,row,select,modal,releaseMovie,saveFile} from './ui.j
 
 export const active=r=>['pending','queued','working'].includes(r.analysis)
 export function badge(r){
-  if(r.wrong)return ['打乱错误','warning']
-  if(!active(r)&&r.mode==='blind'&&r.result?.blind?.total)return [r.result.blind.total+' 组',r.dnf?'warning':'good']
-  if(!active(r)&&r.stopCheck?.status==='unsolved')return ['未复原','warning']
-  if(!active(r)&&!r.dnf&&r.manualStop)return ['手动通过','good']
-  if(!active(r)&&!r.dnf&&['pending','assumed'].includes(r.stopCheck?.status)&&!r.result?.ok)return ['按复原计','quiet']
-  if(r.dnf)return [r.prestart?.count?'抢起表':'未复原','warning']
-  if(r.analysis==='ready'&&!classic(r))return [r.result?.origin==='manual'?'手录 '+r.result.events.length+' 步':r.result.events.length+' 步','good']
+  if(r.wrong)return [say('badge.misscramble'),'warning']
+  if(!active(r)&&r.mode==='blind'&&r.result?.blind?.total)return [say('badge.algs',{n:r.result.blind.total}),r.dnf?'warning':'good']
+  if(!active(r)&&r.stopCheck?.status==='unsolved')return [say('badge.unsolved'),'warning']
+  if(!active(r)&&!r.dnf&&r.manualStop)return [say('badge.marked'),'good']
+  if(!active(r)&&!r.dnf&&['pending','assumed'].includes(r.stopCheck?.status)&&!r.result?.ok)return [say('badge.assumed'),'quiet']
+  if(r.dnf)return [r.prestart?.count?say('badge.falseStart'):say('badge.unsolved'),'warning']
+  if(r.analysis==='ready'&&!classic(r))return [r.result?.origin==='manual'?say('badge.manual',{n:r.result.events.length}):say('badge.moves',{n:r.result.events.length}),'good']
   if(r.analysis==='ready')return [rateText(r.tps),'good']
-  if(r.analysis==='failed')return ['解算失败','warning']
-  if(active(r))return [r.analysis==='queued'?'排队中':'解算中','busy']
-  if(!visual(r))return [r.media==='ready'?'看录像':r.media==='failed'?'录像失败':'仅计时','quiet']
-  return [r.media==='ready'?'待解算':'无录像','quiet']
+  if(r.analysis==='failed')return [say('badge.failed'),'warning']
+  if(active(r))return [r.analysis==='queued'?say('badge.queued'):say('badge.working'),'busy']
+  if(!visual(r))return [r.media==='ready'?say('badge.watch'):r.media==='failed'?say('badge.videoFailed'):say('hint.timingOnly'),'quiet']
+  return [r.media==='ready'?say('badge.waiting'):say('badge.noVideo'),'quiet']
 }
 function explain(box,record){
   const r=record.result
   const warn=(s,kind='note')=>{if(s)box.append(el('p',kind,s))}
-  if(record.estimated)warn(record.mode==='blind'||!classic(record)||!record.result?.ok?'未标起停位置，按录像时长估计，不计入平均。':'未提供计时标记，按首末动作区间估时。该数值不计入训练平均。')
+  if(record.estimated)warn(record.mode==='blind'||!classic(record)||!record.result?.ok?say('detail.fullLength'):say('detail.estimated'))
   if(r?.late_turns){
     const {count,ms}=r.late_turns
-    warn('疑似抢表 · 停表后还有 '+count+' 步，最后一步晚了 '+Math.round(ms)+' 毫秒。分段和 TPS 算到末步，计时成绩保留。','late-alert')
+    warn(say('detail.earlyStop',{n:count,ms:Math.round(ms)}),'late-alert')
   }
   const gate=record.stopCheck
-  if(!active(record)&&gate?.status==='unsolved')warn('停表未复原 · '+gate.conflicts+' 帧有明显混色。原计时 '+clock(record.duration_ms)+' 秒。','late-alert')
-  if(!active(record)&&record.manualStop)warn('停表已手动核验通过。'+(record.prestart?.count?'起表前动作判罚仍然有效。':''))
-  if(record.dnf&&record.prestart?.count)warn('起表前检测到 '+record.prestart.count+' 个动作，判为 DNF。原成绩 '+clock(record.duration_ms)+' 秒。')
+  if(!active(record)&&gate?.status==='unsolved')warn(say('detail.unsolvedStop',{n:gate.conflicts,time:clock(record.duration_ms)}),'late-alert')
+  if(!active(record)&&record.manualStop)warn(say(record.prestart?.count?'detail.markedSolvedPrestart':'detail.markedSolved'))
+  if(record.dnf&&record.prestart?.count)warn(say('detail.falseStart',{n:record.prestart.count,time:clock(record.duration_ms)}))
   if(record.wrong){
-    if(record.manualFlag)warn('已手动标记打乱错误。')
-    else if(record.analysis==='skipped')warn('观察期有多处格色与打乱冲突，已跳过解算。'+
-      (record.media==='ready'?'如属误判，可撤销打乱错误，再用原片重新解算。':''))
-    else warn('观察期有多处格色与打乱冲突，可对照原片核对。')
+    if(record.manualFlag)warn(say('detail.flagged'))
+    else if(record.analysis==='skipped')warn(say(record.media==='ready'?'detail.wrongSkippedVideo':'detail.wrongSkipped'))
+    else warn(say('detail.wrongCheck'))
   }
-  if(!r?.ok&&r?.fallback)warn(r.fallback+'，已用原片复查。')
+  if(!r?.ok&&r?.fallback)warn(say('detail.fallback',{reason:sayStored(r.fallback)}))
   if(r?.tailCaution)warn(tailMessage(r.tailCaution),'late-alert')
-  if(r?.events?.some(e=>e.inferred))warn('带 * 的步骤由末层手法和画面联合推断。')
+  if(r?.events?.some(e=>e.inferred))warn(say('detail.inferred'))
   const issue=record.media==='ready'&&record.videoHealth?.issue
-  if(issue)warn(issue.replace(/^录像不完整 · /,'录像缺帧 · ')+(r?.events?.length?' 已保留手序，可查看模型复盘。':''),'late-alert')
+  if(issue){
+    const incomplete=/^录像不完整 · /
+    const text=incomplete.test(issue)?say('detail.videoGap',{detail:sayStored(issue.replace(incomplete,''))}):sayStored(issue)
+    warn(r?.events?.length?say('detail.withMoves',{detail:text}):text,'late-alert')
+  }
   if(!active(record)&&!(issue&&/帧率|录像不完整|有效帧/.test(r?.reason))&&
-    !(gate?.status==='pending'&&/停表|拍表|未能核实/.test(r?.reason)))warn(r?.reason)
-  warn(record.media_note)
+    !(gate?.status==='pending'&&/停表|拍表|未能核实/.test(r?.reason)))warn(sayStored(r?.reason))
+  warn(sayStored(record.media_note))
 }
 function stats(result,health){
   const {info,method,mirror,feedback,wait,liveInfo}=result
   const detail=el('details','source-info')
-  const desc=!info?'录像统计':info.provider==='webgpu'?'WebGPU · '+info.adapter:info.providerLabel||'WASM · CPU'
+  const desc=!info?say('stats.video'):info.provider==='webgpu'?'WebGPU · '+info.adapter:sayStored(info.providerLabel)||'WASM · CPU'
   const pair=(a,b)=>dl.append(el('dt','',a),el('dd','',b))
   const dl=el('dl')
-  detail.append(el('summary','',!info?desc:desc+' · '+(info.model==='A'?'微调 A':'clean'+info.model)+' · '+(info.source==='live'?'实时感知':'录像解算')),dl)
-  const ms=n=>(n/1000).toFixed(2)+' 秒'
-  if(info)pair('输入',info.frames+' 帧 · '+info.hz.toFixed(2)+' FPS'+(info.stride>1?' · 每 '+info.stride+' 帧取一帧':''))
-  if(health?.frames)pair('录像文件',health.frames+' 帧 · '+health.hz.toFixed(2)+' FPS · 最长间隔 '+Math.round(health.gap*1000)+' 毫秒')
+  detail.append(el('summary','',!info?desc:desc+' · '+modelName(info.model)+' · '+(info.source==='live'?say('stats.live'):say('stats.offline'))),dl)
+  const ms=n=>say('unit.sec',{n:(n/1000).toFixed(2)})
+  if(info)pair(say('stats.input'),say('stats.frames',{n:info.frames})+' · '+info.hz.toFixed(2)+' FPS'+(info.stride>1?' · '+say('stats.stride',{n:info.stride}):''))
+  if(health?.frames)pair(say('stats.file'),[say('stats.frames',{n:health.frames}),health.hz.toFixed(2)+' FPS',
+    say('stats.longestGap',{ms:Math.round(health.gap*1000)})].join(' · '))
   if(health?.capture){
     const c=health.capture
-    pair('相机取帧',c.received+' 帧 · 最长间隔 '+c.inputGapMs+' 毫秒'+(c.duplicates?' · 重复时间戳 '+c.duplicates:''))
-    pair('录像编码',(c.codec==='avc'?'H.264':'VP8')+(c.preference==='prefer-software'?' · 软件优先':' · 自动')+
-      ' · '+c.width+' × '+c.height+' · 输出 '+c.encoded+' 帧')
-    pair('录像排队','峰值 '+c.peak+' / '+c.limit+' · 跳过 '+c.drops+' 帧 · 最长提交 '+c.maxAddMs+' 毫秒')
+    pair(say('stats.camera'),say('stats.frames',{n:c.received})+' · '+say('stats.longestGap',{ms:c.inputGapMs})+
+      (c.duplicates?' · '+say('stats.duplicates',{n:c.duplicates}):''))
+    pair(say('stats.encoding'),[c.codec==='avc'?'H.264':'VP8',say(c.preference==='prefer-software'?'stats.software':'stats.autoEncoder'),
+      c.width+' × '+c.height,say('stats.written',{n:c.encoded})].join(' · '))
+    pair(say('stats.queue'),[say('stats.peak',{peak:c.peak,limit:c.limit}),say('stats.skipped',{n:c.drops}),
+      say('stats.slowest',{ms:c.maxAddMs})].join(' · '))
   }
   if(!info)return detail
-  pair('取景',({auto:'自动跟踪',manual:'固定区域',focus:'小目标跟踪',review:'全片轨迹',geometry:'格心校准'})[info.locator]+' · 平均 '+info.points.toFixed(1)+' 个格心')
+  pair(say('stats.framing'),say('stats.framing.'+info.locator)+' · '+say('stats.pointsAverage',{n:info.points.toFixed(1)}))
   if(info.review){
     const r=info.review
-    pair('原片复查',r.ok?'找到候选手序':r.issue||'重新定位后仍未复原')
-    if(r.light?.retry)pair('红橙校正',(r.light.ok?'复原':'未复原')+' · '+ms(r.light.ms))
-    pair('分次用时','首遍 '+ms(r.firstMs)+' · 复查合计 '+ms(r.extraMs))
+    pair(say('stats.recheck'),r.ok?say('stats.recheckFound'):sayStored(r.issue)||say('stats.recheckNone'))
+    if(r.light?.retry)pair(say('stats.redOrange'),say(r.light.ok?'stats.didSolve':'stats.notSolved')+' · '+ms(r.light.ms))
+    pair(say('stats.passes'),say('stats.firstPass',{time:ms(r.firstMs)})+' · '+say('stats.extraPasses',{time:ms(r.extraMs)}))
   }
-  pair('定位与裁剪',ms(info.tracking))
-  pair('感知推理',ms(info.inference)+' · '+((info.processedFrames||info.frames)*1000/Math.max(1,info.inference)).toFixed(1)+' FPS')
-  if(info.gateMs!=null)pair('停表画面核验',info.gateMs.toFixed(1)+' 毫秒')
-  pair('几何与搜索',ms(info.search))
-  if(Number.isFinite(info.poseMs))pair('其中 · 姿态提取',info.poseMs.toFixed(1)+' 毫秒')
-  pair(info.source==='live'?'全程含采集':'离线解算合计',ms(info.wall)+' · '+(info.frames*1000/Math.max(1,info.wall)).toFixed(1)+' FPS')
-  if(Number.isFinite(feedback))pair('停表至结果',ms(feedback))
-  else if(Number.isFinite(wait))pair('含排队与分段',ms(wait))
-  if(liveInfo)pair('流式首遍',liveInfo.frames+' 帧 · '+ms(liveInfo.wall))
-  if(info.source==='live')pair('识别队列跳帧',String(info.drops||0))
-  if(method)pair('路径',method+(mirror?' · 镜像':''))
+  pair(say('stats.crop'),ms(info.tracking))
+  pair(say('stats.detection'),ms(info.inference)+' · '+((info.processedFrames||info.frames)*1000/Math.max(1,info.inference)).toFixed(1)+' FPS')
+  if(info.gateMs!=null)pair(say('stats.stopCheck'),say('stats.ms',{n:info.gateMs.toFixed(1)}))
+  pair(say('stats.search'),ms(info.search))
+  if(Number.isFinite(info.poseMs))pair(say('stats.pose'),say('stats.ms',{n:info.poseMs.toFixed(1)}))
+  pair(info.source==='live'?say('stats.wallLive'):say('stats.wall'),ms(info.wall)+' · '+(info.frames*1000/Math.max(1,info.wall)).toFixed(1)+' FPS')
+  if(Number.isFinite(feedback))pair(say('stats.feedback'),ms(feedback))
+  else if(Number.isFinite(wait))pair(say('stats.wait'),ms(wait))
+  if(liveInfo)pair(say('stats.livePass'),say('stats.frames',{n:liveInfo.frames})+' · '+ms(liveInfo.wall))
+  if(info.source==='live')pair(say('stats.liveDrops'),String(info.drops||0))
+  if(method)pair(say('stats.path'),sayStored(method)+(mirror?' · '+say('stats.mirrored'):''))
   return detail
 }
 export class Details {
@@ -138,18 +145,18 @@ export class Details {
   }
   async measure(record,blob,button,side){
     const id=record.record_id,job='pose:'+id
-    if(this.measuring.has(id)||this.inFlight.has(id))throw Error('本把正在计算')
+    if(this.measuring.has(id)||this.inFlight.has(id))throw Error(say('job.running'))
     this.measuring.add(id)
-    button.disabled=true;button.textContent='正在识别转体…'
+    button.disabled=true;button.textContent=say('view.detecting')
     try{
       const saved=await withJob(id,async()=>{
         const obs=await this.processor.submit({id:job,initial:record.initial,file:blob,poseOnly:true,
           opts:{model:'A',locator:'auto',roi:null,...record.options}})
         const trace=supplement(record.initial,record.result.events,obs,record.result.mirror)
         const preview={...record,result:{...record.result,viewTrace:trace}}
-        if(!relativePath(preview,{side}))throw Error('画面不足以确认持方，已保留原手序')
+        if(!relativePath(preview,{side}))throw Error(say('view.unsure'))
         return this.store.addPose(record,trace,side)
-      },()=>{throw Error('另一个窗口正在处理本把')})
+      },()=>{throw Error(say('job.elsewhere'))})
       await this.refresh()
       if(this.id===id&&modal.active){
         const pos=this.cleanup?.position()
@@ -164,7 +171,7 @@ export class Details {
   async draw(record,blob,resume){
     const id=record.record_id,demo=record.demo
     const blind=record.mode==='blind',native=classic(record)
-    const title=!native?'第 '+record.num+' 把 · '+puzzleOf(record).label+' 复盘':blind?(demo?'盲拧复盘 · 示例':'第 '+record.num+' 把 · 盲拧复盘'):demo?'模型复盘 · 示例':'第 '+record.num+' 把 · 复盘'
+    const title=!native?say('detail.titlePuzzle',{num:record.num,puzzle:sayPuzzle(puzzleOf(record).label)}):blind?(demo?say('detail.titleBlindDemo'):say('detail.titleBlind',{num:record.num})):demo?say('detail.titleDemo'):say('detail.title',{num:record.num})
     const content=modal.show(title,blind?'review bld-review':'review',()=>this.close())
     this.id=id;this.latest=record
     this.poseProgress=null
@@ -172,23 +179,23 @@ export class Details {
     if(blob)this.url=URL.createObjectURL(blob)
     const header=el('div','record-info')
     header.append(el('strong','',record.dnf?'DNF':(record.estimated?'≈ ':'')+clock(record.duration_ms)))
-    const label=demo?'示例手序 · 不计成绩':blind?'盲拧 · '+codeTitle(record.scheme):record.mode==='smart'&&!record.imported?'智能魔方 · GAN':
-      record.imported?'导入录像':sourceNames[record.camera]||'仅计时'
+    const label=demo?say('detail.sourceDemo'):blind?say('detail.sourceBlind',{orientation:codeTitle(record.scheme)}):record.mode==='smart'&&!record.imported?say('detail.sourceSmart'):
+      record.imported?say('detail.sourceImport'):sayStored(sourceNames[record.camera])||say('hint.timingOnly')
     header.append(el('span','',label))
     const [status,kind]=badge(record)
     header.append(el('span','badge '+kind,status))
-    if(blind&&events.length)header.append(el('span','metrics',events.length+' 步'+(result.ok?' · '+rateText(record.tps):' · 正向')))
+    if(blind&&events.length)header.append(el('span','metrics',result.ok?say('badge.moves',{n:events.length})+' · '+rateText(record.tps):say('detail.movesForward',{n:events.length})))
     else if(result?.ok&&native)header.append(el('span','metrics',events.length+' HTM'))
     if(demo&&blind){
-      const change=btn(record.dnf?'查看完整复原':'查看未复原示例',()=>this.draw(example(record.scheme,!record.dnf),null),'link')
+      const change=btn(record.dnf?say('demo.solved'):say('demo.unsolved'),()=>this.draw(example(record.scheme,!record.dnf),null),'link')
       change.id='switchBlindDemo';header.append(change)
     }else if(demo){
-      const dropdown=select(['Cross','XC','XXC','XXXC'].map(k=>[k,k]),result.phases.chapters[0].name,v=>this.sample(v))
-      dropdown.setAttribute('aria-label','切换十字示例')
+      const dropdown=select(['Cross','XC','XXC','XXXC'].map(k=>[k,stepName(k)]),result.phases.chapters[0].name,v=>this.sample(v))
+      dropdown.setAttribute('aria-label',say('demo.cross'))
       header.append(dropdown)
     }
     const scramble=el('div','review-scramble')
-    scramble.append(el('small','',blind?'白顶绿前打乱':'打乱'),el('span','',record.scramble))
+    scramble.append(el('small','',blind?say('detail.scrambleBlind'):say('detail.scramble')),el('span','',record.scramble))
     const messages=el('div','review-alerts')
     explain(messages,record)
     const warn=s=>messages.append(note(s))
@@ -212,27 +219,27 @@ export class Details {
       if(start){
         this.poseProgress=p=>{
           start.disabled=this.measuring.has(id)
-          start.textContent=!start.disabled?'补识别转体':p?.duration>0&&Number.isFinite(p.sec)?
-            '补识别中 · '+Math.min(100,Math.round(100*p.sec/p.duration))+'%':'正在识别转体…'
+          start.textContent=!start.disabled?say('view.detect'):p?.duration>0&&Number.isFinite(p.sec)?
+            say('view.detectPercent',{percent:Math.min(100,Math.round(100*p.sec/p.duration))}):say('view.detecting')
         }
         this.poseProgress(this.progress.get('pose:'+id))
       }
     }
     if(active(record)){
       const bar=el('progress','loader')
-      const text=note('正在本地解算，可关闭窗口继续练习。')
+      const text=note(say('detail.working'))
       content.append(text,bar)
-      if(this.inFlight.has(id))content.append(btn('取消计算',()=>this.cancel(id),'link'))
-      else text.textContent='正在另一个训练台窗口中解算。'
+      if(this.inFlight.has(id))content.append(btn(say('detail.cancelJob'),()=>this.cancel(id),'link'))
+      else text.textContent=say('detail.workingElsewhere')
       this.progressUI=p=>{
         if(!p)return
         if(!native){
-          text.textContent=p.label+' · '+p.done+' 帧'
+          text.textContent=say('progress.labelFrames',{label:sayStored(p.label),n:p.done})
           if(p.duration>0)bar.value=p.sec/p.duration
           return
         }
-        text.textContent=p.label+(p.model?' · '+(p.model==='A'?'微调 A':'clean'+p.model):'')+
-          (p.sec!=null?' · '+p.done+' 帧 · '+Math.round(p.fps)+' FPS':p.total?' · '+p.done+' / '+p.total:'')
+        text.textContent=sayStored(p.label)+(p.model?' · '+modelName(p.model):'')+
+          (p.sec!=null?' · '+say('stats.frames',{n:p.done})+' · '+Math.round(p.fps)+' FPS':p.total?' · '+p.done+' / '+p.total:'')
         if(p.duration>0)bar.value=p.sec/p.duration
         else if(p.total)bar.value=p.done/p.total
         else bar.removeAttribute('value')
@@ -247,25 +254,25 @@ export class Details {
       const main=el('div','replay'),left=el('div','watch'),right=el('div','split')
       main.append(left,right);content.append(main)
       const segment=async bottom=>{
-        if(active(record)){warn('解算完成后可重新选择底色。');return}
+        if(active(record)){warn(say('detail.waitColor'));return}
         try{
           const phases=await analyze(record.initial,events,record.duration_ms,bottom)
           if(this.latest!==record)return
           result.phases=phases
           if(!demo)await this.store.update(id,{result})
           if(this.latest===record)await this.draw(record,blob,this.cleanup?.position())
-        }catch(e){warn(e.message)}
+        }catch(e){warn(sayStored(e.message))}
       }
       this.cleanup=player(left,right,record,this.url||false,warn,segment,resume,relative)
       if(!events.length){
         const diagram=el('div','big-net')
         diagram.append(cube(record.initial,true))
-        right.append(el('h3','','打乱初态'),diagram,note('白顶绿前'))
+        right.append(el('h3','',say('detail.scrambled')),diagram,note(say('view.wg')))
       }
     }else{
       const net=el('div','big-net');net.append(cube(record.initial,true))
       content.append(net)
-      if(!active(record)&&!record.media_note&&!result)content.append(note('本把没有录像，成绩和打乱已保留。'))
+      if(!active(record)&&!record.media_note&&!result)content.append(note(say('detail.noVideo')))
     }
     if(native&&events.length&&!active(record))this.closeExports=exportActions(record,this.store.cfg,relative,this.cleanup)
     if(demo)return
@@ -273,7 +280,7 @@ export class Details {
     if(active(record))return
     const tools=el('div','record-tools')
     if(native&&hasClassic()&&!record.wrong&&(record.mode!=='smart'||record.imported)&&(record.stopCheck||record.camera||record.imported)){
-      const manual=btn(record.manualStop?'撤销手动核验':'手动核验通过',async()=>{
+      const manual=btn(record.manualStop?say('stop.undo'):say('stop.mark'),async()=>{
         manual.disabled=true
         try{
           const current=await this.store.get(id)
@@ -289,34 +296,34 @@ export class Details {
       },'light')
       manual.id='manualStop'
       manual.style.cssText='margin-left:auto;padding:6px 11px;font-size:13px;white-space:nowrap'
-      manual.title='只更改停表判定。原片可用时会重新尝试解算。'
+      manual.title=say('stop.tip')
       header.append(manual)
     }
     if(!native&&blob&&visual(record)&&!record.wrong)
-      tools.append(btn('重新解算',()=>this.retry(record,blob,record.options||{})))
+      tools.append(btn(say('detail.again'),()=>this.retry(record,blob,record.options||{})))
     if(native&&hasClassic()&&blob&&(record.mode!=='smart'||record.imported)&&!(record.wrong&&record.analysis==='skipped')){
-      const model=select(['A','B','C'].map(m=>[m,m==='A'?'微调 A':'clean'+m]),record.options?.model||'A')
-      const locator=select([['auto','自动跟踪'],['focus','小目标'],...(record.options?.roi?[['manual','固定框']]:[])],
+      const model=select(['A','B','C'].map(m=>[m,modelName(m)]),record.options?.model||'A')
+      const locator=select([['auto',say('locator.auto')],['focus',say('locator.focusShort')],...(record.options?.roi?[['manual',say('locator.fixed')]]:[])],
         record.options?.roi?'manual':record.options?.locator||'auto')
-      model.setAttribute('aria-label','重算模型');locator.setAttribute('aria-label','定位方法')
-      tools.append(model,locator,btn('重新解算',async()=>{
+      model.setAttribute('aria-label',say('detail.model'));locator.setAttribute('aria-label',say('detail.locator'))
+      tools.append(model,locator,btn(say('detail.again'),async()=>{
         const options={model:model.value,locator:locator.value==='focus'?'focus':'auto',roi:locator.value==='manual'?record.options.roi:null}
         await this.retry(record,blob,options)
       }))
     }
     if(blob&&(record.mode!=='smart'||record.imported)){
-      tools.append(btn(record.videoHealth?.issue&&record.videoHealth.frames!=null?'导出原始残片':'导出录像',()=>saveFile(blob,'GodsEye-'+record.num+
+      tools.append(btn(record.videoHealth?.issue&&record.videoHealth.frames!=null?say('detail.exportPartial'):say('detail.exportVideo'),()=>saveFile(blob,'GodsEye-'+record.num+
         (blob.type.includes('webm')?'.webm':blob.type.includes('quicktime')?'.mov':'.mp4')),'link'))
     }
-    if(events.length)tools.append(btn('复制手序',async e=>{
+    if(events.length)tools.append(btn(say('detail.copyMoves'),async e=>{
       await navigator.clipboard.writeText(relative?.formula||events.map(x=>x.display||x.move).join(' '))
-      e.target.textContent='已复制'
+      e.target.textContent=say('common.copied')
     },'link'))
-    tools.append(btn(record.wrong?'撤销打乱错误':'标记打乱错误',async()=>{
+    tools.append(btn(record.wrong?say('detail.unflag'):say('detail.flag'),async()=>{
       await this.store.update(id,{wrong:!record.wrong,manualFlag:true});await this.refresh();await this.show(id)
     },'link'))
-    tools.append(btn('删除本把',async()=>{
-      if(!confirm('删除这把成绩、录像和复盘？此操作无法撤销。'))return
+    tools.append(btn(say('detail.delete'),async()=>{
+      if(!confirm(say('detail.confirmDelete')))return
       await this.store.remove(id);modal.close();await this.refresh()
     },'link remove'))
     content.append(tools)

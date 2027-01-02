@@ -1,3 +1,4 @@
+import {zh} from './stored-text.js'
 import registered from '../generated/puzzles.js'
 import manifest from '../generated/manifest.js'
 
@@ -6,7 +7,7 @@ export const puzzleId=item=>item?.puzzleId??classicId
 export const classic=item=>puzzleId(item)===classicId
 export const puzzles=registered.map(({meta,impl})=>{
   for(const key of ['generate','parse','apply','render','isSolved'])
-    if(typeof impl?.[key]!=='function')throw Error(meta.id+' 没有实现 '+key)
+    if(typeof impl?.[key]!=='function')throw Error(zh('puzzle.incomplete',{id:meta.id,method:key}))
   return Object.freeze({...meta,impl})
 })
 const byId=new Map(puzzles.map(p=>[p.id,p]))
@@ -14,11 +15,11 @@ export const installed=item=>byId.has(puzzleId(item))
 export function puzzleOf(item){
   const id=puzzleId(item)
   const p=byId.get(id)
-  if(!p)throw Error('未安装项目 · '+String(id).slice(0,48))
+  if(!p)throw Error(zh('puzzle.notInstalled',{id:String(id).slice(0,48)}))
   return p
 }
 export function compatible(item){
-  if(!puzzleOf(item).modes.includes(item.mode))throw Error('项目与训练模式不匹配')
+  if(!puzzleOf(item).modes.includes(item.mode))throw Error(zh('puzzle.modeMismatch'))
 }
 export const samePractice=(a,b)=>a.mode===b.mode&&puzzleId(a)===puzzleId(b)
 export const decoderFor=item=>manifest.decoders.find(d=>d.puzzle===puzzleId(item))
@@ -33,6 +34,6 @@ export function targetOf(item,text){
   if(typeof result?.initial!=='string'||!result.initial||result.initial.length>65536||
     typeof result.scramble!=='string'||!result.scramble.trim()||result.scramble.length>4096||
     generated&&result.initial!==generated.initial||impl.isSolved(result.initial))
-    throw Error('项目返回的打乱或初态不合法')
+    throw Error(zh('puzzle.badScramble'))
   return {initial:result.initial,scramble:result.scramble,puzzleId:puzzleId(item)}
 }

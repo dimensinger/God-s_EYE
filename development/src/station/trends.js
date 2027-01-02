@@ -1,3 +1,4 @@
+import {zh} from '../core/stored-text.js'
 import {trimmed} from './timing.js'
 
 // 和成绩表共用筛选范围，计算时始终按停表时间从早到晚排列。
@@ -8,7 +9,7 @@ export function filtered(rows,filter,today=new Date().setHours(0,0,0,0)){
 export const eligible=r=>!r.estimated&&!r.wrong&&Number.isFinite(r.duration_ms)&&r.duration_ms>=0
 export const groups=[
   ['cross','Cross','#00826f'],['f2l','F2L','#2255da'],['oll','OLL','#c26a14'],['pll','PLL','#7543bc'],
-  ['zbll','ZBLL','#c13d70'],['auf','AUF','#147da1'],['stop','收尾','#64738d']
+  ['zbll','ZBLL','#c13d70'],['auf','AUF','#147da1'],['stop',zh('phase.stop'),'#64738d']
 ]
 export const pairs=[
   ['f1','F2L 1','#2255da'],['f2','F2L 2','#00826f'],['f3','F2L 3','#c26a14'],['f4','F2L 4','#7543bc']
@@ -60,7 +61,7 @@ function largeAverage(rows,n){
 
 // 滑动区间按成绩计数。每段单独维护样本数，没复盘、DNF 和未使用该技术的记录不补零。
 export function rolling(rows,n,method='ao'){
-  if(!Number.isSafeInteger(n)||n<1)throw RangeError('平均次数必须是正整数')
+  if(!Number.isSafeInteger(n)||n<1)throw RangeError(zh('stats.badWindow'))
   const ordered=rows.filter(eligible).sort((a,b)=>a.stopped_at-b.stopped_at||a.num-b.num)
   const steps=ordered.map(phaseTimes)
   const points=[],sums={},counts={}

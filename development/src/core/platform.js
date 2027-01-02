@@ -1,3 +1,4 @@
+import {zh} from './stored-text.js'
 import builtins from '../generated/platforms.js'
 
 export function selectPlatform(env=globalThis,profiles=builtins){
@@ -12,7 +13,7 @@ export function selectPlatform(env=globalThis,profiles=builtins){
   const profile=profiles.find(p=>p.impl.matches(caps))||base
   const settings={...base.impl,...profile.impl,...profile.impl.tune?.(caps)}
   for(const key of ['bufferMiB','bufferSeconds','maxPending','inferenceQueue','previewMs']){
-    if(!Number.isFinite(settings[key])||settings[key]<=0)throw Error('设备配置无效 · '+key)
+    if(!Number.isFinite(settings[key])||settings[key]<=0)throw Error(zh('platform.invalid',{key}))
   }
   return Object.freeze({...settings,id:profile.meta.id,label:profile.meta.label,caps})
 }

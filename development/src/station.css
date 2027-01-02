@@ -56,3 +56,22 @@ body:not([data-puzzle="333"]) :is(.stage-analysis,.analysis-help p:nth-last-chil
 .batch-status{font-size:13px;color:var(--blue);overflow-wrap:anywhere}
 @media(max-width:380px){#batchTools{gap:9px}#batchSelect i{display:none}.batch-totals strong{font-size:15px}}
 
+
+/* 语言切换沿用分段按钮。英文比中文长，窄栏里的徽标单独收紧。 */
+#language{flex:none}
+#language button{font-size:13px;padding:5px 9px;white-space:nowrap}
+:root:lang(en) .ledger.picking .badge{font-size:12px}
+:root:lang(en) .ledger:not(.picking) :is(.labels,.score){grid-template-columns:minmax(46px,.95fr) 1.3fr 1.05fr 1.5fr}
+:root:lang(en) .ledger.picking :is(.labels,.score){grid-template-columns:22px minmax(44px,.9fr) 1.25fr 1fr 1.5fr}
+:root:lang(en) :is(.bld-cols,.bld-chapter){grid-template-columns:minmax(0,1fr) 46px 62px 54px}
+:root:lang(en) .bld-jump{grid-template-columns:minmax(0,1fr) 46px 62px}
+@media(max-width:540px){
+  .bar .tools #language button{font-size:12px;padding:4px 7px}
+  :root:lang(en) :is(.bld-cols,.bld-chapter){grid-template-columns:minmax(0,1fr) 44px 54px 50px}
+  :root:lang(en) .bld-jump{grid-template-columns:minmax(0,1fr) 44px 54px}
+  :root:lang(en) .bld-bearing span{white-space:nowrap}
+  :root:lang(en) #resetBlindView{font-size:0}
+  :root:lang(en) .model-help{font-size:11px;bottom:4px;right:9px}
+  :root:lang(en) .bld-message:not(.error){display:none}
+  :root:lang(en) .bld-bottom .link{margin-right:auto}
+}

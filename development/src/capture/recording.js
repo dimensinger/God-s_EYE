@@ -1,3 +1,4 @@
+import {zh} from '../core/stored-text.js'
 import {platform,queueLimit} from '../core/platform.js'
 import {BufferTarget,Output,Mp4OutputFormat,WebMOutputFormat,
   VideoSample,VideoSampleSource,canEncodeVideo} from 'mediabunny'
@@ -25,12 +26,12 @@ export async function recordingFormat(video,hz){
 
 // 只在没有可用的逐帧编码器时使用浏览器录像。优先选择不同于旧 MP4 录制路径的 WebM。
 function compatibilityRecorder(stream,bitrate,fail){
-  if(!globalThis.MediaRecorder)throw Error('浏览器不支持录像')
+  if(!globalThis.MediaRecorder)throw Error(zh('rec.unsupported'))
   const mimeType=['video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))
   const recorder=new MediaRecorder(stream,{...(mimeType?{mimeType}:{}),videoBitsPerSecond:bitrate})
   const parts=[]
   const done=new Promise(resolve=>{
-    recorder.onerror=e=>{fail(e.error||Error('浏览器录像中断'));resolve(null)}
+    recorder.onerror=e=>{fail(e.error||Error(zh('rec.interrupted')));resolve(null)}
     recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
     recorder.onstop=()=>resolve(parts.length?new Blob(parts,{type:parts[0].type||recorder.mimeType}):null)
   })
@@ -56,12 +57,12 @@ export function startRecording(stream,format,hz,fail){
   let surface=null,context=null;
   function copyForRecording(video){
     const w=video.videoWidth,h=video.videoHeight;
-    if(!(w>0&&h>0))throw Error("相机画面尺寸无效");
+    if(!(w>0&&h>0))throw Error(zh('rec.badSize'));
     if(!surface){
       surface=codec&&typeof OffscreenCanvas==="function"?new OffscreenCanvas(w,h):document.createElement("canvas");
       surface.width=w;surface.height=h;
       context=surface.getContext("2d",{alpha:false});
-      if(!context)throw Error("无法创建独立录像画布");
+      if(!context)throw Error(zh('rec.noCanvas'));
     }
     if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
     context.drawImage(video,0,0,w,h);

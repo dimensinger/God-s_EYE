@@ -1,4 +1,6 @@
 // 为 26 个带圆角的小方块建网格。每层以真实的法向为轴刚性转动。
+import {say} from '../../../../core/i18n.js'
+import {zh} from '../../../../core/stored-text.js'
 import {BLOCKS,FACES,NORMAL,add,cross,dot,scale,rotate,slotYaw} from './model-state.js'
 import {motion} from './view-math.js'
 
@@ -221,7 +223,7 @@ export function exportRenderer(size,readback=false){
   return {
     image,ctx,
     draw(pose){
-      if(lost)throw Error('三维画布已中断，请重新导出')
+      if(lost)throw Error(zh('export.lost'))
       drawState(context,pose,camera,.314,.314)
       ctx.fillStyle=bg;ctx.fillRect(0,0,size,size)
       ctx.save();ctx.translate(size*.5,size*.895);ctx.scale(size*.355,size*.06)
@@ -235,7 +237,7 @@ export function exportRenderer(size,readback=false){
 export function renderer(container){
   const {canvas,context}=surface()
   canvas.tabIndex=0
-  canvas.setAttribute('aria-label','三维魔方。拖动或使用 W、A、S、D 改变视角，双击重置')
+  canvas.setAttribute('aria-label',say('model.canvas'))
   container.append(canvas)
   let drag,last,yaw,pitch,zoom,bottom,slot
   function draw(){

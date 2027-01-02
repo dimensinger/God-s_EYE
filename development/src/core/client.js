@@ -1,3 +1,4 @@
+import {zh} from './stored-text.js'
 import {platform} from './platform.js'
 import {hasClassic} from './projects.js'
 import {runDecoder} from './decoder-client.js'
@@ -6,7 +7,7 @@ export function bundle(){
   if(!source){
     const data=document.getElementById('assets')
     if(!data?.textContent.trim()&&!globalThis.GODS_LOCAL)
-      throw Error('离线资源未加载，请保留同目录的资源文件或使用单文件版')
+      throw Error(zh('job.noAssets'))
     source=globalThis.GODS_LOCAL||JSON.parse(data.textContent)
     if (data)data.remove()
     delete globalThis.GODS_LOCAL
@@ -34,14 +35,14 @@ export class LocalWorker {
         else cb.reject(Error(data.message))
       }
     }
-    this.worker.onerror=e=>this.close(e.message||'浏览器计算线程异常')
-    this.worker.onmessageerror=()=>this.close('图片传输失败')
+    this.worker.onerror=e=>this.close(e.message||zh('job.crashed'))
+    this.worker.onmessageerror=()=>this.close(zh('job.transfer'))
     this.ready=this.ask('init',{assets:contents.files,preference,model})
     return this.ready
   }
   ask(type,fields={},transfer=[]){
     return new Promise((resolve,reject)=>{
-      if(!this.worker)return reject(Error('计算已终止'))
+      if(!this.worker)return reject(Error(zh('job.ended')))
       const id=++this.serial
       this.pending.set(id,{resolve,reject})
       try{this.worker.postMessage({type,id,...fields},transfer)}
@@ -50,10 +51,10 @@ export class LocalWorker {
   }
   frame(type,video,opts,stamp){
     const image=typeof VideoFrame==='function'?new VideoFrame(video):null
-    if(!image)return Promise.reject(Error('请改用支持 WebCodecs 的浏览器'))
+    if(!image)return Promise.reject(Error(zh('job.webcodecs')))
     return this.ask(type,{image,stamp,opts},[image])
   }
-  close(reason='已取消本次解算') {
+  close(reason=zh('job.cancelled')) {
     if(this.worker)this.worker.terminate()
     if(this.url)URL.revokeObjectURL(this.url)
     this.worker=this.ready=this.url=null
@@ -141,7 +142,7 @@ export class Processor {
   }
   submit({id,initial,opts,file,live,deep=true,mark,poseOnly=false}){
     if(!hasClassic()||typeof initial!=='string'||!/^[URFDLB]{54}$/.test(initial))
-      return Promise.reject(Error('需要三阶模型与有效初态'))
+      return Promise.reject(Error(zh('job.need333')))
     const run=live?this.live:null
     if(run)this.live=null
     return new Promise((resolve,reject)=>{
@@ -159,7 +160,7 @@ export class Processor {
     }else{
       this.jobs=this.jobs.filter(q=>{
         if(q.id!==id)return true
-        q.reject(Error('已取消本次解算'))
+        q.reject(Error(zh('job.cancelled')))
         return false
       })
     }
@@ -172,15 +173,15 @@ export class Processor {
     try{
       if(job.record){
         const output=await runDecoder({job,contents:bundle(),preference:this.preference(),progress:this.progress})
-        if(job.cancelled)throw Error('已取消本次解算')
+        if(job.cancelled)throw Error(zh('job.cancelled'))
         job.resolve(output)
         return
       }
       await this.load(opts.model)
-      if(job.cancelled)throw Error('已取消本次解算')
+      if(job.cancelled)throw Error(zh('job.cancelled'))
       if(job.poseOnly){
         const blob=await file
-        if(!blob?.size)throw Error('这把缺少原片')
+        if(!blob?.size)throw Error(zh('job.noOriginal'))
         const result=await this.worker.ask('measure',{file:blob.slice(0,blob.size,blob.type),initial,opts})
         if(!job.cancelled)job.resolve(result)
         return
@@ -193,15 +194,15 @@ export class Processor {
           result=await this.worker.ask('end',{initial,mark})
           result.info.drops=run.drops
           if(result.stopCheck?.status!=='unsolved'){
-            if(!result.ok)fall='流式识别未复原'
-            else if(run.drops>run.count*.09&&file)fall='流式画面不连续'
+            if(!result.ok)fall=zh('job.liveUnsolved')
+            else if(run.drops>run.count*.09&&file)fall=zh('job.liveGaps')
           }
         }catch(e){fall=e.message}
       }
       if(!run||fall){
-        if(job.cancelled)throw Error('已取消本次解算')
+        if(job.cancelled)throw Error(zh('job.cancelled'))
         const blob=await file
-        if(job.cancelled)throw Error('已取消本次解算')
+        if(job.cancelled)throw Error(zh('job.cancelled'))
         if(blob?.size){
           const liveInfo=result?.info
           const trace=answer=>answer&&({ok:answer.ok,reason:answer.reason,info:answer.info,
@@ -219,12 +220,12 @@ export class Processor {
             if(!result)throw e
             result.fallback=fall
             result.alternative={ok:false,reason:e.message}
-            if(!result.ok)result.reason='流式识别未复原，离线复查失败 · '+e.message
+            if(!result.ok)result.reason=zh('job.liveOffline',{reason:e.message})
           }
         }
       }
-      if(job.cancelled)throw Error('已取消本次解算')
-      if(!result)throw Error(fall||'没有可用录像')
+      if(job.cancelled)throw Error(zh('job.cancelled'))
+      if(!result)throw Error(fall||zh('job.noVideo'))
       job.resolve(result)
     }catch(e){job.reject(e)}
     finally{

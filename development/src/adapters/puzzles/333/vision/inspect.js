@@ -131,7 +131,10 @@ export class ScrambleProgress {
       this.previous={step:now,stamp}
     }
     const total=this.moves.length
-    if(wrong)return {status:'misscramble',step:null,total,fault}
+    if(wrong){
+      const evidenceAt=this.watch.last?.stamp??-Infinity
+      if(stamp-evidenceAt<=this.watch.rule.hold)return {status:'misscramble',step:null,total,fault,evidenceAt}
+    }
     const step=stamp-this.at<=1.6?this.confirmed:null
     return {status:'tracking',step,total,next:step==null?null:this.moves[step]}
   }

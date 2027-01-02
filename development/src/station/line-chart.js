@@ -1,4 +1,5 @@
 // 原生 SVG。两个图共用相同的横坐标和当前选中的训练窗口，缩放后重新取刻度。
+import {say,sayStored} from '../core/i18n.js'
 const ns='http://www.w3.org/2000/svg'
 function svg(name,attrs={},text){
   const node=document.createElementNS(ns,name)
@@ -101,15 +102,15 @@ export function drawChart(host,points,series,emptyText,select){
   return index=>{
     current=index
     cursor.setAttribute('x1',x(index));cursor.setAttribute('x2',x(index))
-    const point=points[index],spoken=['第 '+point.row.num+' 把']
+    const point=points[index],spoken=[say('stats.one',{num:point.row.num})]
     for(const [dot,item] of markers){
       const value=item.get(point)
       const visible=Number.isFinite(value)
       dot.setAttribute('visibility',visible?'visible':'hidden')
       if(visible){dot.setAttribute('cx',x(index));dot.setAttribute('cy',y(value))}
-      spoken.push(item.label+' '+(visible?(value/1000).toFixed(2)+' 秒':value===Infinity?'DNF':'无数据'))
+      spoken.push(sayStored(item.label)+' '+(visible?say('stats.spokenSec',{n:(value/1000).toFixed(2)}):value===Infinity?'DNF':say('stats.noData')))
     }
     host.setAttribute('aria-valuenow',String(index+1))
-    host.setAttribute('aria-valuetext',spoken.join('，'))
+    host.setAttribute('aria-valuetext',spoken.join(say('list.spoken')))
   }
 }

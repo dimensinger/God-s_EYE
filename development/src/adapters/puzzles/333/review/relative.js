@@ -1,4 +1,5 @@
 // 复盘后处理。不写回绝对事件、分段边界、判罚或 TPS。
+import {zh} from '../../../../core/stored-text.js'
 import {FACES,initialIds,identity,turn,faceOf} from '../blind/bld-cube.js'
 import {FRAMES,relativeTurn,transform,permutation,delta,spinWords,
   motion,onFace,compose,transpose,mul} from './view-math.js'
@@ -64,7 +65,7 @@ function associate(runs,events,fixed,cuts,hz){
 }
 export function compileRelative(initial,events,grip,chapters=[],expand=false){
   const {runs,initial:first,fixed,hz}=grip
-  if(!events.length||fixed.length!==events.length)throw Error('相对手序缺少起始朝向')
+  if(!events.length||fixed.length!==events.length)throw Error(zh('view.noStart'))
   const cuts=new Set(chapters.flatMap(ch=>[ch.start,ch.end]))
   const matches=expand?new Map():associate(runs,events,fixed,cuts,hz)
   let i=0,j=0,frame=first,raw=initialIds(initial)
@@ -98,12 +99,12 @@ export function compileRelative(initial,events,grip,chapters=[],expand=false){
     }
   }
   function verify(){
-    if(!eq(transform(raw,frame.indices),states.at(-1)))throw Error('相对转动与白顶绿前的手序不一致')
+    if(!eq(transform(raw,frame.indices),states.at(-1)))throw Error(zh('view.mismatch'))
   }
   while(i<events.length||j<runs.length){
     const r=runs[j],match=matches.get(r)
     if(r&&(match?i===match.i:!events[i]||r.t<=events[i].sec)){
-      if(r.from!==frame)throw Error('持方轨迹不连续')
+      if(r.from!==frame)throw Error(zh('view.gap'))
       if(match){
         append(match.word,events[match.j-1].sec,match.j,{coupled:true,uncertain:r.uncertain||match.dt>.047||hz<15})
       }else{
@@ -116,7 +117,7 @@ export function compileRelative(initial,events,grip,chapters=[],expand=false){
       frame=r.to;j++;verify()
       continue
     }
-    if(!events[i])throw Error('相对手序时间不一致')
+    if(!events[i])throw Error(zh('view.time'))
     const move=onFace(fixed[i].move,frame)
     const a=events[i],b=events[i+1]
     // 两个紧邻同向转动显示为半转。保留中间时间和旋向，绝不跨分段或跨换握合并。

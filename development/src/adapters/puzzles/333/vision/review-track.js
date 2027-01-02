@@ -1,4 +1,5 @@
 // 离线复查只保留原片中每帧的少量候选框。沿完整轨迹第二次解码，直接从原始像素取景。
+import {zh} from '../../../../core/stored-text.js'
 import {canvas,trajectory} from './track.js'
 
 function findAnchor(rows){
@@ -67,12 +68,12 @@ export class ReviewTracker{
   }
   checkSize(image){
     const w=image.displayWidth,h=image.displayHeight
-    if(!w||!h||w*h>50_000_000)throw Error('视频尺寸不支持')
-    if(this.w&&(this.w!==w||this.h!==h))throw Error('原片分辨率发生变化')
+    if(!w||!h||w*h>50_000_000)throw Error(zh('vision.frameSize'))
+    if(this.w&&(this.w!==w||this.h!==h))throw Error(zh('vision.resized'))
     this.w=w;this.h=h
   }
   inspect(image,stamp){
-    if(this.times.length>=7200)throw Error('一次最多分析 7200 帧，请截取单把录像')
+    if(this.times.length>=7200)throw Error(zh('vision.maxFrames'))
     this.checkSize(image)
     if(!this.small){
       const ratio=Math.min(1,this.scale.width/Math.max(this.w,this.h))
@@ -96,7 +97,7 @@ export class ReviewTracker{
   add(image,stamp){
     this.checkSize(image)
     const b=this.boxes[this.i]
-    if(!b||Math.abs(this.times[this.i]-stamp)>.001)throw Error('原片复查时间戳不一致')
+    if(!b||Math.abs(this.times[this.i]-stamp)>.001)throw Error(zh('vision.recheckTime'))
     this.i++
     const x=(b[0]+.5)*this.w/this.tw,y=(b[1]+.5)*this.h/this.th,s=b[2]*this.w/this.tw*this.scale.pad
     const {ctx}=this

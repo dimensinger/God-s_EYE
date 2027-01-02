@@ -1,8 +1,10 @@
+import {say,sayStored} from '../../../../core/i18n.js'
 import {modal,btn,select,field,el,icon,toast} from '../../../../local/ui.js'
-import {codeTitle,faces,names,palette,defaultScheme,validScheme,basis,kindOf,codeCells,sticker,labelAt,SPEFFZ,letterPlans,planOf} from './bld-cube.js'
+import {codeTitle,colorName} from '../../../../local/labels.js'
+import {faces,palette,defaultScheme,validScheme,basis,kindOf,codeCells,sticker,labelAt,SPEFFZ,letterPlans,planOf} from './bld-cube.js'
 import {scene} from './bld-scene.js'
 
-const kinds={edge:'棱',corner:'角'}
+const kinds={edge:true,corner:true}
 const dot=(f,shape='')=>{const e=el('i','bld-dot '+shape);e.style.backgroundColor=palette[f];return e}
 const labeled=(title,selector)=>{
   selector.setAttribute('aria-label',title)
@@ -19,27 +21,27 @@ export function blindSetup(scheme,commit,storedCustom){
     }
   }
   remember()
-  const root=modal.show('盲拧设置','bld-setup',()=>viewer?.close())
+  const root=modal.show(say('blind.settings'),'bld-setup',()=>viewer?.close())
   const stage=el('div','bld-stage')
   const header=el('div','bld-stage-top')
   const bearing=el('div','bld-bearing')
-  const reset=btn('复位视角',()=>viewer.reset(),'link')
+  const reset=btn(say('blind.resetView'),()=>viewer.reset(),'link')
   reset.prepend(icon('refresh'));reset.id='resetBlindView'
   header.append(bearing,reset)
   const canvas=el('div','bld-scene')
-  const hint=el('p','bld-drag','拖动旋转 · 点击贴纸编辑 · 滚轮缩放')
+  const hint=el('p','bld-drag',say('blind.drag'))
   const controls=el('div','bld-faces')
-  controls.setAttribute('aria-label','正视某一面')
+  controls.setAttribute('aria-label',say('blind.facing'))
   for(const f of faces){
     const key=btn(f,()=>viewer.face(f),'bld-face')
-    key.title='正视 '+f+' 面'
+    key.title=say('blind.faceSide',{face:f})
     controls.append(key);faceKeys.push(key)
   }
   const legend=el('div','bld-buffers')
   stage.append(header,canvas,hint,controls,legend)
   const sidebar=el('div','bld-config')
   const title=el('div','bld-scheme-header')
-  const plan=select([['speffz','Speffz'],['chichu','彳亍'],['custom','自定义']],planOf(cfg),value=>{
+  const plan=select([['speffz','Speffz'],['chichu',say('blind.planChichu')],['custom',say('blind.planCustom')]],planOf(cfg),value=>{
     remember()
     const next=letterPlans[value]||custom||cfg
     for(const k of Object.keys(kinds))cfg[k]=[...next[k]]
@@ -50,9 +52,9 @@ export function blindSetup(scheme,commit,storedCustom){
     }
   })
   plan.id='bldLetterPlan'
-  plan.title='切换棱角两套字母，保持当前持方和缓冲不变'
-  title.append(el('h3','','持方与缓冲块'),labeled('编码方案',plan))
-  const top=select(faces.map(f=>[f,names[f]]),cfg.top,v=>{
+  plan.title=say('blind.planTip')
+  title.append(el('h3','',say('blind.heading')),labeled(say('blind.plan'),plan))
+  const top=select(faces.map(f=>[f,colorName(f)]),cfg.top,v=>{
     cfg.top=v
     if(faces.indexOf(v)%3===faces.indexOf(cfg.front)%3)cfg.front=faces.find(f=>faces.indexOf(f)%3!==faces.indexOf(v)%3)
     updateFaces()
@@ -61,7 +63,7 @@ export function blindSetup(scheme,commit,storedCustom){
   const front=select([],cfg.front,f=>{cfg.front=f;updateFaces()})
   front.id='bldFront'
   const fields=el('div','bld-fields')
-  fields.append(labeled('顶色',top),labeled('前色',front))
+  fields.append(labeled(say('blind.top'),top),labeled(say('blind.front'),front))
   for(const name of Object.keys(kinds)){
     const sel=select([],null,id=>{
       cfg[name+'Buffer']=Number(id)
@@ -70,12 +72,12 @@ export function blindSetup(scheme,commit,storedCustom){
     })
     sel.id='bld'+(name==='edge'?'Edge':'Corner')+'Buffer'
     bufferControls[name]=sel
-    fields.append(labeled(kinds[name]+'缓冲',sel))
+    fields.append(labeled(say('blind.buffer.'+name),sel))
   }
   const codes=el('div','bld-code-header')
   const modes=el('div','mode')
   for(const name of Object.keys(kinds)){
-    const b=btn(kinds[name]+'编码',()=>{
+    const b=btn(say('blind.code.'+name),()=>{
       if(kind===name)return
       kind=name;cursor=cfg[name+'Buffer']
       setInputs();refresh()
@@ -83,38 +85,38 @@ export function blindSetup(scheme,commit,storedCustom){
     b.dataset.group=name
     modes.append(b);tabs[name]=b
   }
-  const resetCode=btn('恢复 Speffz',()=>{
+  const resetCode=btn(say('blind.restoreSpeffz'),()=>{
     cfg[kind]=[...SPEFFZ]
     setInputs();refresh()
   },'link')
-  resetCode.title='只恢复当前类别的 24 个字母'
-  const asPicture=btn('按图设为黄顶红前',()=>{
+  resetCode.title=say('blind.restoreTip')
+  const asPicture=btn(say('blind.asPicture'),()=>{
     cfg.top='D';cfg.front='R';top.value=cfg.top;updateFaces()
   },'link')
   asPicture.id='useChiChuView'
-  asPicture.title='匹配彳亍图的配色，保留当前缓冲块'
+  asPicture.title=say('blind.asPictureTip')
   codes.append(modes,resetCode,asPicture)
   const grid=el('div','bld-code-grid')
   const active=el('div','bld-active')
   const chosen=el('span','bld-chosen')
-  const toBuffer=btn('设为缓冲',()=>{cfg[kind+'Buffer']=cursor;refresh()},'link')
+  const toBuffer=btn(say('blind.useBuffer'),()=>{cfg[kind+'Buffer']=cursor;refresh()},'link')
   toBuffer.id='useBlindBuffer'
   active.append(chosen,toBuffer)
-  const guide=el('p','bld-tip','每行从该面上方的棱或左上角开始，顺时针排列。可粘贴连续 24 个字母。')
+  const guide=el('p','bld-tip',say('blind.tip'))
   const footer=el('div','bld-bottom')
   const msg=el('span','bld-message')
   msg.setAttribute('role','status')
-  const restore=btn('重置全部',()=>{
+  const restore=btn(say('blind.resetAll'),()=>{
     remember();cfg=defaultScheme();kind='edge';cursor=cfg.edgeBuffer
     top.value=cfg.top;updateFaces();viewer.reset()
   },'link')
-  const save=btn('保存设置',async()=>{
+  const save=btn(say('settings.save'),async()=>{
     const clean=validScheme(cfg)
     remember();await commit(clean,custom)
-    modal.close();toast('已保存 · '+codeTitle(clean)+'，下次练习生效')
+    modal.close();toast(say('blind.saved',{orientation:codeTitle(clean)}))
   },'primary')
   save.id='saveBlind'
-  footer.append(restore,msg,btn('取消',()=>modal.close(),'light'),save)
+  footer.append(restore,msg,btn(say('common.cancel'),()=>modal.close(),'light'),save)
   sidebar.append(title,fields,codes,grid,active,guide)
   root.append(stage,sidebar,footer)
   viewer=scene(canvas,cfg,i=>{
@@ -133,7 +135,7 @@ export function blindSetup(scheme,commit,storedCustom){
       const f=sticker(id)[0]
       if(j%4===0){
         const face=btn(f,()=>viewer.face(f),'bld-row-face')
-        face.prepend(dot(colors[faces.indexOf(f)]));face.title='正视 '+f+' 面'
+        face.prepend(dot(colors[faces.indexOf(f)]));face.title=say('blind.faceSide',{face:f})
         grid.append(face)
       }
       const box=el('label','bld-cell')
@@ -141,7 +143,7 @@ export function blindSetup(scheme,commit,storedCustom){
       const input=el('input')
       input.type='text';input.value=cfg[kind][j];input.maxLength=6;input.autocomplete='off';input.spellcheck=false
       input.dataset.sticker=sticker(id)
-      input.setAttribute('aria-label',kinds[kind]+' '+sticker(id)+' 编码')
+      input.setAttribute('aria-label',say('blind.cell.'+kind,{sticker:sticker(id)}))
       input.onfocus=()=>{cursor=id;input.select();refresh()}
       input.oninput=e=>{
         if(e.isComposing)return
@@ -167,13 +169,13 @@ export function blindSetup(scheme,commit,storedCustom){
   }
   function updateFaces(){
     front.replaceChildren()
-    for(const f of faces)if(faces.indexOf(f)%3!==faces.indexOf(cfg.top)%3)front.add(new Option(names[f],f))
+    for(const f of faces)if(faces.indexOf(f)%3!==faces.indexOf(cfg.top)%3)front.add(new Option(colorName(f),f))
     front.value=cfg.front
     const cols=basis(cfg).colors
     faceKeys.forEach((b,i)=>b.replaceChildren(dot(cols[i]),faces[i]))
     bearing.replaceChildren()
-    for(const [pos,n] of [[0,'顶'],[2,'前'],[1,'右']]){
-      const line=el('span','',names[cols[pos]]+n)
+    for(const [pos,n] of [[0,'top'],[2,'front'],[1,'right']]){
+      const line=el('span','',say('orientation.'+n,{color:colorName(cols[pos])}))
       line.prepend(dot(cols[pos]));bearing.append(line)
     }
     setInputs();viewer.reset();refresh()
@@ -184,13 +186,13 @@ export function blindSetup(scheme,commit,storedCustom){
     asPicture.hidden=current!=='chichu'
     resetCode.hidden=current==='chichu'
     asPicture.disabled=cfg.top==='D'&&cfg.front==='R'
-    asPicture.textContent=asPicture.disabled?'已按图持方 · 黄顶红前':'按图设为黄顶红前'
+    asPicture.textContent=asPicture.disabled?say('blind.pictureOn'):say('blind.asPicture')
     legend.replaceChildren()
     for(const name in kinds){
       const control=bufferControls[name],buffer=cfg[name+'Buffer']
       const options=codeCells[name].map(i=>new Option(sticker(i)+' · '+(labelAt(cfg,i)||'—'),String(i)))
       control.replaceChildren(...options);control.value=String(buffer)
-      const item=btn(kinds[name]+'缓冲',()=>{
+      const item=btn(say('blind.buffer.'+name),()=>{
         cursor=buffer;kind=name;setInputs();refresh();viewer.face(sticker(cursor)[0])
       },'bld-buf')
       item.prepend(el('i',name));item.append(el('strong','',sticker(buffer)+' · '+(labelAt(cfg,buffer)||'—')))
@@ -203,13 +205,13 @@ export function blindSetup(scheme,commit,storedCustom){
       input.parentElement.classList.toggle('is-active',cursor===id)
       input.parentElement.classList.toggle('is-buf',cfg[kind+'Buffer']===id)
     }
-    chosen.textContent=kinds[kind]+'贴纸  '+sticker(cursor)+'  ·  '+(labelAt(cfg,cursor)||'—')
+    chosen.textContent=say('blind.chosen.'+kind,{sticker:sticker(cursor),letter:labelAt(cfg,cursor)||'—'})
     toBuffer.disabled=cursor===cfg[kind+'Buffer']
-    toBuffer.textContent=toBuffer.disabled?'当前'+kinds[kind]+'缓冲':'设为'+kinds[kind]+'缓冲'
+    toBuffer.textContent=say((toBuffer.disabled?'blind.isBuffer.':'blind.setBuffer.')+kind)
     try{
       validScheme(cfg)
-      msg.textContent='已配置 48 格';msg.classList.remove('error');save.disabled=false
-    }catch(e){msg.textContent=e.message;msg.classList.add('error');save.disabled=true}
+      msg.textContent=say('blind.configured');msg.classList.remove('error');save.disabled=false
+    }catch(e){msg.textContent=sayStored(e.message);msg.classList.add('error');save.disabled=true}
     viewer.set(cfg,{selected:cursor})
   }
   updateFaces()

@@ -1,4 +1,5 @@
 // 内核始终离线。只开放 WASI 运行时需要的最小错误处理，不映射文件或套接字。
+import {zh} from '../../../../core/stored-text.js'
 import {checkStop} from './stop.js'
 import {searchBlind} from '../blind/bld-search.js'
 import {estimatePose} from './view-evidence.js'
@@ -42,7 +43,7 @@ export class Arena {
   get buffer() { return this.wasm.memory.buffer }
   alloc(bytes) {
     const p = this.wasm.malloc(bytes)
-    if (!p) throw Error('内存不足，请缩短片段后重试')
+    if (!p) throw Error(zh('vision.memory'))
     this.blocks.push(p)
     return p
   }
@@ -59,12 +60,12 @@ export class Engine {
   async start(assets) {
     const mod = await WebAssembly.compile(await assets.bytes('engine.wasm'))
     const io = {
-      proc_exit(code) { throw Error('解算内核提前退出 · ' + code) },
+      proc_exit(code) { throw Error(zh('vision.exit',{code})) },
       fd_close: () => 8, fd_seek: () => 8, fd_write: () => 8
     }
     for (const item of WebAssembly.Module.imports(mod)) {
       if (item.module !== 'wasi_snapshot_preview1' || !(item.name in io))
-        throw Error('未授权的解算模块接口 · ' + item.name)
+        throw Error(zh('vision.import',{name:item.name}))
     }
     this.w = (await WebAssembly.instantiate(mod,{wasi_snapshot_preview1:io})).exports
     this.w._initialize?.()
@@ -73,7 +74,7 @@ export class Engine {
     const bank = await assets.bytes('bank.dat')
     const addr = temp.alloc(bank.length)
     temp.u8(addr,bank.length).set(bank)
-    if (this.w.load_bank(addr,bank.length) !== 10080) throw Error('末层公式表格式有误')
+    if (this.w.load_bank(addr,bank.length) !== 10080) throw Error(zh('vision.bank'))
     temp.free()
     this.p = a.alloc(29*2304*4)
     this.rgba = a.alloc(192*192*4)
@@ -88,13 +89,13 @@ export class Engine {
   }
   locations(bgr, old, w, h, focus) {
     const a = this.a, m = this.w
-    if (w > 720 || h > 720 || w % 4 || h % 4 || w*h*3 !== bgr.length) throw Error('定位图尺寸有误')
+    if (w > 720 || h > 720 || w % 4 || h % 4 || w*h*3 !== bgr.length) throw Error(zh('vision.locateSize'))
     a.u8(this.current,bgr.length).set(bgr)
     const prev = old?.length===bgr.length ? this.previous : 0
     if (prev) a.u8(prev,bgr.length).set(old)
     const n = focus ? m.scout(this.current,prev,w,h,9,this.box,0) :
       m.locate(this.current,prev,w,h,7,this.box)
-    if (n < 0 || n > 9) throw Error('定位失败')
+    if (n < 0 || n > 9) throw Error(zh('vision.locate'))
     if (!focus && prev && n) m.box_dynamics(this.current,prev,w,h,n,this.box,this.movement)
     const out = []
     for (let i=0;i<n;++i) {
@@ -116,7 +117,7 @@ export class Engine {
     a.f32(this.p,29*2304).set(pred)
     a.u8(this.rgba,192*192*4).set(frame)
     const count=this.w.unpack_grid(this.p,this.rgba,this.matrix,this.tiles,this.surface)
-    if (count<0) throw Error('格心数据异常')
+    if (count<0) throw Error(zh('vision.badGrid'))
     return {
       matrix:a.f32(this.matrix,perFrame).slice(0,count*22),
       tiles:a.u8(this.tiles,count*3).slice(),
@@ -134,10 +135,10 @@ export class Engine {
   // 输入结构是单段匿名观测、采样率和初态。计时、文件名和历史成绩不能进入搜索。
   solve(rows, hz, initial, progress, deep, colorRetry=false, blind=null, poseOnly=false) {
     const n=rows.length
-    if (n<4 || n>7200 || !Number.isFinite(hz)||hz<5||hz>125) throw Error('画面过短、过长或帧率异常')
-    if (!/^[URFDLB]{54}$/.test(initial)) throw Error('初态格式有误')
+    if (n<4 || n>7200 || !Number.isFinite(hz)||hz<5||hz>125) throw Error(zh('vision.badClip'))
+    if (!/^[URFDLB]{54}$/.test(initial)) throw Error(zh('vision.badScramble'))
     const valid = rows.filter(r=>r.matrix.length>=66).length
-    if (valid<4) return { ok:false, reason:'没有持续识别到魔方',attempts:[] }
+    if (valid<4) return { ok:false, reason:zh('vision.lost'),attempts:[] }
     const a=new Arena(this.w), w=this.w
     try {
       const start=a.alloc(54), mat=a.alloc(n*perFrame*4),tiles=a.alloc(n*144),surf=a.alloc(n*plane)
@@ -156,7 +157,7 @@ export class Engine {
       const fit=ms=>{
         if (ms!==fitted) {
           if(w.fit_clip(mat,tiles,surf,n,hz,colorRetry ? .68 : .56,colorRetry ? .42 : .4,ms,cam,local))
-            throw Error('无法估计相机姿态')
+            throw Error(zh('vision.cameraPose'))
           fitted=ms;penalty=null
         }
       }
@@ -164,7 +165,7 @@ export class Engine {
         fit(ms)
         if(rotate!==penalty) {
           mirror=w.orient_clip(start,cam,local,n,hz,rotate,world,stat)
-          if(mirror<0) throw Error('无法确定魔方朝向')
+          if(mirror<0) throw Error(zh('vision.cubePose'))
           penalty=rotate
         }
       }
@@ -176,7 +177,7 @@ export class Engine {
           return {poses,poseMs:performance.now()-t}
         }catch{return {poseIssue:true}}
       }
-      progress('几何拟合')
+      progress(zh('progress.fit'))
       // 旧录像可单独重提姿态。这个分支不调用手序搜索，也不接收历史手序。
       if(poseOnly){
         prepare(18,4)
@@ -198,18 +199,18 @@ export class Engine {
       if(colorRetry)prepare(profiles.sharp.ms,profiles.sharp.rotate)
       else prepare(24,5)
       const summary=Array.from(a.f32(stat,5)), attempts=[]
-      if(w.frame_match(start,local,n,checks))throw Error('初态核对失败')
+      if(w.frame_match(start,local,n,checks))throw Error(zh('vision.initialCheck'))
       const support=a.f32(checks,n*3).slice()
       const list=colorRetry?['sharp']:plan(summary,hz).slice(0,deep?5:3)
       if(deep&&!colorRetry)list.push(hz>44?'near':'sprint',hz>44?'sprint':'near')
       for (const name of list){
         const profile=profiles[name]
-        progress('搜索手序', attempts.length+1, list.length)
+        progress(zh('progress.search'), attempts.length+1, list.length)
         const time=performance.now()
         prepare(profile.ms??24,profile.rotate??5)
         a.f32(param,27).set(pack(profile));a.f32(stat,8).fill(0)
         const kind=w.search_clip(start,world,n,hz,param,events,stat)
-        if (kind<0) throw Error('搜索参数有误')
+        if (kind<0) throw Error(zh('vision.badSearch'))
         const q=a.i32(events,2*n+3)
         attempts.push({name,ms:performance.now()-time,count:q[0],kind})
         if (kind>0){
@@ -217,11 +218,11 @@ export class Engine {
           for(let j=0;j<q[0];j++){
             computed.push({ frame:q[2*j+1],move:moves[q[2*j+2]],inferred:kind===4&&j>=s[4]+s[5] })
           }
-          return {ok:true,events:computed,method:['','前向','双向相遇','短缺口','末层匹配'][kind],
+          return {ok:true,events:computed,method:['',zh('method.forward'),zh('method.meet'),zh('method.gap'),zh('method.ll')][kind],
             mirror:!!mirror,attempts,support,summary,...sample(computed,!!mirror)}
         }
       }
-      return {ok:false,reason:'未找到能复原的完整手序',attempts,support,summary}
+      return {ok:false,reason:zh('vision.noSolution'),attempts,support,summary}
     } finally { a.free() }
   }
 }

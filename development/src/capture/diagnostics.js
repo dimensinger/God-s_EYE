@@ -1,3 +1,5 @@
+import {say,sayStored} from '../core/i18n.js'
+import {zh} from '../core/stored-text.js'
 import {el,btn,note,row,saveFile} from '../local/ui.js'
 import {snapshot,quantile,summarize} from './metrics.js'
 import {sourceNames} from './devices.js'
@@ -16,24 +18,24 @@ async function statistics(cam){
 // 只有用户点开检测时才全速取样。进入计时页即释放定时器和取样数据。
 export function diagnostics(cam,owner){
   const view=el('details','camera-diagnostics')
-  const title=el('summary','','相机检测 · 帧率与延迟')
-  const info=note('可比较不同摄像头的画面。检测只保存统计，不保存视频。')
+  const title=el('summary','',say('test.title'))
+  const info=note(say('test.note'))
   const output=el('div','camera-readings'),probe=el('div','optical-panel')
   probe.hidden=true
   const history=el('div','camera-runs')
   const bar=el('progress','loader')
   bar.max=30;bar.value=0;bar.hidden=true
-  const label=el('input');label.placeholder='设备备注（可选）';label.maxLength=42;label.setAttribute('aria-label','设备备注')
+  const label=el('input');label.placeholder=say('test.labelPlaceholder');label.maxLength=42;label.setAttribute('aria-label',say('test.label'))
   const camVideo=cam.video
   let rows=[],sample,measuring=false,flash,series,dead=false
   try{
     const data=JSON.parse(localStorage.getItem(historyKey))
     if(Array.isArray(data))rows=data.filter(x=>x&&typeof x==='object').slice(0,20)
   }catch{}
-  const download=btn('导出检测',()=>save(rows,'GodsEye-camera'),'link')
-  const points=btn('导出当前格心',()=>{
+  const download=btn(say('test.export'),()=>save(rows,'GodsEye-camera'),'link')
+  const points=btn(say('test.exportPoints'),()=>{
     if(!cam.points||now()-cam.points.stamp*1000>1600||cam.points.live){
-      info.textContent='请先开启「显示格心」，等取景更新后再导出。';return
+      info.textContent=say('test.enablePoints');return
     }
     save(snapshot(cam.points,camVideo.videoWidth,camVideo.videoHeight,cam.options.model),'GodsEye-grid')
   },'link')
@@ -46,15 +48,15 @@ export function diagnostics(cam,owner){
       for(const x of items)line.append(el(tag,'',String(x)))
       table.append(line)
     }
-    tr('th',['最近检测','显示 FPS','识别 FPS','格心数','空帧 %','光学 ms'])
-    for(const r of rows.slice(0,4))tr('td',[r.label,fmt(r.display),fmt(r.infer),fmt(r.meanPoints),fmt(r.emptyPct),fmt(r.optical,0)])
+    tr('th',[say('test.col.recent'),say('test.col.display'),say('test.col.detect'),say('test.col.points'),say('test.col.empty'),say('test.col.delay')])
+    for(const r of rows.slice(0,4))tr('td',[sayStored(r.label),fmt(r.display),fmt(r.infer),fmt(r.meanPoints),fmt(r.emptyPct),fmt(r.optical,0)])
     history.append(table)
   }
   showHistory()
-  const details=btn('开始 30 秒检测',async()=>{
-    if(sample){await end('手动结束');return}
+  const details=btn(say('test.start'),async()=>{
+    if(sample){await end(zh('test.reason.manual'));return}
     if(!cam.connected||cam.recording||cam.vision.busy){
-      info.textContent='请在相机连接正常且后台空闲时检测。';return
+      info.textContent=say('test.needIdle');return
     }
     const data=sample={frames:0,gaps:[],latencies:[],times:[],confidence:[],empty:0,optical:cam.optical||[],stats:[]}
     details.disabled=true
@@ -63,19 +65,19 @@ export function diagnostics(cam,owner){
     data.start=now()
     measuring=true
     label.disabled=optical.disabled=true
-    details.disabled=false;details.textContent='提前结束并保存'
-    info.textContent='请让魔方在取景框内转动，并保持页面可见。'
+    details.disabled=false;details.textContent=say('test.finish')
+    info.textContent=say('test.instructions')
     bar.hidden=false;bar.value=0
     series=setInterval(async()=>{
       if(sample!==data||!measuring)return
       const age=(now()-data.start)/1000
       bar.value=age
       const latest=summarize(data,age)
-      output.textContent=fmt(age,0)+' 秒 · 显示 '+fmt(latest.display)+' FPS · 识别 '+fmt(latest.infer)+' FPS · 平均 '+fmt(latest.meanPoints)+' 格'
-      if(age>=30)return end('到时结束')
+      output.textContent=say('test.live',{sec:fmt(age,0),shown:fmt(latest.display),detected:fmt(latest.infer),points:fmt(latest.meanPoints)})
+      if(age>=30)return end(zh('test.reason.done'))
       if(age%1<.5)data.stats.push(await statistics(cam))
     },500)
-    data.finish=setTimeout(()=>end('到时结束'),30000)
+    data.finish=setTimeout(()=>end(zh('test.reason.done')),30000)
   })
   async function end(reason){
     if(!sample||!measuring)return
@@ -86,10 +88,10 @@ export function diagnostics(cam,owner){
     data.stats.push(await statistics(cam))
     if(dead||sample!==data)return
     sample=null
-    details.textContent='开始 30 秒检测';bar.hidden=true
+    details.textContent=say('test.start');bar.hidden=true
     label.disabled=optical.disabled=details.disabled=false
     if((cam.visual&&!data.times.length)||seconds<.5||!data.frames){
-      info.textContent='有效检测帧不足，请等本机模型就绪后重试。';return
+      info.textContent=say('test.tooFew');return
     }
     const track=cam.stream.getVideoTracks()[0],s=track.getSettings()
     const source=sourceNames[cam.source]
@@ -99,33 +101,33 @@ export function diagnostics(cam,owner){
       roi:cam.crop,codec:data.stats.at(-1)?.codec,...summarize(data,seconds)}
     rows.unshift(result)
     rows=rows.slice(0,20);showHistory()
-    const codec=result.codec?' · '+result.codec:''
-    output.textContent=fmt(seconds)+' 秒'+codec+' · 帧间隔 P95 为 '+fmt(result.interval95)+' ms · 平均置信度 '+fmt(result.meanConfidence,3)
-    info.textContent='只保留最近 20 轮。平均格心数和置信度不能衡量解算正确率。'
+    output.textContent=say(result.codec?'test.resultCodec':'test.result',{sec:fmt(seconds),codec:result.codec,
+      interval:fmt(result.interval95),confidence:fmt(result.meanConfidence,3)})
+    info.textContent=say('test.kept')
     try{localStorage.setItem(historyKey,JSON.stringify(rows))}
-    catch{info.textContent='本机存储不可用，关闭前请导出检测数据。'}
+    catch{info.textContent=say('test.noStorage')}
   }
 
   // 将实际显示的色块变化与相机中央的亮度变化配对。结果只用于比较，不移动起停表时间。
   const patch=el('div','optical-patch')
-  const instructions=note('镜头对准下方色块，使它覆盖画面中心。开始后色块约每秒变换一次明暗，光敏用户请跳过。')
+  const instructions=note(say('test.patchNote'))
   const progress=note('')
   const close=()=>{
     flash=null;probe.hidden=true;details.disabled=false;start.disabled=false
     patch.style.background='#111'
   }
-  const optical=btn('测画面延迟',()=>{
+  const optical=btn(say('test.delay'),()=>{
     probe.hidden=false;progress.textContent='';details.disabled=true
     probe.scrollIntoView({block:'nearest'})
   },'link')
-  const start=btn('开始 6 次采样',()=>{
+  const start=btn(say('test.sample'),()=>{
     patch.style.background='#111'
     start.disabled=true
     const el=document.createElement('canvas')
     el.width=el.height=8
     const f=flash={ctx:el.getContext('2d',{willReadFrequently:true}),values:[],bright:false,next:now()+1350}
-    progress.textContent='请保持相机对准色块…'
-    f.timeout=setTimeout(()=>{if(flash===f){close();info.textContent='采样超时，请确认相机没有中断。'}},22000)
+    progress.textContent=say('test.hold')
+    f.timeout=setTimeout(()=>{if(flash===f){close();info.textContent=say('test.timeout')}},22000)
   },'primary')
   function measureLight(t){
     const f=flash
@@ -149,7 +151,7 @@ export function diagnostics(cam,owner){
     const delta=t-f.onset
     if(delta>1800){
       clearTimeout(f.timeout);close()
-      info.textContent='没有测到稳定的变化，请检查色块是否在取景中心。';return
+      info.textContent=say('test.noChange');return
     }
     if(delta>0&&(intensity-f.base)*(f.bright?1:-1)>55){
       f.values.push(delta);f.onset=null;f.next=t+1050
@@ -157,11 +159,11 @@ export function diagnostics(cam,owner){
       if(f.values.length===6){
         cam.optical=f.values
         clearTimeout(f.timeout);close()
-        info.textContent='光学延迟中位数 '+fmt(quantile(f.values),0)+' ms。请把相机移回魔方，再做帧率检测。'
+        info.textContent=say('test.delayResult',{ms:fmt(quantile(f.values),0)})
       }
     }
   }
-  probe.append(instructions,patch,progress,row(btn('取消',()=>{clearTimeout(flash?.timeout);close()}),start))
+  probe.append(instructions,patch,progress,row(btn(say('common.cancel'),()=>{clearTimeout(flash?.timeout);close()}),start))
   points.hidden=!cam.visual
   const controls=row(details,optical,points,download)
   view.append(title,info,label,controls,probe,bar,output,history)
@@ -169,7 +171,7 @@ export function diagnostics(cam,owner){
   view.ontoggle=()=>{
     if(view.open)return
     if(flash){clearTimeout(flash.timeout);close()}
-    if(measuring)end('关闭检测')
+    if(measuring)end(zh('test.reason.closed'))
   }
   return {
     get measuring(){return measuring},

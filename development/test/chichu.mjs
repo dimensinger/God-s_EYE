@@ -1,6 +1,7 @@
 import {run,pause} from './edge.mjs'
 import assert from 'node:assert/strict'
-import {validScheme,defaultScheme,codeCells,sticker,stickerIndex,letterPlans,labelAt,planName,basis} from '../src/adapters/puzzles/333/blind/bld-cube.js'
+import {validScheme,defaultScheme,codeCells,sticker,stickerIndex,letterPlans,labelAt,basis} from '../src/adapters/puzzles/333/blind/bld-cube.js'
+import {planName} from '../src/local/labels.js'
 import {example} from '../src/adapters/puzzles/333/blind/bld-examples.js'
 import {parseBackup} from '../src/storage/archive.js'
 const expected={edge:'EGAC DTLX BQJS HZPR FWNY IOMK',corner:'DGJA ECMQ BLYN KISZ HFPT WXRO'}

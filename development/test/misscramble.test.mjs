@@ -131,3 +131,22 @@ test('不管错在哪、说不说得准，都只写同一句',()=>{
   for(const fault of [null,...['wrong','extra','missed'].map(type=>({type,step:6,move:'R'}))])
     assert.equal(checkText({status:'misscramble',fault},true),'检测到打乱错误')
 })
+
+test('逐步跟踪报错后，遮挡或停止送帧不应长期阻止进入观察',async()=>{
+  const {ScrambleGate}=await import('../src/adapters/puzzles/333/vision/state-match.js')
+  const gate=new ScrambleGate(physics.fromScramble(scramble))
+  const progress=new ScrambleProgress(scramble)
+  const result=handle(progress,solved,[...moves.slice(0,3),'B','D2'],20)
+  const last=result.log.at(-1)
+  assert.equal(last.status,'misscramble')
+  assert.equal(gate.blocks(result.stamp,last),true)
+  assert.equal(gate.blocks(result.stamp+1,last),false)
+  let report
+  for(let i=1;i<=200;i++){
+    const stamp=result.stamp+i*.1,empty=i<=100?null:new Float32Array(324)
+    gate.add(empty,stamp)
+    report=progress.add(empty,stamp)
+    if(i>=10)assert.equal(gate.blocks(stamp,report),false)
+  }
+  assert.equal(report.status,'tracking')
+})

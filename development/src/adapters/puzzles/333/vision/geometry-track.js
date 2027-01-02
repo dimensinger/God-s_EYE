@@ -1,4 +1,5 @@
 // 格心网络预测每个点到魔方投影中心的偏移和色块大小。使用同帧的多数票消除离群点。
+import {zh} from '../../../../core/stored-text.js'
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 function median(a){
   a.sort((x,y)=>x-y)
@@ -33,7 +34,7 @@ function smooth(rows,index,sigma,k){
 
 export function geometryPath(boxes,rows,hz,padding=1,target=24){
   const n=boxes.length,centers=[]
-  if(n!==rows.length)throw Error('格心与轨迹长度不一致')
+  if(n!==rows.length)throw Error(zh('vision.gridLength'))
   let count=0,last=-1
   for(let i=0;i<n;i++){
     const a=centerVote(boxes[i],rows[i].matrix,padding,target)

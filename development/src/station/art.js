@@ -1,4 +1,5 @@
 // 计时数字的笔画采用圆角等宽轨迹，在计时过程中只替换变化的字符。
+import {say} from '../core/i18n.js'
 export const $ = id => document.getElementById(id);
 export function el(tag, cls, text) {
   const node=document.createElement(tag);
@@ -93,7 +94,7 @@ function face(state,letter,transform,order) {
 }
 export function cube(state,flat=false,order=3) {
   const s=svg('svg',{viewBox:flat?'-1 -1 128 96':'-1 -1 63 68',role:'img',
-    'aria-label':flat?'白顶绿前展开图':'白顶绿前魔方'});
+    'aria-label':flat?say('model.netWg'):say('model.cubeWg')});
   if(!flat) {
     s.append(face(state,'U','matrix(1 .48 -1 .48 30.5 1)',order),
       face(state,'F','matrix(1 .48 0 1.15 .5 15.4)',order),
@@ -110,7 +111,7 @@ export function trend(rows) {
   if(values.length<3) return null;
   const max=Math.max(...values),min=Math.min(...values);
   const points=values.map((v,i)=>[5+i*150/(values.length-1),43-35*(v-min)/Math.max(1,max-min)]);
-  const s=svg('svg',{viewBox:'0 0 160 50',role:'img','aria-label':'最近 '+values.length+' 把成绩趋势'});
+  const s=svg('svg',{viewBox:'0 0 160 50',role:'img','aria-label':say('stats.trendLabel',{n:values.length})});
   s.append(svg('polyline',{points:points.join(' '),fill:'none',stroke:'currentColor','stroke-width':2.2,
     'stroke-linecap':'round','stroke-linejoin':'round'}));
   const [cx,cy]=points.at(-1);

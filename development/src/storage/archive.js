@@ -1,3 +1,4 @@
+import {zh} from '../core/stored-text.js'
 import {checkedGroups,checkMembership,defaultGroups} from './practice-groups.js'
 import {analyzeBlind} from '../adapters/puzzles/333/blind/bld-groups.js'
 import {validScheme,notation} from '../adapters/puzzles/333/blind/bld-cube.js'
@@ -30,18 +31,18 @@ function restoreView(row,source){
 // 仅用于用户选择的离线成绩备份。手序不会传给视觉线程，不接受备份里的代码、视频、路径或计算配置。
 async function recover(source,sub=false){
   const id=source.record_id
-  assert(typeof id==='string'&&/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id),'记录编号无效')
-  assert(typeof source.scramble==='string','缺少打乱')
+  assert(typeof id==='string'&&/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id),zh('backup.badId'))
+  assert(typeof source.scramble==='string',zh('backup.noScramble'))
   compatible(source)
   const initial=targetOf(source,source.scramble)
-  assert(!source.initial||initial.initial===source.initial,'打乱与初态不一致')
+  assert(!source.initial||initial.initial===source.initial,zh('backup.badState'))
   const {duration_ms,stopped_at}=source
-  assert(Number.isFinite(duration_ms)&&duration_ms>=0&&duration_ms<=Number.MAX_SAFE_INTEGER,'成绩时间无效')
-  assert(Number.isFinite(stopped_at)&&Number.isFinite(new Date(stopped_at).getTime()),'日期无效')
-  assert(['smart','standard','blind'].includes(source.mode),'模式无效')
+  assert(Number.isFinite(duration_ms)&&duration_ms>=0&&duration_ms<=Number.MAX_SAFE_INTEGER,zh('backup.badTime'))
+  assert(Number.isFinite(stopped_at)&&Number.isFinite(new Date(stopped_at).getTime()),zh('backup.badDate'))
+  assert(['smart','standard','blind'].includes(source.mode),zh('backup.badMode'))
   const row={record_id:id,...initial,duration_ms,stopped_at,mode:source.mode,
     imported:!!source.imported,estimated:!!source.estimated,restored:true,analysis:'none',bytes:0,media:'none',
-    media_note:'从本地备份恢复，备份不包含录像。',wrong:!!source.wrong,manualFlag:!!source.manualFlag}
+    media_note:zh('backup.restored'),wrong:!!source.wrong,manualFlag:!!source.manualFlag}
   if(['usb','computer','builtin','external','phone'].includes(source.camera))row.camera=source.camera
   if(Number.isFinite(source.inspection_ms))row.inspection_ms=source.inspection_ms
   if(!classic(source)){
@@ -51,7 +52,7 @@ async function recover(source,sub=false){
       row.analysis='ready'
     }else if(source.analysis==='failed'){
       row.analysis='failed'
-      row.result={ok:false,reason:'原记录没有可校验的完整手序。'}
+      row.result={ok:false,reason:zh('backup.noChecked')}
     }
     return row
   }
@@ -69,7 +70,7 @@ async function recover(source,sub=false){
     row.stopBefore={result,dnf,stopCheck,analysis,tps,prestart}
   }
   if(source.dnf&&source.prestart?.count){
-    assert(Number.isSafeInteger(source.prestart.count)&&source.prestart.count>0,'起表前动作数无效')
+    assert(Number.isSafeInteger(source.prestart.count)&&source.prestart.count>0,zh('backup.badPrestart'))
     row.dnf=true;row.prestart={count:source.prestart.count}
   }
   if(source.mode==='blind'){
@@ -77,10 +78,10 @@ async function recover(source,sub=false){
     row.dnf=!!row.prestart||row.stopCheck?.status==='unsolved'
     const moves=source.result?.events
     if(Array.isArray(moves)&&moves.length){
-      assert(moves.length<=7200,'盲拧手序过长')
+      assert(moves.length<=7200,zh('backup.blindLong'))
       const valid=moves.map(({move,ms,frame,quarter,quarterGap,midFrame},i)=>{
-        assert(typeof move==='string'&&notation.test(move),'盲拧动作格式无效')
-        assert(Number.isFinite(ms)&&Math.abs(ms)<1e8&&(!i||ms>=moves[i-1].ms),'动作时间无效')
+        assert(typeof move==='string'&&notation.test(move),zh('backup.blindMove'))
+        assert(Number.isFinite(ms)&&Math.abs(ms)<1e8&&(!i||ms>=moves[i-1].ms),zh('backup.moveTime'))
         const v={move,ms,frame:Number.isSafeInteger(frame)&&frame>=0?frame:i}
         if(typeof quarter==='string'&&notation.test(quarter)&&quarter[1]!=='2'&&quarter[0]===move[0]&&move[1]==='2'){
           v.quarter=quarter
@@ -97,22 +98,22 @@ async function recover(source,sub=false){
       const early=valid.filter(e=>e.ms<0).length
       if(early){row.dnf=true;row.prestart={count:early}}
     }else if(source.result){
-      row.analysis='failed';row.result={ok:false,reason:'备份中没有完整手序。'}
+      row.analysis='failed';row.result={ok:false,reason:zh('backup.noMoves')}
     }
     return row
   }
   if(row.stopCheck?.status==='unsolved'){
     row.analysis='skipped';row.dnf=true
-    row.result={ok:false,reason:'拍表时未复原，判为 DNF。'}
+    row.result={ok:false,reason:zh('backup.unsolved')}
     return row
   }
-  if(source.dnf&&!row.manualStop)assert(row.prestart?.count,'DNF 缺少判定依据')
+  if(source.dnf&&!row.manualStop)assert(row.prestart?.count,zh('backup.dnfReason'))
   if(source.result?.ok===true){
     const moves=source.result.events
-    assert(Array.isArray(moves)&&moves.length&&moves.length<=14400,'手序长度无效')
+    assert(Array.isArray(moves)&&moves.length&&moves.length<=14400,zh('backup.moveCount'))
     const events=moves.map(({move,ms,frame,shared,inferred},i)=>{
-      assert(typeof move==='string'&&/^[URFDLB](2|')?$/.test(move),'动作格式无效')
-      assert(Number.isFinite(ms)&&Math.abs(ms)<=Number.MAX_SAFE_INTEGER&&(!i||ms>=moves[i-1].ms),'动作时间无效')
+      assert(typeof move==='string'&&/^[URFDLB](2|')?$/.test(move),zh('backup.badMove'))
+      assert(Number.isFinite(ms)&&Math.abs(ms)<=Number.MAX_SAFE_INTEGER&&(!i||ms>=moves[i-1].ms),zh('backup.moveTime'))
       return {move,ms,...(Number.isSafeInteger(frame)&&frame>=0?{frame}:{}),shared:!!shared,inferred:!!inferred}
     })
     const ph=source.result.phases
@@ -127,7 +128,7 @@ async function recover(source,sub=false){
     const late=events.at(-1).ms-duration_ms
     if(late>160)row.result.late_turns={count:events.filter(e=>e.ms>duration_ms).length,ms:late}
   }else if(source.analysis==='failed'||source.result?.ok===false){
-    row.analysis='failed';row.result={ok:false,reason:'原记录未解出完整手序。'}
+    row.analysis='failed';row.result={ok:false,reason:zh('backup.notFound')}
   }else if(source.analysis==='skipped'&&row.wrong){
     row.analysis='skipped';row.check='wrong'
   }
@@ -137,8 +138,8 @@ async function recover(source,sub=false){
 export async function parseBackup(text){return (await parseArchive(text)).rows}
 export async function parseArchive(text){
   let data
-  try{data=JSON.parse(text)}catch{throw Error('请选择训练台导出的 JSON 成绩文件')}
-  assert(data?.version===1&&Array.isArray(data.records)&&(data.records.length||data.groups?.length),'备份为空或格式不支持')
+  try{data=JSON.parse(text)}catch{throw Error(zh('backup.notJson'))}
+  assert(data?.version===1&&Array.isArray(data.records)&&(data.records.length||data.groups?.length),zh('backup.empty'))
   const groups=data.groups==null?defaultGroups():checkedGroups(data.groups)
   const modes=new Map(groups.map(g=>[g.id,g]))
   const rows=[],ids=new Set()
@@ -148,9 +149,9 @@ export async function parseArchive(text){
       row.groupId=checkMembership(record,modes)
       const num=record.groupNum??record.num
       if(Number.isSafeInteger(num)&&num>0&&num<1e10)row.groupNum=num
-      assert(!ids.has(row.record_id),'文件中存在重复编号')
+      assert(!ids.has(row.record_id),zh('backup.dupId'))
       ids.add(row.record_id);rows.push(row)
-    }catch(e){throw Error('第 '+(rows.length+1)+' 条记录无法恢复 · '+e.message)}
+    }catch(e){throw Error(zh('backup.row',{n:(rows.length+1),reason:e.message}))}
     if(!(rows.length%40))await new Promise(done=>setTimeout(done,0))
   }
   return {groups,rows:rows.sort((a,b)=>a.stopped_at-b.stopped_at||(a.groupNum||0)-(b.groupNum||0))}

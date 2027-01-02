@@ -1,3 +1,5 @@
+import {say,sayStored,saySlot} from '../../../../core/i18n.js'
+import {zh} from '../../../../core/stored-text.js'
 import {replayPath,blindModel,blindPanel} from '../blind/bld-replay.js'
 import {groupTitle} from '../blind/bld-groups.js'
 import {el,cube,icon} from '../../../../station/art.js';
@@ -8,9 +10,8 @@ import {modelPage} from './model-page.js';
 import {replayTimes} from './model-state.js';
 import {caseLinks} from './compare.js'
 import {timeScale} from './time-scale.js'
+import {codeTitle,colorIn,colorName,stepName} from '../../../../local/labels.js'
 
-const faces={U:'白',R:'红',F:'绿',D:'黄',L:'橙',B:'蓝'};
-const sources={smart:'智能魔方 · GAN',A:'原片离线 · A',B:'实时感知 · B',Fusion1:'Fusion1 复查'};
 const button=(text,cls,run)=>{
   const b=el('button',cls,text);b.type='button';b.onclick=run;return b;
 };
@@ -27,7 +28,7 @@ function option(label,choices,value,run){
 }
 function showTime(ms){return ms==null?'—':(ms/1000).toFixed(2);}
 function number(n){return Number.isFinite(n)?n.toFixed(2):'—';}
-function phaseLabel(ch){return ch.name+(ch.slot?' · '+ch.slot:'');}
+function phaseLabel(ch){return stepName(ch.name)+(ch.slot?' · '+saySlot(ch.slot):'');}
 
 export function player(box,side,row,media,warn,segment,resume,relative=null){
   const result=row.result,blind=result?.blind&&result.events?.length?replayPath(row,relative):null
@@ -46,25 +47,25 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
   const timing=()=>!media||synced||independent||broken;
   const states=relative?.nets||blind?.nets||[row.initial];
   if(!relative&&!blind)for(const event of events)states.push(physics.applyMove(states.at(-1),event.move));
-  if(!relative&&!blind&&result?.final&&result.final!==states.at(-1))throw Error('动作回放与保存的末态不一致');
+  if(!relative&&!blind&&result?.final&&result.final!==states.at(-1))throw Error(zh('replay.stateMismatch'));
   const screen=el('div','screen'+(media?'':' net-stage'));
   const video=media?el('video'):null;
   const net=el('div','net');
   const progress=el('input','seek');
   progress.type='range';progress.min=0;progress.step='any';progress.value=0;
-  progress.max=total;progress.setAttribute('aria-label','播放位置');
+  progress.max=total;progress.setAttribute('aria-label',say('player.position'));
   const counter=el('span','counter');
   const head=el('div','review-row');
   const strip=el('div','strip');
   const actions=el('div','moves');
-  actions.tabIndex=0;actions.setAttribute('aria-label','可滚动的完整手序');
+  actions.tabIndex=0;actions.setAttribute('aria-label',say('player.moves'));
   const board=el('div','moves-board');
   const active=el('span','active-step');
-  head.append(el('h3','','复盘'),active);
+  head.append(el('h3','',say('ledger.recon')),active);
   strip.append(head,actions);
   if(video){
     video.preload='auto';video.playsInline=true;video.muted=true;
-    video.setAttribute('aria-label','本把原片');
+    video.setAttribute('aria-label',say('player.video'));
     screen.append(video);
     video.onloadedmetadata=()=>{
       if(closed)return;
@@ -79,7 +80,7 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
       if(closed)return;
       stop();
       broken=true;
-      warn(events.length?'无法播放原片，已切换至手序回放。':'无法播放原片，请检查视频格式。');
+      warn(events.length?say('player.brokenMoves'):say('player.broken'));
       if(model){model.select(true);total=timeline.total;progress.max=total;seek(Math.max(0,cursor));}
       else play.disabled=progress.disabled=rate.disabled=true;
     };
@@ -90,10 +91,10 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
     screen.onclick=()=>toggle();
     if(events.length)board.append(net);
   }else screen.append(net);
-  const play=tool('play','播放或暂停',()=>toggle());
-  const prev=tool('prev','上一步',()=>step(-1));
-  const next=tool('next','下一步',()=>step(1));
-  const rate=option('播放速度',[['0.125','⅛×'],['0.25','¼×'],['0.5','½×'],['0.75','¾×'],['1','1×'],['1.5','1.5×']],speed,v=>{
+  const play=tool('play',say('player.play'),()=>toggle());
+  const prev=tool('prev',say('player.previous'),()=>step(-1));
+  const next=tool('next',say('player.next'),()=>step(1));
+  const rate=option(say('player.speed'),[['0.125','⅛×'],['0.25','¼×'],['0.5','½×'],['0.75','¾×'],['1','1×'],['1.5','1.5×']],speed,v=>{
     speed=Number(v);if(video)video.playbackRate=speed;
   });
   const bar=el('div','player-bar');
@@ -101,16 +102,16 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
   track.append(progress);
   const unscale=timeScale(track,progress,t=>seek(null,t))
   bar.append(play,prev,next,counter);
-  if(video&&start>0)bar.append(button('起表','link jump-start',()=>seek(null,start)));
+  if(video&&start>0)bar.append(button(say('player.start'),'link jump-start',()=>seek(null,start)));
   bar.append(rate);
-  const full=button('全屏','link',async()=>{
+  const full=button(say('player.full'),'link',async()=>{
     try{
       if(document.fullscreenElement===box)await document.exitFullscreen();
       else await box.requestFullscreen();
-    }catch{warn('此浏览器不支持全屏');}
+    }catch{warn(say('player.noFull'));}
   });
   if(document.fullscreenEnabled)bar.append(full);
-  box.onfullscreenchange=()=>{full.textContent=document.fullscreenElement===box?'退出全屏':'全屏';};
+  box.onfullscreenchange=()=>{full.textContent=document.fullscreenElement===box?say('player.exitFull'):say('player.full');};
   const switchView=on=>{
     if(!media||(synced&&!row.videoHealth?.issue))return;
     stop();independent=on;
@@ -126,17 +127,17 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
   if(!events.length)prev.hidden=next.hidden=true;
   if(events.length){
     board.append(strip);box.append(board);
-    if(media&&!synced)warn('录像和手序缺少共同的计时标记，支持分别查看。');
-    if(timeline.estimated)warn('手序没有动作时间，模型按匀速播放。');
+    if(media&&!synced)warn(say('player.unsynced'));
+    if(timeline.estimated)warn(say('player.even'));
   }
   const textOf=event=>(event.label||event.move)+(event.inferred?'*':'')
   const keys=events.map((event,i)=>{
     const b=button(textOf(event),'move',()=>seek(i+1));
-    b.title='第 '+(i+1-lead)+' 步'+(event.ms==null?'':' · '+(event.ms<0?'−':'')+clock(Math.abs(event.ms),3)+' s')+
-      (Number.isInteger(event.frame)?' · 原片第 '+(event.frame+1)+' 帧':'')+(event.shared?' · 同帧':'');
+    b.title=[say('player.moveTip',{n:i+1-lead}),event.ms==null?'':(event.ms<0?'−':'')+clock(Math.abs(event.ms),3)+' s',
+      Number.isInteger(event.frame)?say('player.frameTip',{n:event.frame+1}):'',event.shared?say('player.sharedTip'):''].filter(Boolean).join(' · ');
     if(result.late_turns&&event.ms>row.duration_ms){
       b.classList.add('late-step');
-      b.title+=' · 停表后 '+Math.round(event.ms-row.duration_ms)+' 毫秒';
+      b.title+=' · '+say('player.lateTip',{ms:Math.round(event.ms-row.duration_ms)});
     }
     if('MES'.includes(event.move[0]))b.classList.add('middle-step')
     if(relative){
@@ -144,14 +145,14 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
         b.classList.add('rotation-step','setup-step')
         if(i+1===lead)b.classList.add('setup-end')
         const [top,front]=relative.first
-        b.title='起手调整 '+(i+1)+' / '+lead+' · 白顶绿前 → '+faces[top]+'顶'+faces[front]+'前'
+        b.title=say(blind?'blind.setupMove':'player.setupMove',{n:i+1,total:lead,orientation:codeTitle({top,front})})
         b.setAttribute('aria-label',b.title+' · '+event.move)
       }else if(event.kind==='rotation'||event.kind==='wide'||event.coupled){
         b.classList.add(event.kind==='rotation'?'rotation-step':'wide-step')
-        b.title+=event.kind==='rotation'?' · 推测转体':event.kind==='slice'?' · 推测中层':' · 推测双层'
+        b.title+=' · '+say(event.kind==='rotation'?'player.rotationTip':event.kind==='slice'?'player.sliceTip':'player.wideTip')
       }
-      if(event.uncertain){b.classList.add('uncertain-step');b.title+=' · 建议对照原片'}
-      if(event.end>event.from)b.title+=' · 原手序 '+result.events.slice(event.from,event.end).map(e=>e.move).join(' ')
+      if(event.uncertain){b.classList.add('uncertain-step');b.title+=' · '+say('player.uncertainTip')}
+      if(event.end>event.from)b.title+=' · '+say('player.originalTip',{moves:result.events.slice(event.from,event.end).map(e=>e.move).join(' ')})
     }
     b.dataset.index=i+1;
     actions.append(b);return b;
@@ -162,30 +163,30 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
   if(!blind&&chapters.length){
     links=caseLinks(row,media,{events,states,times,phases,total:timeline.total},stop)
     const title=el('div','review-row');
-    title.append(el('h3','',phases.ambiguous?'底色待确认':'CFOP 分段'));
-    const choices=[['auto','自动 · '+faces[phases.bottom]+'底'],...Object.entries(faces).map(([f,c])=>[f,c+'底 · '+f])];
-    title.append(option('分段底色',choices,phases.manual?phases.bottom:'auto',v=>segment(v==='auto'?null:v)));
+    title.append(el('h3','',phases.ambiguous?say('player.colorUnsure'):say('player.splits')));
+    const choices=[['auto',say('player.autoColor',{color:colorIn(phases.bottom)})],...'URFDLB'.split('').map(f=>[f,say('player.color',{color:colorName(f),face:f})])];
+    title.append(option(say('player.crossColor'),choices,phases.manual?phases.bottom:'auto',v=>segment(v==='auto'?null:v)));
     side.append(title);
     const th=el('div','phase-row th');
-    for(const s of ['阶段','秒','步数','TPS'])th.append(el('span','',s));
+    for(const s of [say('player.split'),say('unit.secShort'),say('player.moveCount'),'TPS'])th.append(el('span','',s));
     side.append(th);
     for(const ch of chapters){
       const b=button(null,'phase-row chapter',()=>seek(ch.start));
       const label=el('span','chapter-title',phaseLabel(ch));
-      if(ch.tag||ch.note)label.append(el('small',ch.tag?'tech':'',ch.tag||ch.note));
+      if(ch.tag||ch.note)label.append(el('small',ch.tag?'tech':'',ch.tag||sayStored(ch.note)));
       const sec=showTime(ch.ms);
       b.append(label,el('span','',ch.approximate&&ch.ms!=null?'≈'+sec:sec),
         el('span','',ch.steps||'—'),el('span','',number(ch.tps)));
-      b.title=ch.moves||ch.note;
+      b.title=ch.moves||sayStored(ch.note);
       b.onmouseenter=()=>markGroup(ch);
       b.onmouseleave=()=>markGroup();
       side.append(links.wrap(ch,b));chaptersUI.push(b);
     }
     const foot=el('div','phase-row total');
     const elapsed=phases.timed?(phases.duration_ms??row.duration_ms):null;
-    for(const str of ['合计',showTime(elapsed),phases.htm,number(phases.tps)])foot.append(el('span','',str));
+    for(const str of [say('player.total'),showTime(elapsed),phases.htm,number(phases.tps)])foot.append(el('span','',str));
     side.append(foot);
-    side.append(el('p','note','点阶段跳至开头。左右方向键可逐步回放。'));
+    side.append(el('p','note',say('player.help')));
   }
   function markGroup(ch){
     keys.forEach((b,i)=>b.classList.toggle('part',!!ch&&i>=ch.start&&i<ch.end));
@@ -197,8 +198,8 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
     net.replaceChildren(cube(states[cursor],true));
     net.dataset.step=cursor;
     const ch=chapters.find(c=>cursor>=c.start&&cursor<c.end)||
-      (cursor===events.length?chapters.find(c=>c.name==='收尾'):null);
-    active.textContent=cursor<lead?'起手调整 · '+cursor+' / '+lead:
+      (cursor===events.length?chapters.find(c=>c.name===zh('phase.stop')):null);
+    active.textContent=cursor<lead?say(blind?'blind.setupStatus':'player.setup',{n:cursor,total:lead}):
       (ch?(blind?groupTitle(ch):phaseLabel(ch))+' · ':'')+(cursor-lead)+' / '+(events.length-lead);
     keys.forEach((b,i)=>{
       b.classList.toggle('done',i<cursor);
@@ -267,7 +268,7 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
       if(!running||closed)return;
       last=performance.now();
       raf=requestAnimationFrame(frame);
-    }catch{stop();if(!closed)warn('浏览器暂时无法播放，可逐步查看手序。');}
+    }catch{stop();if(!closed)warn(say('player.blocked'));}
   }
   function toggle(){
     if(running){stop();return;}
@@ -301,14 +302,16 @@ export function player(box,side,row,media,warn,segment,resume,relative=null){
     keys.forEach((b,i)=>b.textContent=textOf(events[i]))
     chaptersUI.forEach((b,i)=>{
       const ch=chapters[i]
-      if(blind)b.querySelector('.bld-jump').title='从第 '+(ch.start-lead+1)+' 步播放 · '+ch.moves
-      else b.title=ch.moves||ch.note||''
+      if(blind)b.querySelector('.bld-jump').title=say('player.fromMove',{n:(ch.start-lead+1),moves:ch.moves})
+      else b.title=ch.moves||sayStored(ch.note)||''
     })
     model?.relabel?.()
   }
   return cleanup;
 }
 
+// 早期服务版的详情页，当前网页不调用，文字未抽入语言文件。
+const sources={smart:'智能魔方 · GAN',A:'原片离线 · A',B:'实时感知 · B',Fusion1:'Fusion1 复查'};
 export function review(data,{dialog,api,refresh}){
   let cleanup,closed=false;
   const rid=data.record_id,uri='details?id='+encodeURIComponent(rid);

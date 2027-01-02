@@ -1,3 +1,5 @@
+import {say} from '../../../../core/i18n.js'
+import {zh} from '../../../../core/stored-text.js'
 import {stopVerdict} from '../vision/stop-rule.js'
 import physics from '../../../../vendor/min2phase.js'
 
@@ -55,8 +57,8 @@ function milestones(states,moves,bottom,layout){
     const end=anchors[lost+1]
     let note=''
     if(end===x){
-      if(rows.slice(0,x+1).every(r=>r.pairs[index]))note='初态已有'
-      else{note='随十字完成';included.push(slot)}
+      if(rows.slice(0,x+1).every(r=>r.pairs[index]))note=zh('phase.scrambled')
+      else{note=zh('phase.withCross');included.push(slot)}
     }
     return {slot,end,note}
   }).sort((a,b)=>a.end-b.end)
@@ -68,9 +70,9 @@ function milestones(states,moves,bottom,layout){
 // 分段只使用已经通过 54 格复原校验的手序。与原训练台共用槽位表和 ZB 手序指纹。
 export async function analyze(initial,events,duration,bottom=null,tables=globalThis.GE_PHASES){
   const states=[initial], moves=events.map(e=>e.move)
-  if(!events.length||!(duration>=0))throw Error('没有有效手序或计时')
+  if(!events.length||!(duration>=0))throw Error(zh('phase.noMoves'))
   for(const move of moves)states.push(physics.applyMove(states.at(-1),move))
-  if(initial===solved||states.at(-1)!==solved)throw Error('手序从打乱出发未能复原')
+  if(initial===solved||states.at(-1)!==solved)throw Error(zh('phase.unsolved'))
   const choices=Array.from(faces,b=>milestones(states,moves,b,tables.layouts[b])).sort((a,b)=>a.score-b.score)
   const c=choices.find(o=>o.bottom===bottom)||choices[0]
   const {x,f,oll,auf,top,included,slots}=c
@@ -80,32 +82,32 @@ export async function analyze(initial,events,duration,bottom=null,tables=globalT
   const time=i=>i?events[i-1].ms:0
   function add(name,start,end,note='',extra={}){
     const steps=end-start
-    if(steps<0)throw Error('阶段先后顺序有误')
+    if(steps<0)throw Error(zh('phase.order'))
     let ms=(timed&&steps)?time(end)-time(start):null
-    if(timed&&name==='收尾')ms=total-time(end)
+    if(timed&&name===zh('phase.stop'))ms=total-time(end)
     chapters.push({name,start,end,steps,note:!steps&&!note?'Skip':note,ms,
       tps:ms&&steps?1000*steps/ms:null,moves:moves.slice(start,end).join(' '),
       approximate:events.slice(start,end).some(e=>e.inferred),...extra})
   }
   add(['Cross','XC','XXC','XXXC'][included.length]||'Cross',0,x,
-      included.length?'十字带入 '+included.join('、'):x?'':'初态已有')
+      included.length?zh('phase.crossWith',{slots:included.join('、')}):x?'':zh('phase.scrambled'))
   let prev=x
   for(let i=0;i<4;i++){
     const {end,slot}=slots[i]
-    let tag='',note=slots[i].note||(prev===end?'与上一对同步':'')
+    let tag='',note=slots[i].note||(prev===end?zh('phase.withPair'):'')
     if(i===3&&end>prev&&c.eo){
       if(await matches('zbls',events.slice(prev,end),top,tables))tag='ZBF2L / ZBLS'
-      else note='末槽后顶棱已定向'
+      else note=zh('phase.eo')
     }
     add('F2L '+(i+1),prev,end,note,{slot,tag})
     prev=end
   }
   const single=f<oll&&oll===auf&&c.eo
-  if(single&&await matches('zbll',events.slice(f,auf),top,tables))add('ZBLL',f,auf,'手序和局面匹配')
-  else{add('OLL',f,oll,single?'疑似一段完成末层':'');add('PLL',oll,auf)}
-  add('AUF',auf,moves.length,auf===moves.length?'无需调整':'')
-  add('收尾',moves.length,moves.length,'末步至停表')
-  if(chapters.reduce((sum,q)=>sum+q.steps,0)!==moves.length)throw Error('分段步数不一致')
+  if(single&&await matches('zbll',events.slice(f,auf),top,tables))add('ZBLL',f,auf,zh('phase.matched'))
+  else{add('OLL',f,oll,single?zh('phase.oneLook'):'');add('PLL',oll,auf)}
+  add('AUF',auf,moves.length,auf===moves.length?zh('phase.noAuf'):'')
+  add(zh('phase.stop'),moves.length,moves.length,zh('phase.toStop'))
+  if(chapters.reduce((sum,q)=>sum+q.steps,0)!==moves.length)throw Error(zh('phase.count'))
   return {chapters,bottom:c.bottom,htm:moves.length,timed,duration_ms:total,manual:!!bottom,
     ambiguous:!bottom&&(choices[1].score-choices[0].score<2||x>Math.max(16,moves.length*.56)),
     tps:total?1000*moves.length/total:null,templates:tables.cases.version}
@@ -136,8 +138,7 @@ export function tailCaution(frames,end,last){
 }
 export function tailMessage(check){
   if(!check)return ''
-  return '末步待核 · '+(check.remaining?'末步后仅有 '+check.remaining+' 帧，覆盖 '+check.ms+' 毫秒。':'末步落在最后一帧。')+
-    '片尾画面不足以确认最后一次转动，请对照原片。'
+  return check.remaining?say('detail.tail',{n:check.remaining,ms:check.ms}):say('detail.tailLast')
 }
 
 export async function finish(row,answer){
@@ -163,7 +164,7 @@ export async function finish(row,answer){
       recorded.dnf=true
       recorded.analysis='skipped'
       output.ok=false
-      output.reason='连续多帧有明显混色。若确认拍表时已复原，可手动核验通过。'
+      output.reason=zh('phase.mixed')
       if(!row.wrong)recorded.wrong=false
       return recorded
     }

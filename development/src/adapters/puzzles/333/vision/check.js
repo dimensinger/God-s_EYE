@@ -1,21 +1,19 @@
-const face={U:'白',R:'红',F:'绿',D:'黄',L:'橙',B:'蓝'};
-
+import {say,sayStored} from '../../../../core/i18n.js'
 export function checkText(q,live=false){
-  if(!q)return live?'正在核验打乱…':'未核验';
+  if(!q)return live?say('check.checking'):say('check.none');
   const count=q.conflicts?.length||0;
-  const guide=live&&face[q.show]?' · 可展示'+face[q.show]+'色中心的一面':'';
-  if(q.status==='correct')return '打乱正确 · 已核对 '+q.seen+' 格，局面唯一';
-  if(q.status==='match')return '部分吻合 · 已核对 '+q.matched+' 格'+guide;
-  if(q.status==='wrong')return '打乱错误 · '+count+' 格与目标不符'+(live?'，请核对打乱':'');
+  if(q.status==='correct')return say('check.correct',{n:q.seen});
+  if(q.status==='match')return live&&q.show?say('check.matchShow',{n:q.matched,color:say('colorIn.'+q.show)}):say('check.match',{n:q.matched});
+  if(q.status==='wrong')return say(live?'check.wrongLive':'check.wrong',{n:count});
   if(q.status==='tracking'){
-    if(q.step==null)return '跟踪打乱中 · 请让相邻两面的中心入镜';
-    if(q.step===q.total)return '已到目标步骤 · 按空格进入观察核验';
-    return '打乱进度 '+q.step+' / '+q.total+' · 下一步 '+q.next;
+    if(q.step==null)return say('check.tracking');
+    if(q.step===q.total)return say('check.reached');
+    return say('check.progress',{step:q.step,total:q.total,next:q.next});
   }
-  if(q.status==='misscramble')return '检测到打乱错误';
-  if(!live)return '证据不足，未判错';
-  if(q.moving)return '局面有变化，正在重新核验';
-  return q.reason||'正在核验 · 请让两个相邻面的中心入镜';
+  if(q.status==='misscramble')return say('check.misscramble');
+  if(!live)return say('check.unsure');
+  if(q.moving)return say('check.moving');
+  return sayStored(q.reason)||say('check.waiting');
 }
 
 export function inspectionLabel(row){

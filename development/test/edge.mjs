@@ -14,13 +14,14 @@ const chrome=process.env.CHROME||paths.find(path=>existsSync(path))
 import assert from 'node:assert/strict'
 const p=createRequire(import.meta.url)(process.env.PUPPETEER||'puppeteer-core')
 export const pause=ms=>new Promise(ok=>setTimeout(ok,ms))
-export async function run(target,fn){
+// 用例里的断言按中文界面书写。language 为 null 时不预设，由页面自己判断。
+export async function run(target,fn,{language='zh',args=[]}={}){
  if(target==='GodsEye-Wired-Blind.html')target=process.env.GE_HTML||'dist/GodsEYE.html'
  if(!chrome)throw Error('请用 CHROME 指定已安装的 Chrome、Chromium 或 Edge 可执行文件')
  if(['pressure.html','render.html','portrait.html'].includes(target))target='dist/'+target
  const browser=await p.launch({executablePath:chrome,headless:true,args:[
   '--no-first-run','--no-default-browser-check','--disable-background-networking',
-  '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-background-timer-throttling','--disable-renderer-backgrounding']})
+  '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-background-timer-throttling','--disable-renderer-backgrounding',...args]})
  let code=0
  const page=await browser.newPage()
  const problems=[]
@@ -29,6 +30,7 @@ export async function run(target,fn){
   page.on('request',r=>{if(!/^(file:|data:|blob:)/.test(r.url()))problems.push(r.url())})
   page.on('console',m=>{if(m.type()==='error')console.log('console',m.text().substring(0,260))})
   await page.setOfflineMode(true)
+  if(language)await page.evaluateOnNewDocument(code=>{try{localStorage.setItem('godseye.modular.language',code)}catch{}},language)
   await page.setViewport({width:1420,height:930})
   await page.goto(pathToFileURL(resolve(target)).href)
   await fn(page,browser)

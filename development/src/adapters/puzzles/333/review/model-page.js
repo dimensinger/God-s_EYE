@@ -1,20 +1,21 @@
+import {say,saySlot} from '../../../../core/i18n.js'
 import {el,icon} from '../../../../station/art.js'
 import {shading,timedPose,firstSlot} from './model-state.js'
 import {renderer} from './model-renderer.js'
+import {colorName,stepName} from '../../../../local/labels.js'
 
-const names={U:'白',F:'绿',R:'红',D:'黄',L:'橙',B:'蓝'}
 export function modelPage(box,screen,events,times,states,phases,media,changed){
   const sample=timedPose(events,times)
   const bar=el('div','model-tabs'), group=el('div','mode')
-  group.setAttribute('role','group');group.setAttribute('aria-label','复盘视图')
-  const original=el('button','',media?'原片':'展开图'), model=el('button','','模型魔方')
+  group.setAttribute('role','group');group.setAttribute('aria-label',say('model.views'))
+  const original=el('button','',media?say('model.video'):say('model.net')), model=el('button','',say('model.cube'))
   group.append(original,model)
   const tools=el('div','model-tools')
-  const shade=el('button','model-switch','阴影'), lamp=el('i')
+  const shade=el('button','model-switch',say('export.shadow')), lamp=el('i')
   lamp.setAttribute('aria-hidden','true')
   shade.append(lamp)
   const reset=el('button','icon')
-  reset.title='重置视角';reset.setAttribute('aria-label',reset.title);reset.append(icon('refresh'))
+  reset.title=say('model.reset');reset.setAttribute('aria-label',reset.title);reset.append(icon('refresh'))
   tools.append(shade,reset)
   bar.append(group,tools)
   const panel=el('div','model-view')
@@ -22,10 +23,10 @@ export function modelPage(box,screen,events,times,states,phases,media,changed){
   const step=el('strong'),peek=el('span')
   status.append(step,peek)
   const legend=el('div','model-legend')
-  for(const [key,label] of [['active','进行中'],['normal','原色'],['waiting','待复原']]){
+  for(const [key,label] of [['active',say('model.active')],['normal',say('model.normal')],['waiting',say('model.waiting')]]){
     const item=el('span',key,label);item.prepend(el('i'));legend.append(item)
   }
-  const help=el('span','model-help','拖动旋转 · 滚轮缩放')
+  const help=el('span','model-help',say('model.help'))
   panel.append(status,legend,help)
   box.append(bar,screen,panel)
   const bottom=phases?.relative?'D':phases?.bottom||'D'
@@ -35,8 +36,8 @@ export function modelPage(box,screen,events,times,states,phases,media,changed){
   const preset=el('button','model-orient')
   if(bottom!=='D')tools.prepend(preset)
   function applyView(){
-    preset.textContent=names[view]+'底'
-    preset.title=view==='D'?'按分段底色查看':'改为白顶绿前'
+    preset.textContent=say('orientation.bottom',{color:colorName(view)})
+    preset.title=view==='D'?say('model.byCross'):say('model.byWg')
     const slot=!phases?.relative&&view===phases?.bottom?firstSlot(phases):null
     panel.dataset.bottom=view
     panel.dataset.frontSlot=slot||''
@@ -54,10 +55,10 @@ export function modelPage(box,screen,events,times,states,phases,media,changed){
     const move=events[i]?.move
     panel.dataset.turn=move||''
     panel.dataset.step=String(i)
-    step.textContent=events[i]?.setup?'起手调整':i===events.length?'已复原':next?.name||'手序回放'
-    if(!phases&&i===events.length)step.textContent='回放结束'
-    if(next?.slot)step.textContent+=' · '+next.slot
-    peek.textContent=dim&&upcoming?'下一对 '+upcoming.slot:move?'下一步 '+(events[i].label||move):''
+    step.textContent=events[i]?.setup?say('model.setup'):i===events.length?say('model.solved'):(next?stepName(next.name):'')||say('model.playback')
+    if(!phases&&i===events.length)step.textContent=say('model.ended')
+    if(next?.slot)step.textContent+=' · '+saySlot(next.slot)
+    peek.textContent=dim&&upcoming?say('model.nextPair',{slot:saySlot(upcoming.slot)}):move?say('model.nextMove',{move:(events[i].label||move)}):''
     scene.render({state:states[i],levels:shaded?levels:null,move,amount,reverseHalf:events[i]?.displayQuarter?.endsWith("'")})
   }
   function select(on){

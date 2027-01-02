@@ -153,6 +153,7 @@ await run('GodsEye-Wired-Blind.html',async(page,browser)=>{
  await page.keyboard.press('Escape')
  const ctx=await browser.createBrowserContext()
  const fresh=await ctx.newPage()
+ await fresh.evaluateOnNewDocument(()=>localStorage.setItem('godseye.modular.language','zh'))
  await fresh.setOfflineMode(true);await fresh.goto(page.url());await ready(fresh)
  assert.equal(await fresh.$$eval('.score',els=>els.length),0)
  fresh.on('dialog',d=>d.accept())

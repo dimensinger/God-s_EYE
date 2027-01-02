@@ -1,3 +1,4 @@
+import {zh} from './stored-text.js'
 import {cube} from '../station/art.js'
 
 // URFDLB 依次为上、右、前、下、左、后。法向和格心都用整数，偶数阶不依赖中心块。
@@ -34,7 +35,7 @@ function geometry(n){
         }
       }
       const to=lookup.get(key(p,normal))
-      if(to===undefined)throw Error('贴纸坐标不在网格上')
+      if(to===undefined)throw Error(zh('cube.grid'))
       map[to]=from
     }
     tables.set(token,map)
@@ -44,24 +45,24 @@ function geometry(n){
 
 export function createCube({order:n,length}){
   if(!Number.isInteger(n)||n<2||n>17||!Number.isInteger(length)||length<1||length>300)
-    throw Error('阶数或打乱长度无效')
+    throw Error(zh('cube.order'))
   const size=n*n
   const home=Array.from(faces,f=>f.repeat(size)).join('')
   let permutation
   function turn(text){
-    if(typeof text!=='string')throw Error('动作必须为字符串')
+    if(typeof text!=='string')throw Error(zh('cube.moveType'))
     const match=/^(?:([1-9]\d?)?([URFDLB])(w)?|([urfdlb]))(2|')?$/.exec(text)
-    if(!match)throw Error('无法识别动作「'+text.slice(0,20)+'」，请用空格分隔')
+    if(!match)throw Error(zh('cube.unknownMove',{move:text.slice(0,20)}))
     const [,num,outer,w,alias,sign='']=match
     const face=outer||alias.toUpperCase()
     const width=num?Number(num):w||alias?2:1
     if(num&&(!w||width<2)||width>=n)
-      throw Error(n+' 阶不支持这个层数 · '+text)
+      throw Error(zh('cube.layers',{n,move:text}))
     const token=(width>2?width:'')+face+(width>1?'w':'')+sign
     return {face,width,count:sign==='2'?2:sign?3:1,token}
   }
   function apply(state,text){
-    if(typeof state!=='string'||state.length!==home.length)throw Error('初态与阶数不符')
+    if(typeof state!=='string'||state.length!==home.length)throw Error(zh('cube.stateSize'))
     permutation??=geometry(n)
     const map=permutation(turn(text))
     let next=''
@@ -79,12 +80,12 @@ export function createCube({order:n,length}){
     return true
   }
   function parse(source){
-    if(typeof source!=='string'||!source.trim()||source.length>4096)throw Error('请输入有效的打乱公式')
+    if(typeof source!=='string'||!source.trim()||source.length>4096)throw Error(zh('cube.enterScramble'))
     const list=source.trim().replace(/[’′]/g,"'").split(/\s+/)
-    if(list.length>512)throw Error('打乱过长')
+    if(list.length>512)throw Error(zh('cube.tooLong'))
     const moves=list.map(m=>turn(m).token)
     const initial=moves.reduce(apply,home)
-    if(isSolved(initial))throw Error('打乱后仍是复原状态，请换一组')
+    if(isSolved(initial))throw Error(zh('cube.alreadySolved'))
     return {scramble:moves.join(' '),initial}
   }
   // 训练打乱，非比赛随机状态。去除连续同轴，宽转随机选到半阶。
@@ -103,7 +104,7 @@ export function createCube({order:n,length}){
       const initial=list.reduce(apply,home)
       if(!isSolved(initial))return {scramble:list.join(' '),initial}
     }
-    throw Error('无法生成有效打乱')
+    throw Error(zh('cube.cannotGenerate'))
   }
   return Object.freeze({order:n,home,generate,parse,apply,isSolved,render:(state,flat=false)=>cube(state,flat,n)})
 }

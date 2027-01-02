@@ -1,4 +1,5 @@
 // 示例只在复盘窗口中生成，绝不写入成绩库，也不会提供给图像工作线程。
+import {zh} from '../../../../core/stored-text.js'
 import {parseMoves,invert,identity,turn,basis,toPhysical,home} from './bld-cube.js'
 import {analyzeBlind} from './bld-groups.js'
 import physics from '../../../../vendor/min2phase.js'
@@ -14,7 +15,7 @@ export function example(scheme,dnf=false){
   const raw=parseMoves(lines.join(' ')).reverse().map(invert).reduce(turn,identity)
   const initial=toPhysical(raw,basis(scheme))
   const scramble=parseMoves(physics.solve(initial)).reverse().map(invert).join(' ')
-  if(physics.fromScramble(scramble)!==initial||initial===home)throw Error('示例初态错误')
+  if(physics.fromScramble(scramble)!==initial||initial===home)throw Error(zh('blind.badExample'))
   let ms=4830
   const moves=lines.flatMap(word=>{
     ms+=325

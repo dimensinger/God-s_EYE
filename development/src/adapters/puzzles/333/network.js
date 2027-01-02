@@ -1,3 +1,4 @@
+import {zh} from '../../../core/stored-text.js'
 import {Compute} from '../../../core/compute.js'
 
 const area=192*192
@@ -14,7 +15,7 @@ export class Network {
   }
   async open(name){
     if(this.compute.sessions.has(name))return
-    if(!/^[ABC]$/.test(name))throw Error('模型不可用')
+    if(!/^[ABC]$/.test(name))throw Error(zh('vision.noModel'))
     await this.compute.open(name,()=>this.assets.bytes(name+'.onnx'))
     await this.run(name,[])
   }
@@ -26,7 +27,7 @@ export class Network {
     const rgb=this.inputs.get(count),a=rgb.data
     for(let i=0;i<frames.length;++i){
       const rgba=frames[i]
-      if(rgba.length!==4*area)throw Error('识别图像大小错误')
+      if(rgba.length!==4*area)throw Error(zh('vision.imageSize'))
       const offset=3*area*i
       for(let j=0,p=offset;j<rgba.length;j+=4,++p){
         a[p]=rgba[j]/127.5-1
@@ -37,7 +38,7 @@ export class Network {
     const {pred}=await this.compute.sessions.get(name).run({rgb})
     const data=pred?.data
     if(!(data instanceof Float32Array)||data.length!==count*29*48*48||!Number.isFinite(data[0]))
-      throw Error('网络输出异常')
+      throw Error(zh('vision.badOutput'))
     return data
   }
   batch(live){return this.compute.batch(live)}

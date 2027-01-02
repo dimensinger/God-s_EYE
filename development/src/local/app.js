@@ -1,3 +1,5 @@
+import {say,sayStored,sayPuzzle,startLanguage,chooseLanguage,languageCode,languageList,onLanguage} from '../core/i18n.js'
+import {zh} from '../core/stored-text.js'
 import {videoHealth} from '../capture/video-health.js'
 import {classic,installed,puzzleOf,puzzleId,targetOf,decoderFor,visual,samePractice} from '../core/projects.js'
 import {Gan} from '../adapters/puzzles/333/smart/gan.js'
@@ -10,6 +12,7 @@ import {Ledger,SessionLedger,space,storedBytes,withJob} from '../storage/ledger.
 import {Processor} from '../core/client.js'
 import {Details,active,badge} from './details.js'
 import {finish,analyze,solved} from '../adapters/puzzles/333/review/phases.js'
+import {codeTitle,groupName,modeName,planName} from './labels.js'
 import {practiceModes,groupKey,editGroups} from '../storage/practice-groups.js'
 import {editScramble,importPanel,settingsPanel,storagePanel,groupPanel,deleteGroupPanel} from './panels.js'
 import {analysisPage} from '../station/analytics.js'
@@ -20,7 +23,7 @@ import {checkText} from '../adapters/puzzles/333/vision/check.js'
 import {$,el,icons,modal,toast} from './ui.js'
 
 import {blindSetup} from '../adapters/puzzles/333/blind/bld-setup.js'
-import {defaultScheme,validScheme,codeTitle,sticker,labelAt,planName} from '../adapters/puzzles/333/blind/bld-cube.js'
+import {defaultScheme,validScheme,sticker,labelAt} from '../adapters/puzzles/333/blind/bld-cube.js'
 import {example} from '../adapters/puzzles/333/blind/bld-examples.js'
 import {finishBlind} from '../adapters/puzzles/333/blind/bld-finish.js'
 async function station(){
@@ -28,7 +31,7 @@ async function station(){
   const store=await new Ledger().open().catch(()=>new SessionLedger())
   if(store.temporary){
     $('diskLabel').classList.add('temporary')
-    toast('浏览器禁止存储。成绩仅在此窗口有效，刷新前请导出。')
+    toast(say('app.noStorage'))
   }
   let scheme
   try{scheme=validScheme(store.cfg.blindScheme)}catch{scheme=defaultScheme()}
@@ -36,12 +39,12 @@ async function station(){
   let groups=await store.listGroups()
   const stored=groups.find(g=>g.id===store.cfg.activeGroup)
   let currentGroup=stored&&installed(stored)?stored:groups.find(g=>g.mode===store.cfg.mode&&installed(g))||groups.find(installed)
-  if(stored&&!installed(stored))toast('当前版本缺少 '+puzzleId(stored)+' 模块。成绩仍保留，已切到可用分组。')
+  if(stored&&!installed(stored))toast(say('app.missingModule',{id:puzzleId(stored)}))
   let switching=false,readVersion=0
   let records=[],target,mode=currentGroup.mode,lastId,frame,reporting={},size=100,finishCapture
   function showBasis(){
-    $('blindBasis').textContent=codeTitle(scheme)+' · '+planName(scheme)+' · 棱 '+sticker(scheme.edgeBuffer)+' / 角 '+sticker(scheme.cornerBuffer)
-    $('blindBasis').title='棱 '+labelAt(scheme,scheme.edgeBuffer)+' · 角 '+labelAt(scheme,scheme.cornerBuffer)+' · 打乱仍按白顶绿前'
+    $('blindBasis').textContent=say('blind.basis',{orientation:codeTitle(scheme),plan:planName(scheme),edge:sticker(scheme.edgeBuffer),corner:sticker(scheme.cornerBuffer)})
+    $('blindBasis').title=say('blind.basisTip',{edge:labelAt(scheme,scheme.edgeBuffer),corner:labelAt(scheme,scheme.cornerBuffer)})
   }
   $('blindSettings').onclick=()=>blindSetup(scheme,async(next,custom)=>{
     await store.configure({blindScheme:next,...(custom?{blindCustom:custom}:{})})
@@ -59,26 +62,26 @@ async function station(){
     if(!liveVision()){
       const plugin=decoderFor(currentGroup)
       indicator.dataset.state=plugin?'ready':''
-      indicator.querySelector('span').textContent=mode==='smart'?'智能魔方':plugin?'录像复盘':'计时与录像'
-      indicator.title=plugin?.label||'本机设置与设备信息'
+      indicator.querySelector('span').textContent=mode==='smart'?say('mode.smart'):plugin?say('engine.fromVideo'):say('engine.timing')
+      indicator.title=sayStored(plugin?.label)||say('engine.deviceTip')
       return
     }
     indicator.dataset.state=meta.loading?'busy':meta.error?'error':meta.provider?'ready':''
-    indicator.querySelector('span').textContent=meta.loading?'准备模型':meta.error?'引擎异常':
-      meta.provider==='webgpu'?'WebGPU · 本机':meta.provider==='wasm'?'CPU · 本机':meta.providerLabel||'本机解算'
-    indicator.title=meta.error||meta.reason||meta.adapter||'本地计算设置'
+    indicator.querySelector('span').textContent=meta.loading?say('engine.loading'):meta.error?say('engine.error'):
+      meta.provider==='webgpu'?say('engine.webgpu'):meta.provider==='wasm'?say('engine.cpu'):sayStored(meta.providerLabel)||say('engine.local')
+    indicator.title=sayStored(meta.error||meta.reason)||meta.adapter||say('engine.tip')
   }
   const processor=new Processor({
     preference:()=>store.cfg.provider,
     status:meta=>{reporting=meta;showEngine()},
     points:data=>{
-      if(!liveVision())return
+      if(!liveVision()||data.session!=null&&data.session!==camera.serial)return
       camera.showPoints(data)
       const time=performance.now()/1000
       if(inspection&&timer.phase==='inspection'){
         const stamp=data.live?timer.observation/1000+data.stamp:data.stamp
         if(stamp>=timer.observation/1000&&time-stamp<1.6)showCheck(inspection.add(data.grid,stamp))
-        if(guarding()&&gate.status(stamp)==='wrong'){
+        if(guarding()&&stamp>=timer.observation/1000&&gate.status(time)==='wrong'){
           // 起表以前才拦。退出观察会连这段录像一起丢掉。
           timer.cancel();pressed=false
           refuse();display()
@@ -92,6 +95,7 @@ async function station(){
           if(blocked&&track.step!=null&&track.step!==blockedAt)allow()
           if(!blocked)showCheck(track)
         }
+        if(blocked&&!gate.blocks(data.stamp,track))allow()
       }
     },
     progress:(id,p)=>{
@@ -100,16 +104,19 @@ async function station(){
       if(timer.phase==='idle')hint()
     }
   })
+  const labelCamera=()=>{$('liveTag').textContent=sayStored(sourceTags[camera.source]||zh('source.tag.computer'))}
   const camera=new Camera(processor,()=>store.cfg,()=>{
     $('preview').hidden=!camera.connected
     $('usb').classList.toggle('connected',!!camera.connected&&camera.kind==='usb')
-    $('liveTag').textContent=sourceTags[camera.source]||'电脑'
+    labelCamera()
     $('track').hidden=!camera.connected||!liveVision()
     if(!camera.connected){stopCheck();gate?.reset()}
     watchIdle();follow()
     if(timer.phase==='idle')hint()
   },cameraSide=>store.configure({cameraSide}))
+  let checked=null
   function showCheck(report){
+    checked=report
     const box=$('verification')
     box.hidden=!report
     box.dataset.status=report?.status||''
@@ -156,9 +163,11 @@ async function station(){
   showSwitch()
   function displayTarget(value){
     stopCheck()
-    if(puzzleId(value)!==puzzleId(currentGroup))throw Error('练习项目已变化，请重新输入')
+    if(puzzleId(value)!==puzzleId(currentGroup))throw Error(say('app.puzzleChanged'))
     target=value
     newGate()
+    // 占位的“正在生成”到此为止，之后切换语言不能再改写打乱。
+    $('formula').removeAttribute('data-say')
     $('formula').replaceChildren()
     const tokens=value.scramble.split(' ')
     for(const text of tokens)$('formula').append(el('span','',text),' ')
@@ -172,12 +181,12 @@ async function station(){
     settling=false
     try{displayTarget(targetOf(currentGroup))}
     catch(e){
-      target=gate=null;stopCheck();$('formula').replaceChildren();$('diagram').replaceChildren()
-      toast('打乱生成失败 · '+e.message+'。请点「输入」填写打乱。')
+      target=gate=null;stopCheck();$('formula').removeAttribute('data-say');$('formula').replaceChildren();$('diagram').replaceChildren()
+      toast(say('scramble.failed',{reason:sayStored(e.message)}))
     }
   }
   function smartStatus(){
-    $('connectGan').textContent=gan.conn?'断开 GAN':'连接 GAN'
+    $('connectGan').textContent=gan.conn?say('smart.disconnect'):say('smart.connect')
     $('syncGan').disabled=$('homeGan').disabled=!gan.conn||gan.running
     $('ganStatus').textContent=gan.status()
   }
@@ -193,39 +202,40 @@ async function station(){
     const best=clean.reduce((v,r)=>Math.min(v,r.duration_ms),Infinity)
     const mean=clean.reduce((s,x)=>s+x.duration_ms,0)/clean.length
     exporting.sync(shown,currentGroup.id,filter)
-    $('count').textContent=shown.length+' 把'
+    $('count').textContent=say('ledger.count',{n:shown.length})
     $('rows').replaceChildren()
     $('empty').hidden=shown.length>0
+    $('emptyLabel').textContent=say(group.length?'ledger.emptyFiltered':'ledger.empty')
     $('more').hidden=shown.length<=size
     let j=0
     for(const r of shown.slice(0,size)){
       const button=el('button','score'+(r.dnf?' dnf':''))
       const title=el('span','ordinal',r.num)
-      if(r.imported)title.append(el('small','','导入'))
-      else if(r.result?.late_turns)title.append(el('small','late-flag','抢表'))
-      else if(r.result?.tailCaution)title.append(el('small','late-flag','待核'))
+      if(r.imported)title.append(el('small','',say('ledger.flagImport')))
+      else if(r.result?.late_turns)title.append(el('small','late-flag',say('ledger.flagEarly')))
+      else if(r.result?.tailCaution)title.append(el('small','late-flag',say('ledger.flagCheck')))
       const [status,kind]=badge(r),qualified=eligible(r)
       const avg=qualified?trimmed(valid.slice(j,j+5),5):null
       if(qualified)j++
       const label=r.dnf?'DNF':r.estimated?(r.analysis==='ready'?'≈'+clock(r.duration_ms,2):'—'):clock(r.duration_ms)
       button.append(title,el('span','value',label),el('span','average',clock(avg,2)),el('span','badge '+kind,status))
       button.disabled=timer.phase!=='idle'
-      button.title='第 '+r.num+' 把 · '+status
+      button.title=say('ledger.rowTip',{num:r.num,status})
       if(exporting.active)exporting.bind(button,r)
       else button.onclick=()=>detail.show(r.record_id).catch(e=>toast(e.message))
       $('rows').append(button)
     }
     $('stats').replaceChildren()
-    for(const [name,v] of [['最佳',clean.length?best:null],['平均',mean],['Ao5',trimmed(valid,5)],['Ao12',trimmed(valid,12)]]){
+    for(const [name,v] of [[say('stats.best'),clean.length?best:null],[say('stats.meanShort'),mean],['Ao5',trimmed(valid,5)],['Ao12',trimmed(valid,12)]]){
       const stat=el('div','stat')
       stat.append(el('span','',name),el('b','',clock(v,2)))
       $('stats').append(stat)
     }
     const graph=trend(valid)
     $('trend').replaceChildren()
-    if(graph)$('trend').append(graph,el('span','','近期趋势'))
+    if(graph)$('trend').append(graph,el('span','',say('stats.recent')))
     $('trend').hidden=!graph
-    $('diskLabel').textContent=store.temporary?'仅本次有效 · 请导出':space(records.reduce((s,r)=>s+storedBytes(r),0))+' / '+store.cfg.limit+' GiB'
+    $('diskLabel').textContent=store.temporary?say('app.temporary'):say('app.usage',{used:space(records.reduce((s,r)=>s+storedBytes(r),0)),limit:store.cfg.limit})
     if(timer.phase==='idle'){hint();tick()}
   }
   async function refresh(){
@@ -263,25 +273,25 @@ async function station(){
   }
   async function writeMedia(id,file,save,expected,recordStats){
     if(!save){
-      await store.update(id,{media:'released',media_note:'本把按设置不保存录像。'})
+      await store.update(id,{media:'released',media_note:zh('media.off')})
     }else{
       try{
         const blob=await file
         const health=blob?.size&&expected!=null?await videoHealth(blob,expected,recordStats):null
         await store.storeVideo(id,blob,health)
       }catch(e){
-        await store.update(id,{media:'failed',media_note:'录像保存失败，请检查浏览器存储空间。'+e.message})
+        await store.update(id,{media:'failed',media_note:zh('media.saveFailed',{reason:e.message})})
       }
     }
   }
   async function run(record,file,live,options,again=false){
     const id=record.record_id
     if(inFlight.has(id))return
-    if(!visual(record))throw Error('该项目未安装自动复盘模块')
+    if(!visual(record))throw Error(say('app.noDecoder'))
     inFlight.add(id)
     try{
       return await withJob(id,()=>compute(record,file,live,options,again),()=>{
-        toast('另一个窗口正在处理本把')
+        toast(say('job.elsewhere'))
       })
     }finally{
       progress.delete(id);inFlight.delete(id)
@@ -319,7 +329,7 @@ async function station(){
       if(again&&record.result?.ok&&!update.result.ok&&update.stopCheck?.status!=='unsolved'){
         await store.update(id,{analysis:'ready',options:record.options,
           lastRetry:{options,at:Date.now(),reason:update.result.reason,result:update.result,stopCheck:update.stopCheck}})
-        toast('此次没有完整复原，已保留上次结果')
+        toast(say('job.kept'))
       }else{
         update.result.wait=performance.now()-before
         if(!again&&!record.imported)update.result.feedback=performance.timeOrigin+performance.now()-record.stopped_at
@@ -336,9 +346,9 @@ async function station(){
     cancel:id=>processor.cancel(id),inFlight,canOpen:()=>timer.phase==='idle'&&!timer.armed})
   async function importMovie({file,target,estimated,start,duration,options,groupId}){
     if(groupId!==currentGroup.id||puzzleId(target)!==puzzleId(currentGroup))
-      throw Error('练习分组已变化，请重新导入')
+      throw Error(say('app.sessionChanged'))
     const auto=visual({...currentGroup,imported:true})
-    if(!auto&&!store.cfg.record)throw Error('当前关闭了录像保存，请先在设置中开启')
+    if(!auto&&!store.cfg.record)throw Error(say('app.videoOff'))
     const source=modal.revision
     const r=await store.insert({record_id:crypto.randomUUID(),groupId:currentGroup.id,mode,scheme:mode==='blind'?validScheme(scheme):undefined,
       imported:true,estimated,stopCheck:!auto||!classic(target)||estimated?null:{status:'pending'},
@@ -358,43 +368,43 @@ async function station(){
     const live=step!=='idle'
     const record=records.find(r=>r.record_id===lastId)
     const busy=records.find(r=>groupKey(r)===currentGroup.id&&active(r))
-    $('phase').textContent=step==='inspection'?'观察':step==='running'?'计时中':timer.armed?(mode==='blind'?'松开起表':'松开进入观察'):lastId?'本次成绩':'准备就绪'
-    $('hint').replaceChildren(el('kbd','',matchMedia('(pointer:coarse)').matches?'轻触':'空格'),
-      el('span','',step==='inspection'?'起表':step==='running'?'停表':mode==='blind'?'起表 · 含记忆':'进入观察'))
+    $('phase').textContent=step==='inspection'?say('timer.inspection'):step==='running'?say('timer.running'):timer.armed?(mode==='blind'?say('timer.releaseStart'):say('timer.releaseInspect')):lastId?say('timer.thisSolve'):say('timer.ready')
+    $('hint').replaceChildren(el('kbd','',matchMedia('(pointer:coarse)').matches?say('timer.tap'):say('timer.space')),
+      el('span','',step==='inspection'?say('timer.start'):step==='running'?say('timer.stop'):mode==='blind'?say('timer.startMemo'):say('timer.inspect')))
     if(exporting.active){
-      $('phase').textContent='选择成绩'
-      $('hint').replaceChildren(el('kbd','','Esc'),el('span','','退出多选'))
+      $('phase').textContent=say('batch.pick')
+      $('hint').replaceChildren(el('kbd','','Esc'),el('span','',say('batch.leave')))
     }
     const tip=$('captureHint')
     tip.className=''
     if(live){
       if(mode==='smart')tip.textContent=gan.status()
       else if(step==='running'&&verified?.status==='wrong'){
-        tip.textContent='打乱错误 · 本把跳过解算'
+        tip.textContent=say('hint.misscramble')
         tip.className='recording'
       }else if(camera.recording){
         const rec=camera.recording
-        tip.textContent=rec.warning||((rec.live?'录像与识别中':'录像中')+(step==='inspection'?' · Esc 取消':''))
+        tip.textContent=sayStored(rec.warning)||say((rec.live?'hint.recordingLive':'hint.recording')+(step==='inspection'?'Esc':''))
         tip.className='recording'
-      }else tip.textContent=step==='inspection'?'仅计时 · Esc 取消':'仅计时'
+      }else tip.textContent=step==='inspection'?say('hint.timingOnlyEsc'):say('hint.timingOnly')
     }else if(busy){
       const p=progress.get(busy.record_id)
-      tip.textContent='第 '+busy.num+' 把 · '+(p?.label||'后台计算中')+
-        (p?.duration>0?' '+Math.min(100,Math.floor(p.sec/p.duration*100))+'%':'')
+      tip.textContent=say(p?.duration>0?'hint.busyPercent':'hint.busy',{num:busy.num,label:sayStored(p?.label)||say('hint.computing'),
+        percent:Math.min(100,Math.floor(p?.sec/p?.duration*100))})
       tip.className='busy'
     }else if(record&&!record.wrong&&record.stopCheck?.status==='unsolved'){
-      tip.textContent='拍表时未复原 · DNF'
+      tip.textContent=say('hint.unsolvedStop')
     }else if(record?.manualStop&&!record.wrong){
-      tip.textContent='停表已手动核验通过'
+      tip.textContent=say('hint.markedSolved')
     }else if(record&&!record.wrong&&['pending','assumed'].includes(record.stopCheck?.status)){
-      tip.textContent='按复原计 · '+(record.result?.ok?'已解出手序':'未解出完整手序')
-    }else if(mode==='blind'&&record?.result?.blind?.complete)tip.textContent='已校验整段 · '+record.result.blind.total+' 组 · 点击成绩复盘'
+      tip.textContent=say(record.result?.ok?'hint.found':'hint.partial')
+    }else if(mode==='blind'&&record?.result?.blind?.complete)tip.textContent=say('hint.blindDone',{n:record.result.blind.total})
     else if(camera.connected)tip.textContent=camera.description
     else if(!visual(currentGroup)&&mode!=='smart')tip.textContent=classic(currentGroup)?
-      '未加载三阶模型 · 可计时和录像':'可计时、录像和手动复盘 · 未安装自动识别'
-    else if(!classic(currentGroup))tip.textContent='停表后从录像复盘 · '+decoderFor(currentGroup).label
+      say('hint.noModel'):say('hint.noAuto')
+    else if(!classic(currentGroup))tip.textContent=say('hint.afterStop',{name:sayStored(decoderFor(currentGroup).label)})
     else if(record)tip.textContent=badge(record)[0]
-    else tip.textContent=mode==='smart'?'请先连接智能魔方':mode==='blind'?'连接相机后，起表即开始录像':'连接相机后，进入观察即开始录像'
+    else tip.textContent=mode==='smart'?say('hint.connectSmart'):mode==='blind'?say('hint.recordBlind'):say('hint.record')
   }
   function tick(){
     cancelAnimationFrame(frame)
@@ -405,7 +415,7 @@ async function station(){
         showCheck(inspection.status(t/1000))
       const left=Math.ceil(15-(t-timer.observation)/1000)
       digits(String(Math.max(0,left)))
-      $('phase').textContent=left>0?'观察':'观察时间已到'
+      $('phase').textContent=left>0?say('timer.inspection'):say('timer.timeUp')
       document.body.classList.toggle('ending',left<=3)
     }else if(p==='running')digits(clock(t-timer.start))
     else digits(records.find(r=>r.record_id===lastId)?.dnf?'DNF':clock(timer.last||0))
@@ -416,7 +426,7 @@ async function station(){
     document.body.dataset.phase=timer.phase
     document.body.classList.toggle('armed',timer.armed)
     if(timer.phase!=='inspection')document.body.classList.remove('ending')
-    for(const b of document.querySelectorAll('.bar button,.scramble button,.ledger button,.smart-bar button,#preview,#engineStatus,#trend'))b.disabled=!idle
+    for(const b of document.querySelectorAll('.bar button:not([lang]),.scramble button,.ledger button,.smart-bar button,#preview,#engineStatus,#trend'))b.disabled=!idle
     if(mode==='smart')smartStatus()
     $('filter').disabled=!idle
     lockGroups()
@@ -433,7 +443,7 @@ async function station(){
     if(smart){
       const moves=smart.moves
       source.analysis='failed'
-      source.result={ok:false,reason:'智能魔方的动作未能复原。'}
+      source.result={ok:false,reason:zh('smart.unsolved')}
       if(smart.inspection?.length){
         source.dnf=true;source.prestart={count:smart.inspection.length}
       }
@@ -459,8 +469,7 @@ async function station(){
     observe(t){
       if(!target)return
       if(mode==='smart'&&!gan.state.canStart){toast(gan.status());return}
-      const seen=gate?.status(t/1000)
-      if(guarding()&&(seen==='wrong'||seen!=='match'&&track?.status==='misscramble')){refuse();return}
+      if(guarding()&&gate.blocks(t/1000,track)){refuse();return}
       finishCapture?.()
       stopCheck()
       verified=null
@@ -499,7 +508,7 @@ async function station(){
         if(commit.done)return
         commit.done=true;finishCapture=null
         const recording=smart?null:camera.stop()
-        saveAttempt(payload,smart,recording).catch(e=>{if(recording?.live)processor.cancelLive();toast('保存本把失败 · '+e.message)})
+        saveAttempt(payload,smart,recording).catch(e=>{if(recording?.live)processor.cancelLive();toast(say('app.saveFailed',{reason:sayStored(e.message)}))})
           .finally(()=>{saving.delete(pending);saved()})
       }
       if(camera.recording&&payload.verification?.status!=='wrong'){
@@ -566,10 +575,10 @@ async function station(){
   $('next').onclick=()=>{nextTarget();$('next').blur()}
   $('diagram').onclick=()=>{
     if(!target)return
-    const area=modal.show(puzzleOf(currentGroup).label+' 打乱展开图')
+    const area=modal.show(say('scramble.netTitle',{puzzle:sayPuzzle(puzzleOf(currentGroup).label)}))
     const net=el('div','big-net')
     net.append(puzzleOf(currentGroup).impl.render(target.initial,true))
-    area.append(net,el('p','note','白顶绿前 · '+target.scramble))
+    area.append(net,el('p','note',say('scramble.netNote',{scramble:target.scramble})))
   }
   $('demo').onclick=()=>demo(false).catch(e=>toast(e.message))
   $('storage').onclick=()=>storagePanel(store,records,async()=>{
@@ -608,12 +617,12 @@ async function station(){
   }
   function renderGroups(){
     groupPicker.replaceChildren()
-    for(const [key,label] of Object.entries(practiceModes)){
+    for(const key of Object.keys(practiceModes)){
       const section=el('optgroup')
-      section.label=label
+      section.label=modeName(key)
       for(const g of groups)if(g.mode===key){
         const available=installed(g)
-        const title=available?(classic(g)?g.name:puzzleOf(g).label+' · '+g.name):g.name+' · 缺少 '+puzzleId(g)+' 模块'
+        const title=available?(classic(g)?groupName(g):say('session.option',{puzzle:sayPuzzle(puzzleOf(g).label),name:groupName(g)})):say('session.needsModule',{name:groupName(g),id:puzzleId(g)})
         const option=new Option(title,g.id)
         option.disabled=!available
         section.append(option)
@@ -621,13 +630,23 @@ async function station(){
       groupPicker.append(section)
     }
     const actions=el('optgroup')
-    actions.label='分组管理'
-    actions.append(new Option('＋ 新建分组…','@new'),new Option('重命名当前分组…','@rename'),
-      new Option('删除当前分组…','@delete'))
+    actions.label=say('session.manage')
+    actions.append(new Option(say('session.newOption'),'@new'),new Option(say('session.renameOption'),'@rename'),
+      new Option(say('session.deleteOption'),'@delete'))
     groupPicker.append(actions)
     groupPicker.value=currentGroup.id
-    groupPicker.title=currentGroup.name+' · '+puzzleOf(currentGroup).label+' · '+practiceModes[mode]
+    groupPicker.title=[groupName(currentGroup),sayPuzzle(puzzleOf(currentGroup).label),modeName(mode)].join(' · ')
     lockGroups()
+  }
+  function labelPractice(){
+    const isBlind=mode==='blind'
+    $('trainingMode').textContent=modeName(mode)
+    $('ledgerTitle').textContent=isBlind?say('ledger.blindSolves'):say('ledger.solves')
+    $('stage').setAttribute('aria-label',isBlind?say('timer.stageBlind'):say('timer.stage'))
+    $('demo').replaceChildren(document.createTextNode(isBlind?say('demo.blind'):say('demo.model')))
+    $('formula').closest('.algorithm').querySelector('h2').textContent=isBlind?say('scramble.titleBlind'):
+      say('scramble.title',{puzzle:sayPuzzle(puzzleOf(currentGroup).label)})
+    showBasis()
   }
   function bindPractice(){
     lastId=null;timer.last=0;size=100
@@ -644,15 +663,10 @@ async function station(){
       stopCheck();newGate()
       if(mode==='smart')gan.setTarget(target)
     }
-    if(liveVision())processor.load(store.cfg.model).catch(e=>toast('本机解算不可用 · '+e.message))
-    $('trainingMode').textContent=practiceModes[mode]
+    if(liveVision())processor.load(store.cfg.model).catch(e=>toast(say('app.noEngine',{reason:sayStored(e.message)})))
+    labelPractice()
     $('blindBar').hidden=!isBlind
-    $('ledgerTitle').textContent=isBlind?'盲拧记录':'训练记录'
-    $('stage').setAttribute('aria-label',isBlind?'盲拧起表或停表，含记忆':'观察、起表或停表')
     $('demo').hidden=!classic(currentGroup)
-    $('demo').replaceChildren(document.createTextNode(isBlind?'体验盲拧复盘':'体验模型复盘'))
-    $('formula').closest('.algorithm').querySelector('h2').textContent=isBlind?'3×3 打乱 · 白顶绿前':puzzle.label+' 打乱'
-    showBasis()
     $('smartBar').hidden=mode!=='smart'
     $('usb').hidden=mode==='smart'
     renderGroups();paint();display()
@@ -662,7 +676,7 @@ async function station(){
     if(!create&&item.id===currentGroup.id)return true
     if(create)editGroups(groups,item,true)
     const toSmart=item.mode==='smart'&&mode!=='smart'
-    if(toSmart&&camera.stream&&!confirm('切换至智能魔方分组会断开摄像头。确认切换？'))return false
+    if(toSmart&&camera.stream&&!confirm(say('smart.confirmSwitch')))return false
     switching=true;lockGroups()
     try{
       if(create){
@@ -683,6 +697,9 @@ async function station(){
   function manageGroup(create){
     if(switching||timer.phase!=='idle'||timer.armed)return
     groupPanel(currentGroup,create,async(item,adding)=>{
+      // 默认分组按当前语言显示，存的仍是中文名，两种写法都不能与别的分组重名。
+      const same=name=>name.normalize('NFKC').toLowerCase()===item.name.normalize('NFKC').toLowerCase()
+      if(groups.some(g=>g.id!==item.id&&same(groupName(g))))throw Error(zh('session.duplicate'))
       if(adding)return chooseGroup(item,true)
       groups=await store.saveGroup(item,false)
       currentGroup=groups.find(g=>g.id===currentGroup.id)
@@ -699,7 +716,7 @@ async function station(){
       return store.previewRemoval(group)
     },async preview=>{
       if(switching||timer.phase!=='idle'||timer.armed||currentGroup.id!==group.id)
-        throw Error('当前分组或计时状态已变化，请重新核对')
+        throw Error(say('app.groupBusy'))
       switching=true;lockGroups()
       try{
         const {ids}=await store.removeGroup(preview)
@@ -744,7 +761,7 @@ async function station(){
         if(!supported&&Date.now()-(r.jobStarted||r.stopped_at)<1800000)return
         const row=await store.get(r.record_id)
         if(row&&active(row))await store.update(row.record_id,row.result?.ok?{analysis:'ready'}:
-          {analysis:'failed',result:{ok:false,reason:'上次解算被中断。若录像仍在，可以重新解算。'}})
+          {analysis:'failed',result:{ok:false,reason:zh('job.interrupted')}})
       })
     }
   }
@@ -754,13 +771,32 @@ async function station(){
     recover().then(refresh).catch(err=>toast(err.message))
     if(liveVision())processor.load(store.cfg.model).catch(err=>toast(err.message))
   })
+  // 切换语言只重写文字，不碰计时、录像、解算、勾选和筛选。弹窗打开时页首被遮住，不会在弹窗中途切换。
+  const languages=languageList.map(({code,name})=>{
+    const button=el('button','',name)
+    button.type='button';button.lang=code
+    button.onclick=()=>{chooseLanguage(code);button.blur()}
+    return button
+  })
+  $('language').append(...languages)
+  const showLanguage=()=>languages.forEach(b=>b.setAttribute('aria-pressed',String(b.lang===languageCode())))
+  showLanguage()
+  onLanguage(()=>{
+    showLanguage()
+    labelPractice();showEngine();labelCamera();smartStatus()
+    showSwitch()
+    if(checked)showCheck(checked)
+    if(target)$('diagram').replaceChildren(puzzleOf(currentGroup).impl.render(target.initial))
+    renderGroups();paint();hint()
+  })
   await recover()
   await refresh()
   bindPractice()
 }
+startLanguage()
 station().catch(e=>{
   console.error(e)
-  $('phase').textContent='训练台无法初始化'
-  $('hint').textContent=e.message
-  $('captureHint').textContent='请用 Chrome 常规窗口打开，允许本地数据存储。'
+  $('phase').textContent=say('app.initFailed')
+  $('hint').textContent=sayStored(e.message)
+  $('captureHint').textContent=say('app.initHint')
 })

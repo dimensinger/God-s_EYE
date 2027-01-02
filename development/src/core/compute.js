@@ -1,10 +1,11 @@
+import {zh} from './stored-text.js'
 import builtins from '../generated/compute.js'
 
 // 通过普通的命名张量跨越运行库边界。输入预处理和输出解释由项目负责。
 export function onnxFactory(assets,runtime=globalThis.ort){
   let ready
   async function configure(){
-    if(!runtime)throw Error('此构建不含 ONNX 运行库')
+    if(!runtime)throw Error(zh('compute.noOnnx'))
     const urls=[]
     try{
       const files={}
@@ -57,14 +58,14 @@ export class Compute {
     const fallback=this.adapters.find(b=>b.meta.id==='wasm')
     const list=preference==='auto'?this.adapters.filter(b=>b!==fallback&&b.meta.auto!==false):
       this.adapters.filter(b=>b!==fallback&&b.meta.id===preference)
-    if(preference!=='auto'&&preference!=='wasm'&&!list.length)this.errors.push('指定设备未安装')
+    if(preference!=='auto'&&preference!=='wasm'&&!list.length)this.errors.push(zh('compute.notInstalled'))
     for(const adapter of [...list,fallback].filter(Boolean)){
       try{
         const {meta,impl}=adapter
         this.adapter=adapter
         this.backend=await impl.create({...this.context,
           bytes:name=>this.assets.bytes('compute/'+meta.id+'/'+name)})
-        if(typeof this.backend?.open!=='function')throw Error('计算模块缺少 open')
+        if(typeof this.backend?.open!=='function')throw Error(zh('compute.noOpen'))
         // 只有真正完成首个模型的预热，才认定当前设备可用。
         await probe(this)
         return this
@@ -73,14 +74,14 @@ export class Compute {
         await this.release()
       }
     }
-    throw Error(this.errors.join(' / ')||'没有可用的计算模块')
+    throw Error(this.errors.join(' / ')||zh('compute.none'))
   }
   async open(key,read){
     if(this.sessions.has(key))return this.sessions.get(key)
     const session=await this.backend.open(await read(),key)
     if(typeof session?.run!=='function'){
       await session?.release?.()
-      throw Error('模型会话缺少 run')
+      throw Error(zh('compute.noRun'))
     }
     this.sessions.set(key,session)
     return session

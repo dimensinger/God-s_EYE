@@ -1,4 +1,5 @@
 // 使用右手系 R、U、F。行优先矩阵将物理色轴转到选手坐标或画面右、上、朝镜头。
+import {zh} from '../../../../core/stored-text.js'
 import {FACES,NORMAL,FACELETS,rotate,dot} from './model-state.js'
 import {basis,faceOf,reframe,identity} from '../blind/bld-cube.js'
 export const I=[1,0,0,0,1,0,0,0,1]
@@ -23,7 +24,7 @@ const clean=x=>Math.round(x)||0
 const quarter={'':1,"'":-1,'2':2}
 export const relativeRE=/^(?:[URFDLB]w?|[MESxyz])(?:2|')?$/
 export function motion(word){
-  if(!relativeRE.test(word))throw Error('无效的相对动作')
+  if(!relativeRE.test(word))throw Error(zh('view.badMove'))
   const ch=word[0],face=({x:'R',y:'U',z:'F',M:'L',E:'D',S:'F'})[ch]||ch
   const kind='xyz'.includes(ch)?'rotation':word[1]==='w'?'wide':'MES'.includes(ch)?'slice':'face'
   return {axis:normal(face),angle:-Math.PI/2*quarter[word.slice(kind==='wide'?2:1)],kind,
@@ -37,7 +38,7 @@ export function permutation(word){
   const where=new Map(FACELETS.map(({n,pos,index})=>[key(n,pos),index]))
   const perm=Uint8Array.from(FACELETS,({n,pos,index})=>active(dot(pos,axis))?
     where.get(key(rotate(n,axis,-angle),rotate(pos,axis,-angle))):index)
-  if(new Set(perm).size!==54)throw Error('转动置换无效')
+  if(new Set(perm).size!==54)throw Error(zh('view.badTurn'))
   movesCache.set(word,perm)
   return perm
 }
@@ -85,7 +86,8 @@ export function spinWords(rot,via=null){
   return choices.sort((a,b)=>a.cost-b.cost)[0].word
 }
 // 相机前后以魔方坐标命名。选手侧观察 F，另一侧观察 B。
-export const positions={left:'左 · 选手左侧',right:'右 · 选手右侧',front:'前 · 近选手（拍 F）',back:'后 · 选手对面（拍 B）'}
+// 左侧、右侧、近选手（拍 F）、选手对面（拍 B）。名称在语言文件的 position.*。
+export const positions=Object.freeze({left:true,right:true,front:true,back:true})
 export const position=s=>Object.hasOwn(positions,s)?s:'left'
 export function viewBasis(side,pitch=23,yawOffset=0){
   const yaw=({front:0,right:90,back:180,left:-90}[position(side)]+yawOffset)*Math.PI/180

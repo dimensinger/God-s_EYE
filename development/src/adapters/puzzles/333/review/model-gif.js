@@ -1,4 +1,5 @@
 // GIF89a。整把共用从模型画面采样的调色板，避免不同帧的六面色和灰阶闪烁。
+import {zh} from '../../../../core/stored-text.js'
 const bucket=(r,g,b)=>((r>>2)<<12)|((g>>2)<<6)|(b>>2)
 const rgb=k=>[((k>>12)&63)*4+2,((k>>6)&63)*4+2,(k&63)*4+2]
 
@@ -91,7 +92,7 @@ function compressor(size){
   }
 }
 export function gifStream(size,hist){
-  if(!hist.size)throw Error('未取得模型色彩')
+  if(!hist.size)throw Error(zh('export.noColors'))
   const {table,cache,closest}=palette(hist)
   const chunks=['GIF89a',new Uint8Array([...pair(size),...pair(size),247,0,0]),table,
     new Uint8Array([33,255,11]),'NETSCAPE2.0',new Uint8Array([3,1,0,0,0])]

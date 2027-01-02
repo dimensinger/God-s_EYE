@@ -1,5 +1,6 @@
 // 录像已经压缩，使用 ZIP 的 STORE 模式。按流计算 CRC，输出直接引用源 Blob。
 // 文件大小、偏移或目录数超过经典 ZIP 范围时，仅为超限字段写入 ZIP64 扩展。
+import {zh} from '../core/stored-text.js'
 const max32=0xffffffff, max16=0xffff
 const table=Uint32Array.from({length:256},(_,i)=>{
   for(let j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0)
@@ -31,7 +32,7 @@ async function checksum(file,signal,progress){
       progress?.(done,file.size)
     }
   }finally{reader.releaseLock()}
-  if(done!==file.size)throw Error('读取录像不完整，请重试')
+  if(done!==file.size)throw Error(zh('zip.shortRead'))
   return (crc^max32)>>>0
 }
 function extra(...values){
@@ -46,7 +47,7 @@ export class DiagnosticZip{
   async add(path,value,progress){
     this.signal?.throwIfAborted()
     if(this.names.has(path)||!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\.[A-Za-z0-9]+$/.test(path))
-      throw Error('压缩包内文件名冲突或无效')
+      throw Error(zh('zip.badName'))
     const name=new TextEncoder().encode(path)
     const file=value instanceof Blob?value:new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)+'\n'])
     const size=file.size,crc=await checksum(file,this.signal,progress)

@@ -1,3 +1,4 @@
+import {say} from '../../../../core/i18n.js'
 import {el} from '../../../../station/art.js'
 import {clock} from '../../../../station/timing.js'
 
@@ -10,7 +11,7 @@ export function timeScale(rail,range,seek){
   canvas.setAttribute('aria-hidden','true')
   hint.hidden=true
   rail.append(canvas,hint)
-  range.setAttribute('aria-description','左右方向键每次移动 0.1 秒')
+  range.setAttribute('aria-description',say('model.arrows'))
   const ctx=canvas.getContext('2d')
   function draw(){
     duration=Number(range.max)
